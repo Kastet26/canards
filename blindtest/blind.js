@@ -22,7 +22,6 @@ const tic=s=>note(s===1?1320:990,.09,.3,'triangle');
 function roulement(){for(let i=0;i<22;i++)souffle(.07,.1+i*.012,240,i*.075);note(196,.5,.25,'sine',1.65,98)}
 function cloche(){[[784,0],[988,.12],[1175,.24],[1568,.38]].forEach(([f,q])=>{note(f,1.3,.22,'sine',q);note(f*2.01,.5,.07,'sine',q)})}
 function fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>note(f,.45,.22,'triangle',i*.15))}
-const dit=s=>VOIX.dit(s);
 
 /* ---------- dessin ---------- */
 const cv=$('c'),x=cv.getContext('2d');let W=0,H=0,D=1,m=0,g=0,bh=0,cx=0,cy=0,R=0,fond=null,plat=null,trame=null;
@@ -128,11 +127,11 @@ async function prepare(){const tour=++J.tour,suis=()=>tour===J.tour;phase('charg
   const q=question(mo);if(!q)return souci('Il faut une playlist d’au moins huit morceaux différents. Lance-la dans Spotify, en lecture aléatoire.');
   if(REG.milieu&&mo.duree>100000)SPOT.avance(mo.duree*rnd(.5,.22));
   if(mo.img){const im=new Image();im.onload=()=>{if(J.q===q)J.cover=im};im.src=mo.img}
-  J.der=mo.id;J.q=q;phase('ecoute');dit('Morceau '+(J.manche+1)+'. '+(q.type==='artiste'?'Qui chante ?':'Quel est le titre ?'))}
+  J.der=mo.id;J.q=q;phase('ecoute')}
 function avance(now){const d=now-J.t0;
-  if(J.ph==='ecoute'){const reste=REG.temps-d,s=Math.ceil(reste);if(s!==J.sec){J.sec=s;if(s<=5&&s>0)tic(s)}if(reste<=0){phase('stop');roulement();dit('Stop ! On ne bouge plus.')}}
-  else if(J.ph==='stop'&&d>1.9){phase('reponse');cloche();confettis(TAPIS[J.q.bon]);dit('Tapis '+TAPIS[J.q.bon].nom+' ! Un point pour ceux qui y sont.')}
-  else if(J.ph==='reponse'&&d>9){J.manche++;if(J.manche>=REG.manches){phase('fin');J.q=null;fanfare();for(const t of TAPIS)confettis(t);dit('Fin du blind test ! Comptez vos points.')}else prepare()}
+  if(J.ph==='ecoute'){const reste=REG.temps-d,s=Math.ceil(reste);if(s!==J.sec){J.sec=s;if(s<=5&&s>0)tic(s)}if(reste<=0){phase('stop');roulement()}}
+  else if(J.ph==='stop'&&d>1.9){phase('reponse');cloche();confettis(TAPIS[J.q.bon])}
+  else if(J.ph==='reponse'&&d>9){J.manche++;if(J.manche>=REG.manches){phase('fin');J.q=null;fanfare();for(const t of TAPIS)confettis(t)}else prepare()}
   else if(J.ph==='fin'&&d>16){J.manche=0;prepare()}
   else if(J.ph==='souci'&&d>6&&J.vrai)prepare()}
 
@@ -162,7 +161,7 @@ $('spBtn').onclick=async()=>{if(!await SPOT.connecte($('cid').value,'blindtest')
 $('spDeco').onclick=()=>{SPOT.deco();majPanneau()};
 $('go').onclick=()=>{audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   $('panneau').classList.add('cache');$('reglages').hidden=false;J.vrai=true;J.manche=0;J.pool.clear();calme();prepare()};
-$('reglages').onclick=()=>{J.vrai=false;J.tour++;J.q=null;phase('attente');VOIX.tais();$('panneau').classList.remove('cache');$('reglages').hidden=true;document.body.classList.remove('calme');if(SPOT.on)SPOT.morceau().then(majPanneau);majPanneau()};
+$('reglages').onclick=()=>{J.vrai=false;J.tour++;J.q=null;phase('attente');$('panneau').classList.remove('cache');$('reglages').hidden=true;document.body.classList.remove('calme');if(SPOT.on)SPOT.morceau().then(majPanneau);majPanneau()};
 let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(tc);tc=setTimeout(()=>{if(J.vrai)document.body.classList.add('calme')},3000)}
 addEventListener('mousemove',calme);addEventListener('resize',taille);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>CACHE.clear());
