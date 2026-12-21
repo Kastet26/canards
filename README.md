@@ -6,6 +6,11 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Course de canards à secouer : https://kastet26.github.io/canards/
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
+- Course de petites voitures : https://kastet26.github.io/canards/voitures/
+
+## Course de petites voitures
+
+Un circuit vu de dessus, un après-midi d'été : bitume, vibreurs, bacs à gravier, tribune pleine de spectateurs. Chaque invité pilote une petite voiture à sa couleur. La voiture accélère toute seule ; on tient son téléphone couché à deux mains et on le tourne comme un volant pour changer de côté sur la piste (posé à plat, on le penche ; sinon deux gros boutons). Flèches jaunes = turbo, flaques d'huile = tête-à-queue, plots = coup de frein, et un tremplin pour sauter. Feux de départ, trois tours, classement au chrono, puis nouvelle course toute seule.
 
 ## Ne réveillez pas le dragon
 

@@ -27,7 +27,7 @@ function majRythme(p,dt){if(p.bot)return;const h=p.h,r=h.length>1&&h[h.length-1]
 
 function phase(n){ph=n;t0=now();if(n==='intro')prepare();if(n==='jeu'){DR.etat='dort';DR.A=0;DR.prochain=rnd(13,18)}if(n==='final'){rugit();DR.etat='final';DR.t=t0}if(n==='fin'){classe();fanfare();pluieOr()}diffuse(true)}
 function partie(){for(const[id,p]of J)if(p.bot)retire(id);const H=humains().sort((a,b)=>a.arr-b.arr).slice(0,NMAX);
-  let k=0;while(H.length+k<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre(0,'bot'+k),true);p.arr=now()+k;p.prudent=rnd(.6,.95);J.set(p.id,p);H.push(p);k++}
+  let k=0;while(H.length<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre(0,'bot'+k),true);p.arr=now()+k;p.prudent=rnd(.6,.95);J.set(p.id,p);H.push(p);k++}
   for(const p of J.values()){p.part=H.includes(p)}jeu=H;phase('intro')}
 function prepare(){for(const p of jeu){p.score=0;p.porte=null;p.stun=0;p.saisie=0;p.rang=0;p.vx=p.vz=0;p.home=true}tresors();DR.etat='dort';DR.A=0;DR.cibles=[];DR.feu=null}
 function classe(){[...jeu].sort((a,b)=>b.score-a.score).forEach((p,i)=>p.rang=i+1)}

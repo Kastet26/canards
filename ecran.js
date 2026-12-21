@@ -25,7 +25,7 @@ function majRythme(p,dt){if(p.bot){const cible=ev==='stop'?(p.triche?6:0):p.cibl
 
 function phase(n){ph=n;t0=now();if(n==='depart')prepare();if(n==='course'){ev=null;evFaits={};arrives=0;premier=0;klaxon()}if(n==='fin')fanfare();diffuse(true)}
 function prepare(){for(const[id,p]of J)if(p.bot)retire(id);const H=humains().sort((a,b)=>a.arr-b.arr).slice(0,NMAX);
-  let k=0;while(H.length+k<3){const c=couleurLibre(0,'bot'+k),p={id:'bot'+k,n:BOTS[k],c,E:0,h:[],rate:0,cible:9+Math.random()*5,triche:Math.random()<.3,vu:now(),prog:0,fini:0,rang:0,part:true,bot:true,arr:now()+k};J.set(p.id,p);H.push(p);k++}
+  let k=0;while(H.length<3){const c=couleurLibre(0,'bot'+k),p={id:'bot'+k,n:BOTS[k],c,E:0,h:[],rate:0,cible:9+Math.random()*5,triche:Math.random()<.3,vu:now(),prog:0,fini:0,rang:0,part:true,bot:true,arr:now()+k};J.set(p.id,p);H.push(p);k++}
   for(const p of J.values()){p.part=H.includes(p);p.prog=0;p.fini=0;p.rang=0;p.pen=0;p.spin=-9;p.tf=0}course=H}
 function tick(dt){const T=now();
   for(const p of J.values())majRythme(p,dt);

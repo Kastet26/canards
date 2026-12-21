@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#131518">
+<link rel="icon" href="data:,">
+<title>Course de petites voitures : mon volant</title>
+<style>
+:root{--c:#3a7be8;--f:#131518}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--f);color:#fff;font:600 18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .25s}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 22px max(26px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font-size:30px;line-height:1.1}
+p{margin:0;max-width:30em}
+.petit{font-size:15px;opacity:.8;font-weight:500}
+.logo{font-size:80px;line-height:1}
+input{font:700 22px system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#131518;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:800 24px system-ui,sans-serif;padding:18px 34px;border-radius:999px;border:0;background:#ffcf50;color:#1a1208;min-width:220px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gros:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.feux{display:flex;gap:10px;padding:14px 18px;border-radius:18px;background:#0b0c0e}
+.feux i{width:min(13vw,56px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2a2a,#140c0c);box-shadow:inset 0 0 0 3px #000}
+.feux i.on{background:radial-gradient(circle at 40% 35%,#ffd0c8,#ff2a14 45%,#7a0804)}
+.feux.go i{background:radial-gradient(circle at 40% 35%,#d8ffd0,#1aa82a 55%,#0a5a14)}
+#jeu.on{display:grid}#jeu{grid-template-columns:1fr;grid-auto-rows:auto;justify-items:center;align-content:center}
+#tete{display:flex;align-items:baseline;gap:14px}
+#rang{font-size:min(16vw,72px);font-weight:900;line-height:1;color:#ffcf50}
+#tour{font-size:20px;font-weight:800;opacity:.9}
+#statut{font-size:min(7vw,28px);font-weight:900;line-height:1.1;min-height:2.3em;display:flex;align-items:center;justify-content:center;max-width:16em}
+#volant{width:min(66vw,46vh,300px);aspect-ratio:1;transition:transform .06s linear}
+#boutons{display:none;gap:14px;width:min(90vw,420px)}
+body.boutons #boutons{display:flex}
+#boutons button{flex:1;font:900 44px system-ui,sans-serif;padding:22px 0;border-radius:22px;border:0;background:rgba(255,255,255,.12);color:#fff;touch-action:none}
+#boutons button.appui{background:var(--c);color:#111}
+.liens{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.liens button{font:700 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+body.turbo{background:#5a4206}body.huile{background:#2a1f3a}body.plot{background:#6a2a0a}body.arrive{background:#1d4a24}
+.score{font-size:26px;font-weight:800}
+.etat{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;text-align:center;font-weight:500;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){
+  .ecran{gap:8px;padding-top:max(8px,env(safe-area-inset-top))}
+  .logo{font-size:48px}
+  #jeu{grid-template-columns:1fr 1fr;align-items:center;column-gap:18px}
+  #jeu>#volant{grid-column:2;grid-row:1/span 4;width:min(40vw,78vh)}
+  #jeu>*:not(#volant){grid-column:1}
+  #statut{font-size:22px;min-height:2em}
+}
+</style>
+</head>
+<body>
+<section class="ecran on" id="accueil">
+  <div class="logo">🏎️</div>
+  <h1>Course de petites voitures</h1>
+  <p class="petit">Choisis ton prénom et la couleur de ta voiture. Ton téléphone devient ton volant : tiens-le couché, à deux mains, et tourne-le.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je joue !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="attente">
+  <div class="logo">🏎️</div>
+  <h1 id="att_titre">Connexion…</h1>
+  <p id="att_texte">On cherche la course.</p>
+  <p class="petit">Ta voiture attend sur la grille de départ, ton prénom est écrit à côté. Tiens ton téléphone couché, à deux mains, comme un volant.</p>
+</section>
+<section class="ecran" id="intro">
+  <h1>Prêts ?</h1>
+  <div class="feux" id="feux"><i></i><i></i><i></i><i></i><i></i></div>
+  <p>Tiens ton téléphone bien droit, comme un volant. La course part quand les feux s’éteignent.</p>
+</section>
+<section class="ecran" id="jeu">
+  <div id="tete"><div id="rang">1er</div><div id="tour">Tour 1 / 3</div></div>
+  <div id="statut">C’est parti !</div>
+  <svg id="volant" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle r="86" fill="none" stroke="#2b2e33" stroke-width="22"/>
+    <circle r="86" fill="none" stroke="#45494f" stroke-width="12"/>
+    <path d="M-10,-97 h20 v22 h-20z" fill="var(--c)"/>
+    <path d="M-80,8 L-26,14 L-18,30 L18,30 L26,14 L80,8 L80,-6 L26,-10 L-26,-10 L-80,-6Z" fill="#2b2e33"/>
+    <path d="M-16,30 L-12,80 L12,80 L16,30Z" fill="#2b2e33"/>
+    <circle r="30" fill="#1d1f23" stroke="var(--c)" stroke-width="5"/>
+    <circle r="10" fill="var(--c)"/>
+  </svg>
+  <div id="boutons"><button id="gauche" aria-label="Tourner à gauche">◀</button><button id="droite" aria-label="Tourner à droite">▶</button></div>
+  <div class="liens"><button id="recale">Recentrer le volant</button><button id="mode">Jouer avec les boutons</button></div>
+</section>
+<section class="ecran" id="fin"><div class="logo">🏆</div><h1 id="fin_titre"></h1><p class="score" id="fin_score"></p><p class="petit">Une nouvelle course repart toute seule. Garde cette page ouverte.</p></section>
+<div class="etat" id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-voitures-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

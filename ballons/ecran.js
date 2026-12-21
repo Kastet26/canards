@@ -28,7 +28,7 @@ function majRythme(p,dt){if(p.bot){p.rate+=(p.cr-p.rate)*Math.min(1,dt*3);return
 
 function phase(n){ph=n;t0=now();if(n==='intro')manche();if(n==='gonfle')trompette();if(n==='bilan'){classe();carillon()}if(n==='fin'){classe();fanfare();fete()}diffuse(true)}
 function partie(){for(const[id,p]of J)if(p.bot)retire(id);const H=humains().sort((a,b)=>a.arr-b.arr).slice(0,NMAX);
-  let k=0;while(H.length+k<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre(0,'bot'+k),true);p.arr=now()+k;J.set(p.id,p);H.push(p);k++}
+  let k=0;while(H.length<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre(0,'bot'+k),true);p.arr=now()+k;J.set(p.id,p);H.push(p);k++}
   for(const p of J.values()){p.part=H.includes(p);p.tot=0;p.res=[];p.rang=0}jeu=H;mi=0;np++;sol.vide();phase('intro')}
 function manche(){const M=MANCHES[mi];for(const p of jeu){if(p.v&&p.etat===1)envole(p);p.s=S0;p.L=rnd(...M.lim);p.w=rnd(.04,.12);p.etat=0;p.gr=false;p.pm=0;p.cible=rnd(.3,.85);p.tN=0;p.cr=0}gp.reset()}
 function classe(){[...jeu].sort((a,b)=>b.tot-a.tot).forEach((p,i)=>p.rang=i+1)}
