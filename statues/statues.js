@@ -19,10 +19,12 @@ const SP={cid:new URLSearchParams(location.search).get('cid')||LS.getItem('st_ci
   garde(j){this.tok={access:j.access_token,refresh:j.refresh_token||this.tok?.refresh,exp:Date.now()+j.expires_in*1000};LS.setItem('st_tok',JSON.stringify(this.tok))},
   async jetonVers(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
     if(!r.ok)throw new Error('jeton '+r.status);this.garde(await r.json())},
+  /* l'accord de Spotify revient toujours ici ; « state » dit vers quelle page du site repartir ensuite */
   async retour(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;history.replaceState(null,'',this.redir);
-    if(q.get('error')){this.etat='refus';return}
-    try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||''});this.etat='ok';this.morceau()}
-    catch(e){console.warn(e);this.etat='refus'}},
+    const vers=/^(musique|blindtest)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
+    if(q.get('error')){this.etat='refus';if(vers)location.replace(vers+'refus');return}
+    try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||''});this.etat='ok';if(vers){location.replace(vers+'ok');return}this.morceau()}
+    catch(e){console.warn(e);this.etat='refus';if(vers)location.replace(vers+'refus')}},
   async jeton(){if(!this.on)return null;if(Date.now()>this.tok.exp-60000){if(!this.rafr)this.rafr=this.jetonVers({grant_type:'refresh_token',refresh_token:this.tok.refresh,client_id:this.cid})
       .catch(e=>{console.warn(e);this.etat='perdu';this.tok=null;LS.removeItem('st_tok')}).finally(()=>this.rafr=null);await this.rafr}return this.tok?.access||null},
   async api(m,chemin){try{for(let essai=0;essai<2;essai++){const t=await this.jeton();if(!t)return null;
@@ -45,8 +47,8 @@ let bruitB=null;function hiss(a,d,v,f){if(!sonOn())return;if(!bruitB){bruitB=ac.
   const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruitB;b.type='bandpass';b.frequency.value=f;b.Q.value=.8;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.0005,a+d);s.connect(b).connect(g).connect(ac.destination);s.start(a);s.stop(a+d+.05)}
 function sifflet(a,long){if(!sonOn())return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type='sine';o.frequency.value=2550;l.frequency.value=28;lg.gain.value=170;l.connect(lg).connect(o.frequency);
   const d=long?.9:.35;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.32,a+.02);g.gain.setValueAtTime(.32,a+d-.05);g.gain.linearRampToValueAtTime(0,a+d);o.connect(g).connect(ac.destination);o.start(a);l.start(a);o.stop(a+d+.05);l.stop(a+d+.05)}
-let voixFr=null;function say(s){if(!window.speechSynthesis||!J.vrai)return;if(!voixFr)voixFr=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang))||null;const u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';if(voixFr)u.voice=voixFr;u.rate=1.04;speechSynthesis.cancel();speechSynthesis.speak(u)}
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{voixFr=null};
+/* la voix la plus naturelle du navigateur (lib/voix.js) ; s'il n'y a que des voix robot, le jeu se tait */
+function say(s){if(J.vrai)VOIX.dit(s)}
 
 /* ---------- micro : énergie des basses -> pulsation des néons ---------- */
 const MIC={on:false,env:0,moy:.02,niv:0,
