@@ -8,6 +8,9 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
+- Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
+- Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
+- Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
 
 ## Statues néon 3D avec Spotify
@@ -57,3 +60,12 @@ Les messages ne contiennent que le prénom choisi, la couleur et l'intensité de
 ## Bibliothèques
 
 Voir `lib/LICENCES.txt` (three.js, MQTT.js, qrcode-generator, toutes sous licence MIT).
+
+## Jeux pilotés par Spotify
+
+Les pages `statues/`, `blindtest/` et `musique/` pilotent le lecteur Spotify (pause, lecture, morceau suivant) avec l'API officielle. Il faut un compte Premium et un « Client ID » créé une fois sur developer.spotify.com, avec une seule Redirect URI : `https://kastet26.github.io/canards/statues/`. L'accord de Spotify revient toujours par cette page, qui renvoie ensuite vers le jeu d'où l'on vient. La clé et le jeton restent dans le navigateur et servent à tous les jeux (`lib/spotify.js`). Si aucun appareil n'est actif, le jeu réveille l'application Spotify ouverte (l'ordinateur d'abord).
+
+- **Blind test au sol** (`blindtest/`) : Spotify passe au morceau suivant, quatre réponses (titre ou artiste) s'affichent sur quatre tapis de couleur, compte à rebours, puis le bon tapis s'illumine et la pochette apparaît sur le disque. Les mauvaises réponses viennent de la file d'attente de la playlist.
+- **Chaises musicales et Sol en lave** (`musique/`) : copie du moteur de la page « Jeux au sol », où Spotify remplace la musique du jeu. Il se coupe un peu avant le « Stop ! » pour compenser le délai du réseau, et repart tout seul.
+
+`lib/voix.js` choisit la voix française la plus naturelle du navigateur (les voix « Natural » de Microsoft Edge sont les meilleures) ; s'il n'y a que des voix robot, les jeux se taisent.
