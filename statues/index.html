@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Statues néon 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#050308;overflow:hidden;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3ecff}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panneau{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,92vw);max-height:92vh;overflow:auto;background:rgba(14,8,26,.9);border:1px solid rgba(255,90,220,.35);border-radius:22px;padding:26px 30px;box-shadow:0 0 60px rgba(255,43,214,.25),0 20px 60px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+#panneau.cache{display:none}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:.01em;color:#fff;text-shadow:0 0 18px #ff2bd6,0 0 4px #ff8af0}
+h2{margin:22px 0 8px;font-size:19px;color:#7fe8ff}
+p{margin:6px 0}
+.doux{color:#bfb2d6;font-size:14.5px}
+ol{margin:8px 0 10px;padding-left:22px;color:#ddd3ee;font-size:14.5px}
+li{margin:4px 0}
+a{color:#ffd02e}
+code{background:#000;padding:2px 7px;border-radius:6px;color:#7fe8ff;font-size:14px;word-break:break-all}
+input{width:100%;box-sizing:border-box;font:15px ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;border:1px solid #5a3f7a;background:#0a0612;color:#fff;margin:4px 0 10px}
+button{font:700 15px system-ui,"Segoe UI",sans-serif;padding:10px 18px;border-radius:999px;border:0;background:#2c1f44;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:#3d2a5e}
+button.vif{background:#ffd02e;color:#1d1405;font-size:18px;padding:13px 26px;margin-top:18px}
+button.sp{background:#1ed760;color:#06210f}
+.etat{font-weight:700}
+.ok{color:#3dff8a}.ko{color:#ff6a85}
+#reglages{position:fixed;right:14px;bottom:14px;transition:opacity .4s;background:rgba(10,6,20,.8)}
+body.calme #reglages{opacity:0;pointer-events:none}
+details summary{cursor:pointer;color:#ffd02e;margin:6px 0}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="panneau">
+  <h1>Statues néon 3D</h1>
+  <p class="doux">On danse sur la piste de verre. La musique se coupe : « STATUE ! », on prend la pose et on ne bouge plus pendant que le rayon scanner passe. Dès le niveau 2, il faut vite filer sur une case verte. Celui qui bouge s'assoit jusqu'à la statue suivante.</p>
+
+  <h2>1. La musique avec Spotify</h2>
+  <p>Spotify : <span id="spEtat" class="etat">non connecté</span></p>
+  <p id="spMorceau" class="doux"></p>
+  <div id="spCle">
+    <p class="doux">À faire une seule fois (compte Spotify Premium obligatoire, c'est la règle de Spotify pour qu'un site puisse mettre en pause et relancer la musique) :</p>
+    <ol>
+      <li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, connecte-toi avec ton compte Spotify, puis « Create app ».</li>
+      <li>Nom et description : ce que tu veux (par exemple « Statues »). Dans « Redirect URIs », colle exactement : <code id="uri"></code> <button id="copier" type="button">Copier</button></li>
+      <li>Coche « Web API », accepte les conditions, puis « Save ».</li>
+      <li>Ouvre « Settings », copie le « Client ID » et colle-le ici :</li>
+    </ol>
+    <input id="cid" placeholder="Client ID (32 caractères)" autocomplete="off" spellcheck="false">
+  </div>
+  <button id="spBtn" class="sp">Connecter Spotify</button>
+  <button id="spDeco" hidden>Déconnecter</button>
+  <details id="spAutre" hidden><summary>Changer de clé Spotify</summary><p class="doux">Efface la clé enregistrée pour en coller une autre.</p><button id="spOubli">Oublier la clé</button></details>
+  <p class="doux">Lance ta playlist dans Spotify (sur ce PC, ou sur ton téléphone relié à l'enceinte) : le jeu la coupe à chaque statue puis la relance tout seul. Sans Spotify, mets n'importe quelle musique : le jeu sifflera les statues.</p>
+
+  <h2>2. Le micro (facultatif)</h2>
+  <button id="micBtn">Activer le micro</button> <span id="micEtat" class="etat"></span>
+  <p class="doux">Les néons battent au rythme de la musique entendue dans la pièce.</p>
+
+  <button id="go" class="vif">Plein écran et son</button>
+</div>
+<button id="reglages" hidden>Réglages</button>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/bloom.js"></script>
+<script src="statues.js"></script>
+</body>
+</html>

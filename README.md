@@ -7,7 +7,12 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
+- Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
+
+## Statues néon 3D avec Spotify
+
+On danse sur une piste de dalles de verre lumineuses. Le jeu coupe la musique Spotify : « STATUE ! » avec une pose à prendre, puis un rayon scanner balaie la piste. Dès le niveau 2, il faut filer sur une case verte en 3 secondes ; les cases rouges explosent au passage du rayon. La musique repart toute seule, 5 niveaux de 4 statues, puis nouvelle partie. Le jeu pilote le lecteur Spotify actif (sur le PC ou un téléphone) grâce à l'API officielle : il faut un compte Premium et une clé « Client ID » créée une fois sur developer.spotify.com (le guide est dans la page, Redirect URI : https://kastet26.github.io/canards/statues/). Sans Spotify, le jeu siffle les statues. Le micro (facultatif) fait battre les néons au rythme de la musique.
 
 ## Aquarium sous plancher de verre (décor)
 
