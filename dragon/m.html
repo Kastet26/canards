@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16110d">
+<link rel="icon" href="data:,">
+<title>Ne réveillez pas le dragon : ma manette</title>
+<style>
+:root{--c:#3a7be8;--f:#16110d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--f);color:#fff;font:600 18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .25s}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px max(26px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font-size:30px;line-height:1.1}
+p{margin:0;max-width:30em}
+.petit{font-size:15px;opacity:.8;font-weight:500}
+.logo{font-size:84px;line-height:1}
+input{font:700 22px system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#16110d;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:800 24px system-ui,sans-serif;padding:18px 34px;border-radius:999px;border:0;background:#ffcf50;color:#1a1208;min-width:220px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gros:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#compte{font-size:min(40vw,200px);font-weight:900;line-height:1;color:#ffcf50}
+#statut{font-size:min(8.5vw,34px);font-weight:900;line-height:1.1;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+#aide{font-size:17px;min-height:2.8em}
+#niveau{position:relative;width:min(70vw,290px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08) 0 30%,rgba(255,255,255,.04) 31% 100%);border:3px solid rgba(255,255,255,.25);touch-action:none}
+#niveau::before{content:"";position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+#bulle{position:absolute;left:50%;top:50%;width:22%;height:22%;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+#niveau .fl{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:13px;opacity:.7}
+.barres{width:min(84vw,340px);display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px;text-align:left}
+.barre{height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}.barre i{display:block;height:100%;width:0;border-radius:7px;transition:width .15s}
+#b_bruit{background:linear-gradient(90deg,#3fbf5a,#ffcf50,#e8423a)}#b_dragon{background:linear-gradient(90deg,#6a8cff,#ff7a20,#e8221a)}
+.liens{display:flex;gap:10px}.liens button{font:700 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+#score{font-size:22px;font-weight:900;color:#ffcf50}
+body.grogne{background:#6a3410}body.eveil{background:#b0160e}body.brule{background:#5a1a0a}
+.score{font-size:26px;font-weight:800}
+.etat{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;text-align:center;font-weight:500;pointer-events:none}
+</style>
+</head>
+<body>
+<section class="ecran on" id="accueil">
+  <div class="logo">🐉</div>
+  <h1>Ne réveillez pas le dragon</h1>
+  <p class="petit">Choisis ton prénom et ta couleur. Tu guideras ta main en penchant doucement ton téléphone, pour voler l’or du dragon sans le réveiller.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je joue !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="attente">
+  <div class="logo">🐉</div>
+  <h1 id="att_titre">Connexion…</h1>
+  <p id="att_texte">On cherche la partie.</p>
+  <p class="petit">Place-toi au bord de l’image, devant ton coffre (ton prénom est écrit à côté). Tiens ton téléphone à plat, écran vers le haut.</p>
+</section>
+<section class="ecran" id="intro"><h1>Chut… le dragon dort</h1><p>Tiens ton téléphone à plat. Penche-le doucement vers l’avant pour avancer ta main.</p><div id="compte">3</div></section>
+<section class="ecran" id="jeu">
+  <div id="statut">Le dragon dort…</div>
+  <div id="aide">Penche doucement ton téléphone pour avancer ta main vers l’or.</div>
+  <div id="niveau"><span class="fl">vers le trésor ▲</span><div id="bulle"></div></div>
+  <div class="barres"><span>Ton bruit</span><div class="barre"><i id="b_bruit"></i></div><span>Le dragon</span><div class="barre"><i id="b_dragon"></i></div></div>
+  <div id="score">0 pièce</div>
+  <div class="liens"><button id="recale">Remettre à plat</button><button id="doigt">Jouer avec le doigt</button></div>
+</section>
+<section class="ecran" id="fin"><div class="logo">🏆</div><h1 id="fin_titre"></h1><p class="score" id="fin_score"></p><p class="petit">Une nouvelle partie repart toute seule. Garde cette page ouverte.</p></section>
+<div class="etat" id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-dragon-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

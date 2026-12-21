@@ -1,9 +1,15 @@
 # Jeux avec les téléphones des invités
 
-Deux jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
+Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
 
+- Menu de tous les jeux : https://kastet26.github.io/canards/menu.html
 - Course de canards à secouer : https://kastet26.github.io/canards/
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
+- Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
+
+## Ne réveillez pas le dragon
+
+Un dragon dort sur un tas d'or au milieu d'une grotte. Chaque joueur guide une main gantée en penchant doucement son téléphone (un pavé tactile remplace l'inclinaison si besoin). On attrape une pièce, une gemme ou la couronne en restant immobile au-dessus, puis on la ramène à son coffre. Bouger vite fait du bruit : le dragon grogne, puis ouvre l'œil. Celui qui bouge à ce moment-là se fait cracher dessus et retourne au coffre. 2 min 30, classement, puis nouvelle partie toute seule.
 
 ## Le ballon qui gonfle
 
