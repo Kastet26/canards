@@ -1,4 +1,15 @@
-# Course de canards à secouer
+# Jeux avec les téléphones des invités
+
+Deux jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
+
+- Course de canards à secouer : https://kastet26.github.io/canards/
+- Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
+
+## Le ballon qui gonfle
+
+Chaque joueur a un ballon au bord de l'image, devant lui. On secoue son téléphone pour pomper : le ballon grossit et peut éclater à tout moment (il grince juste avant). Le bouton « Je noue ! » met les centimètres à l'abri. Trois manches : normale, ballons fragiles, puis la guêpe qui pique les ballons pas noués (points doublés). Les bougies du gâteau au centre font le chrono. Classement, puis nouvelle partie toute seule.
+
+## Course de canards à secouer
 
 Jeu de groupe pour vidéoprojecteur au sol. L'écran montre une rivière avec des canards en caoutchouc. Chaque invité scanne le QR code avec son téléphone, choisit un prénom et une couleur, puis secoue son téléphone pour faire avancer son canard. Aucun compte ni application à installer.
 

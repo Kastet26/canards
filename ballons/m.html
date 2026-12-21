@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1d12">
+<link rel="icon" href="data:,">
+<title>Le ballon qui gonfle : ma manette</title>
+<style>
+:root{--c:#ff7ac0;--f:#2a1d12;--k:.4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--f);color:#fff;font:600 18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px max(26px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font-size:30px;line-height:1.1}
+p{margin:0;max-width:30em}
+.petit{font-size:15px;opacity:.8;font-weight:500}
+svg.bal{width:min(40vw,170px);height:auto;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
+input{font:700 22px system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#2a1d12;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:800 24px system-ui,sans-serif;padding:18px 34px;border-radius:999px;border:0;background:#ffd23a;color:#1a1a1a;min-width:220px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gros:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#compte{font-size:min(40vw,200px);font-weight:900;line-height:1;color:#ffd23a}
+#gonfle .mot{font-size:min(10vw,44px);font-weight:900;line-height:1.05}
+#gonfle .zone{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;width:100%}
+#gonfle svg.bal{width:min(66vw,300px);transform:scale(var(--k));transform-origin:50% 75%;transition:transform .22s ease-out}
+#gonfle.grince svg.bal{animation:tremble .09s linear infinite}
+@keyframes tremble{0%{translate:-3px 0}50%{translate:3px 1px}100%{translate:-2px -1px}}
+#taille{font-size:34px;font-weight:900}
+#noue{width:min(86vw,380px);font-size:30px;padding:22px 0;background:#ffd23a}
+#gonfle.boum{background:#b8231c}
+#gonfle.noue{background:#1d5a34}
+#gonfle.boum svg.bal,#gonfle.boum #noue,#gonfle.noue #noue{display:none}
+#gonfle .ruban{display:none}#gonfle.noue .ruban{display:inline}
+#eclats{display:none;font-size:90px;line-height:1}#gonfle.boum #eclats{display:block}
+#tape{display:none;font:900 22px system-ui,sans-serif;width:min(86vw,380px);padding:18px 0;border-radius:22px;border:2px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff}
+.alerte{display:none;width:100%;border-radius:16px;padding:14px;font-size:22px;font-weight:900;color:#1a1408;background:repeating-linear-gradient(-45deg,#ffcc22 0 26px,#1d1608 26px 52px);background-size:74px 74px;animation:defile .6s linear infinite}
+.alerte span{background:#ffcc22;padding:4px 12px;border-radius:10px}
+.alerte.on{display:block}
+@keyframes defile{to{background-position:74px 0}}
+.score{font-size:26px;font-weight:800}
+.etat{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;text-align:center;font-weight:500;pointer-events:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ballon" viewBox="0 0 200 280"><path d="M100 18C52 18 26 58 26 104c0 52 42 92 66 101l-7 12h30l-7-12c24-9 66-49 66-101 0-46-26-86-74-86z" fill="var(--c)"/><path d="M100 18C52 18 26 58 26 104c0 52 42 92 66 101l-7 12h30l-7-12c24-9 66-49 66-101 0-46-26-86-74-86z" fill="url(#ombre)"/><ellipse cx="68" cy="70" rx="16" ry="30" transform="rotate(28 68 70)" fill="rgba(255,255,255,.55)"/><ellipse cx="62" cy="112" rx="5" ry="8" fill="rgba(255,255,255,.35)"/></symbol>
+<radialGradient id="ombre" cx=".38" cy=".3" r=".8"><stop offset=".55" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.35)"/></radialGradient>
+</defs></svg>
+<section class="ecran on" id="accueil">
+  <svg class="bal" viewBox="0 0 200 280" aria-hidden="true"><use href="#ballon"/><path d="M100 217c-8 20 10 30 0 50" stroke="#e8b84a" stroke-width="4" fill="none"/></svg>
+  <h1>Le ballon qui gonfle</h1>
+  <p class="petit">Choisis ton prénom et ta couleur. Ensuite, secoue ton téléphone pour gonfler ton ballon, et noue-le avant qu’il n’éclate !</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je joue !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="attente">
+  <svg class="bal" viewBox="0 0 200 280" aria-hidden="true"><use href="#ballon"/></svg>
+  <h1 id="att_titre">Connexion…</h1>
+  <p id="att_texte">On cherche la partie.</p>
+  <p class="petit">Place-toi au bord de l’image, devant ton ballon (ton prénom est écrit à côté).</p>
+</section>
+<section class="ecran" id="intro"><h1 id="in_titre">Manche 1</h1><p id="in_texte"></p><div id="compte">3</div></section>
+<section class="ecran" id="gonfle">
+  <div class="alerte" id="alerte"><span>La guêpe vise ton ballon ! Noue vite !</span></div>
+  <div class="mot" id="mot">Secoue pour gonfler !</div>
+  <div class="zone"><svg class="bal" viewBox="0 0 200 280" aria-hidden="true"><use href="#ballon"/><path class="ruban" d="M100 217c-10 14 12 22 2 34s10 20 0 30" stroke="#e8b84a" stroke-width="5" fill="none"/></svg><div id="eclats">💥</div></div>
+  <div id="taille">21 cm</div>
+  <button class="gros" id="noue">Je noue !</button>
+  <button id="tape">Pas de capteur ? Tape ici pour pomper</button>
+</section>
+<section class="ecran" id="bilan"><h1 id="bi_titre"></h1><p class="score" id="bi_score"></p><p id="bi_texte"></p></section>
+<section class="ecran" id="fin"><h1 id="fin_titre"></h1><p class="score" id="fin_score"></p><p class="petit">Une nouvelle partie repart toute seule. Garde cette page ouverte.</p></section>
+<div class="etat" id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-ballons-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
