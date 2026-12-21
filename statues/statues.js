@@ -33,7 +33,11 @@ const SP={cid:new URLSearchParams(location.search).get('cid')||LS.getItem('st_ci
       if(r.status===404){this.etat='aucun';return r}
       if(r.ok&&this.etat!=='ok'&&m!=='GET')this.etat='ok';return r}}catch(e){console.warn(e);this.etat='reseau'}return null},
   pause(){if(this.on)this.api('PUT','/me/player/pause')},
-  joue(){if(this.on)this.api('PUT','/me/player/play')},
+  /* aucun appareil actif : on prend l'application Spotify ouverte (ordinateur d'abord) et on la réveille */
+  async appareil(){const r=await this.api('GET','/me/player/devices');if(!r||r.status!==200)return null;const j=await r.json().catch(()=>null),L=(j&&j.devices||[]).filter(d=>d.id&&!d.is_restricted);
+    const d=L.find(d=>d.is_active)||L.find(d=>d.type==='Computer')||L[0];if(!d)this.etat='aucun';return d?d.id:null},
+  async joue(){if(!this.on)return;let r=await this.api('PUT','/me/player/play');
+    if(r&&r.status===404){const id=await this.appareil();if(id)r=await this.api('PUT','/me/player/play?device_id='+encodeURIComponent(id))}},
   async morceau(){const r=await this.api('GET','/me/player/currently-playing');if(!r)return;if(r.status===204){this.titre='';return}
     if(r.status===200){const j=await r.json().catch(()=>null);if(j&&j.item){this.titre=j.item.name+'  ·  '+(j.item.artists||j.item.show&&[j.item.show]||[]).map(a=>a.name).join(', ');this.etat='ok'}else this.titre=''}},
   deco(){this.tok=null;LS.removeItem('st_tok');this.etat='';this.titre=''}};
@@ -210,7 +214,7 @@ function hud(){const W=hc.width,L=hc.height,z0=Math.min(L,W)*.075,t=J.t,Rd=J.R;h
   else if(J.trans&&t>=J.trans.t+3)J.trans=null;
   if(!J.vrai)return;const top=L*.045;titre(mille(J.vs),W/2,top,z0*.62,W*.3,'or');petit('Niveau '+J.lv,W*.03,top,z0*.34,'#f0e0ff','left');if(J.rec)petit('Record '+mille(J.rec),W*.97,top,z0*.3,'#bfb2d6','right');
   const bas=L-z0*.45,dansant=!Rd||Rd.ph==='danse'||Rd.ph==='bravo';
-  if(SP.on&&SP.etat==='aucun')petit('Spotify : aucun lecteur actif. Lance ta playlist dans Spotify.',W/2,bas,z0*.32,'#ff8aa0');
+  if(SP.on&&SP.etat==='aucun')petit('Spotify n’est ouvert nulle part : ouvre l’application et lance ta playlist.',W/2,bas,z0*.32,'#ff8aa0');
   else if(SP.etat==='perdu')petit('Spotify déconnecté : ouvre les réglages pour le reconnecter.',W/2,bas,z0*.32,'#ff8aa0');
   else if(SP.on&&SP.titre&&dansant){h.globalAlpha=.85;petit('♪  '+SP.titre,W/2,bas,z0*.32,'#bdf3ff');h.globalAlpha=1}}
 
@@ -223,7 +227,7 @@ function boucle(now){requestAnimationFrame(boucle);const ts=now/1000,dt=Math.min
 
 /* ---------- panneau de réglages ---------- */
 function majPanneau(){const e=$('spEtat');$('uri').textContent=SP.redir;$('cid').value=SP.cid;
-  const txt={ok:['connecté','ok'],aucun:['connecté, mais aucun lecteur actif : lance une playlist dans Spotify','ko'],refus:['connexion refusée, réessaie','ko'],perdu:['déconnecté, reconnecte-le','ko'],reseau:['connecté (réseau instable)','ok']}[SP.etat]||(SP.on?['connecté','ok']:['non connecté','']);
+  const txt={ok:['connecté','ok'],aucun:['connecté, mais l’application Spotify n’est ouverte nulle part : ouvre-la sur cet ordinateur ou sur ton téléphone et lance une playlist','ko'],refus:['connexion refusée, réessaie','ko'],perdu:['déconnecté, reconnecte-le','ko'],reseau:['connecté (réseau instable)','ok']}[SP.etat]||(SP.on?['connecté','ok']:['non connecté','']);
   e.textContent=txt[0];e.className='etat '+txt[1];$('spMorceau').textContent=SP.on&&SP.titre?'En cours : '+SP.titre:'';
   $('spCle').hidden=SP.on;$('spBtn').textContent=SP.on?'Reconnecter Spotify':'Connecter Spotify';$('spDeco').hidden=!SP.on;$('spAutre').hidden=!SP.cid;
   $('micEtat').textContent=MIC.on?'micro actif':'';$('micEtat').className='etat ok';$('micBtn').hidden=MIC.on}
