@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#123a3a">
+<link rel="icon" href="data:,">
+<title>Course de canards : ma manette</title>
+<style>
+:root{--c:#ffd23a;--f:#0f2e2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--f);color:#fff;font:600 18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font-size:30px;line-height:1.1}
+p{margin:0;max-width:30em}
+.petit{font-size:15px;opacity:.8;font-weight:500}
+svg.canard{width:min(46vw,210px);height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+input{font:700 22px system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#123;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:800 24px system-ui,sans-serif;padding:18px 34px;border-radius:999px;border:0;background:var(--c);color:#1a1a1a;min-width:220px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.gros:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#course{background:var(--c);color:#111}
+#course.stop{background:#d8231c;color:#fff}
+#course.turbo{background:#ff7a00;color:#111}
+#course .mot{font-size:min(20vw,96px);font-weight:900;line-height:1}
+#course .rang{font-size:28px;font-weight:800}
+.jauge{width:min(80vw,340px);height:26px;border-radius:13px;background:rgba(0,0,0,.18);overflow:hidden}
+.jauge i{display:block;height:100%;width:0;background:rgba(0,0,0,.55);border-radius:13px;transition:width .1s}
+#tape{display:none;font:900 30px system-ui,sans-serif;width:min(80vw,340px);height:34vh;border-radius:28px;border:0;background:rgba(0,0,0,.2);color:inherit}
+#compte{font-size:min(40vw,200px);font-weight:900;line-height:1}
+.etat{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));font-size:12px;opacity:.6;text-align:center;font-weight:500;pointer-events:none}
+</style>
+</head>
+<body>
+<section class="ecran on" id="accueil">
+  <svg class="canard" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="150" rx="70" ry="8" fill="rgba(0,0,0,.25)"/><path class="corps" d="M30 95c0-25 25-38 55-36 10-30 60-35 70 0 4 12-2 22-10 28 20 5 30 20 26 36-6 25-40 30-80 30-40 0-61-25-61-58z" fill="var(--c)"/><path d="M150 70c14-2 30 2 38 8-6 8-24 12-40 8z" fill="#ff8f1a"/><circle cx="130" cy="58" r="7" fill="#1a1a1a"/><circle cx="132" cy="56" r="2.2" fill="#fff"/><path d="M60 100c15 10 40 12 55 2" stroke="rgba(0,0,0,.18)" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+  <h1>Course de canards</h1>
+  <p class="petit">Choisis ton prénom et ta couleur. Ensuite, il suffira de secouer ton téléphone pour faire avancer ton canard sur la rivière.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je joue !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="attente">
+  <svg class="canard" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="150" rx="70" ry="8" fill="rgba(0,0,0,.25)"/><path d="M30 95c0-25 25-38 55-36 10-30 60-35 70 0 4 12-2 22-10 28 20 5 30 20 26 36-6 25-40 30-80 30-40 0-61-25-61-58z" fill="var(--c)"/><path d="M150 70c14-2 30 2 38 8-6 8-24 12-40 8z" fill="#ff8f1a"/><circle cx="130" cy="58" r="7" fill="#1a1a1a"/><circle cx="132" cy="56" r="2.2" fill="#fff"/></svg>
+  <h1 id="att_titre">Connexion…</h1>
+  <p id="att_texte">On cherche la course.</p>
+  <div class="jauge"><i id="jauge0"></i></div>
+  <p class="petit">Secoue pour t’échauffer : la barre se remplit.</p>
+</section>
+<section class="ecran" id="depart"><div id="compte">3</div><p>Prêt ? Dès « Secoue ! », on y va !</p></section>
+<section class="ecran" id="course">
+  <div class="mot" id="mot">Secoue !</div>
+  <div class="rang" id="rang"></div>
+  <div class="jauge"><i id="jauge"></i></div>
+  <button id="tape">Tape vite !</button>
+</section>
+<section class="ecran" id="fin"><h1 id="fin_titre">Arrivé !</h1><p id="fin_texte"></p><p class="petit">Une nouvelle course repart toute seule. Garde cette page ouverte.</p></section>
+<div class="etat" id="etat"></div>
+<script src="lib/mqtt.min.js"></script>
+<script src="relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

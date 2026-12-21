@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Course de canards à secouer</title>
+<style>
+html,body{margin:0;height:100%;background:#0d2222;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s}
+#barre button{font:700 16px system-ui,"Segoe UI",sans-serif;padding:11px 20px;border-radius:999px;border:0;background:rgba(10,20,24,.85);color:#fff;cursor:pointer}
+#barre button.vif{background:#ffd23a;color:#1a1a1a}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="nouveau">Nouveau code</button></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="relais.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
