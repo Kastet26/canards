@@ -7,6 +7,11 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
+- Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
+
+## Aquarium sous plancher de verre (décor)
+
+Pas un jeu : une ambiance qui tourne toute seule, comme si le sol était une vitre posée sur un bassin tropical. Eau claire avec reflets du soleil qui dansent sur le sable, rochers et coraux, herbiers qui ondulent, bancs de sardines, poissons de récif, poissons-clowns dans leur anémone, un mérou, des bulles qui se collent sous la vitre ; une raie manta et une tortue passent de temps en temps avec leur ombre sur le fond. Bouton « Plein écran et son » (clapotis doux), bouton « Sans cadre » pour enlever les poutres d'acier (lien direct : aquarium/?cadre=0).
 
 ## Course de petites voitures
 
