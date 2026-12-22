@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17120e">
+<link rel="icon" href="data:,">
+<title>Le serveur maladroit : mon plateau</title>
+<style>
+:root{--c:#3a7be8;--f:#17120e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--f);color:#fff;font:600 18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .3s}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 22px max(30px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font-size:30px;line-height:1.1}
+p{margin:0;max-width:30em}
+.petit{font-size:15px;opacity:.8;font-weight:500}
+.logo{font-size:76px;line-height:1}
+input{font:700 22px system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#17120e;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:800 24px system-ui,sans-serif;padding:18px 34px;border-radius:999px;border:0;background:#ffcf50;color:#1a1208;min-width:220px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.gros:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#jeu{gap:10px}
+#titre{font-size:min(8vw,34px);font-weight:900;line-height:1.1;min-height:1.1em}
+#sous{font-size:min(4.6vw,19px);font-weight:600;opacity:.9;min-height:2.7em;max-width:20em}
+#chiffres{display:flex;gap:26px;align-items:baseline}
+#score{font-size:min(13vw,56px);font-weight:900;color:#ffcf50;line-height:1}
+#verres{font-size:min(6vw,24px);font-weight:800}
+#barre{width:min(78vw,340px);height:16px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+#barre i{display:block;height:100%;width:0;background:var(--c);border-radius:999px;transition:width .2s}
+#niveau{position:relative;width:min(62vw,36vh,270px);aspect-ratio:3/4.2;border-radius:26px;border:6px solid var(--c);background:radial-gradient(circle at 50% 50%,#4a3524,#2a1c12);touch-action:none}
+#niveau::before{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+#bulle{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;margin:-11% 0 0 -11%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe08a 45%,#d89a20);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#niveau.trop{border-color:#ff5a3a}
+.liens{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.liens button{font:700 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+body.casse{background:#7a1c10}body.livre{background:#1d4a24}body.hh{background:#4a3a08}
+.etat{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));font-size:12px;opacity:.7;text-align:center;font-weight:500;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){#jeu{flex-direction:row;flex-wrap:wrap;gap:8px 22px}#niveau{width:auto;height:70vh}#titre,#sous{width:45vw}.logo{font-size:44px}}
+</style>
+</head>
+<body>
+<section class="ecran on" id="accueil">
+  <div class="logo">🍸</div>
+  <h1>Le serveur maladroit</h1>
+  <p class="petit">Ton téléphone devient ton plateau. Tiens-le bien à plat dans la main, écran vers le plafond : au sol, tes verres glissent dès que tu penches.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je prends mon plateau</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="jeu">
+  <div id="titre">Connexion…</div>
+  <div id="sous">On cherche la salle.</div>
+  <div id="chiffres"><div id="score">0 €</div><div id="verres"></div></div>
+  <div id="barre" aria-label="Livraison en cours"><i></i></div>
+  <div id="niveau"><div id="bulle"></div></div>
+  <div class="liens"><button id="recale">Mon téléphone est à plat</button><button id="doigt">Jouer avec le doigt</button></div>
+</section>
+<div class="etat" id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-serveur-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="direct.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

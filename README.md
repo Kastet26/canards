@@ -7,11 +7,18 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
+- Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
+
+## Le serveur maladroit
+
+Une salle de café vue de dessus. Chaque invité tient son téléphone à plat, écran vers le plafond : c'est son plateau, dessiné au sol à son prénom avec ses verres (champagne, vin, bière, cocktail, menthe à l'eau, café). Les verres subissent ce que subit le téléphone : ils glissent dès qu'on penche ou qu'on donne un à-coup, s'entrechoquent, basculent par-dessus le rebord et se brisent au sol. On marche dans la pièce pour livrer (le téléphone compte les pas et les demi-tours) : chaque livraison paie les verres encore debout, avec un bonus sans casse. Trois services de plus en plus glissants, chacun avec sa façon de marcher (à reculons, en crabe, en canard…), pourboires doublés dans les quinze dernières secondes, puis classement et gage pour le dernier. Tout tourne seul.
+
+Réaction sans retard : les relais MQTT ne servent qu'à présenter le téléphone à l'écran. Les mesures passent ensuite en liaison directe (WebRTC, fichier `serveur/direct.js`), soixante fois par seconde, sans détour par Internet quand le téléphone et le PC sont sur le même Wi-Fi. Un point vert à côté du prénom indique la liaison directe, un point orange le passage par les relais (secours, moins vif). Option `?glisse=1.3` pour des verres plus glissants (ou `0.8` pour plus facile).
 
 ## Statues néon 3D avec Spotify
 
