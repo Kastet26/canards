@@ -80,3 +80,7 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Piste de danse lumineuse : https://kastet26.github.io/canards/soiree/?jeu=piste
 - Chaises musicales « tous serrés » : https://kastet26.github.io/canards/soiree/?jeu=serres
 - Patate chaude musicale : https://kastet26.github.io/canards/soiree/?jeu=patate
+- Tableaux vivants : https://kastet26.github.io/canards/soiree/?jeu=tableaux
+- Défilé tapis rouge : https://kastet26.github.io/canards/soiree/?jeu=defile
+- Flèches à danser : https://kastet26.github.io/canards/soiree/?jeu=fleches
+- Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
