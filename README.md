@@ -97,3 +97,9 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Flèches à danser : https://kastet26.github.io/canards/soiree/?jeu=fleches
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
+
+## Régler l'image au sol
+
+`lib/image-sol.js` redresse la page entière (quatre coins, taille, largeur, hauteur, rotation, demi-tour). Le réglage est gardé dans le navigateur et vaut pour toutes les pages du site. On l'ouvre depuis le menu, avec le bouton « Régler l'image » d'un jeu, ou avec la touche I.
+
+Pour un nouveau jeu : charger `../lib/image-sol.js` dans le `<head>` et ajouter un `<button type="button" data-image-sol>Régler l'image</button>`. Rien d'autre à faire tant que le jeu se dessine selon `innerWidth` et `innerHeight`.

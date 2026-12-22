@@ -52,12 +52,14 @@ details summary{cursor:pointer;color:#ffcf50;margin:6px 0;font-weight:900}
 .carte em span{font-size:12px;font-weight:900;background:#3a2617;padding:3px 10px;border-radius:999px}
 @media (prefers-reduced-motion:reduce){.carte{transition:none}}
 </style>
+<script src="../lib/image-sol.js"></script>
 </head>
 <body class="menu">
 <canvas id="c"></canvas>
 <div id="accueil">
   <h1>Jeux de soirée au sol</h1>
   <p class="doux">Des jeux et des décors pour la piste projetée au sol. Tout tourne seul : le texte à lire s'affiche en grand en haut de l'image et y reste, personne n'a besoin de rester à l'ordinateur.</p>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
   <div id="cartes"></div>
   <p class="doux"><a href="../menu.html">Tous les jeux du site</a></p>
 </div>
@@ -86,6 +88,7 @@ details summary{cursor:pointer;color:#ffcf50;margin:6px 0;font-weight:900}
   <h2>Réglages</h2>
   <div id="fRegl"></div>
   <button id="go" class="vif" type="button">Plein écran et son</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
   <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ».</p>
 </div>
 <button id="reglages" type="button">Réglages</button>
