@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Les chaises musicales</title>
+<meta name="description" content="Les chaises musicales à projeter au sol : quatre mondes en 3D, des surprises à chaque tour, avec ou sans Spotify.">
+<link rel="stylesheet" href="../aventure/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="gl"></canvas>
+<div id="vignettage"></div>
+<div id="nuit"></div>
+<svg id="chrono" aria-hidden="true"><rect class="f"/><rect class="p" pathLength="1"/></svg>
+<div id="iris" aria-hidden="true"></div>
+<div id="hud" aria-hidden="true">
+  <div id="haut" class="panneau"><div class="picto"></div><div class="mots"><small></small><b></b><span></span></div><div class="sec"></div></div>
+  <div id="bas" class="panneau"><div class="picto"></div><b></b></div>
+  <div id="etat"></div>
+</div>
+<div id="fiche">
+  <h1>Les chaises musicales</h1>
+  <p class="doux">On danse autour des places. La musique se coupe : tous sur une place ! Il en manque toujours une, et chaque tour réserve une surprise.</p>
+  <ol>
+    <li>Choisis le nombre de joueurs et la formule, puis lance le jeu. Il s'occupe de tout, sans arbitre.</li>
+    <li>Pendant la musique, on danse autour de l'image sans toucher les places. Le jeu dit comment danser.</li>
+    <li>Stop ! Une seule personne par place, un pied dessus suffit. Le trait qui fait le tour de l'image montre le temps qui reste.</li>
+    <li>Attention aux faux stops, aux places piégées, aux places qui s'enfuient… et au trône de la finale.</li>
+  </ol>
+  <button id="go" class="vif" type="button">Plein écran et son</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <div id="spBloc">
+    <h2>Spotify (facultatif)</h2>
+    <p id="spEtat"></p>
+    <div id="spCle">
+      <details><summary>Où trouver le Client ID ?</summary>
+        <ol>
+          <li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> avec ton compte Spotify Premium, puis « Create app ».</li>
+          <li>Dans « Redirect URIs », colle exactement <code id="uri"></code> puis « Add ». Coche « Web API » et enregistre.</li>
+          <li>Copie le « Client ID » et colle-le ci-dessous. C'est à faire une seule fois pour tous les jeux du site.</li>
+        </ol>
+      </details>
+      <input id="cid" placeholder="Client ID (32 caractères)" autocomplete="off" spellcheck="false" aria-label="Client ID Spotify">
+      <button id="spBtn" type="button">Connecter Spotify</button>
+    </div>
+    <button id="spDeco" type="button" hidden>Déconnecter Spotify</button>
+    <p class="doux" id="spAide"></p>
+  </div>
+  <p id="panne" class="doux" hidden>Ce navigateur ne peut pas afficher la 3D. Ouvre la page dans Chrome ou Edge et vérifie que l'accélération graphique est activée.</p>
+  <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ». <a href="../menu.html">Tous les jeux du site</a></p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/spotify.js"></script>
+<script src="../aventure/kit.js"></script>
+<script src="../aventure/matieres.js"></script>
+<script>const POSE=()=>null</script>
+<script src="../soiree/listes.js"></script>
+<script src="mondes.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

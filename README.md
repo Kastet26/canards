@@ -27,7 +27,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
-- Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
+- Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
 
@@ -50,6 +50,15 @@ Règles de YouTube à respecter en modifiant `karaoke/` : rien par-dessus la vid
 Une salle de café vue de dessus. Chaque invité tient son téléphone à plat, écran vers le plafond : c'est son plateau, dessiné au sol à son prénom avec ses verres (champagne, vin, bière, cocktail, menthe à l'eau, café). Les verres subissent ce que subit le téléphone : ils glissent dès qu'on penche ou qu'on donne un à-coup, s'entrechoquent, basculent par-dessus le rebord et se brisent au sol. On marche dans la pièce pour livrer (le téléphone compte les pas et les demi-tours) : chaque livraison paie les verres encore debout, avec un bonus sans casse. Trois services de plus en plus glissants, chacun avec sa façon de marcher (à reculons, en crabe, en canard…), pourboires doublés dans les quinze dernières secondes, puis classement et gage pour le dernier. Tout tourne seul.
 
 Réaction sans retard : les relais MQTT ne servent qu'à présenter le téléphone à l'écran. Les mesures passent ensuite en liaison directe (WebRTC, fichier `serveur/direct.js`), soixante fois par seconde, sans détour par Internet quand le téléphone et le PC sont sur le même Wi-Fi. Un point vert à côté du prénom indique la liaison directe, un point orange le passage par les relais (secours, moins vif). Option `?glisse=1.3` pour des verres plus glissants (ou `0.8` pour plus facile).
+
+## Les chaises musicales
+
+Le seul jeu de chaises musicales du site (`chaises/`) ; les deux anciennes adresses y renvoient. Une place de moins que de joueurs, vue de dessus, en 3D.
+
+- Quatre mondes, dans `mondes.js` : la salle de bal (une trappe avale une chaise), la piscine (un requin croque une bouée), le goûter géant (une fourchette emporte un gâteau), la Lune (une soucoupe aspire une base). Par défaut, la partie passe de l'un à l'autre.
+- Dix surprises, dans `jeu.js` (`SURPRISES`) : manège, places invisibles, couleur interdite, deux par place, panne de lumière, places piégées, places qui rétrécissent, places qui s'enfuient, repêchage des éliminés, trône de la finale. Plus les faux stops, une danse par tour et des façons de rejoindre sa place.
+- Trois formules : élimination, tous serrés (personne ne sort), gages (la liste vient de `soiree/listes.js`). Trois difficultés.
+- Le moteur 3D, les sons et les matières viennent de `aventure/kit.js` et `aventure/matieres.js`.
 
 ## Statues néon 3D avec Spotify
 
@@ -105,10 +114,10 @@ Voir `lib/LICENCES.txt` (three.js, MQTT.js, qrcode-generator, toutes sous licenc
 
 ## Jeux pilotés par Spotify
 
-Les pages `statues/`, `blindtest/` et `musique/` pilotent le lecteur Spotify (pause, lecture, morceau suivant) avec l'API officielle. Il faut un compte Premium et un « Client ID » créé une fois sur developer.spotify.com, avec une seule Redirect URI : `https://kastet26.github.io/canards/statues/`. L'accord de Spotify revient toujours par cette page, qui renvoie ensuite vers le jeu d'où l'on vient. La clé et le jeton restent dans le navigateur et servent à tous les jeux (`lib/spotify.js`). Si aucun appareil n'est actif, le jeu réveille l'application Spotify ouverte (l'ordinateur d'abord).
+Les pages `statues/`, `blindtest/`, `musique/`, `chaises/` et `soiree/` pilotent le lecteur Spotify (pause, lecture, morceau suivant) avec l'API officielle. Il faut un compte Premium et un « Client ID » créé une fois sur developer.spotify.com, avec une seule Redirect URI : `https://kastet26.github.io/canards/statues/`. L'accord de Spotify revient toujours par cette page, qui renvoie ensuite vers le jeu d'où l'on vient. La clé et le jeton restent dans le navigateur et servent à tous les jeux (`lib/spotify.js`). Si aucun appareil n'est actif, le jeu réveille l'application Spotify ouverte (l'ordinateur d'abord).
 
 - **Blind test au sol** (`blindtest/`) : Spotify passe au morceau suivant, quatre réponses (titre ou artiste) s'affichent sur quatre tapis de couleur, compte à rebours, puis le bon tapis s'illumine et la pochette apparaît sur le disque. Les mauvaises réponses viennent de la file d'attente de la playlist.
-- **Chaises musicales et Sol en lave** (`musique/`) : copie du moteur de la page « Jeux au sol », où Spotify remplace la musique du jeu. Il se coupe un peu avant le « Stop ! » pour compenser le délai du réseau, et repart tout seul.
+- **Sol en lave** (`musique/`) : copie du moteur de la page « Jeux au sol », où Spotify remplace la musique du jeu. Il se coupe un peu avant le « Stop ! » pour compenser le délai du réseau, et repart tout seul.
 
 `lib/voix.js` choisit la voix française la plus naturelle du navigateur (les voix « Natural » de Microsoft Edge sont les meilleures) ; s'il n'y a que des voix robot, les jeux se taisent.
 
@@ -120,7 +129,6 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Le cercle de danse : https://kastet26.github.io/canards/soiree/?jeu=cercle
 - Compte à rebours du Nouvel An : https://kastet26.github.io/canards/soiree/?jeu=minuit
 - Piste de danse de folie : https://kastet26.github.io/canards/soiree/?jeu=piste
-- Chaises musicales « tous serrés » : https://kastet26.github.io/canards/soiree/?jeu=serres
 - Patate chaude musicale : https://kastet26.github.io/canards/soiree/?jeu=patate
 - Tableaux vivants : https://kastet26.github.io/canards/soiree/?jeu=tableaux
 - Défilé tapis rouge : https://kastet26.github.io/canards/soiree/?jeu=defile

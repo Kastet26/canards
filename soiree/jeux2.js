@@ -240,68 +240,6 @@ jeu('piste',{nom:'Piste de danse de folie',emo:'🕺',tags:['Spotify','Lumières
        if(T.img&&a>.02){const r=ZH.h*.34,ex=ZH.x+ZH.h*.52,ey=ZH.y+ZH.h*.5-(1-a)*ZH.h*.3;x.save();x.globalAlpha=a;x.beginPath();x.arc(ex,ey,r*.97,0,TAU);x.clip();x.drawImage(T.img,ex-r,ey-r,2*r,2*r);x.restore()}
        if(a>.5)bas(T.nom,c)}else this.tit=null}}});
 
-/* ================= Chaises musicales « tous serrés » ================= */
-const COUSSINS=[['#c8553d','terracotta'],['#e0a526','moutarde'],['#6b8f71','vert sauge'],['#2f7a9c','bleu'],['#8e4a6b','prune'],['#ecdfc4','crème'],['#d98b9a','rose'],['#59606e','gris ardoise']];
-const PELAGES=[{c:'#d98a3d',s:'#a55b1c',v:'#f6e3c8',n:'roux'},{c:'#8d9199',s:'#5c616b',v:'#e6e8ec',n:'gris'},{c:'#2d2d33',s:'#0e0e12',v:'#f3f3f3',n:'noir'},{c:'#efe4d0',s:'#b99c7c',v:'#ffffff',n:'blanc'},{c:'#b0875a',s:'#6b4a2a',v:'#f0dfc4',n:'tigré'},{c:'#e9d9bd',s:'#5a4030',v:'#fff',n:'siamois'},{c:'#f0a35a',s:'#3a2c24',v:'#fff',n:'tricolore'}];
-const miaou=()=>{note(520,.2,.14,'triangle',0,790);note(790,.42,.14,'triangle',.18,470)};
-function coussin(px,py,r,col,f=0){x.save();x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(px+r*.08,py+r*.12,r*1.02,r*1.0,0,0,TAU);x.fill();
-  if(f>0){x.shadowColor='#fff6d8';x.shadowBlur=r*.7*f}const gr=x.createRadialGradient(px-r*.3,py-r*.35,r*.1,px,py,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.12,col);gr.addColorStop(.8,col);gr.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.shadowBlur=0;
-  x.globalAlpha=.55;x.fillStyle=gr;x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.globalAlpha=1;
-  x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=r*.035;for(let k=0;k<10;k++){const a=k/10*TAU;x.beginPath();x.moveTo(px+Math.cos(a)*r*.14,py+Math.sin(a)*r*.14);x.quadraticCurveTo(px+Math.cos(a+.18)*r*.6,py+Math.sin(a+.18)*r*.6,px+Math.cos(a)*r*.95,py+Math.sin(a)*r*.95);x.stroke()}
-  x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=r*.07;x.beginPath();x.arc(px,py,r*.96,0,TAU);x.stroke();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=r*.025;x.beginPath();x.arc(px,py,r*.9,0,TAU);x.stroke();
-  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.arc(px,py,r*.13,0,TAU);x.fill();x.fillStyle=col;x.beginPath();x.arc(px-r*.01,py-r*.015,r*.1,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(px-r*.04,py-r*.045,r*.035,0,TAU);x.fill();x.restore()}
-/* le chat vu de dessus : en marche (k=0) ou roulé en boule (k=1) */
-function chat(px,py,r,P,a,k){x.save();x.translate(px,py);
-  if(k<.5){x.rotate(a);const pas=Math.sin(now*11);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(r*.05,r*.1,r*.85,r*.4,0,0,TAU);x.fill();
-    x.strokeStyle=P.c;x.lineCap='round';x.lineWidth=r*.15;x.beginPath();x.moveTo(-r*.7,0);x.bezierCurveTo(-r*1.05,r*.3*Math.sin(now*4),-r*1.3,-r*.3*Math.sin(now*4+1),-r*1.55,r*.2*Math.sin(now*4+2));x.stroke();
-    x.fillStyle=P.v;for(const[u,w,s]of[[.42,.3,1],[.42,-.3,-1],[-.45,.3,-1],[-.45,-.3,1]]){x.beginPath();x.ellipse(r*(u+.13*pas*s),r*w,r*.13,r*.1,0,0,TAU);x.fill()}
-    x.fillStyle=P.c;x.beginPath();x.ellipse(0,0,r*.78,r*.34,0,0,TAU);x.fill();x.strokeStyle=P.s;x.lineWidth=r*.06;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(i*r*.2,-r*.2);x.quadraticCurveTo(i*r*.2+r*.05,0,i*r*.2,r*.2);x.stroke()}
-    x.fillStyle=P.c;x.beginPath();x.moveTo(r*.78,-r*.26);x.lineTo(r*1.02,-r*.36);x.lineTo(r*.98,-r*.1);x.fill();x.beginPath();x.moveTo(r*.78,r*.26);x.lineTo(r*1.02,r*.36);x.lineTo(r*.98,r*.1);x.fill();
-    x.beginPath();x.arc(r*.88,0,r*.27,0,TAU);x.fill();x.fillStyle=P.s;x.beginPath();x.arc(r*1.14,0,r*.035,0,TAU);x.fill()}
-  else{const s=1+.035*Math.sin(now*1.6);x.rotate(a);x.scale(s,s);x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.arc(r*.04,r*.07,r*.74,0,TAU);x.fill();
-    x.fillStyle=P.c;x.beginPath();x.arc(0,0,r*.7,0,TAU);x.fill();x.strokeStyle=P.s;x.lineWidth=r*.07;x.lineCap='round';for(let i=0;i<5;i++){const b=2.2+i*.42;x.beginPath();x.arc(0,0,r*.5,b,b+.2);x.stroke();x.beginPath();x.arc(0,0,r*.33,b+.1,b+.25);x.stroke()}
-    x.strokeStyle=P.c;x.lineWidth=r*.2;x.beginPath();x.arc(0,0,r*.72,.5,2.6);x.stroke();x.strokeStyle=P.s;x.lineWidth=r*.2;x.beginPath();x.arc(0,0,r*.72,.42,.62);x.stroke();
-    const hx=r*.36,hy=-r*.3;x.fillStyle=P.c;x.beginPath();x.moveTo(hx-r*.02,hy-r*.26);x.lineTo(hx+r*.05,hy-r*.5);x.lineTo(hx+r*.2,hy-r*.28);x.fill();x.beginPath();x.moveTo(hx+r*.22,hy-r*.12);x.lineTo(hx+r*.47,hy-r*.2);x.lineTo(hx+r*.33,hy+r*.06);x.fill();
-    x.beginPath();x.arc(hx,hy,r*.3,0,TAU);x.fill();x.fillStyle=P.v;x.beginPath();x.ellipse(hx-r*.1,hy+r*.1,r*.14,r*.11,-.8,0,TAU);x.fill();
-    x.strokeStyle=P.s;x.lineWidth=r*.03;x.beginPath();x.arc(hx+r*.02,hy-r*.08,r*.07,2.2,3.9);x.stroke();x.beginPath();x.arc(hx+r*.15,hy+r*.06,r*.07,2.2,3.9);x.stroke()}
-  x.restore()}
-jeu('serres',{nom:'Chaises musicales « tous serrés »',emo:'🐈',tags:['Musique','Tout le groupe'],
- mot:'On danse autour des coussins. La musique coupe : tous sur un coussin ! À chaque manche, un chat en prend un pour sa sieste. Personne n’est éliminé : on se serre de plus en plus.',
- regles:['On danse autour des coussins tant que la musique joue.','À la coupure, tout le monde doit avoir un pied sur un coussin libre. À plusieurs sur le même, c’est permis : on se tient.','Un chat vient alors s’endormir sur un coussin : celui-là ne compte plus.','À la fin, tout le groupe doit tenir sur le dernier coussin. Personne n’est jamais éliminé.'],
- musique:1,textes:1,defaut:{se_n:6,se_t:10},
- regl:[['se_n','Coussins au départ',[[5,'5'],[6,'6'],[8,'8']]],['se_t','Temps pour se placer',[[8,'8 s'],[10,'10 s'],[15,'15 s']]]],
- /* parquet clair et grand tapis de salon */
- peint(c){parquet(c,{n:14,teinte:30,clair:44,sat:32});const z=zone(),px=z.x+z.w*.02,py=z.y+z.h*.01,w=z.w*.96,h=z.h*.98,fr=m*.02;
-   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=m*.03;c.shadowOffsetY=m*.008;c.fillStyle='#173f45';rr(c,px+fr,py,w-2*fr,h,m*.012);c.fill();c.restore();
-   c.strokeStyle='#eadfc6';c.lineWidth=1.6;c.globalAlpha=.85;for(let yy=py+3;yy<py+h-2;yy+=m*.008){c.beginPath();c.moveTo(px,yy);c.lineTo(px+fr,yy+rnd(2,-2));c.moveTo(px+w-fr,yy);c.lineTo(px+w,yy+rnd(2,-2));c.stroke()}c.globalAlpha=1;
-   const b1=m*.03,b2=m*.075;c.strokeStyle='#d9c79e';c.lineWidth=m*.012;rr(c,px+fr+b1,py+b1,w-2*fr-2*b1,h-2*b1,m*.01);c.stroke();c.strokeStyle='#a13d2d';c.lineWidth=m*.02;rr(c,px+fr+b1+m*.02,py+b1+m*.02,w-2*fr-2*b1-m*.04,h-2*b1-m*.04,m*.008);c.stroke();
-   c.strokeStyle='#d9c79e';c.lineWidth=m*.004;rr(c,px+fr+b2,py+b2,w-2*fr-2*b2,h-2*b2,m*.006);c.stroke();
-   c.fillStyle='#d9c79e';const pas=m*.05;for(let u=px+fr+b2+pas;u<px+w-fr-b2-pas*.5;u+=pas)for(const yy of[py+b2+pas*.45,py+h-b2-pas*.45]){c.beginPath();c.moveTo(u,yy-pas*.2);c.lineTo(u+pas*.2,yy);c.lineTo(u,yy+pas*.2);c.lineTo(u-pas*.2,yy);c.fill()}
-   for(let yy=py+b2+pas;yy<py+h-b2-pas*.5;yy+=pas)for(const u of[px+fr+b2+pas*.45,px+w-fr-b2-pas*.45]){c.beginPath();c.moveTo(u,yy-pas*.2);c.lineTo(u+pas*.2,yy);c.lineTo(u,yy+pas*.2);c.lineTo(u-pas*.2,yy);c.fill()}
-   const R=Math.min(z.w,z.h)*.2;c.strokeStyle='rgba(217,199,158,.5)';c.lineWidth=m*.005;for(const k of[1,.72,.44]){c.beginPath();for(let i=0;i<=8;i++){const a=i/8*TAU+(k===.72?Math.PI/8:0),r=R*k;c[i?'lineTo':'moveTo'](z.cx+Math.cos(a)*r,z.cy+Math.sin(a)*r)}c.stroke()}
-   grain(c,.9);ombreBords(c,.55,.42)},
- va(p){this.ph=p;this.t0=now},
- place(){const z=zone(),N=this.co.length,rc=Math.min(z.w,z.h)*(N<=5?.125:N<=6?.115:.1),ex=z.w*.5-rc*1.5-m*.06,ey=z.h*.5-rc*1.35-m*.05;this.rc=rc;this.co.forEach((k,i)=>{const a=-Math.PI/2+i/N*TAU;k.x=z.cx+Math.cos(a)*ex;k.y=z.cy+Math.sin(a)*ey;k.a=a})},
- debut(){const L=melange(COUSSINS.map((_,i)=>i)),Pl=melange(PELAGES);this.co=Array.from({length:REG.se_n},(_,i)=>({col:L[i%L.length],chat:null}));this.pel=Pl;this.manche=1;MUS.style='latin';MUS.bpm=104;this.danse()},
- danse(){this.va('danse');this.dur=rnd(22,12);MUS.joue(true)},
- libres(){return this.co.filter(k=>!k.chat)},
- avance(){const d=now-this.t0;
-   if(this.ph==='danse'&&d>this.dur){MUS.joue(false);SON.clac();this.va('stop');this.sec=-1}
-   else if(this.ph==='stop'){const s=Math.ceil(REG.se_t-d);if(s!==this.sec){this.sec=s;if(s<=3&&s>0)SON.tic(s)}
-     if(d>REG.se_t){const L=this.libres();if(L.length<=1){this.va('fin');SON.bravo();confettis(W/2,zone().cy,130)}else{const k=L[rnd(L.length)|0];k.chat={P:this.pel[(this.manche-1)%this.pel.length],t0:now,tr:rnd(TAU)};this.cible=k;this.va('chat');miaou()}}}
-   else if(this.ph==='chat'&&d>7.5){this.manche++;this.danse()}
-   else if(this.ph==='fin'&&d>12)this.debut()},
- image(en){const z=zone();x.drawImage(this.fond,0,0,W,H);
-   if(!en){if(!this.co||this.co.length!==6||this.ph!=='demo'){this.co=Array.from({length:6},(_,i)=>({col:i,chat:i===4?{P:PELAGES[0],t0:-99,tr:1}:null}));this.ph='demo'}}
-   else this.avance();this.place();const d=now-this.t0,ph=this.ph,rc=this.rc,nl=this.libres().length;
-   for(const k of this.co){const fl=!k.chat&&ph==='stop'?.6+.4*Math.sin(now*6):0;coussin(k.x,k.y,rc,COUSSINS[k.col][0],fl);
-     if(k.chat){const u=clamp((now-k.chat.t0)/3.2),q=lisse(u),ox=k.x+Math.cos(k.a)*m*.75*(1-q),oy=k.y+Math.sin(k.a)*m*.75*(1-q);chat(ox,oy,rc*.92,k.chat.P,u<1?k.a+Math.PI:k.chat.tr,u<1?0:1)}}
-   if(!en){haut({etq:'STOP !',emo:'🛋️',txt:'Tous sur un coussin !',sous:'Un pied dessus suffit : on se serre',c:'#ff6b5e'});bas('Tous sur un coussin !','#ff6b5e');return}
-   if(ph==='danse'){haut({etq:'MANCHE '+this.manche+' · '+nl+' COUSSIN'+(nl>1?'S':''),emo:'🎶',txt:'Dansez autour des coussins !',sous:'La musique va se couper d’un moment à l’autre'});bas('Dansez !')}
-   else if(ph==='stop'){const r=Math.min(z.h*.15,z.w*.1);anneau(z.cx,z.cy,r,1-d/REG.se_t,'#ff6b5e',Math.max(1,Math.ceil(REG.se_t-d)));haut({etq:'STOP !',emo:'🛋️',txt:nl>1?'Tous sur un coussin !':'Tous sur le dernier coussin !',sous:nl>1?'Un pied dessus suffit : on se serre':'On se tient, on s’accroche, personne ne tombe',c:'#ff6b5e'});bas(nl>1?'Tous sur un coussin !':'Tous sur le dernier !','#ff6b5e')}
-   else if(ph==='chat'){const n=nl,c=COUSSINS[this.cible.col];haut({etq:'TROP TARD POUR CELUI-LÀ',emo:'🐈',txt:'Le chat '+this.cible.chat.P.n+' s’installe',sous:'Le coussin '+c[1]+' est à lui. Il en reste '+n+'.',c:c[0]});bas('Il reste '+n+' coussin'+(n>1?'s':''),c[0])}
-   else{haut({etq:'BRAVO',emo:'🏆',txt:'Tout le monde tient !',sous:'Les chats se réveillent, on recommence',c:'#7be07f'});bas('Bravo !','#7be07f')}}});
-
 /* ================= Patate chaude musicale ================= */
 jeu('patate',{nom:'Patate chaude musicale',emo:'🥔',tags:['Musique','Gages'],
  mot:'On se passe un ballot autour du feu pendant la musique. Quand elle coupe, celui qui tient la patate a un gage : il s’affiche en grand, avec le temps de le lire, puis un chrono pour le faire.',
