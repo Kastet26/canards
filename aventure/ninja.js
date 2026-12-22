@@ -10,10 +10,10 @@ Object.assign(COUL,{tourne:'#c3a8ff',equilibre:'#7fe08a'});
 const DN=3.5;
 const CEINTURES=[['blanche','#f4f1ea'],['jaune','#f5c518'],['orange','#ee7a1c'],['verte','#2f9e4f'],['bleue','#2a62c9'],['marron','#7a4a26'],['noire','#17181c']];
 jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’aube : saute les ruelles, fuis les shurikens, casse les planches, traverse sur les bambous et gagne ta ceinture noire.',
-  regles:['Chacun se place dans un couloir, sur son anneau, face au haut de l’image. Le ninja qui court devant montre le geste.','Ruelle et sabre : saute. Shuriken et lame géante : quitte le couloir rouge. Planches : casse-les d’un coup de talon.','Bambous : avance un pied devant l’autre sans tomber. Lanterne du garde : ne bouge plus. Fumigène : un tour sur toi-même.','Sept ceintures, de la blanche à la noire, environ cinq minutes, puis une nouvelle course repart toute seule.'],
-  bpm:82,pas:1.75,incl:19,LVmax:4,fin:'Ceinture noire !',compteur:()=>'Ceinture '+CEINTURES[clamp(G.lv,1,7)-1][0],finTxt:()=>'Le jour se lève et la ville vous salue, maîtres ninjas. Nouvelle course dans un instant.',
+  regles:['Chacun se place dans un couloir, sur ses empreintes, face au haut de l’image. Le ninja qui court devant montre le geste.','Ruelle et sabre : saute. Shuriken et lame géante : quitte le couloir rouge. Planches : casse-les d’un coup de talon.','Bambous : avance un pied devant l’autre sans tomber. Lanterne du garde : ne bouge plus. Fumigène : un tour sur toi-même.','Sept ceintures, de la blanche à la noire, environ cinq minutes, puis une nouvelle course repart toute seule.'],
+  sansVoyants:1,bpm:82,pas:1.75,incl:19,LVmax:4,fin:'Ceinture noire !',compteur:()=>'Ceinture '+CEINTURES[clamp(G.lv,1,7)-1][0],finTxt:()=>'Le jour se lève et la ville vous salue, maîtres ninjas. Nouvelle course dans un instant.',
   niveaux:[
-    {titre:'Saute les ruelles !',txt:'Ceinture blanche. Quand l’anneau est plein, saute d’un toit à l’autre.',picto:'saute',n:6},
+    {titre:'Saute les ruelles !',txt:'Ceinture blanche. Quand le vide arrive à tes pieds, saute d’un toit à l’autre.',picto:'saute',n:6},
     {titre:'Gare aux shurikens !',txt:'Ceinture jaune. Une étoile d’acier file dans le couloir rouge : change de côté.',picto:'bouge',n:7},
     {titre:'Casse les planches !',txt:'Ceinture orange. Dans le dojo, un grand coup de talon quand la pile arrive.',picto:'casse',n:7},
     {titre:'Traverse sur les bambous !',txt:'Ceinture verte. Un pied devant l’autre, bras écartés, au-dessus du vide.',picto:'equilibre',n:7},
@@ -43,7 +43,7 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
     this.feuilles=new T.InstancedMesh(this.gFeuille,this.mFeuille,46);this.feuilles.castShadow=true;this.feuilles.frustumCulled=false;this.fe=Array.from({length:46},(_,i)=>{this.feuilles.setColorAt(i,_c.set(un(['#c22d1c','#e0552a','#d98324','#f0b7c0','#f4ccd2'])));return[rnd(),rnd(),rnd(),rnd(.6,.25),rnd(TAU)]});sc.add(this.feuilles);
     /* fumée : volutes qui gonflent au-dessus du sol */
     this.fumee=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),this.mFumee,64);this.fumee.frustumCulled=false;this.fumee.renderOrder=3;this.fumee.visible=false;this.fu=Array.from({length:64},()=>[rnd(1,-1),rnd(1,-1),rnd(),rnd(TAU),rnd(1,-1)]);sc.add(this.fumee);
-    this.heros=this.ninja();sc.add(this.heros)},
+    this.heros=this.ninja();sc.add(this.heros);this.traces=[]},
 
   matieres(){const n=1024;
     {/* toit de tuiles : canaux creux, couvre-joints ronds, rangs qui se chevauchent, usure et mousse */
@@ -108,6 +108,14 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
     const t=objet(new T.CylinderGeometry(.052*k,.052*k,.012*k,32),this.mOr,-.004*k,0,0);t.rotation.z=Math.PI/2;const h=objet(new T.CylinderGeometry(.021*k,.023*k,.25*k,20),this.mTresse,-.135*k,0,0);h.rotation.z=Math.PI/2;const b=objet(new T.SphereGeometry(.025*k,16,12),this.mOr,-.262*k,0,0);for(const o of[t,h,b]){o.userData.propre=1;g.add(o)}
     const e=new T.Group();g.position.x=-L*.5+.262*k+.01*k;e.add(g);return e},
 
+  /* repère de chaque joueur : deux semelles peintes à la craie, l'une devant l'autre sur les bambous ; elles s'effacent quand le vide passe dessous */
+  empreintes(){for(const g of this.traces){sc.remove(g);g.userData.m.dispose()}this.gSemelle=this.gSemelle||new T.PlaneGeometry(.62,1.3).rotateX(-Math.PI/2);
+    this.tSemelle=this.tSemelle||peinte(256,512,(c,w,h)=>{c.fillStyle='#fff';c.beginPath();c.moveTo(118,24);c.bezierCurveTo(196,20,232,96,214,196);c.bezierCurveTo(204,256,186,280,190,340);c.bezierCurveTo(196,436,166,490,118,490);c.bezierCurveTo(66,490,48,430,60,350);c.bezierCurveTo(68,290,34,250,34,170);c.bezierCurveTo(34,80,62,28,118,24);c.fill();
+      c.globalCompositeOperation='destination-out';c.lineWidth=9;for(let y=70;y<230;y+=30){c.beginPath();c.moveTo(20,y+14);c.quadraticCurveTo(126,y-12,236,y+14);c.stroke()}c.fillRect(30,282,200,16);for(let y=372;y<460;y+=30)c.fillRect(30,y,200,8);const r=graine(8);for(let i=0;i<900;i++){c.globalAlpha=r()*.5;c.beginPath();c.arc(r()*w,r()*h,r()*4+1,0,TAU);c.fill()}});
+    this.traces=tous(0).map((_,i)=>{const g=new T.Group(),m=new T.MeshBasicMaterial({map:this.tSemelle,transparent:true,depthWrite:false,toneMapped:false,color:0xfff3d6});for(const s of[-1,1]){const p=new T.Mesh(this.gSemelle,m);p.scale.x=-s;p.renderOrder=4;g.add(p)}g.userData.m=m;g.userData.a=1;g.userData.l=0;g.position.set(voie(i),.1,V.zP);sc.add(g);return g})},
+  majEmpreintes(dt){const teinte=this.sols[this.niv(G.D)-1]==='dojo'?0x1f4336:0xfff3d6;const f=G.ev.find(e=>e.long&&G.beat>e.b-.5&&G.beat<e.b+e.long-.2),d=G.D,vide=!f&&this.vides.some(([a,b])=>d>a-.55&&d<b+.55),plein=G.ev.some(e=>e.pile&&Math.abs(defil(e.b)-d)<1.1);this.vides=this.vides.filter(v=>v[1]>d-3);
+    for(const g of this.traces){const u=g.userData;u.a+=((vide||plein||G.ph==='fin'?0:1)-u.a)*Math.min(1,dt*14);u.l+=((f?1:0)-u.l)*Math.min(1,dt*7);u.m.opacity=u.a*.82;u.m.color.lerp(_c.set(teinte),Math.min(1,dt*3));g.position.y=.1+u.l*.14;g.children.forEach((p,k)=>{const s=k?1:-1;p.position.set(s*lerp(.42,.04,u.l),0,s*-lerp(0,.72,u.l));p.rotation.y=-s*lerp(.1,.02,u.l)})}},
+
   /* le ninja qui montre l'exemple */
   ninja(){const g=new T.Group(),c=new T.Group(),M=this.mTissu,cap=(r,l)=>new T.CapsuleGeometry(r,l,6,14);g.add(c);
     const tr=objet(new T.SphereGeometry(.36,24,18),M,0,1.02,0);tr.scale.set(1.12,1.15,.72);const te=objet(new T.SphereGeometry(.27,28,20),M,0,1.62,-.1);te.scale.set(.95,1.05,1.05);
@@ -127,8 +135,8 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
     for(const q of[-1,1]){m['b'+q].rotation.x=poutre||arret?0:saute?-1.5:-q*s*1.05;m['b'+q].rotation.z=poutre?q*1.35:saute?q*.7:arret?q*.35:q*.18;m['j'+q].rotation.x=arret?q*1.1:saute?(q>0?-1.2:.9):q*s*.95}
     m.r.forEach(({o,s,n})=>{const p=o.geometry.attributes.position,f=arret?.3:1;for(let i=0;i<=n;i++){const u=i/n,w=Math.sin(G.clock*(arret?1.6:7)-u*5+s)*.22*u*f,z=.18+u*(arret?.9:1.65),hy=1.6-u*(arret?1.1:.45)+Math.cos(G.clock*6-u*6+s*2)*.09*u;p.setXYZ(i*2,s*.05+s*u*.22+w-.085,hy+.02,z);p.setXYZ(i*2+1,s*.05+s*u*.22+w+.085,hy-.02,z)}p.needsUpdate=true;o.geometry.computeVertexNormals()})},
 
-  debut(){$('etat').classList.add('serre');this.bas=-14;this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.trous=[];this.dl=null;this.h=null;this.xN=0;this.voieN=0;this.tourneN=0;this.nuit=0;this.mZone.uniforms.l.value=V.LV;this.mZone.uniforms.n.value=V.n;this.mZone.uniforms.a.value.set(0,0,0,0);this.fumee.visible=false;for(const l of this.lampes)l.userData.o=null},
-  taille(){this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.mZone.uniforms.l.value=V.LV},
+  debut(){$('etat').classList.add('serre');this.vides=[];this.empreintes();this.bas=-14;this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.trous=[];this.dl=null;this.h=null;this.xN=0;this.voieN=0;this.tourneN=0;this.nuit=0;this.mZone.uniforms.l.value=V.LV;this.mZone.uniforms.n.value=V.n;this.mZone.uniforms.a.value.set(0,0,0,0);this.fumee.visible=false;for(const l of this.lampes)l.userData.o=null},
+  taille(){this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.mZone.uniforms.l.value=V.LV;this.empreintes()},
   niv(d){let n=1;for(const i of G.intros){if(i.d==null)i.d=defil(i.b);if(i.d<=d+.01)n=Math.max(n,J.niveaux.indexOf(i.N)+1)}return n},
   /* un morceau de bâtiment de d0 à d1 ; av / ap : ce bout donne sur le vide */
   morceau(d0,d1,s,av,ap){const l=d1-d0,o=(d0+d1)/2,L=this.lp,g=new T.Group(),q=new T.BoxGeometry(2*L,.4,l),uv=q.attributes.uv,p=q.attributes.position;for(let i=0;i<uv.count;i++)if(i>=8&&i<12)uv.setXY(i,p.getX(i)/7,(o-p.getZ(i))/7);
@@ -159,7 +167,7 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
     const fu=G.ev.find(e=>e.fumee&&G.beat>e.b-.05&&G.beat<e.b+e.fumee+2.4);this.fumee.visible=!!fu;this.tourneN=0;if(fu){const t=G.beat-fu.b;this.tourneN=lisse(t/fu.fumee)*TAU*2;this.mFumee.opacity=lisse(t*3)*lisse((fu.fumee+2.2-t)/2.4)*.62;this.fu.forEach((p,i)=>{const e=lisse((t-p[2]*.5)/1.4),r=e*(2.4+p[2]*2.2)+t*.22;_p.set(p[0]*this.lp*(.55+e*.5),.7+p[2]*1.2,p[1]*V.H*.42*(.6+e*.5));_e.set(0,p[3]+t*p[4]*.35,0);this.fumee.setMatrixAt(i,_m.compose(_p,_q.setFromEuler(_e),_s.setScalar(r+.001)))});this.fumee.instanceMatrix.needsUpdate=true}
     /* feuilles au vent */
     const W=V.WH+3,HH=V.H+4,gel=gu?.25:1;this.fe.forEach((p,i)=>{p[1]+=dt*.07*gel;p[0]+=dt*.05*gel;p[2]+=dt*.05*gel;if(p[1]>1){p[1]=0;p[0]=rnd();p[2]=rnd()}const y=(1-p[1])*5+.05,z=(((p[2]+G.D/HH)%1)-.5)*HH;_p.set(((p[0]%1)-.5)*W+Math.sin(G.clock*1.4+p[4])*.4,y,z);_e.set(-1.2+Math.sin(G.clock*2+p[4])*.8,p[4]+G.clock*.7,Math.sin(G.clock*1.6+p[4])*.8);this.feuilles.setMatrixAt(i,_m.compose(_p,_q.setFromEuler(_e),_s.setScalar(p[3]*2)))});this.feuilles.instanceMatrix.needsUpdate=true;
-    this.menerNinja(dt)},
+    this.majEmpreintes(dt);this.menerNinja(dt)},
 
   decor(d){if(d<-4)return;const k=Math.round(d),L=this.lp,m=V.WH/2-L;
     /* lanternes de papier au bord, alternées ; elles pendent d'une potence posée hors des couloirs */
@@ -184,13 +192,13 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
     {niv:6,p:1.3,f(b){J.fumigene(b);return 7}},
     {niv:7,p:2.2,min:2,f(b){const a=ent(V.n);J.tranche(b+2,a);if(Math.random()<.5){J.tranche(b+7,(a+1)%V.n);return 11}return 6}},
     {niv:7,p:1.4,f(b){J.ruelle(b);J.planches(b+2);J.sabreVole(b+5);J.ruelle(b+7.5);return 10}}],
-  trou(a,b){this.trous.push([a,b]);this.trous.sort((x,y)=>x[0]-y[0])},
+  trou(a,b){this.vides.push([a,b]);this.trous.push([a,b]);this.trous.sort((x,y)=>x[0]-y[0])},
   ruelle(b){const w=rnd(1.5,1.25),d=defil(b);J.trou(d-w/2,d+w/2);ev({b,trou:1,picto:'saute',verbe:'Saute la ruelle !',voies:tous('saute'),action(){SON.saut();vent(.5,.1,420,0,.8,'lowpass',200)}})},
   shuriken(b,L){const v=3.6;ev({b,rouge:L,picto:'bouge',verbe:'Quitte le rouge !',sous:'Shuriken !',annonce:4.6,voies:tous('ok').map((a,i)=>L.includes(i)?'bouge':a),tard:2.8,reste:4,
       cree(e){const r=Math.min(V.LV*.36,1.25);e.o=[];for(const i of L)for(let k=0;k<2;k++){const g=new T.Group(),c=new T.Group();const m=objet(J.gShuriken,J.mAcier),y=objet(J.gMoyeu,J.mAcierNoir,0,.07,0);c.add(m,y);c.scale.setScalar(r);g.add(c);g.position.y=.55;const o=pose(g,G.D,voie(i));o.marge=99;e.o.push({o,g,c,k})}vent(.9,.16,3000,0,2.5,'bandpass',5200,.2)},
       maj(e){if(!e.o)return;for(const q of e.o){if(q.o.fini)continue;const z=V.zP+(G.beat-b-q.k*.75)*v;q.o.d=G.D+V.zP-z;q.g.position.z=z;q.c.rotation.y=-G.clock*13;q.c.rotation.x=Math.sin(G.clock*5+q.k)*.1;if(z>V.zB+2)jette(q.o)}},
       action(){for(let k=0;k<2;k++){vent(.3,.4,4200,k*.45,3,'bandpass',1500,.05);son(2600,.35,.05,'triangle',k*.45,1500)}}})},
-  planches(b){ev({b,picto:'casse',verbe:'Casse tout !',sous:'Un grand coup de talon',voies:tous('casse'),cree(e){const d=defil(b),w=Math.min(V.LV*.66,2.3);e.w=w;if(J.wDemi!==w){J.gDemi&&J.gDemi.dispose();J.gDemi=new T.BoxGeometry(w/2,.085,1.05);J.wDemi=w}e.o=tous(0).map((_,i)=>{const g=new T.Group();for(const s of[-1,1]){const c=objet(new T.BoxGeometry(.34,.26,1.25),J.mSocle,s*(w/2-.17),.13,0);c.userData.propre=1;g.add(c)}
+  planches(b){ev({b,pile:1,picto:'casse',verbe:'Casse tout !',sous:'Un grand coup de talon',voies:tous('casse'),cree(e){const d=defil(b),w=Math.min(V.LV*.66,2.3);e.w=w;if(J.wDemi!==w){J.gDemi&&J.gDemi.dispose();J.gDemi=new T.BoxGeometry(w/2,.085,1.05);J.wDemi=w}e.o=tous(0).map((_,i)=>{const g=new T.Group();for(const s of[-1,1]){const c=objet(new T.BoxGeometry(.34,.26,1.25),J.mSocle,s*(w/2-.17),.13,0);c.userData.propre=1;g.add(c)}
           const p=new T.Group();for(let k=0;k<3;k++){const c=objet(new T.BoxGeometry(w,.085,1.08),J.mPin,rnd(.03,-.03),.31+k*.1,rnd(.03,-.03));c.rotation.y=rnd(.03,-.03);const u=c.geometry.attributes.uv,q=c.geometry.attributes.position;for(let j=8;j<12;j++)u.setXY(j,q.getZ(j)/1.6+k*.3,q.getX(j)/3.2);c.userData.propre=1;p.add(c)}
           const r=objet(new T.RingGeometry(.27,.36,40).rotateX(-Math.PI/2),J.mVermillon,0,.558,0,0);r.userData.propre=1;p.add(r);g.add(p);g.userData.p=p;return pose(g,d,voie(i))})},
       action(e){SON.boum(.5);vent(.09,.8,2200,0,.8);vent(.2,.5,900,.02,1.2,'bandpass',300);for(let k=0;k<5;k++)vent(.05,.3,rnd(3200,1200),.03+k*.035,3);G.choc=1.3;
