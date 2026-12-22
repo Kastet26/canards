@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a1428">
+<link rel="icon" href="data:,">
+<title>Le DJ fou : mes ordres</title>
+<style>
+@font-face{font-family:Lilita;src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+:root{--c:#ff4f8b;--b:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#1a1428;color:#fff;font:700 18px/1.35 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 22px max(32px,env(safe-area-inset-bottom));text-align:center}
+.ecran.on{display:flex}
+h1{margin:0;font:400 38px/1.05 Lilita,system-ui,sans-serif}
+p{margin:0;max-width:27em}
+h1,p,#titre,#consigne{text-wrap:balance}
+.petit{font-size:16px;color:#d9d2ea}
+.disque{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,#1a1428 0 4%,var(--c) 5% 34%,#0b0910 35% 100%);box-shadow:inset 0 0 0 2px #3a3350;position:relative;animation:tourne 3s linear infinite}
+.disque::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.28) 12%,transparent 16% 58%,rgba(255,255,255,.28) 62%,transparent 66%);-webkit-mask:radial-gradient(circle,transparent 35%,#000 36%);mask:radial-gradient(circle,transparent 35%,#000 36%)}
+@keyframes tourne{to{transform:rotate(360deg)}}
+input{font:700 22px Nunito,system-ui,sans-serif;width:min(80vw,320px);padding:14px 16px;border-radius:14px;border:0;text-align:center;color:#1a1428;background:#fff}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.gros{font:400 26px Lilita,system-ui,sans-serif;padding:16px 38px;border-radius:999px;border:0;background:#ffd23a;color:#221503;min-width:220px}
+.gros:active{transform:scale(.97)}
+#jeu{gap:min(2.2vh,16px);background:radial-gradient(circle at 50% 38%,var(--c),#1a1428 72%)}
+#jeu::before{content:"";position:absolute;inset:0;background:#1a1428;opacity:calc(.62 - .3*var(--b))}
+#jeu>*{position:relative}
+#haut{font-size:18px;min-height:1.4em}
+#emo{font-size:min(38vw,21vh);line-height:1.1;will-change:transform}
+#titre{font:400 min(11.5vw,50px)/1.05 Lilita,system-ui,sans-serif}
+#consigne{font-size:min(5.6vw,23px);line-height:1.3;max-width:17em;min-height:2.6em}
+#motif{display:flex;gap:12px;height:34px;align-items:center}
+#motif i{width:26px;height:26px;border-radius:50%;border:4px solid #fff}
+#motif i.oui{background:#fff}
+#motif i.non{width:14px;height:14px;border-width:3px;opacity:.75}
+#motif i.ici{transform:scale(1.35);border-color:#ffd23a}#motif i.oui.ici{background:#ffd23a}
+#juge{font:400 min(11vw,46px)/1.1 Lilita,system-ui,sans-serif;min-height:1.1em}
+#jeu.parfait #juge{color:#ffd23a}
+#jeu.change{background:#c81e5c}#jeu.change::before{opacity:0}
+#tape{display:none;width:min(44vw,170px);aspect-ratio:1;border-radius:50%;border:0;background:#ffd23a;color:#221503;font:400 24px Lilita,system-ui,sans-serif}
+#pct{font:400 min(30vw,130px)/1 Lilita,system-ui,sans-serif;color:#ffd23a}
+.etat{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));font-size:12px;color:#cfc8e0;text-align:center;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){.disque{display:none}#emo{font-size:26vh}#consigne{min-height:0}.ecran{gap:8px}}
+@media (prefers-reduced-motion:reduce){.disque{animation:none}}
+</style>
+</head>
+<body>
+<section class="ecran on" id="accueil">
+  <div class="disque"></div>
+  <h1>Le DJ fou</h1>
+  <p class="petit">Tu vas recevoir des ordres secrets. Exécute-les pile en rythme, téléphone bien en main.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Je danse !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran" id="attente">
+  <div class="disque"></div>
+  <h1 id="att_titre">Connexion…</h1>
+  <p id="att_texte">On cherche la piste.</p>
+  <p class="petit">Place-toi au bord de l’image, devant ton prénom. Tiens fermement ton téléphone et garde de la place autour de toi.</p>
+</section>
+<section class="ecran" id="jeu">
+  <div id="haut"></div>
+  <div id="emo"></div>
+  <div id="titre"></div>
+  <div id="consigne"></div>
+  <div id="motif"></div>
+  <div id="juge"></div>
+  <button id="tape">Tape ici</button>
+</section>
+<section class="ecran" id="bilan">
+  <p id="b_haut"></p>
+  <div id="pct"></div>
+  <h1 id="b_titre"></h1>
+  <p id="b_texte"></p>
+</section>
+<div class="etat" id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-dj-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="ordres.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

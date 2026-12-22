@@ -7,6 +7,7 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
+- Le DJ fou : https://kastet26.github.io/canards/dj/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
@@ -14,6 +15,12 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
+
+## Le DJ fou
+
+Une platine vinyle géante vue de dessus. Chaque téléphone reçoit un ordre secret (33 ordres : le kangourou, la toupie, la statue, le tam-tam, l'astronaute…) à exécuter pile sur les temps de la musique. Chaque joueur a son sillon sur le disque : ses gestes s'y dessinent en direct et chaque geste juste y grave un éclat à sa couleur. À la fin de la manche, les ordres sont dévoilés et le plus précis fait briller toute la piste à sa couleur. Un échauffement puis cinq manches : chacun son ordre, les duos secrets, le DJ change d'avis, tous le même ordre, le grand final (points doublés). De 1 à 12 joueurs, avec des robots pour être au moins trois.
+
+Précision : le téléphone accorde son horloge à celle de l'écran et juge lui-même ses gestes, le retard du réseau ne compte donc pas dans la note. L'échauffement mesure le décalage propre à chacun (enceinte Bluetooth comprise) et le retire. La musique est fabriquée par le jeu (`dj/musique.js`), parce qu'il faut connaître l'instant exact de chaque temps ; si une playlist Spotify reliée au site joue, elle est mise en pause pendant la partie puis relancée. Les ordres et les manches se modifient dans `dj/ordres.js`. La liaison directe est celle de `serveur/direct.js`.
 
 ## Le serveur maladroit
 

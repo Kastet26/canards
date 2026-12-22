@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le DJ fou</title>
+<style>
+@font-face{font-family:Lilita;src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#15121c;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s}
+#barre button{font:700 16px Nunito,system-ui,sans-serif;padding:11px 20px;border-radius:999px;border:0;background:rgba(18,14,28,.92);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button.vif{background:#ffd23a;color:#221503}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-dj-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/spotify.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="ordres.js"></script>
+<script src="musique.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
