@@ -69,3 +69,10 @@ Les pages `statues/`, `blindtest/` et `musique/` pilotent le lecteur Spotify (pa
 - **Chaises musicales et Sol en lave** (`musique/`) : copie du moteur de la page « Jeux au sol », où Spotify remplace la musique du jeu. Il se coupe un peu avant le « Stop ! » pour compenser le délai du réseau, et repart tout seul.
 
 `lib/voix.js` choisit la voix française la plus naturelle du navigateur (les voix « Natural » de Microsoft Edge sont les meilleures) ; s'il n'y a que des voix robot, les jeux se taisent.
+
+## Jeux de soirée
+
+La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, un univers par jeu). Le texte à lire reste affiché en haut de l'image le temps de la lecture (réglage « Temps de lecture »), avec un rappel retourné en bas. Spotify est facultatif : sans lui, le jeu joue sa propre musique.
+
+- Statues à thème : https://kastet26.github.io/canards/soiree/?jeu=statues
+- Le cercle de danse : https://kastet26.github.io/canards/soiree/?jeu=cercle
