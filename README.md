@@ -1,8 +1,22 @@
-# Jeux avec les téléphones des invités
+# Geogame : tous les jeux au sol
 
-Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
+Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application : **Geogame**.
 
-- Menu de tous les jeux : https://kastet26.github.io/canards/menu.html
+- Accueil de l'application : https://kastet26.github.io/canards/menu.html
+
+## Geogame, l'application
+
+`menu.html` est l'accueil : tous les jeux, triés par ce qu'ils demandent (téléphones par QR code, Spotify, rien du tout, décors), avec une recherche. Le bouton « Installer l'application » l'installe sur le PC du projecteur avec Chrome ou Edge (icône sur le bureau, fenêtre à part). Elle reste à jour toute seule.
+
+- `manifest.webmanifest`, `icones/`, `sw.js` : ce qui rend le site installable et lui donne une copie de secours des pages déjà ouvertes.
+- `lib/app.js` : chargé par `lib/image-sol.js` sur chaque page de jeu, il ajoute le bouton « ← Geogame » de retour à l'accueil.
+- Une carte ajoutée à `menu.html` est classée toute seule : « Téléphones » si elle est sous un titre qui parle de téléphones, « Spotify » si ses étiquettes (`.infos`) contiennent le mot Spotify (« Spotify possible » = facultatif), « Décors » sous le titre Décors, sinon « Sans rien ».
+- Les jeux du moteur « Jeux au sol » s'ouvrent par `musique/?jeu=<clé>` (leurs images sont dans `musique/carte`, `photo`, `jeu`, `toit`). Leurs cartes sont entre `<!-- sol:debut -->` et `<!-- sol:fin -->`.
+
+## Jeux avec les téléphones des invités
+
+Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
+
 - Course de canards à secouer : https://kastet26.github.io/canards/
 - Le ballon qui gonfle : https://kastet26.github.io/canards/ballons/
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/

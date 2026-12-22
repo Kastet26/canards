@@ -3,19 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jeux avec les téléphones</title>
+<title>Geogame · tous les jeux au sol</title>
+<meta name="description" content="Geogame : tous les jeux à projeter au sol, avec les téléphones (QR code), avec Spotify ou sans rien.">
+<meta name="theme-color" content="#14110e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/geogame-192.png">
+<link rel="apple-touch-icon" href="icones/geogame-192.png">
 <style>
-  :root{--fond:#14110e;--carte:#211c17;--texte:#f4ece2;--doux:#b9ab9a;--or:#ffcf50}
+  @font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url(soiree/polices/lilita-one.woff2) format("woff2")}
+  :root{--fond:#14110e;--carte:#211c17;--texte:#f4ece2;--doux:#b9ab9a;--or:#ffcf50;--tel:#6fd0ff;--spo:#4fe08a}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a2a1a 0,var(--fond) 60%) fixed;color:var(--texte);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  main{max-width:1180px;margin:0 auto;padding:48px 24px 64px}
-  h1{margin:0 0 8px;font-size:clamp(28px,4vw,44px);letter-spacing:-.01em}
-  .intro{margin:0 0 36px;color:var(--doux);max-width:760px}
+  main{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+  .tete{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 28px}
+  .tete img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .tete div{flex:1 1 420px}
+  h1{margin:0 0 4px;font:400 clamp(38px,5vw,58px)/1 "Lilita One",system-ui,sans-serif;letter-spacing:.01em;color:var(--or)}
+  .intro{margin:0;color:var(--doux);max-width:760px}
   .intro b{color:var(--texte)}
+  .bouton{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:12px;padding:13px 20px;background:var(--or);color:#2a1a06;cursor:pointer}
+  .bouton:focus-visible,.puce:focus-visible,#cherche:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:0 0 16px}
+  .type{background:var(--carte);border-radius:18px;padding:18px 20px;border-top:4px solid var(--or)}
+  .type.tel{border-color:var(--tel)}.type.spo{border-color:var(--spo)}
+  .type h2{margin:0 0 6px;font-size:19px}
+  .type p{margin:0;color:var(--doux);font-size:15px}
+  .type p+p{margin-top:8px}
+  .type b{color:var(--texte)}
+  .type a{color:var(--or)}
   .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
-  .jeu{display:flex;flex-direction:column;background:var(--carte);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s ease,box-shadow .15s ease;outline:none}
+  .jeu{position:relative;display:flex;flex-direction:column;background:var(--carte);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s ease,box-shadow .15s ease;outline:none}
   .jeu:hover,.jeu:focus-visible{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 3px var(--or)}
   .jeu img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+  .jeu[hidden]{display:none}
+  .besoin{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .besoin i{font:700 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;padding:6px 10px;border-radius:99px;background:rgba(20,17,14,.86);color:var(--or)}
+  .besoin i.tel{color:var(--tel)}.besoin i.spo{color:var(--spo)}
   .corps{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
   .corps h2{margin:0;font-size:22px}
   .corps p{margin:0;color:var(--doux)}
@@ -23,20 +46,57 @@
   .infos span{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--texte)}
   .lancer{margin-top:12px;align-self:flex-start;background:var(--or);color:#2a1a06;font-weight:700;padding:10px 18px;border-radius:12px}
   .section{margin:56px 0 6px;font-size:clamp(22px,3vw,30px)}
+  .section[hidden],.sous[hidden],.grille[hidden]{display:none}
   .sous{margin:0 0 22px;color:var(--doux)}
-  .regle{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 0 32px;padding:18px 20px;border-radius:18px;background:var(--carte)}
+  .regle{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 0 16px;padding:18px 20px;border-radius:18px;background:var(--carte)}
   .regle button{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:12px;padding:13px 20px;background:var(--or);color:#2a1a06;cursor:pointer}
   .regle button:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
   .regle p{margin:0;flex:1 1 380px;color:var(--doux)}
+  .filtres{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 -24px;padding:14px 24px;background:rgba(20,17,14,.94);backdrop-filter:blur(6px)}
+  .puce{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid rgba(255,255,255,.16);border-radius:99px;padding:9px 16px;background:transparent;color:var(--texte);cursor:pointer}
+  .puce small{font-weight:400;color:var(--doux);margin-left:4px}
+  .puce[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#2a1a06}
+  .puce[aria-pressed=true] small{color:#2a1a06}
+  #cherche{flex:1 1 200px;min-width:160px;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid rgba(255,255,255,.16);border-radius:99px;padding:9px 16px;background:rgba(255,255,255,.06);color:var(--texte)}
+  #cherche::placeholder{color:var(--doux)}
+  #vide{margin:40px 0;color:var(--doux);font-size:18px}
+  dialog{max-width:560px;border:0;border-radius:18px;padding:26px 28px;background:var(--carte);color:var(--texte);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{margin:0 0 10px;font-size:24px}
+  dialog li{margin:6px 0}
+  dialog p,dialog ol{color:var(--doux)}
+  dialog b{color:var(--texte)}
   footer{margin-top:40px;color:var(--doux);font-size:14px}
+  @media (prefers-reduced-motion:reduce){.jeu{transition:none}}
 </style>
 <script src="lib/image-sol.js" data-mode="menu"></script>
 </head>
 <body>
 <main>
-  <h1>Jeux avec les téléphones</h1>
-  <p class="intro">Ouvre un jeu sur le PC du vidéoprojecteur, puis clique sur <b>« Plein écran et son »</b>. Les invités scannent le QR code affiché au sol avec leur téléphone, sans compte ni application. Tout se joue seul : départ automatique, classement, puis nouvelle partie.</p>
-  <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux de cette page. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
+  <header class="tete">
+    <img src="icones/geogame-192.png" alt="">
+    <div>
+      <h1>Geogame</h1>
+      <p class="intro">Tous les jeux au sol, au même endroit. Ouvre un jeu sur le PC du vidéoprojecteur, puis clique sur <b>« Plein écran et son »</b>. Tout se joue seul, sans arbitre : départ automatique, classement, puis nouvelle partie.</p>
+    </div>
+    <button type="button" class="bouton" id="installer">Installer l'application</button>
+  </header>
+  <section class="types" aria-label="Les trois sortes de jeux">
+    <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p>Un QR code s'affiche au sol : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
+    <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
+    <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche au sol.</p></div>
+  </section>
+  <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
+  <div class="filtres" role="group" aria-label="Trier les jeux">
+    <button type="button" class="puce" data-f="tous" aria-pressed="true">Tous</button>
+    <button type="button" class="puce" data-f="tel" aria-pressed="false">Téléphones (QR code)</button>
+    <button type="button" class="puce" data-f="spo" aria-pressed="false">Spotify</button>
+    <button type="button" class="puce" data-f="rien" aria-pressed="false">Sans rien</button>
+    <button type="button" class="puce" data-f="decor" aria-pressed="false">Décors</button>
+    <input type="search" id="cherche" placeholder="Chercher un jeu" aria-label="Chercher un jeu">
+  </div>
+  <h2 class="section">Jeux avec les téléphones</h2>
+  <p class="sous">Les invités scannent le QR code affiché au sol avec leur téléphone, sans compte ni application.</p>
   <div class="grille">
     <a class="jeu" href="./">
       <img src="apercus/canards.jpg" alt="Course de canards en caoutchouc sur une rivière" loading="lazy">
@@ -111,8 +171,8 @@
       </div>
     </a>
   </div>
-  <h2 class="section">Jeux sans téléphone</h2>
-  <p class="sous">Tout se passe sur la piste : il suffit d'ouvrir le jeu sur le PC du projecteur. Ces jeux coupent et relancent tout seuls ta playlist Spotify, avec une seule connexion pour tous.</p>
+  <h2 class="section">Jeux avec Spotify</h2>
+  <p class="sous">Sans téléphone : tout se passe sur la piste. Ces jeux coupent et relancent tout seuls ta playlist Spotify, avec une seule connexion pour tous.</p>
   <div class="grille">
     <a class="jeu" href="statues/">
       <img src="apercus/statues.jpg" alt="Piste de dalles néon, cases vertes et rouges, STATUE !" loading="lazy">
@@ -151,6 +211,298 @@
       </div>
     </a>
   </div>
+  <!-- sol:debut -->
+  <h2 class="section">Esquiver et sauter</h2>
+  <p class="sous">On reste sur la piste et on réagit : un pas de côté, un saut, on se baisse. Sans téléphone ni Spotify.</p>
+  <div class="grille">
+    <a class="jeu" href="musique/?jeu=rail">
+      <img src="apercus/sol-rail.jpg" alt="Saute-couloirs" loading="lazy">
+      <div class="corps">
+        <h2>Saute-couloirs</h2>
+        <p>Trains à esquiver, haies à sauter, vitres à briser.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=temple3d">
+      <img src="apercus/sol-temple3d.jpg" alt="Fuite du temple" loading="lazy">
+      <div class="corps">
+        <h2>Fuite du temple</h2>
+        <p>Troncs, jets de feu et rochers dans un temple perdu.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=haie3d">
+      <img src="apercus/sol-haie3d.jpg" alt="La haie qui avance" loading="lazy">
+      <div class="corps">
+        <h2>La haie qui avance</h2>
+        <p>Les haies du jardin avancent : vite dans un passage vert.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=mur3d">
+      <img src="apercus/sol-mur3d.jpg" alt="Le mur qui avance" loading="lazy">
+      <div class="corps">
+        <h2>Le mur qui avance</h2>
+        <p>Des murs de briques avancent : place-toi dans un trou.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=vague3d">
+      <img src="apercus/sol-vague3d.jpg" alt="La vague qui déferle" loading="lazy">
+      <div class="corps">
+        <h2>La vague qui déferle</h2>
+        <p>La mer déferle : tous sur un rocher avant la vague.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=lasers">
+      <img src="apercus/sol-lasers.jpg" alt="Espions et lasers" loading="lazy">
+      <div class="corps">
+        <h2>Espions et lasers</h2>
+        <p>Rayons à sauter, zones rouges à fuir, diamant à voler.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=geant">
+      <img src="apercus/sol-geant.jpg" alt="Gare au géant" loading="lazy">
+      <div class="corps">
+        <h2>Gare au géant</h2>
+        <p>Une ombre grossit… BOUM ! Un pied de géant s’écrase.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=ninja">
+      <img src="apercus/sol-ninja.jpg" alt="Parcours ninja" loading="lazy">
+      <div class="corps">
+        <h2>Parcours ninja</h2>
+        <p>Bambou qui tourne, statue, cloche-pied : gagne ta ceinture.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=vertige">
+      <img src="apercus/sol-vertige.jpg" alt="Vertige" loading="lazy">
+      <div class="corps">
+        <h2>Vertige</h2>
+        <p>Course de nuit sur les toits, rythme et coups bas.</p>
+        <div class="infos"><span>Adultes</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=route">
+      <img src="apercus/sol-route.jpg" alt="La traversée" loading="lazy">
+      <div class="corps">
+        <h2>La traversée</h2>
+        <p>Passe d’un trottoir à l’autre sans te faire percuter.</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=arcade">
+      <img src="apercus/sol-arcade.jpg" alt="Arcade néon" loading="lazy">
+      <div class="corps">
+        <h2>Arcade néon</h2>
+        <p>Piste néon, pièces d’or et lasers : fais grimper le combo.</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=saute">
+      <img src="apercus/sol-saute.jpg" alt="Saute-couloirs, version 2D" loading="lazy">
+      <div class="corps">
+        <h2>Saute-couloirs, version 2D</h2>
+        <p>Les obstacles défilent : saute quand ils passent sous tes pieds.</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=temple">
+      <img src="apercus/sol-temple.jpg" alt="Fuite du temple, version 2D" loading="lazy">
+      <div class="corps">
+        <h2>Fuite du temple, version 2D</h2>
+        <p>Des dalles au-dessus de la lave, une boule géante aux trousses.</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=laser">
+      <img src="apercus/sol-laser.jpg" alt="Espions et lasers, version 2D" loading="lazy">
+      <div class="corps">
+        <h2>Espions et lasers, version 2D</h2>
+        <p>Traverse la pièce jusqu’au coffre sans toucher un rayon.</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+  </div>
+  <h2 class="section">Le sol se dérobe</h2>
+  <p class="sous">Dans l’esprit du « sol en lave » : toujours trouver où poser les pieds. Sans téléphone ni Spotify.</p>
+  <div class="grille">
+    <a class="jeu" href="musique/?jeu=dalles">
+      <img src="apercus/sol-dalles.jpg" alt="Dalles de verre" loading="lazy">
+      <div class="corps">
+        <h2>Dalles de verre</h2>
+        <p>Un pont de verre au-dessus du canyon : les dalles éclatent.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=lave3d">
+      <img src="apercus/sol-lave3d.jpg" alt="Sol en lave, le volcan" loading="lazy">
+      <div class="corps">
+        <h2>Sol en lave, le volcan</h2>
+        <p>Restez sur les pierres : la lave monte, puis c’est l’éruption.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=nenuphar">
+      <img src="apercus/sol-nenuphar.jpg" alt="Nénuphars de la mare" loading="lazy">
+      <div class="corps">
+        <h2>Nénuphars de la mare</h2>
+        <p>Toujours sur un nénuphar : ils coulent, le crocodile rôde.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=pont">
+      <img src="apercus/sol-pont.jpg" alt="Pont de verre" loading="lazy">
+      <div class="corps">
+        <h2>Pont de verre</h2>
+        <p>À chaque rangée, une seule dalle tient. Laquelle ?</p>
+        <div class="infos"><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+  </div>
+  <h2 class="section">En rythme</h2>
+  <p class="sous">On saute et on rejoue la suite en mesure. Sans téléphone ni Spotify.</p>
+  <div class="grille">
+    <a class="jeu" href="musique/?jeu=corde3d">
+      <img src="apercus/sol-corde3d.jpg" alt="Corde à sauter géante" loading="lazy">
+      <div class="corps">
+        <h2>Corde à sauter géante</h2>
+        <p>Une corde géante tourne dans le pré : sautez en rythme.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=marelle">
+      <img src="apercus/sol-marelle.jpg" alt="Marelle qui défile" loading="lazy">
+      <div class="corps">
+        <h2>Marelle qui défile</h2>
+        <p>Des marelles à la craie défilent en musique.</p>
+        <div class="infos"><span>Un couloir par joueur</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=echo">
+      <img src="apercus/sol-echo.jpg" alt="Écho géant" loading="lazy">
+      <div class="corps">
+        <h2>Écho géant</h2>
+        <p>Les dalles s’allument en musique : refaites la suite.</p>
+        <div class="infos"><span>Tout le groupe</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+  </div>
+  <h2 class="section">Ballots, quiz et enquêtes</h2>
+  <p class="sous">On lance, on répond avec ses pieds, on cherche. Sans téléphone ni Spotify.</p>
+  <div class="grille">
+    <a class="jeu" href="musique/?jeu=cible">
+      <img src="apercus/sol-cible.jpg" alt="Cible géante" loading="lazy">
+      <div class="corps">
+        <h2>Cible géante</h2>
+        <p>Toute l’image est une cible : lancez vos ballots.</p>
+        <div class="infos"><span>Avec des ballots</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=peche">
+      <img src="apercus/sol-peche.jpg" alt="Pêche aux ballots" loading="lazy">
+      <div class="corps">
+        <h2>Pêche aux ballots</h2>
+        <p>Au « Stop ! », le poisson sous ton ballot, c’est ta pêche.</p>
+        <div class="infos"><span>Avec des ballots</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=vraifaux">
+      <img src="apercus/sol-vraifaux.jpg" alt="Vrai ou faux géant" loading="lazy">
+      <div class="corps">
+        <h2>Vrai ou faux géant</h2>
+        <p>VRAI d’un côté, FAUX de l’autre. Les perdants font plouf.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Quiz</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=monde">
+      <img src="apercus/sol-monde.jpg" alt="Tour du monde" loading="lazy">
+      <div class="corps">
+        <h2>Tour du monde</h2>
+        <p>« Où est Tokyo ? » Le pied le plus proche gagne.</p>
+        <div class="infos"><span>Géographie</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=cherche">
+      <img src="apercus/sol-cherche.jpg" alt="Cherche et trouve" loading="lazy">
+      <div class="corps">
+        <h2>Cherche et trouve</h2>
+        <p>Des dizaines d’objets au sol : le pied sur le bon, vite.</p>
+        <div class="infos"><span>Rapidité</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=enquete">
+      <img src="apercus/sol-enquete.jpg" alt="Enquête" loading="lazy">
+      <div class="corps">
+        <h2>Enquête</h2>
+        <p>Suis les indices et place-toi sur le coupable.</p>
+        <div class="infos"><span>Logique</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+  </div>
+  <h2 class="section">Fous rires et photos</h2>
+  <p class="sous">Pour chauffer la soirée, entre adultes ou en famille. Sans téléphone ni Spotify.</p>
+  <div class="grille">
+    <a class="jeu" href="musique/?jeu=noeuds">
+      <img src="apercus/sol-noeuds.jpg" alt="Sac de nœuds" loading="lazy">
+      <div class="corps">
+        <h2>Sac de nœuds</h2>
+        <p>Main gauche sur rouge, pied droit sur bleu… et on s’emmêle.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Adultes</span><span>3D</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=canards">
+      <img src="apercus/sol-canards.jpg" alt="Course de canards des supporters" loading="lazy">
+      <div class="corps">
+        <h2>Course de canards des supporters</h2>
+        <p>Choisis ton canard. En panne ? Ses supporters ont un défi.</p>
+        <div class="infos"><span>Sans limite de joueurs</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="musique/?jeu=studio">
+      <img src="apercus/sol-studio.jpg" alt="Studio vu d’en haut" loading="lazy">
+      <div class="corps">
+        <h2>Studio vu d’en haut</h2>
+        <p>Allonge-toi sur le décor : en photo, tu voles ou tu grimpes.</p>
+        <div class="infos"><span>Photo souvenir</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+  </div>
+  <!-- sol:fin -->
   <!-- soiree:debut -->
   <h2 class="section">Jeux de soirée</h2>
   <p class="sous">Des jeux sans téléphone et sans arbitre, pensés pour la piste au sol : le texte à lire s’affiche en grand en haut de l’image et y reste, un rappel retourné en bas sert à ceux d’en face. <a href="soiree/" style="color:inherit">Voir toute la collection</a>.</p>
@@ -269,7 +621,51 @@
       </div>
     </a>
   </div>
-  <footer>Astuce : garde cette page en favori sur le PC du projecteur. Un seul lien pour tous les jeux.</footer>
+  <p id="vide" hidden>Aucun jeu ne correspond. Essaie un autre mot ou reviens sur « Tous ».</p>
+  <footer>Geogame s'installe sur le PC du projecteur comme une application : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
 </main>
+<dialog id="aide">
+  <h2>Installer Geogame sur ce PC</h2>
+  <p>Avec <b>Chrome</b> ou <b>Edge</b>, sur le PC du vidéoprojecteur :</p>
+  <ol>
+    <li>Regarde à droite de la barre d'adresse : clique sur l'icône d'installation (un écran avec une flèche).</li>
+    <li>Si elle n'y est pas, ouvre le menu du navigateur (les trois points en haut à droite) et choisis la ligne qui propose d'installer Geogame ou d'installer cette page comme application.</li>
+    <li>Valide avec « Installer ». Geogame apparaît alors sur le bureau et dans le menu Démarrer, dans sa propre fenêtre.</li>
+  </ol>
+  <p id="deja" hidden><b>Geogame est déjà installé sur ce PC</b> : cherche « Geogame » dans le menu Démarrer.</p>
+  <form method="dialog"><button class="bouton">Compris</button></form>
+</dialog>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),cartes=[...document.querySelectorAll('a.jeu')];
+/* de quoi chaque jeu a besoin : lu dans la page, pour que les cartes ajoutées plus tard soient classées toutes seules */
+let genre='rien';
+for(const el of $('main').children){
+  if(el.matches('h2.section')){const t=el.textContent.toLowerCase();genre=/décor/.test(t)?'decor':/téléphone/.test(t)&&!/sans téléphone/.test(t)?'tel':'rien'}
+  if(!el.matches('.grille'))continue;
+  for(const a of el.querySelectorAll('a.jeu')){const infos=a.querySelector('.infos')?.textContent||'',spo=/spotify/i.test(infos),facultatif=/spotify possible/i.test(infos),b=[];
+    a.dataset.tel=genre==='tel'?1:'';a.dataset.spo=spo?1:'';a.dataset.decor=genre==='decor'?1:'';a.dataset.rien=genre!=='tel'&&genre!=='decor'&&(!spo||facultatif)?1:'';
+    if(genre==='tel')b.push('<i class="tel">Téléphones</i>');if(spo)b.push('<i class="spo">'+(facultatif?'Spotify possible':'Spotify')+'</i>');
+    if(b.length)a.insertAdjacentHTML('afterbegin','<span class="besoin">'+b.join('')+'</span>');
+    a.dataset.mots=(a.querySelector('h2')?.textContent+' '+(a.querySelector('p')?.textContent||'')+' '+infos).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}}
+for(const p of document.querySelectorAll('.puce')){const f=p.dataset.f,n=f==='tous'?cartes.length:cartes.filter(a=>a.dataset[f]).length;p.insertAdjacentHTML('beforeend','<small>'+n+'</small>')}
+let filtre='tous';
+function trie(){const q=$('#cherche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let vus=0;
+  for(const a of cartes){const oui=(filtre==='tous'||a.dataset[filtre])&&(!q||a.dataset.mots.includes(q));a.hidden=!oui;vus+=oui}
+  for(const g of document.querySelectorAll('main>.grille')){const vide=!g.querySelector('a.jeu:not([hidden])');g.hidden=vide;let e=g.previousElementSibling;for(let i=0;i<2&&e&&e.matches('.sous,h2.section');i++){e.hidden=vide;e=e.previousElementSibling}}
+  $('#vide').hidden=vus>0}
+$('.filtres').addEventListener('click',e=>{const p=e.target.closest('.puce');if(!p)return;filtre=p.dataset.f;for(const x of document.querySelectorAll('.puce'))x.setAttribute('aria-pressed',x===p);trie()});
+$('#cherche').addEventListener('input',trie);
+/* Spotify : connecté ou non sur ce PC (le jeton est rangé par lib/spotify.js) */
+let spot=null;try{spot=JSON.parse(localStorage.getItem('st_tok')||'null')}catch{}
+$('#spotify').innerHTML=spot&&spot.refresh?'<b>Spotify est connecté sur ce PC.</b>':'Spotify n\'est pas encore connecté sur ce PC : <a href="statues/">ouvre Statues néon</a> et suis « Connecter Spotify ».';
+/* installation */
+let invite=null;const seule=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
+if(seule)$('#installer').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e});
+addEventListener('appinstalled',()=>{invite=null;$('#installer').hidden=true});
+$('#installer').onclick=async()=>{if(invite){invite.prompt();await invite.userChoice.catch(()=>{});invite=null}else $('#aide').showModal()};
+})();
+</script>
 </body>
 </html>

@@ -2082,8 +2082,8 @@ const Rail={step:-99,ev:[],vol:[],TW:2,LT:21,VIS:10,q:1,
   nom(i){return(n===2?['à gauche','à droite']:n===3?['à gauche','au milieu','à droite']:['tout à gauche','à gauche du milieu','à droite du milieu','tout à droite'])[i]},
 
   /* ---------- chargement de three.js ---------- */
-  charge(){if(this.prom)return;const base='https://cdn.jsdelivr.net/npm/three@0.147.0/';
-    const L0=['build/three.min.js','examples/js/shaders/CopyShader.js','examples/js/shaders/LuminosityHighPassShader.js','examples/js/postprocessing/EffectComposer.js','examples/js/postprocessing/RenderPass.js','examples/js/postprocessing/ShaderPass.js','examples/js/postprocessing/UnrealBloomPass.js'];
+  charge(){if(this.prom)return;const base='../lib/';
+    const L0=['three.min.js','bloom.js'];
     const un=f=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=base+f;s.onload=ok;s.onerror=ko;document.head.append(s)});
     this.prom=L0.reduce((p,f)=>p.then(()=>un(f)),Promise.resolve()).then(()=>{try{this.build();if(['rail','temple3d','dalles','lasers','cible','noeuds','geant','statues','peche','echo','chaises','vraifaux','ninja','marelle','nenuphar','lave3d','mur3d','corde3d','luge3d','vague3d','haie3d'].includes(S.game))reset(G.st==='menu')}catch(e){console.error(e);this.ko=1}},()=>{this.ko=1})},
 
@@ -6989,8 +6989,9 @@ $('#cDone').onclick=quit;$('#cReset').onclick=()=>{S.q=[[0,0],[1,0],[1,1],[0,1]]
 /* panneau de réglages */
 function icon(el,f){const r=2,w=el.clientWidth||104,h=el.clientHeight||83;el.width=w*r;el.height=h*r;const k=c;c=el.getContext('2d');f(w*r,h*r);c=k}
 const BG={jungle:'#23904a',glace:'#cfeaf7',volcan:'#43213a',noel:'#3450ad',espace:'#2a1766'};
-if(!['chaises','lave'].includes(S.game))S.game='chaises';
-{const j=new URLSearchParams(location.search).get('jeu');if(['chaises','lave'].includes(j)){S.game=j;document.body.classList.remove('home')}}
+const NOMS_SITE={haie3d:'La haie qui avance 3D',vague3d:'La vague qui déferle 3D',luge3d:'Descente en luge 3D',corde3d:'Corde à sauter géante 3D',mur3d:'Le mur qui avance 3D',lave3d:'Sol en lave 3D',nenuphar:'Nénuphars de la mare 3D',marelle:'Marelle qui défile 3D',ninja:'Parcours ninja 3D',vraifaux:'Vrai ou faux géant 3D',chaises:'Chaises musicales 3D',echo:'Écho géant 3D',peche:'Pêche aux ballots 3D',statues:'Statues néon 3D',geant:'Gare au géant 3D',noeuds:'Sac de nœuds 3D',temple3d:'Fuite du temple 3D',lasers:'Espions et lasers 3D',rail:'Saute-couloirs 3D',dalles:'Dalles de verre 3D',cible:'Cible géante 3D',saute:'Saute-couloirs',vertige:'Vertige',cherche:'Cherche et trouve',arcade:'Arcade néon',temple:'Fuite du temple',route:'La traversée',monde:'Tour du monde',lave:'Sol en lave',pont:'Pont de verre',laser:'Espions et lasers',canards:'Course de canards',studio:'Studio vu d’en haut',enquete:'Enquête'};let DIRECT=0;
+{const j=new URLSearchParams(location.search).get('jeu');if(NOMS_SITE[j]){S.game=j;DIRECT=1;document.body.classList.remove('home')}}
+if(!DIRECT&&!['chaises','lave'].includes(S.game))S.game='chaises';
 if(SPOT.etat){document.body.classList.remove('home');onglet('gen')} // retour de l'accord Spotify : on rouvre la fiche sur « Son et image »
 function panel(){majFiche();
   document.documentElement.dataset.w=S.game==='danse'?'danse':['vertige','laby'].includes(S.game)?'espace':S.game==='cherche'?'jungle':S.game==='temple3d'||S.game==='geant'?'jungle':S.game==='vraifaux'?'glace':S.game==='ninja'?'jungle':S.game==='marelle'||S.game==='nenuphar'?'voyage':S.game==='lave3d'?'volcan':S.game==='mur3d'?'noel':S.game==='corde3d'?'voyage':S.game==='luge3d'?'glace':S.game==='vague3d'?'voyage':S.game==='haie3d'?'jungle':['monde','arcade','rail','dalles','lasers','cible','noeuds','statues','peche','echo','chaises'].includes(S.game)?'espace':S.game==='temple'?'volcan':S.game==='route'?'jungle':S.game==='enquete'?{manoir:'danse',train:'jungle',fete:'espace'}[S.elook]:S.game==='canards'?{etang:'glace',bain:'glace',fete:'noel'}[S.blook]:S.game==='studio'?'danse':S.game==='laser'?{musee:'noel',coffre:'espace',base:'jungle'}[S.zlook]:S.game==='pont'?{ville:'espace',canyon:'volcan',fete:'noel'}[S.plook]:S.game==='curling'?{glace:'glace',neon:'espace',fete:'noel'}[S.clook]:S.game==='lave'?{lave:'volcan',ocean:'glace',slime:'jungle'}[S.sea]:S.world;
@@ -7080,7 +7081,7 @@ const Accueil={y:0,
   ouvre(){body.classList.add('home');$('#home').scrollTop=this.y;panel()},
   ferme(){this.y=$('#home').scrollTop;body.classList.remove('home');layout();panel()}};
 function onglet(k){for(const b of $('#onglets').children){const oui=b.dataset.t===k;b.setAttribute('aria-selected',oui);document.getElementById('t-'+b.dataset.t).hidden=!oui}}
-function majFiche(){const nom=$('#games button[data-k="'+S.game+'"] b')?.textContent||'Jeux au sol';$('#gName').textContent=nom;$('#reprendre b').textContent=nom;
+function majFiche(){const nom=(NOMS_SITE[S.game]||'Jeux au sol').replace(' 3D','');document.title=nom+' · Jeux au sol';$('#gName').textContent=nom;$('#reprendre b').textContent=nom;
   $('#sndHint').textContent=S.snd===2?'« Ma musique » : la musique du jeu est coupée, les bruitages et la voix restent. Lance ta playlist Spotify (ou autre) à côté, elle joue en continu.':S.snd?'« Ma musique » coupe la musique du jeu pour laisser la place à ta playlist Spotify.':'Ni musique ni bruitages. La voix se règle juste en dessous.';
   Voix.ui();majSpot()}
 function majSpot(){$('#spBox').hidden=S.snd!==3;$('#spEtat').textContent=SPOT.texte();$('#spCle').hidden=$('#spBox details').hidden=SPOT.on;$('#spVoir').hidden=$('#spDeco').hidden=!SPOT.on;if(!$('#spCid').value)$('#spCid').value=SPOT.cid;$('#spUri').textContent=SPOT.retour;
@@ -7089,7 +7090,7 @@ $('#spGo').onclick=async()=>{if(!await SPOT.connecte($('#spCid').value,'musique'
 $('#spVoir').onclick=async()=>{$('#spEtat').textContent='Je regarde ce que joue Spotify…';await SPOT.morceau();majSpot()};
 $('#spDeco').onclick=()=>{SPOT.deco();majSpot()};
 if(SPOT.on)SPOT.morceau().then(()=>majSpot());
-$('#goHome').onclick=()=>Accueil.ouvre();
+$('#goHome').onclick=()=>{location.href='../menu.html'};
 $('#reprendre').onclick=()=>{onglet('jeu');Accueil.ferme()};
 $('#games').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.game=b.dataset.k;save();onglet('jeu');Accueil.ferme();reset(true);$('#panel').scrollTop=0});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)document.getElementById('cat-'+b.dataset.c)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
