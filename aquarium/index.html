@@ -14,10 +14,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #barre button.vif{background:#ffd23a;color:#1a1a1a}
 body.calme #barre{opacity:0;pointer-events:none}
 </style>
+<script src="../lib/image-sol.js"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="cadre">Sans cadre</button></div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="cadre">Sans cadre</button><button type="button" data-image-sol>Régler l'image</button></div>
 <script src="../lib/three.min.js"></script>
 <script src="aquarium.js"></script>
 </body>

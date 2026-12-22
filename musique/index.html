@@ -50,7 +50,7 @@ body.idle #bar{opacity:0;pointer-events:none}
     <button id="bPause" class="go">Pause</button>
     <button id="bAgain">Recommencer</button>
     <button id="bEnd" hidden>Terminer</button>
-    <button id="bFull">Plein écran</button>
+    <button id="bImage">Régler l’image</button><button id="bFull">Plein écran</button>
     <button id="bQuit">Réglages</button>
   </div>
   <div id="corners" hidden></div>
@@ -175,7 +175,7 @@ kbd{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border-
   <fieldset id="spBox"><legend>Spotify</legend><p class="hint sp" id="spEtat"></p><div class="voix" id="spCle"><label for="spCid">Client ID</label><input id="spCid" maxlength="32" spellcheck="false" autocomplete="off" placeholder="32 caractères"><button type="button" id="spGo">Connecter</button></div><div class="row"><button type="button" id="spVoir">Vérifier</button><button type="button" id="spDeco">Déconnecter</button></div><details><summary>Où trouver le Client ID ?</summary><ol><li>Ouvre <b>developer.spotify.com/dashboard</b> avec ton compte Spotify Premium, puis clique sur <b>Create app</b>.</li><li>Dans <b>Redirect URIs</b>, colle exactement <b id="spUri"></b> puis clique sur <b>Add</b>. Coche <b>Web API</b> et enregistre.</li><li>Copie le <b>Client ID</b> de l’application et colle-le ici. C’est à faire une seule fois pour tous les jeux du site.</li></ol></details></fieldset>
   <fieldset id="voiceBox"><legend>Voix qui annonce les épreuves</legend><div class="seg" data-k="voice"></div><div class="voix"><label for="vxSel">Voix</label><select id="vxSel"></select><button type="button" id="vxTest">Écouter</button></div><p class="hint" id="vxHint"></p></fieldset>
   <div class="row">
-    <button id="goCalib">Redresser l’image au sol</button>
+    <button id="goCalib">Régler l’image au sol</button>
     <button id="goRemote" hidden>Faire de cet écran la télécommande</button>
   </div>
   </div><div class="tab" id="t-regles" hidden>
@@ -497,6 +497,7 @@ body.home #home{display:block;position:fixed;inset:0;z-index:5;overflow-y:auto;c
 </section>
 
 <script src="../lib/spotify.js"></script>
+<script src="../lib/image-sol.js" data-mode="manuel"></script>
 <script>
 {
 const $=s=>document.querySelector(s),TAU=Math.PI*2,KEY='saute-couloirs-v1';
@@ -6980,7 +6981,9 @@ function place(){[...cor.children].forEach((b,i)=>{b.style.left=clamp(S.q[i][0]*
 const setQ=(i,x,y)=>{const l=i===0||i===3,u=i<2;S.q[i]=[l?clamp(x,0,.42):clamp(x,.58,1),u?clamp(y,0,.42):clamp(y,.58,1)];warp();place();save()};
 cor.addEventListener('pointerdown',e=>{const b=e.target.closest('.corner');if(!b)return;b.setPointerCapture(e.pointerId);const i=+b.dataset.i,ox=e.clientX-S.q[i][0]*cssW,oy=e.clientY-S.q[i][1]*cssH;b.onpointermove=m=>setQ(i,(m.clientX-ox)/cssW,(m.clientY-oy)/cssH);b.onpointerup=b.onpointercancel=()=>b.onpointermove=null});
 cor.addEventListener('keydown',e=>{const b=e.target.closest('.corner'),m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!b||!m)return;e.preventDefault();const i=+b.dataset.i;setQ(i,S.q[i][0]+m[0]*.004,S.q[i][1]+m[1]*.004)});
-$('#goCalib').onclick=()=>{if(!document.fullscreenElement)full();state('calib');handles()};
+$('#goCalib').onclick=$('#bImage').onclick=()=>IMAGE_SOL.ouvre();
+try{if(!localStorage.getItem('image_sol')&&S.q.some((p,i)=>p[0]!==+(i==1||i==2)||p[1]!==+(i>1)))IMAGE_SOL.pose(S.q)}catch{} // garde l'ancien redressement
+IMAGE_SOL.suit(q=>{S.q=q;save();warp()});
 $('#cDone').onclick=quit;$('#cReset').onclick=()=>{S.q=[[0,0],[1,0],[1,1],[0,1]];save();warp();place()};
 
 /* panneau de réglages */

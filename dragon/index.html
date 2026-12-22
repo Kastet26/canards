@@ -14,11 +14,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #barre button.vif{background:#ffd23a;color:#1a1a1a}
 body.calme #barre{opacity:0;pointer-events:none}
 </style>
+<script src="../lib/image-sol.js"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="nouveau">Nouveau code</button></div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
 <script>window.JEU_SUJET="jeuxausol-dragon-v1/"</script>
 <script src="../lib/three.min.js"></script>
 <script src="../lib/mqtt.min.js"></script>
