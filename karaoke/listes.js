@@ -1,0 +1,16 @@
+/* Karaoké : les textes à lire (idées de chansons, notes, gages), partagés par l'écran et les téléphones. */
+const NOTES=[['🙉','Aïe, mes oreilles'],['😅','Courageux'],['👏','Joli moment'],['🔥','Ça chauffe'],['🤩','Star mondiale']];
+const REACS=['👏','🔥','❤️','😂','🤘'];
+/* des classiques de karaoké : un appui lance la recherche */
+const IDEES=['Les lacs du Connemara, Michel Sardou','Pour que tu m’aimes encore, Céline Dion','Alexandrie Alexandra, Claude François','Je te promets, Johnny Hallyday','Ella, elle l’a, France Gall','La bohème, Charles Aznavour','Les démons de minuit, Images','Voyage voyage, Desireless',
+  'Dancing Queen, ABBA','I Will Survive, Gloria Gaynor','Bohemian Rhapsody, Queen','Balance ton quoi, Angèle','Formidable, Stromae','Alors on danse, Stromae','Emmenez-moi, Charles Aznavour','Partenaire particulier',
+  'Femme libérée, Cookie Dingler','Désenchantée, Mylène Farmer','Il jouait du piano debout, France Gall','Tout le bonheur du monde, Sinsemilia','Shallow, Lady Gaga','Someone Like You, Adele','Zombie, The Cranberries','Wonderwall, Oasis',
+  'Libérée, délivrée','Hakuna Matata','Santiano, Hugues Aufray','Le Sud, Nino Ferrer','Sous le vent, Garou et Céline Dion','Billie Jean, Michael Jackson','Gimme! Gimme! Gimme!, ABBA','Que je t’aime, Johnny Hallyday',
+  'Joe le taxi, Vanessa Paradis','L’aventurier, Indochine','J’ai demandé à la lune, Indochine','Je l’aime à mourir, Francis Cabrel','Cœur de loup, Philippe Lafontaine','Macumba, Jean-Pierre Mader','Con te partirò, Andrea Bocelli'];
+/* [image, gage] : lu après le prénom du chanteur le moins applaudi */
+const GAGES=[['🐑','rechante son refrain préféré en bêlant comme un mouton.'],['🦆','chante « Joyeux anniversaire » avec la voix d’un canard.'],['🎭','déclame le refrain de sa chanson comme une tragédie au théâtre.'],['🤖','refait sa plus belle phrase en robot dont la pile se vide.'],
+  ['🕺','fait le danseur de fond, derrière le prochain chanteur, pendant toute la chanson.'],['🎻','joue du violon imaginaire, très ému, pendant trente secondes.'],['📺','présente le prochain chanteur comme à la grande finale d’une émission.'],['🙏','remercie son public, sa mère et son coiffeur, une larme à l’œil.'],
+  ['🤫','chante un refrain entier sans aucun son : aux autres de trouver la chanson.'],['🎸','termine par un solo de guitare imaginaire, à genoux sur la scène.'],['🍾','sert à boire aux trois personnes qui ont le mieux applaudi.'],['🐓','réveille la salle avec un cocorico d’opéra, note tenue cinq secondes.'],
+  ['👶','chante une berceuse à la personne de son choix, en la regardant dans les yeux.'],['🧊','garde la pose de la statue de la Liberté, micro levé, pendant une minute.'],['🧦','chante dans une chaussette en guise de micro à son prochain passage.'],['📣','devient le chauffeur de salle : trois olas réussies, sinon on recommence.'],
+  ['🐢','reprend le refrain au ralenti, visage compris.'],['🇮🇹','commande une pizza en chantant, avec de grands gestes italiens.'],['💃','fait danser un slow à un invité sur la prochaine chanson.'],['🧙','jette un sort chanté au jury qui l’a si mal noté.'],
+  ['🎤','fait les chœurs du prochain chanteur : uniquement des « ouh ouh » et des « la la la ».'],['🦁','rugit le cri du roi de la savane, bras levés, face à toute la salle.'],['📰','chante la météo de demain sur l’air de son choix.'],['👑','fait une révérence à chaque membre du jury.']];

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Karaoké au sol</title>
+<meta name="description" content="Karaoké à projeter au sol : les invités scannent le QR code, choisissent leur chanson sur YouTube, chantent et votent avec leur téléphone.">
+<style>
+@font-face{font-family:Lilita;src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#1c0a10;overflow:hidden}
+body{color:#fff3e2;font:700 16px/1.45 Nunito,system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* le lecteur YouTube passe au-dessus des dessins : rien ne doit le recouvrir pendant une chanson */
+#video{position:fixed;background:#000;visibility:hidden}
+#video.on{visibility:visible}
+#video iframe,#video>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+#barre[hidden],button[hidden]{display:none}
+button{font:700 15px Nunito,system-ui,sans-serif;padding:10px 17px;border-radius:999px;border:0;background:#4a1626;color:#fff;cursor:pointer;white-space:nowrap}
+button:hover{background:#6a2338}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcb52;outline-offset:2px}
+button.vif{background:#ffcb52;color:#2b1204}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(720px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#260d16;border:2px solid #ffcb52;border-radius:22px;padding:24px 30px}
+#panneau[hidden]{display:none}
+h1{margin:0 0 6px;font:400 34px/1.1 Lilita,system-ui,sans-serif;color:#ffcb52}
+h2{margin:22px 0 6px;font:400 21px/1.2 Lilita,system-ui,sans-serif}
+p{margin:6px 0}ol{margin:8px 0;padding-left:22px}li{margin:5px 0}a{color:#ffcb52}
+code{background:#12050a;padding:2px 7px;border-radius:6px;color:#ffdf9a;word-break:break-all}
+input{width:100%;box-sizing:border-box;font:16px ui-monospace,Consolas,monospace;padding:11px 12px;border-radius:10px;border:1px solid #8c4a5c;background:#12050a;color:#fff;margin:8px 0}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.choix{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#12050a}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#fff3e2;color:#2b1204}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="video"><div id="lecteur"></div></div>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages du karaoké" hidden>
+  <h1>Réglages du karaoké</h1>
+  <h2>Recherche directe sur les téléphones</h2>
+  <p id="cleEtat"></p>
+  <p>Sans clé, l'invité cherche sa chanson dans YouTube puis colle le lien. Avec une clé YouTube gratuite, il tape le titre et choisit dans une liste. La clé reste sur ce PC, les téléphones ne la voient pas.</p>
+  <ol>
+    <li>Ouvre <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> avec ton compte Google, crée un projet si on te le demande, puis clique sur « Activer ».</li>
+    <li>Va dans <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Identifiants</a>, « Créer des identifiants », « Clé API ».</li>
+    <li>Limite la clé au site <code id="site"></code> et à « YouTube Data API v3 », enregistre, puis colle-la ici.</li>
+  </ol>
+  <input id="cle" type="password" placeholder="Clé API YouTube" autocomplete="off" spellcheck="false" aria-label="Clé API YouTube">
+  <button type="button" id="cleOk" class="vif">Essayer la clé</button> <button type="button" id="cleNon">Retirer la clé</button>
+  <p>Google permet 100 recherches par jour. Au-delà, le jeu repasse tout seul au lien à coller.</p>
+  <h2>La soirée</h2>
+  <div class="ligne"><span>Vote du public</span><div class="choix" data-k="vote"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Gage du moins applaudi</span><div class="choix" data-k="serie"><button type="button" data-v="3">Toutes les 3 chansons</button><button type="button" data-v="5">Toutes les 5</button><button type="button" data-v="0">Jamais</button></div></div>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (vide la file et les notes)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+  <p>Vidéos et recherche : YouTube. <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Conditions d'utilisation de YouTube</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Règles de confidentialité de Google</a></p>
+</div>
+<script>window.JEU_SUJET="jeuxausol-karaoke-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/spotify.js"></script>
+<script src="../relais.js"></script>
+<script src="listes.js"></script>
+<script src="youtube.js"></script>
+<script src="scene.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
