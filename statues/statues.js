@@ -21,7 +21,7 @@ const SP={cid:new URLSearchParams(location.search).get('cid')||LS.getItem('st_ci
     if(!r.ok)throw new Error('jeton '+r.status);this.garde(await r.json())},
   /* l'accord de Spotify revient toujours ici ; « state » dit vers quelle page du site repartir ensuite */
   async retour(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;history.replaceState(null,'',this.redir);
-    const vers=/^(musique|blindtest|soiree)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
+    const vers=/^(musique|blindtest|soiree|chaises)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
     if(q.get('error')){this.etat='refus';if(vers)location.replace(vers+'refus');return}
     try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||''});this.etat='ok';if(vers){location.replace(vers+'ok');return}this.morceau()}
     catch(e){console.warn(e);this.etat='refus';if(vers)location.replace(vers+'refus')}},
