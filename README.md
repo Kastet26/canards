@@ -29,7 +29,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
-- Décor « Aquarium sous plancher de verre » (sans téléphone) : https://kastet26.github.io/canards/aquarium/
+- Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Le DJ fou
 
