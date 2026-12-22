@@ -48,41 +48,197 @@ jeu('minuit',{nom:'Compte à rebours du Nouvel An',emo:'🎆',tags:['Décor','Mi
    else if(ph==='dix'){haut({etq:'TOUS ENSEMBLE !',txt:String(n),sous:'On compte à voix haute',c:'#ff6b5e',lignes:1});bas(String(n),'#ff6b5e')}
    else{haut({etq:'MINUIT !',emo:'🎆',txt:'Bonne année '+an+' !',sous:VOEUX[Math.floor(-r/8)%VOEUX.length],lignes:1});bas('Bonne année '+an+' !')}}});
 
-/* ================= Piste de danse lumineuse ================= */
-const PALETTES={disco:[350,24,48,140,192,262,312],chaud:[352,10,24,38,50,322],froid:[186,206,226,256,282,158]};
-jeu('piste',{nom:'Piste de danse lumineuse',emo:'🕺',tags:['Décor','Danse'],
- mot:'De grandes dalles de verre qui s’allument en damiers, vagues, anneaux et pluie de couleurs, au tempo que tu choisis. Un décor pour danser dessus.',
- regles:['Mets ta musique, lance le décor et dansez sur les dalles.','Les motifs changent tout seuls, toutes les huit mesures.','Choisis le tempo le plus proche de ta musique : calme, moyen ou rapide.','Aucun texte à lire, aucune règle : c’est une piste de danse.'],
- musique:0,textes:0,defaut:{pi_bpm:110,pi_pal:'disco',pi_n:6},
- regl:[['pi_bpm','Tempo',[[92,'Calme'],[110,'Moyen'],[126,'Rapide']]],['pi_pal','Couleurs',[['disco','Disco'],['chaud','Chaudes'],['froid','Froides']]],['pi_n','Dalles',[[5,'Grandes'],[6,'Moyennes'],[8,'Petites']]]],
- grille(){const c=m/REG.pi_n,nx=Math.max(2,Math.round(W/c)),ny=Math.max(2,Math.round(H/c));return{nx,ny,cw:W/nx,ch:H/ny}},
- /* la toile « fond » se pose PAR-DESSUS les couleurs : reflets du verre, diffuseur, cadre d'aluminium */
- peint(c){const {nx,ny,cw,ch}=this.grille(),e=Math.min(cw,ch)*.035;
-   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=i*cw,py=j*ch;c.save();c.beginPath();c.rect(px,py,cw,ch);c.clip();
-     let v=c.createRadialGradient(px+cw/2,py+ch/2,0,px+cw/2,py+ch/2,Math.max(cw,ch)*.75);v.addColorStop(0,'rgba(255,255,255,.2)');v.addColorStop(.45,'rgba(255,255,255,.04)');v.addColorStop(.75,'rgba(0,0,0,.08)');v.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=v;c.fillRect(px,py,cw,ch);
-     c.strokeStyle='rgba(255,255,255,.055)';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.moveTo(px+cw*k/4,py);c.lineTo(px+cw*k/4,py+ch);c.moveTo(px,py+ch*k/4);c.lineTo(px+cw,py+ch*k/4);c.stroke()}
-     v=c.createLinearGradient(px,py,px+cw*.6,py+ch*.6);v.addColorStop(0,'rgba(255,255,255,.2)');v.addColorStop(.35,'rgba(255,255,255,.03)');v.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=v;c.beginPath();c.moveTo(px,py);c.lineTo(px+cw*.75,py);c.lineTo(px,py+ch*.75);c.closePath();c.fill();c.restore()}
-   c.fillStyle='#101014';for(let i=0;i<=nx;i++)c.fillRect(i*cw-e,0,2*e,H);for(let j=0;j<=ny;j++)c.fillRect(0,j*ch-e,W,2*e);
-   c.fillStyle='rgba(255,255,255,.13)';for(let i=0;i<=nx;i++)c.fillRect(i*cw-e*.25,0,e*.5,H);for(let j=0;j<=ny;j++)c.fillRect(0,j*ch-e*.25,W,e*.5);
-   c.fillStyle='#2c2c34';for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){c.beginPath();c.arc(i*cw,j*ch,e*1.5,0,TAU);c.fill()}},
- debut(){this.ph='danse';this.v=null},
- image(en){const G=this.grille(),{nx,ny,cw,ch}=G,N=nx*ny,P=PALETTES[REG.pi_pal]||PALETTES.disco,L=P.length,b=now*REG.pi_bpm/60,bi=Math.floor(b),fb=b-bi,motif=Math.floor(b/32)%6,ci=(nx-1)/2,cj=(ny-1)/2;
-   if(!this.v||this.v.length!==N){this.v=new Float32Array(N);this.t=new Float32Array(N);this.h=new Float32Array(N);this.pl=new Float32Array(N);this.bp=-1;
-     this.sp=[];let a=0,z=0,c=nx-1,d=ny-1;while(a<=c&&z<=d){for(let i=a;i<=c;i++)this.sp.push(z*nx+i);for(let j=z+1;j<=d;j++)this.sp.push(j*nx+c);if(z<d)for(let i=c-1;i>=a;i--)this.sp.push(d*nx+i);if(a<c)for(let j=d-1;j>z;j--)this.sp.push(j*nx+a);a++;z++;c--;d--}
-     this.rg=new Int16Array(N);this.sp.forEach((k,i)=>this.rg[k]=i)}
-   if(bi!==this.bp){this.bp=bi;for(let k=0;k<Math.max(3,N/7);k++){const q=rnd(N)|0;this.pl[q]=1;this.h[q]=P[rnd(L)|0]}}
-   for(let q=0;q<N;q++){this.pl[q]=Math.max(0,this.pl[q]-dt*1.5);const i=q%nx,j=(q-i)/nx;let v=.06,h=P[0];
-     if(motif===0){const on=(i+j+bi)%2===0;v=on?1-.55*fb:.07;h=P[(Math.floor(bi/2)+((i+j)%2)*2)%L]}
-     else if(motif===1){v=Math.pow(Math.max(0,Math.sin((i+j)*.75-b*Math.PI/2)),2)*.95+.05;h=P[(Math.floor((i+j)/2)+Math.floor(b/8))%L]}
-     else if(motif===2){const d=Math.round(Math.max(Math.abs(i-ci),Math.abs(j-cj)));v=((d-bi)%3+3)%3===0?1-.5*fb:.07;h=P[(d+Math.floor(bi/3))%L]}
-     else if(motif===3){v=this.pl[q]*.95+.05;h=this.h[q]}
-     else if(motif===4){const age=((Math.floor(b*2)-this.rg[q])%N+N)%N,lg=Math.max(6,N*.3);v=age<lg?1-.9*age/lg:.06;h=P[(Math.floor(b/8)+(age>lg/2?1:0))%L]}
-     else{const qd=(i>ci?1:0)+(j>cj?2:0),o=[0,1,3,2][qd];v=(bi%4)===o?1-.4*fb:(bi%4)===(o+2)%4?.35:.07;h=P[(o+Math.floor(bi/4))%L]}
-     if(motif!==3)this.h[q]=h;this.t[q]=v;this.v[q]+=(v-this.v[q])*Math.min(1,dt*(v>this.v[q]?26:9))}
-   x.fillStyle='#000';x.fillRect(0,0,W,H);
-   for(let q=0;q<N;q++){const i=q%nx,j=(q-i)/nx,v=this.v[q];x.fillStyle='hsl('+this.h[q]+','+(94-v*10)+'%,'+(6+v*50)+'%)';x.fillRect(i*cw,j*ch,cw+1,ch+1)}
-   x.drawImage(this.fond,0,0,W,H);
-   x.save();x.globalCompositeOperation='lighter';for(let q=0;q<N;q++){const v=this.v[q];if(v<.45)continue;const i=q%nx,j=(q-i)/nx,px=(i+.5)*cw,py=(j+.5)*ch,r=Math.max(cw,ch)*.95,gl=x.createRadialGradient(px,py,0,px,py,r);gl.addColorStop(0,'hsla('+this.h[q]+',100%,74%,'+(.5*(v-.45)/.55)+')');gl.addColorStop(1,'hsla('+this.h[q]+',95%,60%,0)');x.fillStyle=gl;x.fillRect(px-r,py-r,2*r,2*r)}x.restore()}});
+/* ================= Piste de danse de folie ================= */
+/* Piste de danse de folie : huit ambiances de boîte de nuit vues de dessus, rendues par un shader WebGL
+   puis recopiées dans la toile 2D du jeu. Les lumières se calent sur la musique grâce au micro (facultatif). */
+const PALS=[['#ff2d95','#ff9a1f','#19d3ff','#7b3cff'],['#00e0a4','#ffe14a','#ff5a5f','#2a7bff'],['#ff3b1f','#ff9f1a','#ffd83d','#d81b72'],['#6ef3ff','#3a7bff','#b07bff','#e8fbff'],['#ff7ad9','#9d7bff','#5ee6ff','#fff06a'],['#ffd36a','#ff7a3d','#fff1c8','#a05bff']]
+  .map(P=>P.map(h=>({h,v:[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)})));
+const AMBIANCES=['boule','dalles','tunnel','kal','ondes','lasers','liquide','hyper','egal'];
+const FOLIE={cv:null,gl:null,ok:null,u:{},q:1,sp:new Float32Array(16),
+ FRAG:`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT,uBeat,uPulse,uLevel,uSA,uSB,uMix,uVA,uVB;uniform vec3 uC0,uC1,uC2,uC3;uniform float uSp[16];
+const float TAU=6.2831853;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+vec2(17.3,9.1);a*=.5;}return s;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 pal(float t){t=fract(t)*4.;if(t<1.)return mix(uC0,uC1,smoothstep(0.,1.,t));if(t<2.)return mix(uC1,uC2,smoothstep(0.,1.,t-1.));if(t<3.)return mix(uC2,uC3,smoothstep(0.,1.,t-2.));return mix(uC3,uC0,smoothstep(0.,1.,t-3.));}
+
+/* 0. boule à facettes : parquet sombre verni, centaines de taches de lumière qui tournent, projecteurs de couleur */
+vec3 boule(vec2 p,float var){
+  vec2 q=p*vec2(9.,2.2);float row=floor(q.x);q.y+=hash(vec2(row,3.))*5.;float h=hash(vec2(row,floor(q.y)));
+  vec3 bois=mix(vec3(.13,.075,.04),vec3(.25,.155,.09),h)*(.8+.4*noise(vec2(p.x*120.,p.y*7.+h*20.)));
+  float fx=fract(q.x),fy=fract(q.y);bois*=.5+.5*smoothstep(0.,.04,fx)*smoothstep(1.,.96,fx)*smoothstep(0.,.012,fy);
+  float r=length(p),a=atan(p.y,p.x);vec3 L=vec3(0.);
+  for(int k=0;k<2;k++){float fk=float(k);float lr=log(r+.015)*(k==0?6.5:4.5)+fk*.43+20.;float ring=floor(lr);
+    float n=k==0?30.:22.;float aa=(a+(k==0?1.:-1.)*uT*(.16+.05*fk)+ring*.21)/TAU*n;float cell=mod(floor(aa),n);
+    vec2 c=vec2(fract(aa)-.5,fract(lr)-.5);float hh=hash(vec2(cell+fk*31.,ring));
+    float s=smoothstep(.36,.1,length(c*vec2(1.,1.2)))*step(.3,hh);
+    L+=s*mix(vec3(1.,.95,.82),pal(hh*5.+uT*.03),step(.7,hh))*(.6+.4*sin(uT*2.5+hh*50.));}
+  L*=smoothstep(.07,.17,r)*(1.-.4*smoothstep(.4,.85,r))*(.7+.7*uPulse);
+  vec3 S=vec3(0.);for(int i=0;i<4;i++){float fi=float(i);vec2 c=vec2(.36*cos(uT*.37+fi*1.571+.6*sin(uT*.21+fi)),.36*sin(uT*.29+fi*2.3));S+=pal(fi*.25+uT*.02)*smoothstep(.32,.02,length(p-c));}
+  vec3 col=bois*(.3+1.6*L+1.7*S*(.55+.5*uPulse))+L*.5+S*.14;
+  float R=.085;
+  if(r<R){vec2 s=p/R;float z=sqrt(max(0.,1.-dot(s,s)));vec2 f=vec2((atan(s.x,z)+uT*.35)*5.,acos(clamp(s.y,-1.,1.))*7.);vec2 g=fract(f)-.5;float m=smoothstep(.5,.4,max(abs(g.x),abs(g.y)));
+    float sp=hash(floor(f));float fl=pow(.5+.5*sin(uT*4.+sp*40.),6.);col=mix(vec3(.05,.05,.06),(vec3(.42,.45,.5)+pal(sp*4.)*.35)*(.35+.8*z)+vec3(fl),m)*(.45+.55*z);}
+  else col*=1.-.55*smoothstep(R*1.9,R,r);
+  return col;}
+
+/* 1. dalles à miroir infini : dans chaque dalle, des cadres de LED emboîtés s'enfoncent sous le verre */
+vec3 dalles(vec2 p,float var){
+  vec2 g=p*5.+.5,id=floor(g),f=fract(g)-.5,c=(id+.5)/5.-.1;float m=mod(var,5.),v,lum=1.,rc=length(c),ac=atan(c.y,c.x)/TAU;
+  if(m<1.){v=fbm(c*2.6+vec2(uT*.22,-uT*.17))*2.2+uT*.05;lum=.6+.4*smoothstep(.3,.7,fbm(c*3.+uT*.3));}
+  else if(m<2.){v=rc*1.9-uBeat*.125;lum=.5+.5*smoothstep(.2,.8,fract(rc*3.2-uBeat*.25));}
+  else if(m<3.){v=ac*2.+rc*1.3-uBeat*.0625;lum=.5+.5*smoothstep(.15,.85,fract(ac*4.+rc*2.6-uBeat*.125));}
+  else if(m<4.){v=(c.x+c.y)*1.4-uBeat*.0625;lum=.5+.5*smoothstep(.2,.8,fract((c.x-c.y)*2.1+uBeat*.125));}
+  else{float par=mod(id.x+id.y+floor(uBeat),2.);v=par*.5+floor(uBeat/4.)*.17+hash(id)*.08;lum=.45+.55*par;}
+  vec2 ab=abs(f);float d=max(ab.x,ab.y),l=log(.452/max(d,.004))/log(1.27),k=floor(l),fl=fract(l);
+  float t=(ab.x>ab.y?f.y:f.x)/max(d,.004),led=smoothstep(.5,.16,abs(fract((t*.5+.5)*9.)-.5));
+  float ring=smoothstep(0.,.07,fl)*smoothstep(.42,.14,fl),prof=pow(.85,k),vag=.6+.4*sin(k*1.2-uBeat*3.14159+hash(id)*6.);
+  vec3 teinte=pal(v+k*.025);vec3 col=teinte*ring*(.3+.7*led)*prof*vag*lum*2.3*(.8+.45*uPulse);
+  col+=teinte*lum*.2*(.35+smoothstep(.45,.0,d))*(.8+.5*uPulse);
+  col+=vec3(1.)*step(.9,hash(id+floor(uBeat)*7.))*uPulse*.45*smoothstep(.45,.0,d);
+  col=mix(col,vec3(.05,.05,.06)+teinte*.05,smoothstep(.452,.462,d));return mix(col,vec3(.006),smoothstep(.486,.494,d));}
+
+/* 2. tunnel sans fond : des anneaux de panneaux à LED qui montent vers les danseurs */
+vec3 tunnel(vec2 p,float var){
+  p=rot(uT*.13)*p;float rd=mix(max(abs(p.x),abs(p.y)),length(p),.5+.5*sin(uT*.17+var));
+  float st=.42/(rd+.035)+uT*1.1+uBeat*.25;float k=floor(st),f=fract(st);float seg=8.+4.*floor(mod(var,2.));
+  float aa=(atan(p.y,p.x)/TAU+.5)*seg+k*.5;float sg=mod(floor(aa),seg),fa=fract(aa),h=hash(vec2(k,sg));
+  float on=step(.34,h),ring=smoothstep(0.,.09,f)*smoothstep(1.,.88,f),pan=smoothstep(0.,.05,fa)*smoothstep(1.,.95,fa);
+  vec2 q=fract(vec2(fa*7.,f*4.))-.5;float led=.42+.58*smoothstep(.48,.18,length(q));
+  float onde=.55+.45*sin(k*3.14159+uBeat*3.14159);
+  vec3 col=pal(k*.11+h*.6+uT*.04)*ring*pan*led*(.07+.93*on)*(.45+.55*f)*(.55+.6*onde*uPulse+.3*onde);
+  col+=vec3(1.,.95,.9)*smoothstep(.06,0.,abs(f-.94))*pan*.16*on;
+  col*=smoothstep(.0,.34,rd)*1.55;col+=pal(uT*.07+.5)*exp(-rd*14.)*(.45+.9*uPulse);return col;}
+
+/* 3. kaléidoscope : un vitrail qui se déforme */
+vec3 kal(vec2 p,float var){
+  float r=length(p),n=6.+2.*floor(mod(var,3.)),a=mod(atan(p.y,p.x)+uT*.09,TAU/n);a=abs(a-3.14159265/n);
+  vec2 q=r*vec2(cos(a),sin(a))*3.2+vec2(uT*.28,sin(uT*.19)*.9);float v=fbm(q+fbm(q*1.7-uT*.18)*1.6);
+  float b=fract(v*7.);vec3 col=pal(v*2.2+r*1.2-uT*.08)*(.22+1.05*smoothstep(.12,.3,b)*smoothstep(.98,.8,b));
+  col+=vec3(.9)*smoothstep(.06,0.,abs(b-.2))*.25;return col*(.8+.45*uPulse)*(1.-.35*smoothstep(.5,.95,r));}
+
+/* 4. ondes : chaque battement lance un anneau depuis le centre, comme sur la membrane d'une enceinte */
+vec3 ondes(vec2 p,float var){
+  float rr=length(p),a=atan(p.y,p.x),n=6.+2.*floor(mod(var,3.));float r=rr*(1.+.06*sin(a*n+uT*1.2)*(.5+uLevel));
+  float v=r*7.-uBeat*.5,k=floor(v),f=fract(v);float band=smoothstep(1.,.93,f)*pow(f,1.7);
+  vec3 col=pal(-k*.17+uT*.02)*band*1.35;col+=pal(-k*.17+.12)*.3*smoothstep(.5,.0,abs(fract(v*4.)-.5))*f;
+  col*=.72+.28*sin(a*n*2.-uT*1.5+k*1.7);col+=vec3(1.)*smoothstep(.05,0.,abs(f-.95))*.3;
+  float dome=smoothstep(.12,.0,rr);col=mix(col,pal(uT*.05)*(.35+.9*uPulse)+vec3(.9)*smoothstep(.05,.0,rr)*uPulse,dome);
+  col+=vec3(.75)*smoothstep(.012,0.,abs(rr-.12))*.5;return col*(1.-.25*smoothstep(.5,.95,rr));}
+
+/* 5. lasers : des faisceaux balaient la piste depuis les quatre coins, des projecteurs à gobos tournent dans la fumée */
+vec3 lasers(vec2 p,float var){
+  vec3 col=vec3(.014,.012,.035)+.13*fbm(p*3.+uT*.12)*pal(uT*.02);
+  for(int i=0;i<5;i++){float fi=float(i);vec2 c=vec2(.4*sin(uT*.31+fi*2.1),.4*cos(uT*.23+fi*1.3+.5*sin(uT*.17)));vec2 q=p-c;float r=length(q),a=atan(q.y,q.x);
+    float gobo=.45+.55*smoothstep(.2,.5,abs(fract(a/TAU*(5.+fi)+uT*.12*(mod(fi,2.)*2.-1.))-.5)*2.)*smoothstep(.02,.05,r);
+    col+=pal(fi*.2+floor(uBeat/4.)*.13)*smoothstep(.15,.12,r)*gobo*(.5+.5*uPulse)*.75;}
+  for(int i=0;i<12;i++){float fi=float(i),sd=mod(fi,4.);vec2 o=sd<1.?vec2(-.78,-.78):sd<2.?vec2(.78,-.78):sd<3.?vec2(.78,.78):vec2(-.78,.78);
+    float ang=atan(-o.y,-o.x)+.62*sin(uT*(.45+.09*fi)+fi*1.7)+.22*sin(uBeat*.7854+fi*2.);
+    vec2 d=vec2(cos(ang),sin(ang)),q=p-o;float dist=abs(q.x*d.y-q.y*d.x);
+    col+=mix(pal(fi*.13+floor(uBeat/8.)*.21),vec3(1.),.25)*(.0042/(dist+.0021))*step(0.,dot(q,d))*(.5+.75*uPulse);}
+  return col;}
+
+/* 6. lampe à lave : des nappes de couleur qui se mélangent lentement */
+vec3 liquide(vec2 p,float var){
+  vec2 q=p*2.1+var;q+=1.25*vec2(fbm(q+uT*.14),fbm(q.yx-uT*.11+5.));float v=fbm(q*1.3+uT*.05);
+  vec3 col=pal(v*2.4+uT*.03)*(.45+.75*smoothstep(.2,.8,v));col+=.4*pow(max(0.,1.-abs(fract(v*4.)-.5)*5.),3.);
+  return col*(.82+.36*uPulse);}
+
+/* 7. hyperespace : des étoiles filantes jaillissent du centre */
+vec3 hyper(vec2 p,float var){
+  float r=length(p),a=atan(p.y,p.x)/TAU+.5;vec3 col=vec3(.004,.006,.03)+pal(uT*.03)*.07*(1.-r);
+  for(int k=0;k<4;k++){float fk=float(k),n=70.+fk*37.,ai=mod(floor(a*n+fk*.37),n),h=hash(vec2(ai,fk*7.+1.));
+    float ph=fract(h*9.+uT*(.22+h*.5)*(.8+.5*uLevel)),rc=ph*ph*.95,len=.02+ph*.16,fa=abs(fract(a*n+fk*.37)-.5);
+    col+=mix(vec3(1.),pal(h*4.),.65)*smoothstep(rc-len,rc,r)*smoothstep(rc+.01,rc,r)*smoothstep(.42,.05,fa)*(.25+1.5*ph);}
+  col+=pal(uT*.05+.3)*exp(-r*10.)*(.45+.8*uPulse);return col;}
+
+/* 8. égaliseur : la musique dessinée en couronne de barres de LED autour d'une enceinte */
+float bande(float i){float v=0.;for(int k=0;k<16;k++)if(abs(float(k)-i)<.5)v=uSp[k];return v;}
+vec3 egal(vec2 p,float var){
+  p=rot(uT*.05)*p;float r=length(p),a=atan(p.y,p.x)/TAU+.5,n=48.,ai=floor(a*n),fa=fract(a*n);float idx=mod(ai,16.);if(mod(floor(ai/16.),2.)>.5)idx=15.-idx;
+  float h=bande(idx),r0=.13,len=.05+.34*h,u=(r-r0)/.39;
+  float bar=smoothstep(0.,.14,fa)*smoothstep(1.,.86,fa),sg=smoothstep(.0,.22,fract(u*17.))*smoothstep(1.,.8,fract(u*17.));
+  float dans=step(r0,r)*step(r,r0+len);vec3 teinte=pal(idx/16.*.8+uT*.03+u*.25);
+  vec3 col=vec3(.012,.012,.028)+pal(uT*.02)*.1*smoothstep(.9,.1,r)*(.6+.8*uLevel);
+  col+=teinte*bar*sg*(dans*(.75+.6*u)+.05*step(r0,r)*step(u,1.));
+  col+=vec3(1.)*bar*smoothstep(.014,.004,abs(r-r0-len-.012))*.85;
+  float c=smoothstep(r0-.012,r0-.02,r);vec3 hp=mix(vec3(.03),pal(uT*.04+.4)*(.25+.9*uPulse),smoothstep(.1,.0,r))+vec3(.5)*smoothstep(.004,0.,abs(r-.062-.006*uPulse));
+  col=mix(col,hp,c);col+=teinte*.35*smoothstep(.03,0.,abs(r-r0+.006));return col;}
+
+vec3 scene(float s,vec2 p,float v){if(s<.5)return boule(p,v);if(s<1.5)return dalles(p,v);if(s<2.5)return tunnel(p,v);if(s<3.5)return kal(p,v);if(s<4.5)return ondes(p,v);if(s<5.5)return lasers(p,v);if(s<6.5)return liquide(p,v);if(s<7.5)return hyper(p,v);return egal(p,v);}
+void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);vec3 c=scene(uSA,p,uVA);
+  if(uMix>.001){float r=length(p)*1.1;c=mix(c,scene(uSB,p,uVB),smoothstep(r,r+.35,uMix*2.));}
+  gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.92)),1.);}`,
+ init(){if(this.ok!==null)return this.ok;this.ok=false;try{const cv=this.cv=document.createElement('canvas'),gl=this.gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return false;
+     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+     const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,this.FRAG));gl.linkProgram(pr);
+     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+     for(const k of['uRes','uT','uBeat','uPulse','uLevel','uSA','uSB','uMix','uVA','uVB','uC0','uC1','uC2','uC3','uSp'])this.u[k]=gl.getUniformLocation(pr,k);
+     cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ok=null});this.ok=true}catch(e){console.warn('Piste de danse : WebGL indisponible',e);this.err=String(e&&e.message||e)}return this.ok},
+ /* o = {t, b, pulse, niv, a, b2, mix, va, vb, col:[4 × [r,v,b]]} ; rendu à 1440 px au plus sur le grand côté */
+ rend(pw,ph,o){const gl=this.gl,k=Math.min(1,1440/Math.max(pw,ph))*this.q,w=Math.max(2,Math.round(pw*k)),h=Math.max(2,Math.round(ph*k));if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h}
+   gl.viewport(0,0,w,h);const u=this.u;gl.uniform2f(u.uRes,w,h);gl.uniform1f(u.uT,o.t%3600);gl.uniform1f(u.uBeat,o.b%4096);gl.uniform1f(u.uPulse,o.pulse);gl.uniform1f(u.uLevel,o.niv);
+   gl.uniform1f(u.uSA,o.a);gl.uniform1f(u.uSB,o.b2);gl.uniform1f(u.uMix,o.mix);gl.uniform1f(u.uVA,o.va);gl.uniform1f(u.uVB,o.vb);for(let i=0;i<4;i++)gl.uniform3fv(u['uC'+i],o.col[i]);gl.uniform1fv(u.uSp,this.sp);
+   gl.drawArrays(gl.TRIANGLES,0,3);return this.cv}};
+
+/* Les 16 bandes de l'égaliseur : lues sur un analyseur (micro ou musique du jeu), sinon imitées à partir du battement */
+function spectre(an,buf,dr,b,pulse){const S=FOLIE.sp;if(an){an.getByteFrequencyData(buf);const hz=ac.sampleRate/an.fftSize;for(let i=0;i<16;i++){const a=Math.max(1,Math.round(60*Math.pow(1.4,i)/hz)),z=Math.max(a+1,Math.round(60*Math.pow(1.4,i+1)/hz));let v=0;
+      for(let k=a;k<z&&k<buf.length;k++)v=Math.max(v,buf[k]);v=clamp((v/255-.18)*1.35+i*.012);S[i]=v>S[i]?v:Math.max(v,S[i]-dr*1.5)}}
+  else for(let i=0;i<16;i++){const h=Math.sin(Math.floor(b)*12.9898+i*78.233)*43758.5453,v=clamp(.16+(.25+.6*(h-Math.floor(h)))*pulse*(1-i*.025)+.1*Math.sin(b*3.1+i));S[i]=v>S[i]?v:Math.max(v,S[i]-dr*1.5)}}
+/* Le micro écoute la musique de la pièce : flux spectral (graves et médiums), un pic = une frappe,
+   l'écart médian entre les frappes donne le tempo, et l'horloge des battements se recale dessus. Rien n'est enregistré. */
+const MICRO={on:false,essai:0,per:0,b:0,puls:0,niv:0,moy:0,dern:0,t:0,iv:[],
+ async ouvre(){if(this.essai)return;this.essai=1;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});audio();if(!this.essai){st.getTracks().forEach(t=>t.stop());return}
+     this.flux=st;this.src=ac.createMediaStreamSource(st);this.an=ac.createAnalyser();this.an.fftSize=2048;this.an.smoothingTimeConstant=0;this.src.connect(this.an);this.buf=new Uint8Array(this.an.frequencyBinCount);this.prev=new Float32Array(this.an.frequencyBinCount);this.on=true}catch(e){this.on=false}},
+ ferme(){if(this.flux)this.flux.getTracks().forEach(t=>t.stop());try{this.src&&this.src.disconnect()}catch(e){}this.flux=this.an=this.src=null;this.on=false;this.essai=0;this.per=0;this.iv=[];this.puls=0},
+ maj(dr,bpm0){if(!this.on)return;this.t+=dr;this.an.getByteFrequencyData(this.buf);const hz=ac.sampleRate/this.an.fftSize,n=Math.min(this.buf.length,Math.round(3000/hz));let fl=0,e=0;
+   for(let i=2;i<n;i++){const v=this.buf[i]/255,d=v-this.prev[i];if(d>0)fl+=d*(i*hz<250?2.2:1);this.prev[i]=v;e+=v}
+   this.niv+=(Math.min(1,e/n*2.2)-this.niv)*Math.min(1,dr*6);this.moy+=(fl-this.moy)*Math.min(1,dr*1.2);this.puls=Math.max(0,this.puls-dr*4.5);this.b+=dr/(this.per||60/bpm0);
+   if(fl>this.moy*1.6+.25&&this.t-this.dern>.23){const iv=this.t-this.dern;this.dern=this.t;this.puls=1;
+     if(iv<1.6){let v=iv;while(v<.37)v*=2;while(v>.74)v/=2;this.iv.push(v);if(this.iv.length>16)this.iv.shift();
+       if(this.iv.length>=6){const s=this.iv.slice().sort((a,b)=>a-b),q=s.length>>2,c=s.slice(q,s.length-q),md=c.reduce((a,b)=>a+b,0)/c.length;this.per=this.per?this.per+(md-this.per)*.2:md}}
+     this.b+=(Math.round(this.b*2)/2-this.b)*.3}}};
+
+jeu('piste',{nom:'Piste de danse de folie',emo:'🕺',tags:['Spotify','Lumières'],
+ mot:'Une vraie boîte de nuit au sol : boule à facettes, tunnel sans fond, kaléidoscope, lasers, dalles lumineuses… Les lumières suivent la musique et changent à chaque morceau de ta playlist Spotify.',
+ regles:['Connecte Spotify ci-dessous (une seule fois), lance ta playlist, puis démarre la piste : elle relance la musique toute seule.','Le micro de l’ordinateur écoute la musique pour caler les lumières sur le rythme. Rien n’est enregistré ni envoyé. Sans micro, la piste suit le tempo réglé.','Les ambiances s’enchaînent toutes seules. À chaque nouveau morceau, le titre s’affiche en haut de l’image et les couleurs changent.','Aucune règle : on danse !'],
+ musique:1,textes:1,defaut:{pf_sc:'tout',pf_dur:32,pf_mic:1,pi_bpm:110,pf_tit:1,pf_int:1},
+ regl:[['pf_sc','Ambiance',[['tout','Toutes'],['boule','Boule à facettes'],['dalles','Dalles'],['tunnel','Tunnel'],['kal','Kaléidoscope'],['ondes','Ondes'],['lasers','Lasers'],['liquide','Lampe à lave'],['hyper','Hyperespace'],['egal','Égaliseur']]],
+   ['pf_dur','Changement d’ambiance',[[16,'Souvent'],[32,'Normal'],[64,'Rarement']]],['pf_mic','Suivre la musique au micro',[[1,'Oui'],[0,'Non']]],['pi_bpm','Tempo sans micro',[[92,'Calme'],[110,'Moyen'],[126,'Rapide']]],
+   ['pf_tit','Titre du morceau',[[1,'Affiché'],[0,'Caché']]],['pf_int','Battement des lumières',[[.45,'Doux'],[1,'De folie']]]],
+ autre(sauf){if(REG.pf_sc!=='tout')return Math.max(0,AMBIANCES.indexOf(REG.pf_sc));if(!this.sac||!this.sac.length)this.sac=melange(AMBIANCES.map((_,i)=>i));let k=this.sac.pop();if(k===sauf&&this.sac.length){const q=this.sac.pop();this.sac.push(k);k=q}return k},
+ debut(){this.ph='danse';this.bl=0;this.k=0;this.sa=this.autre(-1);this.sb=this.sa;this.mix=0;this.va=rnd(60)|0;this.vb=0;this.ip=rnd(PALS.length)|0;this.col=null;this.id=null;this.tit=null;this.sonde=0;this.tr=0;this.muet=null;
+   MUS.style='disco';MUS.bpm=REG.pi_bpm;MUS.joue(true);if(REG.pf_mic&&MUS.mode()!=='jeu')MICRO.ouvre()},
+ fin(){MICRO.ferme()},
+ change(pal){if(this.mix>0)return;const n=this.autre(this.sa);if(n!==this.sa||REG.pf_sc==='tout'){this.sb=n;this.vb=rnd(60)|0;this.mix=.001}if(pal)this.ip=(this.ip+1+(rnd(PALS.length-1)|0))%PALS.length},
+ /* le morceau en cours chez Spotify : à chaque changement, le titre s'affiche et les couleurs tournent */
+ spotify(tr){if(MUS.mode()!=='spotify'||tr<this.sonde)return;this.sonde=tr+5;SPOT.morceau().then(p=>{if(!EN||J!==this)return;this.muet=!p&&['aucun','rien','premium','reseau','perdu'].includes(SPOT.etat)?SPOT.etat:null;if(!p||p.id===this.id)return;const premier=this.id===null;this.id=p.id;
+     this.tit={nom:p.nom,art:p.art,img:null,t0:this.tr,dur:Math.max(8,lecture(p.nom+' '+p.art)+2)};if(p.img){const im=new Image();im.onload=()=>{if(this.tit&&this.tit.nom===p.nom)this.tit.img=im};im.src=p.img}if(!premier)this.change(true)})},
+ image(en){const tr=performance.now()/1000,dr=clamp(tr-(this.tr||tr),0,.1);this.tr=tr;
+   if(!FOLIE.init()){const v=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);v.addColorStop(0,'hsl('+(now*20)%360+',80%,45%)');v.addColorStop(1,'#08060c');x.fillStyle=v;x.fillRect(0,0,W,H);haut({etq:'AFFICHAGE',emo:'🕺',txt:'Ce navigateur n’affiche pas les effets 3D',sous:'Essaie avec Chrome ou Edge, à jour',c:'#ffcf50'});return}
+   let b,pulse,niv=.5;
+   if(en){const z=!window.__banc&&Zik.on?Zik.temps():-1;if(z>=0)b=z;else if(REG.pf_mic&&MICRO.on){MICRO.maj(dr,REG.pi_bpm);b=MICRO.b;niv=MICRO.niv}else{this.bl+=dt*REG.pi_bpm/60;b=this.bl}
+     pulse=Math.exp(-5*(b%1));if(REG.pf_mic&&MICRO.on&&z<0)pulse=Math.max(pulse*.5,MICRO.puls);
+     const k=Math.floor(b/REG.pf_dur);if(k!==this.k){this.k=k;this.change(true)}this.spotify(tr)}
+   else{b=now*110/60;pulse=Math.exp(-5*(b%1));const i=this.force!=null?this.force:Math.floor(now/7)%AMBIANCES.length;if(this.ph!=='demo'||this.sa==null){this.ph='demo';this.sa=i;this.sb=i;this.mix=0;this.va=3;this.vb=0;this.ip=0;this.col=null;this.tit=null}if(i!==this.sa&&this.mix<=0){this.sb=i;this.vb=(this.va+7)%60;this.mix=.001;this.ip=(this.ip+1)%PALS.length}}
+   const zk=en&&Zik.on&&sonOn();if(zk&&!this.anz){this.anz=ac.createAnalyser();this.anz.fftSize=2048;this.anz.smoothingTimeConstant=.5;mzk.connect(this.anz);this.bz=new Uint8Array(this.anz.frequencyBinCount)}
+   if(zk)spectre(this.anz,this.bz,dr,b,pulse);else if(en&&REG.pf_mic&&MICRO.on)spectre(MICRO.an,MICRO.buf,dr,b,pulse);else spectre(null,null,dr,b,pulse);
+   if(en&&!window.__banc){this.lent=dr>.036?(this.lent||0)+1:Math.max(0,(this.lent||0)-2);if(this.lent>45&&FOLIE.q>.5){FOLIE.q*=.8;this.lent=0}}
+   if(this.mix>0){this.mix+=dr/1.8;if(this.mix>=1){this.sa=this.sb;this.va=this.vb;this.mix=0;if(en)this.ph='danse-'+AMBIANCES[this.sa]}}
+   const P=PALS[this.ip];if(!this.col)this.col=P.map(c=>c.v.slice());else for(let i=0;i<4;i++)for(let q=0;q<3;q++)this.col[i][q]+=(P[i].v[q]-this.col[i][q])*Math.min(1,dr*1.4);
+   x.drawImage(FOLIE.rend(cv.width,cv.height,{t:tr,b,pulse:pulse*REG.pf_int,niv,a:this.sa,b2:this.sb,mix:this.mix,va:this.va,vb:this.vb,col:this.col}),0,0,W,H);
+   if(en&&this.muet&&MUS.mode()==='spotify')haut({etq:'SPOTIFY',emo:'🎵',txt:{aucun:'Ouvre Spotify et lance ta playlist',rien:'Lance ta playlist dans Spotify',premium:'Spotify demande un compte Premium',reseau:'Spotify ne répond pas',perdu:'Reconnecte Spotify dans les réglages'}[this.muet],sous:'En attendant, la piste suit le tempo réglé',c:'#ffcf50'});
+   const T=this.tit;if(en&&!this.muet&&T&&REG.pf_tit){const d=tr-T.t0;if(d<T.dur){const a=clamp(Math.min(d*2,(T.dur-d)*2)),c=P[0].h;haut({etq:'EN CE MOMENT',emo:'🎵',txt:T.nom,sous:T.art,c,a});
+       if(T.img&&a>.02){const r=ZH.h*.34,ex=ZH.x+ZH.h*.52,ey=ZH.y+ZH.h*.5-(1-a)*ZH.h*.3;x.save();x.globalAlpha=a;x.beginPath();x.arc(ex,ey,r*.97,0,TAU);x.clip();x.drawImage(T.img,ex-r,ey-r,2*r,2*r);x.restore()}
+       if(a>.5)bas(T.nom,c)}else this.tit=null}}});
 
 /* ================= Chaises musicales « tous serrés » ================= */
 const COUSSINS=[['#c8553d','terracotta'],['#e0a526','moutarde'],['#6b8f71','vert sauge'],['#2f7a9c','bleu'],['#8e4a6b','prune'],['#ecdfc4','crème'],['#d98b9a','rose'],['#59606e','gris ardoise']];
