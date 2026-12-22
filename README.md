@@ -76,3 +76,7 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 
 - Statues à thème : https://kastet26.github.io/canards/soiree/?jeu=statues
 - Le cercle de danse : https://kastet26.github.io/canards/soiree/?jeu=cercle
+- Compte à rebours du Nouvel An : https://kastet26.github.io/canards/soiree/?jeu=minuit
+- Piste de danse lumineuse : https://kastet26.github.io/canards/soiree/?jeu=piste
+- Chaises musicales « tous serrés » : https://kastet26.github.io/canards/soiree/?jeu=serres
+- Patate chaude musicale : https://kastet26.github.io/canards/soiree/?jeu=patate
