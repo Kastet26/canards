@@ -128,6 +128,18 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
 
+## Jeux d'aventure
+
+La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
+
+- Saute-flaques : https://kastet26.github.io/canards/aventure/?jeu=flaques
+- La banquise : https://kastet26.github.io/canards/aventure/?jeu=banquise
+- Écrase-fruits : https://kastet26.github.io/canards/aventure/?jeu=fruits
+- Tempête à bord : https://kastet26.github.io/canards/aventure/?jeu=tempete
+- Pop-corn géant : https://kastet26.github.io/canards/aventure/?jeu=popcorn
+
+Pour ajouter un jeu : un fichier qui appelle `jeu('cle',{…})` avec ses niveaux et ses motifs, la balise `<script>` dans `aventure/index.html`, une vignette 480 × 270 dans `aventure/vignette/` et une carte dans `menu.html`.
+
 ## Régler l'image au sol
 
 `lib/image-sol.js` redresse la page entière (quatre coins, taille, largeur, hauteur, rotation, demi-tour). Le réglage est gardé dans le navigateur et vaut pour toutes les pages du site. On l'ouvre depuis le menu, avec le bouton « Régler l'image » d'un jeu, ou avec la touche I.
