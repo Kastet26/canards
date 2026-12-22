@@ -83,4 +83,5 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Tableaux vivants : https://kastet26.github.io/canards/soiree/?jeu=tableaux
 - Défilé tapis rouge : https://kastet26.github.io/canards/soiree/?jeu=defile
 - Flèches à danser : https://kastet26.github.io/canards/soiree/?jeu=fleches
+- Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
