@@ -140,6 +140,7 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
 
+- Parcours ninja : https://kastet26.github.io/canards/aventure/?jeu=ninja (remplace l'ancien `musique/?jeu=ninja`, retiré)
 - Saute-flaques : https://kastet26.github.io/canards/aventure/?jeu=flaques
 - La banquise : https://kastet26.github.io/canards/aventure/?jeu=banquise
 - Écrase-fruits : https://kastet26.github.io/canards/aventure/?jeu=fruits
