@@ -31,6 +31,7 @@ body:not(.jeu) #hud{display:none}
 #bas .picto{width:6.4vmin;height:6.4vmin;border-radius:1vmin;background:var(--c)}
 #bas b{font-size:4.4vmin}
 #etat{position:absolute;right:2vmin;bottom:2vmin;font:900 3vmin/1 Nunito,sans-serif;color:#fff;background:rgba(10,15,20,.7);padding:1.1vmin 1.8vmin;border-radius:1.2vmin}
+@media (max-aspect-ratio:13/10){#etat.serre{max-width:15vmin;font-size:2.5vmin;line-height:1.15;text-align:center;padding:.9vmin 1.2vmin;right:1.2vmin;bottom:1.2vmin}}
 
 /* ---------- accueil et fiche ---------- */
 #accueil{position:fixed;inset:0;overflow:auto;padding:68px clamp(16px,4vw,56px) 40px;box-sizing:border-box;background:rgba(9,14,19,.62)}
