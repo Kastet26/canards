@@ -8,6 +8,7 @@ Jeux de groupe pour vidéoprojecteur au sol. Les invités jouent avec leur tél�
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
+- 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Chaises musicales avec Spotify : https://kastet26.github.io/canards/musique/?jeu=chaises
@@ -27,6 +28,10 @@ On danse sur une piste de dalles de verre lumineuses. Le jeu coupe la musique Sp
 ## Aquarium sous plancher de verre (décor)
 
 Pas un jeu : une ambiance qui tourne toute seule, comme si le sol était une vitre posée sur un bassin tropical. Eau claire avec reflets du soleil qui dansent sur le sable, rochers et coraux, herbiers qui ondulent, bancs de sardines, poissons de récif, poissons-clowns dans leur anémone, un mérou, des bulles qui se collent sous la vitre ; une raie manta et une tortue passent de temps en temps avec leur ombre sur le fond. Bouton « Plein écran et son » (clapotis doux), bouton « Sans cadre » pour enlever les poutres d'acier (lien direct : aquarium/?cadre=0).
+
+## 1, 2, 3 soleil
+
+Un jardin vu de dessus, un tournesol géant au milieu. Chaque invité a une coccinelle à sa couleur, qui part du bord de l'image. Tant que le tournesol dort (il fait nuit, les lucioles brillent, la musique joue), on danse téléphone en main : plus on bouge, plus la coccinelle avance. Une façon de danser est imposée à chaque tour (« comme un pingouin pressé »). Puis « 1… 2… 3… SOLEIL ! » : la fleur s'ouvre, le jour se lève, la musique se tait et plus personne ne bouge. Après une seconde de grâce, le téléphone mesure lui-même s'il bouge encore ; si oui, un rayon de soleil frappe la coccinelle, qui repart du début. Parfois c'est une fausse alerte (« 1… 2… 3… ORTEIL ! »). La partie s'arrête une demi-minute après la première arrivée, ou au bout de trois minutes. Sans capteur de mouvement, un gros bouton à taper remplace la danse.
 
 ## Course de petites voitures
 
