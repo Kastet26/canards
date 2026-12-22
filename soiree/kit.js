@@ -172,7 +172,7 @@ function fiche(cle){J=JEUX[cle];EN=false;document.body.className='fiche';$('fNom
 function menu(){J=null;EN=false;document.body.className='menu';history.replaceState(null,'',location.pathname)}
 function lance(){audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   document.body.className='jeu';EN=true;MUS.etat=null;PART.length=0;eclair=0;J.debut();calme()}
-function arret(){if(!EN)return;EN=false;MUS.libre();PART.length=0;J.ph='demo';J.t0=now;document.body.className='fiche';if(SPOT.on)SPOT.morceau().then(majFiche);majFiche()}
+function arret(){if(!EN)return;EN=false;if(J.fin)J.fin();MUS.libre();PART.length=0;J.ph='demo';J.t0=now;document.body.className='fiche';if(SPOT.on)SPOT.morceau().then(majFiche);majFiche()}
 let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(tc);tc=setTimeout(()=>{if(EN)document.body.classList.add('calme')},3000)}
 
 let bulles=null;
