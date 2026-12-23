@@ -1,0 +1,15 @@
+Les urgences : ce qui vient d'ailleurs
+
+Pictogrammes (icones.js : instruments, intrus de la radiographie, cœur, soignants)
+  game-icons.net, par Lorc, Delapouite et les autres contributeurs du projet.
+  Licence Creative Commons Attribution 3.0 (CC BY 3.0) : https://creativecommons.org/licenses/by/3.0/
+  Source : https://game-icons.net et https://github.com/game-icons/icons (liste des auteurs dans license.txt).
+  Les tracés sont repris tels quels ; le jeu les colore et les met à l'échelle.
+  outils/icones.mjs refabrique icones.js à partir du paquet npm @iconify-json/game-icons.
+
+Polices (dossier polices/), sous licence SIL Open Font License 1.1 (https://openfontlicense.org) :
+- Barlow Condensed (700) et Barlow Semi Condensed (600), © 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- Mrs Saint Delafield, © 2004 Alejandro Paul (Sudtipos), nom de police réservé « Mrs Saint Delafield »
+Sous-ensembles latins distribués par Google Fonts et Fontsource.
+
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.
