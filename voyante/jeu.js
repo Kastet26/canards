@@ -6,13 +6,14 @@ const REGL=[
   ['n','Nombre de cartes (joueurs)',[2,3,4,5,6,7,8,9,10].map(v=>[v,String(v)])],
   ['duree','Séance',[[2,'Courte (2 tirages)'],[3,'Normale (3 tirages)'],[4,'Longue (4 tirages)']]],
   ['lecture','Temps de lecture',[[1,'Normal'],[1.35,'Long'],[1.7,'Très long']]],
+  ['forme','Forme de l’image au sol',[['e','Comme l’écran'],['c','Carrée']]],
   ['rappel','Rappel retourné en bas',[[1,'Oui'],[0,'Non']]],
   ['musique','Musique d’ambiance',[[1,'Oui'],[0,'Non']]],
   ['sons','Bruitages',[[1,'Oui'],[0,'Non']]]];
-const CFG={n:6,duree:3,lecture:1,rappel:1,musique:1,sons:1};
+const CFG={n:6,duree:3,lecture:1,forme:'e',rappel:1,musique:1,sons:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('voyante_reg')||'{}'))}catch(e){}
 const URLP=new URLSearchParams(location.search);
-for(const k of['n','duree','lecture'])if(URLP.get(k))CFG[k]=+URLP.get(k);
+for(const k of['n','duree','lecture'])if(URLP.get(k))CFG[k]=+URLP.get(k);if(URLP.get('forme'))CFG.forme=URLP.get('forme');
 CFG.n=borne(Math.round(CFG.n)||6,2,10);CFG.duree=borne(Math.round(CFG.duree)||3,2,4);
 let VIT=+(URLP.get('vit')||1),DPR=1,GEN=0,pret=false;
 const SC={L:null,t:0,nappe:null,bougies:[],boule:{e:.15,eC:.15,pal:'calme'},nuit:0,nuitC:0,tremble:0,flash:0,brille:0,cartes:[],orb:[],P:[],effet:null,follet:{x:0,y:0,a:0,tr:[]},grande:null,etape:'',enJeu:false,attente:[]};
@@ -38,7 +39,9 @@ function pioche(cle,liste,n,id){let vus=[];try{vus=JSON.parse(localStorage.getIt
 
 /* ---------- mise en place selon la taille de l'image ---------- */
 function calcule(){
-  const W=innerWidth,H=innerHeight,u=Math.min(W,H)/100,m=2.2*u,N=CFG.n,etroit=W/H<1.3;
+  /* « Forme de l'image au sol : carrée » : l'écran est large mais l'image projetée est écrasée en carré.
+     On compose alors pour un carré (W = H) et tout est étiré de « ex » en largeur : au sol, les ronds restent ronds. */
+  const H=innerHeight,W=CFG.forme==='c'&&innerWidth>H?H:innerWidth,ex=innerWidth/W,u=Math.min(W,H)/100,m=2.2*u,N=CFG.n,etroit=W/H<1.3;
   const hB=borne(H*.27,22*u,30*u),rB=hB*.3,boule={x:1.4*u+rB*2.06,y:hB*.5+.5*u,r:rB};
   const px=boule.x+rB*1.24+2.4*u,pan={x:px,y:m*.95,w:W-px-m*1.15,h:hB-m*1.25};
   const hS=CFG.rappel?7.6*u:1.4*u,cb=7*u,zx=m+cb+1.4*u,zone={x:zx,y:hB+1.5*u,w:W-2*zx,h:H-hB-hS-2.8*u};zone.cx=zone.x+zone.w/2;zone.cy=zone.y+zone.h/2;
@@ -46,11 +49,11 @@ function calcule(){
   const cw=mieux.w,ch=cw*1.5,places=[],R=graine(N*7+3);let reste=N;
   for(let k=0;k<mieux.r;k++){const nk=Math.ceil(reste/(mieux.r-k));reste-=nk;const pas=Math.min(zone.w/mieux.cols,cw*2.7);for(let i=0;i<nk;i++)places.push({x:zone.cx+(i-(nk-1)/2)*pas,y:zone.cy+(k-(mieux.r-1)/2)*(ch+4.2*u),rot:(R()-.5)*.07})}
   const by=[zone.y+zone.h*.2,zone.y+zone.h*.8],bx=[m+cb*.5+.7*u,W-m-cb*.5-.7*u],bougies=[];for(const y of by)for(const x of bx)bougies.push({x,y,r:3.5*u});
-  return{W,H,u,dpr:DPR,hB,boule,pan,zone,carte:{w:cw,h:ch},places,bougies,etroit}}
+  return{W,H,ex,u,dpr:DPR,hB,boule,pan,zone,carte:{w:cw,h:ch},places,bougies,etroit}}
 const FACES={};
 function face(a,proph,w,h){const k=a.cle+(proph?'P':'')+Math.round(w);return FACES[k]||(FACES[k]=fabFace(a,w*DPR*1.16,h*DPR*1.16,proph))}
 function monte(){
-  DPR=Math.min(2,window.devicePixelRatio||1);const L=SC.L=calcule();cv.width=Math.round(L.W*DPR);cv.height=Math.round(L.H*DPR);
+  DPR=Math.min(2,window.devicePixelRatio||1);const L=SC.L=calcule();cv.width=Math.round(L.W*L.ex*DPR);cv.height=Math.round(L.H*DPR);{const h=$('hud').style;h.width=L.W+'px';h.transform=L.ex>1.001?`scaleX(${L.ex})`:''}
   for(const k in FACES)delete FACES[k];SC.nappe=fabNappe(L);SC.dos=fabDos(L.carte.w*DPR*1.16,L.carte.h*DPR*1.16);SC.ombre=fabOmbre(160,240);
   const anciennes=SC.bougies;SC.bougies=L.bougies.map((b,i)=>Object.assign({k:i+1,feu:1,feuC:1,vent:null,souffle:0},anciennes[i]?{feu:anciennes[i].feu,feuC:anciennes[i].feuC}:{},b));
   const s=HT.el.style;s.left=L.pan.x+'px';s.top=L.pan.y+'px';s.width=L.pan.w+'px';s.height=L.pan.h+'px';HT.el.classList.toggle('etroit',L.etroit);BS.el.style.display=CFG.rappel?'':'none';
@@ -74,7 +77,8 @@ function dessineCarte(c,k){
   const u=SC.L.u,w=k.w,h=k.h,s=k.ech*(1+.13*k.haut),rot=k.rot+(SC.tremble?Math.sin(SC.t*23+k.i*1.7)*.025*SC.tremble:0);if(k.a<=.01)return;
   const o=SC.ombre,dec=(.3+k.haut*2.4)*u;c.save();c.translate(k.x+dec*.7,k.y+dec);c.rotate(rot);c.globalAlpha=k.a*(.62-.22*k.haut);const os=w*s/160*(1+k.haut*.06);c.drawImage(o,-o.width/2*os,-o.height/2*os,o.width*os,o.height*os);c.restore();
   if(k.lum>.01){const col=k.d&&k.d.proph?[255,110,90]:[255,214,120];c.globalCompositeOperation='lighter';pose(c,col,k.x,k.y,h*s*.95,.5*k.lum*(.85+.15*Math.sin(SC.t*4)));c.globalCompositeOperation='source-over'}
-  c.save();c.translate(k.x,k.y-k.haut*1.3*u);c.rotate(rot);const cs=Math.cos(k.tour*Math.PI),sx=Math.max(.025,Math.abs(cs));c.scale(s*sx,s);c.globalAlpha=k.a;
+  let yy=k.y-k.haut*1.3*u;if(k.plaf){const d=SC.L.hB+.3*u-(yy-h*s/2);if(d>0)yy+=d}/* une carte qu'on retourne ne passe pas sous le panneau du haut */
+  c.save();c.translate(k.x,yy);c.rotate(rot);const cs=Math.cos(k.tour*Math.PI),sx=Math.max(.025,Math.abs(cs));c.scale(s*sx,s);c.globalAlpha=k.a;
   c.drawImage(cs>=0?k.dos:k.face,-w/2,-h/2,w,h);
   if(sx<.98){c.fillStyle=`rgba(0,0,0,${.5*(1-sx)})`;rectRond(c,-w/2,-h/2,w,h,w*.07);c.fill()}
   if(k.sombre>.01){c.fillStyle=`rgba(10,3,18,${.62*k.sombre})`;rectRond(c,-w/2,-h/2,w,h,w*.07);c.fill()}
@@ -83,7 +87,7 @@ function dessineCarte(c,k){
   if(k.lum>.01){const col=k.d&&k.d.proph?'255,150,120':'255,232,160';c.globalCompositeOperation='lighter';for(const[lw,a]of[[2.4*u,.1],[1.2*u,.22],[.4*u,.85]]){c.strokeStyle=`rgba(${col},${a*k.lum})`;c.lineWidth=lw/s;rectRond(c,-w/2,-h/2,w,h,w*.07);c.stroke()}c.globalCompositeOperation='source-over'}
   c.restore()}
 function dessine(){
-  const c=cx,L=SC.L,u=L.u,t=SC.t;c.setTransform(DPR,0,0,DPR,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  const c=cx,L=SC.L,u=L.u,t=SC.t;c.setTransform(DPR*L.ex,0,0,DPR,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
   c.drawImage(SC.nappe,0,0,L.W,L.H);
   const tri=SC.cartes.slice().sort((a,b)=>a.haut-b.haut||a.z-b.z);for(const k of tri)dessineCarte(c,k);
   c.globalCompositeOperation='lighter';for(const b of SC.bougies)lueurBougie(c,b,t,1);c.globalCompositeOperation='source-over';
@@ -138,7 +142,7 @@ async function choix(t){
   SC.etape='faits';haut({centre:true,titre:'Les jeux sont faits',texte:'Reste sur ta carte. Madame Irma interroge sa boule de cristal…'});bas('Reste sur ta carte','les cartes vont parler');SON.gong();SC.boule.eC=.8;SC.boule.pal='parle';
   await att(3.2*CFG.lecture)}
 
-async function retourne(k){SON.retourne();await anime(k,{haut:1},.24,sortie);await anime(k,{tour:1},.56,doux);await anime(k,{haut:0},.26,entree);const pr=k.d&&k.d.proph;gerbe(k.x,k.y,pr?40:26,pr?[255,130,100]:[255,220,130],pr?26:19)}
+async function retourne(k){SON.retourne();k.plaf=true;await anime(k,{haut:1},.24,sortie);await anime(k,{tour:1},.56,doux);await anime(k,{haut:0},.26,entree);k.plaf=false;const pr=k.d&&k.d.proph;gerbe(k.x,k.y,pr?40:26,pr?[255,130,100]:[255,220,130],pr?26:19)}
 
 async function revele(k,j,N,th){
   SC.etape='revele';const L=SC.L,F=SC.follet,B=L.boule,d=k.d,a=d.a;SC.boule.eC=.85;SC.boule.pal='parle';
@@ -230,7 +234,7 @@ function estime(){const N=CFG.n,T=CFG.duree,nP=(T-1)*(N>=5?2:1);return Math.max(
 function majFiche(){$('fDuree').textContent=`Une séance dure environ ${estime()} minutes avec ces réglages. Ensuite, Madame Irma fait une courte pause et recommence toute seule.`;$('fRegl').innerHTML=REGL.map(([k,nom,L])=>`<div class="ligne"><span>${nom}</span><div class="choix" data-k="${k}">${L.map(([v,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${CFG[k]===v}">${t}</button>`).join('')}</div></div>`).join('')}
 async function demarre(){
   majFiche();
-  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];try{localStorage.setItem('voyante_reg',JSON.stringify(CFG))}catch(x){}majFiche();$('fRegl').querySelector(`[data-k="${k}"] [aria-pressed=true]`).focus();if(k==='n'||k==='rappel'){monte();vitrine()}};
+  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];try{localStorage.setItem('voyante_reg',JSON.stringify(CFG))}catch(x){}majFiche();$('fRegl').querySelector(`[data-k="${k}"] [aria-pressed=true]`).focus();if(k==='n'||k==='rappel'||k==='forme'){monte();vitrine()}};
   $('go').onclick=()=>lance();$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(!pret)return;monte();if(!SC.enJeu)vitrine()},150)});

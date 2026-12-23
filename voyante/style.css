@@ -8,7 +8,7 @@ body.calme{cursor:none}
 #table{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 /* ---------- textes au sol : grand panneau en haut, rappel retourné en bas ---------- */
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:fixed;left:0;top:0;bottom:0;width:100%;transform-origin:0 0;pointer-events:none}
 body:not(.jeu) #hud{display:none}
 .panneau{position:absolute;box-sizing:border-box;display:flex;align-items:center;opacity:0;transition:opacity .45s;
   background:linear-gradient(180deg,rgba(38,15,52,.95),rgba(17,6,26,.97));border-radius:1.5vmin;
@@ -31,7 +31,7 @@ body:not(.jeu) #hud{display:none}
 #haut.rouge small{color:#ffb3a8}
 #haut.centre .mots{align-items:center;text-align:center}
 #haut.centre .tete{justify-content:center}
-#bas{left:50%;bottom:1.6vmin;transform:translateX(-50%) rotate(180deg);padding:1vmin 3vmin;gap:1.6vmin;max-width:92vw;width:max-content;white-space:nowrap}
+#bas{left:50%;bottom:1.6vmin;transform:translateX(-50%) rotate(180deg);padding:1vmin 3vmin;gap:1.6vmin;max-width:92%;width:max-content;white-space:nowrap}
 #bas b{font:900 3.3vmin/1.1 Cinzel,Georgia,serif;letter-spacing:.04em;color:var(--or)}
 #bas span{font:600 3.3vmin/1.1 Lora,Georgia,serif;color:var(--ivoire)}
 #bas b:empty,#bas span:empty{display:none}

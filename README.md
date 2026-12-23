@@ -231,7 +231,7 @@ Une table de tarot géante vue du dessus, sans téléphone et sans arbitre (`voy
 - Une séance fait 2, 3 ou 4 tirages (ce soir, ton secret, ton pouvoir, l'année qui vient), se termine par la carte « La Bonne Étoile » pour toute la table, puis recommence seule après une pause. Le jeu ne voit pas les joueurs : rien à valider, personne à l'ordinateur. Environ 9 minutes à six en séance normale.
 - `textes.js` : les 100 prédictions (25 par thème, une par arcane), les 12 prophéties et les mots de la fin. C'est le fichier à modifier pour changer les textes ; tout y est bienveillant.
 - `arcanes.js` : les 37 cartes, dessinées par le code (aucune image chargée). `decor.js` : nappe, bougies, boule de cristal. `effets.js` : la scène de chaque prophétie. `sons.js` : musique et bruitages fabriqués sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
-- Réglages dans la page : nombre de cartes, séance courte, normale ou longue, temps de lecture, rappel retourné, musique, bruitages (gardés dans `voyante_reg`). Les prédictions déjà vues ne reviennent pas tant que la liste n'est pas épuisée.
+- Réglages dans la page : nombre de cartes, séance courte, normale ou longue, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `voyante_reg`). « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : la table est composée pour un carré, les cartes et les ronds gardent leurs proportions. Les prédictions déjà vues ne reviennent pas tant que la liste n'est pas épuisée.
 - Polices Cinzel, Cinzel Decorative et Lora (OFL) dans `voyante/polices/`.
 
 ## Jeux d'aventure
