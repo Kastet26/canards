@@ -11,9 +11,12 @@ const NOMS=['Agate','Calot','Pépite','Toupie','Galet','Bulle','Perle','Caillou'
 const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10),n:ls('cn_nom')||NOMS[Math.random()*NOMS.length|0],k:-1};ls('cn_id',moi.id);
 /* sur iPhone, l'accéléromètre donne la pesanteur avec le signe opposé à celui d'Android */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),SG=IOS?1:-1,RAD=Math.PI/180,S20=Math.sin(20*RAD);
-let client=null,ok=false,seq=0,derRelais=0,derDirect=0,phase='',vu=0,wake=null,derEvt=-1,E=null,flashT=0;
+/* le numéro des mesures part de l'heure : après un rechargement de la page il reste plus grand que les anciens, l'écran ne les prend pas pour des retardataires */
+let client=null,ok=false,seq=Math.floor(Date.now()/10)%1e9,derRelais=0,derDirect=0,phase='',vu=0,wake=null,derEvt=-1,E=null,flashT=0;
 let tO=-1e9,tM=-1e9,rx=0,ry=0,mx=0,my=0,ox=0,oy=0,x=0,y=0,hist=[],calFin=0,calMax=.42,doigt=false,padX=0,padY=0,role='',dort=false;
-let pc=null,dc=null,direct=false,essais=0,kSig=0,rtt=-1,vuDirect=0;
+let pc=null,dc=null,direct=false,essais=0,kSig=0,rtt=-1,vuDirect=0,derEssai=0;
+/* chaque ouverture de la page a sa clé : après un rechargement, l'écran ne confond pas la nouvelle proposition de liaison avec l'ancienne */
+const SES=Math.random().toString(36).slice(2,7);
 
 /* ---------- accueil : prénom, puis le bord devant soi ---------- */
 $('nom').value=moi.n;
@@ -60,14 +63,14 @@ function envoieRelais(force){if(!client||!ok||moi.k<0)return;const t=maint(),vit
 
 /* ---------- liaison directe ---------- */
 function fermeDirect(){direct=false;kSig++;try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}pc=dc=null}
-async function lanceDirect(){if(!directPossible||!ok||essais>=5)return;essais++;fermeDirect();const k=kSig;
+async function lanceDirect(){if(!directPossible||!ok||essais>=5)return;essais++;derEssai=maint();fermeDirect();const k=kSig;
   try{const o=await directAppelle();if(k!==kSig){o.pc.close();return}pc=o.pc;dc=o.dc;
     dc.onopen=()=>{if(k!==kSig)return;direct=true;essais=0;vuDirect=maint();majEtat()};
     dc.onclose=()=>{if(k!==kSig)return;direct=false;majEtat();setTimeout(lanceDirect,1500)};
     dc.onmessage=e=>recoitDirect(String(e.data));
-    client.publish(SUJET+code+'/s/'+moi.id,JSON.stringify({sdp:o.sdp,k:moi.id+k}),{qos:0});
+    client.publish(SUJET+code+'/s/'+moi.id,JSON.stringify({sdp:o.sdp,k:SES+k}),{qos:0});
     setTimeout(()=>{if(k===kSig&&!direct)lanceDirect()},9000)}catch(e){}}
-function reponse(m){if(!pc||!m||m.k!==moi.id+kSig||typeof m.sdp!=='string')return;pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{})}
+function reponse(m){if(!pc||!m||m.k!==SES+kSig||typeof m.sdp!=='string')return;pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{})}
 function envoieDirect(){if(!direct||!dc||dc.readyState!=='open'||moi.k<0)return;const t=maint();if(t-derDirect<11)return;derDirect=t;
   try{dc.send(seq+++','+x.toFixed(3)+','+y.toFixed(3)+','+moi.k)}catch(e){}}
 function recoitDirect(d){vuDirect=maint();const k=d[0],v=d.slice(1);
@@ -106,6 +109,8 @@ function boucle(){const t=maint();
   let bx=role==='a'?0:x,by=role==='g'?0:y;const l=Math.hypot(bx,by);if(l>1){bx/=l;by/=l}$('bulle').style.transform='translate('+(bx*158).toFixed(1)+'%,'+(-by*158).toFixed(1)+'%)';
   envoieRelais(false);
   if(direct&&t-vuDirect>3500){essais=0;lanceDirect()}
+  /* liaison directe abandonnée (écran relancé, réseau changé) : tant que l'écran répond par le relais, on retente de temps en temps */
+  if(!direct&&ok&&essais>=5&&t-derEssai>20000&&t-vu<3000){essais=4;lanceDirect()}
   if(ok&&vu&&t-vu>6000)majEtat('L’écran ne répond plus… vérifie qu’il est allumé.');requestAnimationFrame(boucle)}
 peint();requestAnimationFrame(boucle);
 window.__manette={moi,get phase(){return phase},get direct(){return direct},get rtt(){return rtt},get xy(){return[x,y]},get zero(){return[ox,oy]},get etat(){return E},

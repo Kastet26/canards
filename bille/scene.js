@@ -54,7 +54,7 @@ function init(canvas){R=new THREE.WebGLRenderer({canvas,antialias:true,powerPref
   hemi=new THREE.HemisphereLight(lin(0xfff3e2),lin(0x6a4c34),.5);sc.add(hemi);
   cle=new THREE.DirectionalLight(lin(0xfff0da),1.9);cle.position.copy(V3(-.4,1,-.36).normalize().multiplyScalar(40));cle.castShadow=true;cle.shadow.mapSize.set(2048,2048);cle.shadow.bias=-.0004;cle.shadow.normalBias=.012;cle.shadow.radius=3.5;sc.add(cle);sc.add(cle.target);
   /* la lanterne de la « panne de courant » : une lumière chaude qui suit la bille et fait tourner les ombres des baguettes */
-  lanterne=new THREE.PointLight(lin(0xffc47e),0,7,1.4);lanterne.castShadow=true;lanterne.shadow.mapSize.set(512,512);lanterne.shadow.bias=-.004;lanterne.shadow.normalBias=.03;lanterne.shadow.camera.near=.05;lanterne.shadow.camera.far=10;lanterne.visible=false;sc.add(lanterne);
+  lanterne=new THREE.PointLight(lin(0xffc47e),0,7,1.4);lanterne.castShadow=true;lanterne.shadow.mapSize.set(1024,1024);lanterne.shadow.bias=-.004;lanterne.shadow.normalBias=.03;lanterne.shadow.camera.near=.05;lanterne.shadow.camera.far=10;lanterne.visible=false;sc.add(lanterne);
   /* les reflets : une pièce chaude avec de grandes lampes douces au plafond, comme pour une photo d'objet */
   const piece=k=>toile(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#75654f');g.addColorStop(.3,'#5a4a3a');g.addColorStop(.5,'#3a2c20');g.addColorStop(.52,'#241a12');g.addColorStop(1,'#120c08');x.fillStyle=g;x.fillRect(0,0,w,h);
       const lampe=(u,v,lu,lv,col,f)=>{x.save();x.filter=`blur(${f}px)`;x.fillStyle=col;x.beginPath();x.ellipse(u*w,v*h,lu*w,lv*h,0,0,TAU);x.fill();x.restore()};
@@ -77,6 +77,8 @@ function matieres(){
   MAT.plot=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,color:lin(0x4a2a15),roughness:.38,clearcoat:.6,clearcoatRoughness:.2,envMapIntensity:.9});
   MAT.laiton=new THREE.MeshStandardMaterial({color:lin(0xd9aa4c),metalness:1,roughness:.3,envMapIntensity:1});
   MAT.laitonMat=new THREE.MeshStandardMaterial({color:lin(0xb88a38),metalness:1,roughness:.48,envMapIntensity:.8});
+  /* les équerres sont à plat face à la lampe : laiton brossé, sinon elles virent au blanc */
+  MAT.equerre=new THREE.MeshStandardMaterial({color:lin(0xa87c30),metalness:1,roughness:.62,envMapIntensity:.42});
   MAT.or=new THREE.MeshStandardMaterial({color:lin(0xffd35a),metalness:1,roughness:.18,envMapIntensity:1.5,emissive:lin(0x6a4200),emissiveIntensity:.6});
   MAT.feutre=new THREE.MeshStandardMaterial({color:lin(0x1c5a38),roughness:1,metalness:0,envMapIntensity:.1});
   MAT.fond=new THREE.MeshStandardMaterial({color:lin(0x0c0806),roughness:1,envMapIntensity:0});
@@ -133,7 +135,7 @@ function cadre(C,Rr){const T=MH,B=MB,S=MC,aw=Vw-2*S-2*JEU,ah=10-T-B-2*JEU,k=Math
   const eq=[],vis=[];for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Shape(),L=.78,w=.3,d=.06,P=(a,b)=>[sx*a,-sz*b];s.moveTo(...P(d,d));for(const q of[[L,d],[L,w],[w,w],[w,L],[d,L]])s.lineTo(...P(q[0],q[1]));s.closePath();
       const g=new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2}).rotateX(-Math.PI/2);g.translate(sx*x0,.012,cz+sz*z0);eq.push(g);
       for(const[a,b]of[[L-.13,(w+d)/2],[(w+d)/2,L-.13],[(w+d)/2+.01,(w+d)/2+.01]]){const v=new THREE.CylinderGeometry(.045,.045,.02,14);v.translate(sx*(x0+a),.058,cz+sz*(z0+b));vis.push(v)}}
-  const me=new THREE.Mesh(fusion(eq),MAT.laiton);me.receiveShadow=true;cadreG.add(me);cadreG.add(new THREE.Mesh(fusion(vis),MAT.laitonMat));
+  const me=new THREE.Mesh(fusion(eq),MAT.equerre);me.receiveShadow=true;cadreG.add(me);cadreG.add(new THREE.Mesh(fusion(vis),MAT.laitonMat));
   /* le bois du plateau, peint une fois pour la taille de ce plateau */
   const px=pxCase(C),w=Math.round((C+2*BORD)*px),h=Math.round((Rr+2*BORD)*px);
   BASE=bois(w,h,{clair:[226,184,128],fonce:[170,116,64],planches:4,cernes:6,ondule:1.5,fw:[4,2],ff:[30,110],ft:[9,3]});if(BASEN)BASEN.dispose();BASEN=tex(relief(BASE,1.6),0,false);
