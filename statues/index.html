@@ -29,6 +29,7 @@ button.sp{background:#1ed760;color:#06210f}
 #reglages{position:fixed;right:14px;bottom:14px;transition:opacity .4s;background:rgba(10,6,20,.8)}
 body.calme #reglages{opacity:0;pointer-events:none}
 details summary{cursor:pointer;color:#ffd02e;margin:6px 0}
+#geogame-depart .ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 6px}#geogame-depart .choix{display:flex;gap:6px}#geogame-depart button{margin:0;min-width:44px}#geogame-depart button[aria-pressed=true]{background:#fff;color:#1a1026}
 </style>
 <script src="../lib/image-sol.js"></script>
 </head>
@@ -61,8 +62,9 @@ details summary{cursor:pointer;color:#ffd02e;margin:6px 0}
   <button id="micBtn">Activer le micro</button> <span id="micEtat" class="etat"></span>
   <p class="doux">Les néons battent au rythme de la musique entendue dans la pièce.</p>
 
-  <button id="go" class="vif">Plein écran et son</button>
+  <button id="go" class="vif">Lancer la partie</button>
   <button type="button" data-image-sol>Régler l'image au sol</button>
+  <p class="doux">Pendant le jeu : touche → pour passer à la suite sans attendre, Échap pour revenir ici (ou bouge la souris : les mêmes boutons s’affichent).</p>
 </div>
 <button id="reglages" hidden>Réglages</button>
 <script src="../lib/three.min.js"></script>

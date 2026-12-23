@@ -65,16 +65,16 @@ function partie(){for(const[id,p]of J)if(p.bot)retire(id);const H=humains().sort
   let k=0;while(H.length<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre(0,'bot'+k),true);p.arr=now()+k;J.set(p.id,p);H.push(p);k++}
   for(const p of J.values())p.part=H.includes(p);jeu=H;phase('intro')}
 function classe(){[...jeu].sort((a,b)=>(b.score-a.score)||(a.casse-b.casse)).forEach((p,i)=>p.rang=i+1)}
-const dureeAnnonce=()=>lecture(defis[mi][1]+' '+defis[mi][2]),dureeFin=()=>Math.max(22,lecture(gage)+12);
+const dureeAnnonce=()=>lecture(defis[mi][1]+' '+defis[mi][2]),dureeFin=()=>Math.max(22,lecture(gage)+8);
 
 function tick(dt){const T=now(),L=liste();pings(T);
   if(ph==='attente'){for(const[id,p]of J)if(!p.bot&&T-p.vu>9){retire(id);place()}const n=humains().length;plein=n>=NMAX;
     if(n===0)departA=0;else{if(!departA)departA=T+(n>=2?25:40);if(n>=2&&departA-T>25)departA=T+25}if(departA&&T>=departA&&n>0)partie()}
-  else if(ph==='intro'){if(T-t0>=7)phase('annonce')}
+  else if(ph==='intro'){if(T-t0>=5)phase('annonce')}
   else if(ph==='annonce'){if(T-t0>=dureeAnnonce())phase('service')}
   else if(ph==='service'){const r=MAN[mi].d-(T-t0);if(!hh&&r<15){hh=true;caisse();diffuse(true)}if(r<=0)phase('bilan')}
-  else if(ph==='bilan'){if(T-t0>=7){if(mi<2){mi++;phase('annonce')}else phase('fin')}}
-  else if(ph==='fin'){if(T-t0>dureeFin()){departA=humains().length?T+20:0;phase('attente')}}
+  else if(ph==='bilan'){if(T-t0>=6){if(mi<2){mi++;phase('annonce')}else phase('fin')}}
+  else if(ph==='fin'){if(T-t0>dureeFin()){departA=humains().length?T+8:0;phase('attente')}}
   const actif=ph==='service'||ph==='attente';
   for(const p of L){if(p.bot)robot(p,T,dt);else if(T-p.tEch>.7)p.ax=p.ay=0;
     if(actif){let r=dt;while(r>1e-5){const h=Math.min(r,.008);glisse(p,h,T);r-=h}
@@ -112,7 +112,7 @@ function livre(p,T){const R=p.verres;let pts=0;for(const v of R){pts+=v.ty.val;s
 
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;const L=liste(),d=defis[mi],
-    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?7-(T-t0):ph==='annonce'?dureeAnnonce()-(T-t0):ph==='service'?MAN[mi].d-(T-t0):ph==='bilan'?7-(T-t0):dureeFin()-(T-t0),
+    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?5-(T-t0):ph==='annonce'?dureeAnnonce()-(T-t0):ph==='service'?MAN[mi].d-(T-t0):ph==='bilan'?6-(T-t0):dureeFin()-(T-t0),
     m={ph,t:+t.toFixed(1),n:humains().length,plein,mn:mi+1,hh:hh?1:0,ms:+(regle().ms/GLISSE).toFixed(2),df:d&&ph!=='attente'?d:null,j:L.map(p=>[p.id,p.n,p.c,p.score,p.verres.length,+clamp((p.st-p.pas0)/PAS,0,1).toFixed(2),p.rang,p.evt[0],p.evt[1],p.direct?1:0])};
   const s=JSON.stringify(m);for(const c of clients)if(c.connected)c.publish(SUJET+code+'/e',s,{qos:0})}
 
@@ -329,5 +329,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('sv_code',code);for(const id of[...J.keys()])retire(id);jeu=[];departA=0;phase('attente');relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'intro annonce bilan fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,partie,phase,charge,six(){const p=[...J.values()][0];charge(p);for(const v of p.verres)ote(v.m);p.verres=[];TYPES.forEach((ty,i)=>{const m=PREF[ty.k].clone();p.v.pl.add(m);m.position.y=.009;p.verres.push({ty,x:CASES[i][0],y:CASES[i][1],vx:0,vy:0,m,liq:m.getObjectByName('liq'),ne:now()})})},get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get jeu(){return jeu},get mi(){return mi},chutes,flaques,avance(s){t0-=s;if(departA)departA-=s}};
 }

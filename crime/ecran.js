@@ -132,7 +132,7 @@ function tick(){const T=now(),P_=presents(),n=P_.length;SONS.ambiance(ph==='foui
   for(const p of J.values())if(T-p.vu>(ph==='attente'?25:90)){fermeDirect(p);J.delete(p.id);complet=false}
   if(enJeu()&&signature()!==G.sig){const av=G.sig;repartit();if(G.sig!==av)tous()}
   if(ph!=='attente'){if(n)G.vide=0;else if(!G.vide)G.vide=T;else if(T-G.vide>60){accueil();return}}
-  if(ph==='attente'){if(!n)departA=0;else{const d=n>1?25:35;if(!departA)departA=T+(G.rejoue?30:d);if(n>1&&!G.rejoue)departA=Math.min(departA,Math.max(T+1,t0+0)+d);if(P_.every(p=>p.pret))departA=Math.min(departA,T+3);if(T>=departA&&nImg>0)lance()}}
+  if(ph==='attente'){if(!n)departA=0;else{const d=n>1?25:35;if(!departA)departA=T+(G.rejoue?15:d);if(n>1&&!G.rejoue)departA=Math.min(departA,Math.max(T+1,t0+0)+d);if(P_.every(p=>p.pret))departA=Math.min(departA,T+3);if(T>=departA&&nImg>0)lance()}}
   else if(ph==='brief'){if(T-t0>BRIEF||(n&&T-t0>5&&P_.every(p=>p.ok)))fouille()}
   else if(ph==='fouille'){if(T-G.dernier>AIDE1)aide(T);
     if(T>=G.fin)vote(G.complet?'complet':'temps');else if(n&&P_.filter(p=>p.acc).length>=seuilAcc(n))vote('equipe')}
@@ -351,6 +351,7 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 const libDuree=()=>{$('duree').textContent=DUREES[regl][0]+' ('+DUREES[regl][1]+' min)'};libDuree();$('duree').onclick=()=>{regl=(regl+1)%3;ls('cr_regl',regl);libDuree()};
 $('nouveau').onclick=()=>{code=gen();ls('cr_code',code);for(const p of J.values())fermeDirect(p);J.clear();G.rejoue=false;accueil();relais()};
+GEOGAME.commandes({actif:()=>ph==='attente'?presents().length>0:ph==='brief'||ph==='verdict',suite(){if(ph==='attente')departA=now();else if(ph==='brief')t0-=999;else G.v.t-=999},nom:()=>ph==='attente'?'Commencer l’enquête':'Passer'}); // touches communes
 window.__ecran={J,G,C,recoit,lance,fouille,vote,verdict,accueil,tick,image,trouve,analyse,leurre,aide,repartit,presents,cadre,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},
   /* pour les bancs : avancer le temps de s secondes */
   avance(s){t0-=s;if(departA)departA-=s;G.fin-=s;G.dernier-=s;if(G.v)G.v.t-=s;if(G.zone)G.zone.t-=s;if(G.msg)G.msg.t-=s;if(G.complet)G.complet-=s;if(G.A)for(const q of G.A.pistes)if(q.t)q.t-=s;for(const p of J.values())p.tv-=s}};

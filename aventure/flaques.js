@@ -1,7 +1,7 @@
 /* Saute-flaques : une rue pavée après l'orage. Flaques où sauter, caniveau à enjamber, bouches d'égout à éviter, feuilles à shooter. */
 'use strict';
 jeu('flaques',{nom:'Saute-flaques',mot:'La rue pavée défile après l’orage : saute à pieds joints dans les flaques, enjambe le caniveau, évite les bouches d’égout.',
-  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Le décor avance vers vous : on agit au moment où l’obstacle arrive dans la case, sous les pieds.','Flaque : saute dedans. Caniveau : saute par-dessus. Trou : change de côté. Feuilles : un grand coup de pied.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Le décor avance vers vous : on agit au moment où l’obstacle arrive dans la case, sous les pieds.','Flaque : saute dedans. Caniveau : saute par-dessus. Trou : change de côté. Feuilles : un grand coup de pied.','Cinq niveaux, environ trois minutes, puis une nouvelle partie repart toute seule.'],
   bpm:84,pas:1.75,fin:'Trempés, mais bravo !',compteur:metres,finTxt:()=>'Vous avez parcouru '+metres()+' de rue. Nouvelle partie dans un instant.',
   niveaux:[
     {titre:'Saute dans les flaques !',txt:'Quand la flaque arrive dans ta case, saute dedans à pieds joints.',picto:'plouf',n:7},

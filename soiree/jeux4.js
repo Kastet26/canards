@@ -50,8 +50,12 @@ jeu('radeau',{mur:{mot:'Chacun pilote son radeau dans un couloir de la rivière,
  cx(i){const G=this.geo();return G.bw+G.lw*(i+.5)},
  va(p){this.ph=p;this.t0=now},
  init(L){this.ob=[];this.choc=[0,0,0,0];this.gen=0;this.chemin=rnd(REG.ra_n)|0;this.dsaut=0;this.dy=this.dy||0;this.niv=L},
- debut(){radPrep();this.init(1);MUS.style='latin';MUS.bpm=108;MUS.joue(true);this.intro()},
- intro(){const n=NIV_R[this.niv-1];this.tl=lecture(n.n+' '+n.s)+1.5;this.va('intro'+this.niv);SON.cloche()},
+ niveaux:NIV_R.map(n=>n.n),nomSuite:'Niveau suivant',
+ debut(){radPrep();this.init(DEP());MUS.style='latin';MUS.bpm=108;MUS.joue(true);this.intro()},
+ /* l'annonce d'un niveau ne fait pas attendre : 4 s (plus selon « Temps de lecture »), et les premiers obstacles partent déjà du haut de la rivière */
+ intro(){this.tl=4*REG.lect;this.gen=0;this.va('intro'+this.niv);SON.cloche()},
+ suite(){if(this.ph==='lac'){this.init(DEP());return this.intro()}if(this.niv>=5){this.ob=[];this.va('lac');SON.bravo();return}this.init(this.niv+1);this.intro()},
+ retour(){this.init(Math.max(1,this.niv-(this.ph==='lac'?0:1)));this.intro()},
  T(){return 4.7*REG.ra_v*(1-.055*(this.niv-1))},
  /* une vague : un chemin sûr qui se décale d'un couloir au plus, et des couloirs barrés autour */
  vague(){const N=REG.ra_n,L=this.niv,p=this.chemin,D=[-1,1].filter(k=>p+k>=0&&p+k<N),np=Math.random()<.72?p+D[rnd(D.length)|0]:p;this.chemin=np;
@@ -80,8 +84,9 @@ jeu('radeau',{mur:{mot:'Chacun pilote son radeau dans un couloir de la rivière,
    x.save();x.translate(W,0);x.scale(-1,1);x.drawImage(RIV.rive,0,ob-hb+hb*.37-hb,bw,hb+1);x.restore();return alerte},
  bandeau(txt,c,fort){const h=H*(fort?.13:.085),w=Math.min(W-2*g,m*(fort?1.1:1.25)),px=W/2-w/2;x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=m*.02;x.fillStyle=fort?c:'rgba(18,13,10,.9)';rr(x,px,g,w,h,h/2);x.fill();x.shadowColor='transparent';if(!fort){x.strokeStyle=c;x.lineWidth=Math.max(1.5,m*.004);rr(x,px+m*.006,g+m*.006,w-m*.012,h-m*.012,h/2);x.stroke()}ecrit(txt,W/2,g+h*.53,w-h*1.1,h*.7,fort?'#1c1208':'#fff8ea',TITRE,1);x.restore()},
  image(en){if(!en){if(this.ph!=='demo'||!this.ob){this.init(2);this.ph='demo'}this.scene(false,true);haut({etq:'NIVEAU 2 SUR 5',emo:'🌲',txt:'Les troncs flottants',sous:'Un pas de côté pour changer de couloir',c:'#7fd6e0'});bas('Un pas de côté !','#7fd6e0');return}
-   const d=now-this.t0,ph=this.ph,L=this.niv,n=NIV_R[L-1],c='#7fd6e0',desc=ph.startsWith('descente'),al=this.scene(true,desc&&d<REG.ra_d);
-   if(ph.startsWith('intro')){haut({etq:'NIVEAU '+L+' SUR 5',emo:n.e,txt:n.n,sous:n.s,c,prog:1-d/this.tl,a:d*3});bas(n.n,c);if(d>this.tl){this.va('descente'+L);this.gen=.6}}
+   const d=now-this.t0,ph=this.ph,L=this.niv,n=NIV_R[L-1],c='#7fd6e0',desc=ph.startsWith('descente'),al=this.scene(true,desc?d<REG.ra_d:ph.startsWith('intro')&&d>this.tl-2.5);
+   if(ph.startsWith('intro')){haut({etq:'NIVEAU '+L+' SUR 5',emo:n.e,txt:n.n,sous:n.s,c,prog:1-d/this.tl,a:d*3});bas(n.n,c);if(d>this.tl)this.va('descente'+L)}
    else if(desc){const r=Math.max(0,Math.ceil(REG.ra_d-d));if(al==='Sautez !'){this.bandeau('SAUTEZ !','#ffd53a',1);bas('Sautez !','#ffd53a')}else{this.bandeau(al||('Niveau '+L+' · '+n.n+(r>0?' · '+r+' s':'')),al?'#ff6b5e':c,0);bas(al||n.n,al?'#ff6b5e':c)}
-     if(d>REG.ra_d+this.T()+1.2){if(L>=5){this.va('lac');SON.bravo();confettis(W/2,H/2,150)}else{this.niv++;this.intro()}}}
-   else{haut({etq:'ARRIVÉE',emo:'🏞️',txt:'Vous voilà au lac !',sous:'Tout l’équipage salue… et on remonte en haut de la rivière',c:'#7be07f'});bas('Bravo !','#7be07f');if(d>12){this.init(1);this.intro()}}}});
+     /* niveau suivant annoncé pendant que les derniers obstacles finissent de descendre */
+     if(d>REG.ra_d+(L>=5?this.T()+1.2:Math.max(0,this.T()-2.5))){if(L>=5){this.va('lac');SON.bravo();confettis(W/2,H/2,150)}else{this.niv++;this.intro()}}}
+   else{haut({etq:'ARRIVÉE',emo:'🏞️',txt:'Vous voilà au lac !',sous:'Tout l’équipage salue… et on remonte en haut de la rivière',c:'#7be07f'});bas('Bravo !','#7be07f');if(d>12){this.init(DEP());this.intro()}}}});

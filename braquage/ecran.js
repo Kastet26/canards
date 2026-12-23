@@ -9,7 +9,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
 const now=()=>performance.now()/1000,{ecrit,lignes,TITRE,TEXTE,MONO,NP}=SCENE,EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif',lisse=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('bq_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('bq_code',code)}
-const NMAX=12,EQUIPE=22,OUV=3.4,DESC=3.6,COFFRE=10,FUITE=6,POLICE=20,BILAN=30,P_REPERE=8,P_ERREUR=5;
+const NMAX=12,EQUIPE=16,OUV=3.4,DESC=3.6,COFFRE=8,FUITE=6,POLICE=20,BILAN=18,P_REPERE=8,P_ERREUR=5;
 const REGL=[['Facile',1.35],['Normal',1],['Difficile',.78]];let regl=clamp(+(ls('bq_regl')??1)|0,0,2);
 /* [émoji, gage] : {n} est celui qui a fait rater le casse */
 const GAGES=[['🙌','{n} garde les mains en l’air jusqu’au prochain coffre.'],['📸','{n} pose pour la photo d’identité judiciaire : face, profil, et grimace.'],['🚨','{n} imite une sirène de police pendant dix secondes. Avec la lumière.'],['⚖️','{n} plaide non coupable, à genoux devant l’équipe, sanglots compris.'],['🤐','{n} avoue un vrai petit méfait d’enfance.'],['🕴️','{n} donne un surnom de gangster à chaque membre de l’équipe.'],['⛓️','{n} fait le tour de la pièce en traînant un boulet imaginaire.'],['🐛','{n} mime une évasion par un tunnel, en rampant.'],['🎩','{n} parle comme un parrain de la mafia jusqu’au prochain coffre.'],['🥤','{n} sert à boire à toute l’équipe : c’est l’heure du parloir.'],['🕵️','{n} dénonce le vrai coupable, avec des preuves totalement inventées.'],['💪','{n} fait dix pompes de prisonnier. Ou dix fausses, mais avec les bruitages.'],['🎤','{n} chante un refrain derrière des barreaux imaginaires.'],['🧱','{n} reste face au mur, mains dans le dos, jusqu’à la première porte.'],['👮','{n} joue la police : menottes imaginaires pour toute l’équipe, et lecture des droits.'],['🦹','{n} rejoue le casse au ralenti, en trente secondes, bruitages compris.'],['🧦','{n} enfile une cagoule imaginaire, à garder pendant tout le prochain casse.'],['💃','{n} danse la danse de la liberté… perdue.']];
@@ -127,7 +127,7 @@ function tick(dt){const T=B.T=now();for(const p of actifs()){if(T-p.vu>8)depart(
     if(B.accord>=1){fuite();return}if(T>=B.finP){arrete();return}const r=B.finP-T;if(r<9){const q=Math.ceil(r*2);if(q!==B.dernierTic){B.dernierTic=q;SONS.approche(1-r/9)}}}
   else if(ph==='fuite'){if(T-t0>FUITE)phase('bilan')}
   else if(ph==='police'){if(T-t0>POLICE)phase('bilan')}
-  else if(ph==='bilan'){if(T-t0>BILAN){SCENE.reinit();B.niv=0;B.ouv=[0,0,0,0];B.poses=-1;B.nouveau=false;for(const p of J.values()){p.ta=null;p.actif=false}departA=T+15;SONS.musique(0);phase('attente')}}
+  else if(ph==='bilan'){if(T-t0>BILAN){SCENE.reinit();B.niv=0;B.ouv=[0,0,0,0];B.poses=-1;B.nouveau=false;for(const p of J.values()){p.ta=null;p.actif=false}departA=T+8;SONS.musique(0);phase('attente')}}
   if(B.maj&&T-derTous>.12)tous();B.tremble=Math.max(0,B.tremble-dt*1.6);
   const r=ph==='porte'?B.fin-T:99;SONS.tension(ph==='porte'?clamp(1-r/Math.max(60,B.duree),0,1):ph==='pillage'?clamp(.4+.6*(T-B.debP)/40,0,1):0,ph==='porte'||ph==='pillage'||ph==='ouvre'||ph==='coffre')}
 const clients=[];
@@ -204,7 +204,7 @@ function textes(T,dt){const W=hud.width,H=hud.height;c.clearRect(0,0,W,H);ambian
     panneau('LA POLICE EST LÀ !',[tx,B.raison==='trop gourmand'?(pl?'Ils n’avaient':qui+' n’avait')+' pas le doigt sur « On file ! ». Tout le butin est confisqué.':B.portes+' porte'+(B.portes>1?'s':'')+' sur '+NP+' : la police a été plus rapide.'],'Gage pour '+qui,{emo:g[0],col:ROUGE,apres:2,k:(T-t0-2)/(POLICE-2)})}
   else if(ph==='bilan'){if(B.gagne)dessineConf(dt);const L=actifs(),riche=[...L].sort((a,b)=>b.sac-a.sac)[0],vif=L.filter(p=>p.temps.length).sort((a,b)=>a.temps.reduce((x,y)=>x+y,0)/a.temps.length-b.temps.reduce((x,y)=>x+y,0)/b.temps.length)[0],chaud=[...L].sort((a,b)=>(b.vus*2+b.errs)-(a.vus*2+a.errs))[0];
     panneau(B.gagne?'CASSE RÉUSSI : '+euros(B.butin):'CASSE RATÉ',[B.gagne?(B.nouveau?'Nouveau record de la maison !':'Record de la maison : '+euros(B.record)+'.'):B.portes+' porte'+(B.portes>1?'s':'')+' sur '+NP+' ouverte'+(B.portes>1?'s':'')+'. '+(B.record?'Record de la maison : '+euros(B.record)+'.':'Le coffre attend toujours.'),
-      ...(A=>A.length>2?[A.slice(0,2).join('   ·   '),A[2]]:[A.join('   ·   ')])([B.gagne&&riche&&riche.sac?'Le plus gourmand : '+riche.n:'',vif?'Doigts d’or : '+vif.n:'',chaud&&chaud.vus*2+chaud.errs?'Tête brûlée : '+chaud.n:''].filter(Boolean)),'Nouveau casse dans '+Math.max(0,Math.ceil(BILAN+15-(T-t0)))+' s, avec de nouveaux talents. On peut encore scanner.'].filter(Boolean),B.gagne?'Butin : '+euros(B.butin):'Casse raté',{col:B.gagne?VERT:OR,k:(T-t0)/BILAN})}}
+      ...(A=>A.length>2?[A.slice(0,2).join('   ·   '),A[2]]:[A.join('   ·   ')])([B.gagne&&riche&&riche.sac?'Le plus gourmand : '+riche.n:'',vif?'Doigts d’or : '+vif.n:'',chaud&&chaud.vus*2+chaud.errs?'Tête brûlée : '+chaud.n:''].filter(Boolean)),'Nouveau casse dans '+Math.max(0,Math.ceil(BILAN+8-(T-t0)))+' s, avec de nouveaux talents. On peut encore scanner.'].filter(Boolean),B.gagne?'Butin : '+euros(B.butin):'Casse raté',{col:B.gagne?VERT:OR,k:(T-t0)/BILAN})}}
 
 /* ---------- boucle ---------- */
 let derT=now(),nImg=0,fin3D=1,lent=0;
@@ -220,5 +220,6 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.demarre();if(ph!=='attente'&&ph!=='bilan')SONS.musique(1);const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 const majN=()=>$('niveau').textContent='Niveau : '+REGL[regl][0].toLowerCase();majN();$('niveau').onclick=()=>{regl=(regl+1)%3;ls('bq_regl',regl);majN()};
 $('nouveau').onclick=()=>{code=gen();ls('bq_code',code);for(const p of J.values())fermeDirect(p);J.clear();departA=0;SCENE.reinit();B.niv=0;B.ouv=[0,0,0,0];B.poses=-1;SONS.musique(0);phase('attente');relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>J.size,passe:'equipe coffre fuite police bilan',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,B,recoit,geste,nouveau,casse,debutPorte,ouvre,arrete,fuite,phase,image,tous,prend,angleCam,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},avance(s){t0-=s;if(departA)departA-=s}};
 }

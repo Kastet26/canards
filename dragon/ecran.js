@@ -44,7 +44,7 @@ function tick(dt){const T=now();
     DR.A=Math.max(0,DR.A+somme*.2*dt-.045*dt);dragon(T,dt,a);
     if(a>=DUREE)phase('final')}
   else if(ph==='final'){for(const p of jeu){const b=base(p);p.hx+=(b.x-p.hx)*Math.min(1,dt*3);p.hz+=(b.z-p.hz)*Math.min(1,dt*3);p.porte=null}if(T-t0>4.5)phase('fin')}
-  else if(ph==='fin'){if(T-t0>16){departA=humains().length?T+12:0;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>12){departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 /* une main : vitesse donnée par l'inclinaison du téléphone, dans le repère du joueur (devant = vers le trésor) */
 function mains(p,dt,T){const s=p.v&&p.v.spot;if(!s)return;const b=base(p);
@@ -75,7 +75,7 @@ function dragon(T,dt,a){const E=DR.etat;
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;
   const list=ph==='attente'?humains().sort((a,b)=>a.arr-b.arr):jeu,
-    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?5-(T-t0):ph==='jeu'?DUREE-(T-t0):ph==='final'?0:16-(T-t0),
+    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?5-(T-t0):ph==='jeu'?DUREE-(T-t0):ph==='final'?0:12-(T-t0),
     m={ph,t:+t.toFixed(1),n:humains().length,plein,dr:DR.etat,A:+Math.min(1,DR.A).toFixed(2),j:list.map(p=>[p.id,p.n,p.c,p.score,p.porte?p.porte.val:0,p.stun>0?1:0,p.rang,+p.saisie.toFixed(2)])};
   const s=JSON.stringify(m);for(const c of clients)if(c.connected)c.publish(SUJET+code+'/e',s,{qos:0})}
 
@@ -371,7 +371,7 @@ function boucle(){const T=now(),dt=Math.min(.05,T-tp);tp=T;tick(dt);musique(T);
   else if(ph==='final'){noms(T,list);const k=.08+.06*Math.sin(T*10);c.fillStyle=`rgba(200,40,10,${k})`;c.fillRect(0,0,W,L);bandes('Le dragon se réveille ! Tout le monde recule !','#fff','rgba(170,20,14,.9)')}
   else if(ph==='fin'){noms(T,list);const g=[...jeu].sort((x,y)=>x.rang-y.rang)[0];
     for(const q of pluie){q.y+=q.v/60;q.r+=.1;c.save();c.translate(q.x,q.y%(L+30));c.scale(Math.abs(Math.cos(q.r))*q.w+.08,q.w);c.fillStyle='#f2b437';c.beginPath();c.arc(0,0,s*.012,0,TAU);c.fill();c.fillStyle='#ffe08a';c.beginPath();c.arc(-s*.003,-s*.003,s*.006,0,TAU);c.fill();c.restore()}
-    tableau(T,g?'Le plus grand voleur : '+g.n+' !':'Bravo !');bandes('Bravo à tous ! Nouvelle partie dans '+Math.max(0,Math.ceil(16-(T-t0)))+' s')}
+    tableau(T,g?'Le plus grand voleur : '+g.n+' !':'Bravo !');bandes('Bravo à tous ! Nouvelle partie dans '+Math.max(0,Math.ceil(12-(T-t0)))+' s')}
   requestAnimationFrame(boucle)}
 requestAnimationFrame(boucle);
 
@@ -379,5 +379,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('dr_code',code);for(const id of[...J.keys()])retire(id);jeu=[];phase('attente');departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'intro fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,DR,D,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},phase,get jeu(){return jeu},objets,avance(s){t0-=s;if(departA)departA-=s},brule};
 }

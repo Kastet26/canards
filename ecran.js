@@ -40,12 +40,12 @@ function tick(dt){const T=now();
       if(T-p.spin<1)v=0;p.prog+=v*dt;if(p.prog>=1){p.prog=1;p.fini=1;p.tf=T;p.rang=++arrives;if(!premier)premier=T;arrivee(p)}}
     const tri=[...course].sort((a,b)=>(b.fini-a.fini)||(a.fini?a.tf-b.tf:b.prog-a.prog));tri.forEach((p,i)=>{if(!p.fini)p.rang=i+1});
     if(course.filter(p=>!p.bot).every(p=>p.fini)||(premier&&T-premier>10)||a>150){tri.forEach((p,i)=>p.rang=i+1);phase('fin')}}
-  else if(ph==='fin'){if(T-t0>15){departA=humains().length?T+12:0;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>12){departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 let derDiff=0,evD=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.25)return;derDiff=T;
   const list=ph==='attente'?humains().sort((a,b)=>a.arr-b.arr):course,
-    t=ph==='attente'?(departA?departA-T:0):ph==='depart'?4-(T-t0):ph==='fin'?15-(T-t0):0,
+    t=ph==='attente'?(departA?departA-T:0):ph==='depart'?4-(T-t0):ph==='fin'?12-(T-t0):0,
     m={ph,t:+t.toFixed(1),ev,n:humains().length,plein,j:list.map(p=>[p.id,p.n,p.c,p.rang,+p.prog.toFixed(3),p.fini])};
   const s=JSON.stringify(m);for(const c of clients)if(c.connected)c.publish(SUJET+code+'/e',s,{qos:0})}
 
@@ -216,5 +216,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('cn_code',code);J.clear();for(const o of[...sc.children])if(o.userData&&o.userData.ci!=null)sc.remove(o);phase('attente');departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},phase,get course(){return course},avance(s){t0-=s;if(departA)departA-=s}};
 }
