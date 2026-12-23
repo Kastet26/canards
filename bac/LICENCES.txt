@@ -1,0 +1,15 @@
+Le petit bac : ce qui vient d'ailleurs
+
+Dictionnaire (dico.js, fabriqué par outils/dico.mjs)
+- Prénoms : Insee, fichier des prénoms, édition 2022. Licence Ouverte 2.0.
+- Communes, départements, régions : API Découpage administratif (geo.api.gouv.fr). Licence Ouverte 2.0.
+- Les autres listes (outils/mots.txt) sont écrites pour ce jeu.
+
+Polices (dossier polices/), sous licence SIL Open Font License 1.1 (https://openfontlicense.org)
+- Caveat Brush, © 2015 Google Inc.
+- Fredericka the Great, © 2011 Font Diner, Inc DBA Tart Workshop, nom de police réservé « Fredericka the Great »
+- Patrick Hand, © 2010-2012 Patrick Wagesreiter
+- Playwrite France Moderne, © Google Inc. (projet Playwrite de TypeTogether)
+Sous-ensembles latins distribués par Fontsource.
+
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.
