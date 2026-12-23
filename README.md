@@ -471,7 +471,7 @@ Playlist faite par les invités (`jukebox/`). L'écran est un juke-box des anné
 
 - Chacun son tour : la 2e chanson d'un invité passe après la 1re des autres. Trois chansons en attente par invité au plus (réglable).
 - Un cœur fait gagner un tour à une chanson, trois tours au plus. Proposer une chanson déjà dans la liste lui donne un cœur.
-- « On passe ? » : la chanson s'arrête dès que la majorité des téléphones présents le demande. Celui qui l'a proposée peut la passer seul.
+- « On passe ? » : la chanson s'arrête dès que la moitié des téléphones présents le demande (deux au moins). Celui qui l'a proposée peut la passer seul.
 - La première chanson part 12 secondes après avoir été ajoutée, la touche → la lance tout de suite, puis passe à la suivante. Rien d'autre à faire à l'ordinateur ; si la musique est en pause, un invité peut la relancer.
 - La playlist reste modifiable dans Spotify : ce que l'hôte y ajoute ou en retire est repris par l'écran en moins d'une minute. Elle reste sur son compte après la soirée. Le réglage « Les invités peuvent garder la playlist » la rend visible par lien.
 - Si Spotify refuse de créer la playlist, le juke-box joue quand même les chansons une par une et le dit dans les réglages.
