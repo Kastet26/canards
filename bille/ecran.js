@@ -95,20 +95,20 @@ function partie(){if(rangSuivant!=null)regleRang(rangSuivant);const n=actifs().l
   regles=['ensemble',...dispo.slice(0,NPL-1)];while(regles.length<NPL)regles.push('ensemble');const f=PARAM.get('regle');if(f&&REGLES[f])regles=regles.map((r,i)=>i?f:r);
   billes=RANGS[rang].billes;pl=0;chutesTot=0;tPartie=0;resultat='';for(const p of J.values())p.fautes=0;phase('intro')}
 function suivant(){const A=ordre.filter(p=>J.has(p.id)&&reel()-p.tEch<1.5);if(!A.length){pilote=null;return}const i=A.indexOf(pilote);pilote=A[(i+1)%A.length];tPil=TJ;SONS.tour();vite(pilote,'t');diffuse(true)}
-const dAnnonce=()=>lecture(REGLES[regle].t+' '+REGLES[regle].s),dFin=()=>Math.max(24,lecture(gage)+14);
+const dAnnonce=()=>lecture(REGLES[regle].t+' '+REGLES[regle].s),dFin=()=>Math.max(24,lecture(gage)+8);
 
 function tick(dt){TJ+=dt;const T=reel();pings(T);const A=actifs(),n=A.length;plein=J.size>=NMAX;
   for(const[id,p]of J)if(T-p.vu>(ph==='attente'?10:45))retire(id);
   if(retard&&TJ>=retard.t&&!SCENE.enRetournement()){const f=retard.f;retard=null;f()}
   if(ph==='attente'){if(n===0)departA=0;else{if(!departA)departA=TJ+(n>=2?25:40);if(n>=2&&departA-TJ>25)departA=TJ+25}if(departA&&TJ>=departA&&n>0)partie()}
   else{sansJoueur=n?0:sansJoueur+dt;if(sansJoueur>40&&!forceAuto){departA=0;phase('attente')}}
-  if(ph==='intro'){if(TJ-t0>=9*[1,1.3,1.6][lect])phase('annonce')}
+  if(ph==='intro'){if(TJ-t0>=6*[1,1.3,1.6][lect])phase('annonce')}
   else if(ph==='annonce'){const r=dAnnonce()-(TJ-t0);if(r<=3&&Math.ceil(r)!==derTic&&r>0){derTic=Math.ceil(r);SONS.bip(derTic)}if(r<=0)phase('jeu')}
   else if(ph==='jeu'){tPartie+=dt;if(B.etat==='roule'){tJeu+=dt;tReste-=dt;const s=Math.ceil(tReste);if(tReste<=10&&s!==derTic&&s>0){derTic=s;SONS.tic(s<=3)}
       if(tReste<=0){billes--;chutes++;chutesTot++;tReste=40;B.etat='evapore';B.t=TJ;dire('Trop tard !','Le sablier est vide : une bille de moins'+reste(),'#ff8a6a',5);evenement('chute')}
       if(regle==='tour'&&(TJ-tPil>=TPIL||!pilote||!A.includes(pilote)))suivant()}}
-  else if(ph==='reussi'){if(TJ-t0>=7*[1,1.25,1.5][lect]){if(pl<NPL-1){pl++;phase('annonce')}else{resultat='gagne';phase('fin')}}}
-  else if(ph==='fin'){if(TJ-t0>dFin()){departA=n?TJ+20:0;phase('attente')}}
+  else if(ph==='reussi'){if(TJ-t0>=5*[1,1.25,1.5][lect]){if(pl<NPL-1){pl++;phase('annonce')}else{resultat='gagne';phase('fin')}}}
+  else if(ph==='fin'){if(TJ-t0>dFin()){departA=n?TJ+8:0;phase('attente')}}
   melange(dt,A);trappes(dt);physique(dt);animeBille(dt);if(voile>0)voile=Math.max(0,voile-dt*2.2);diffuse(false)}
 const reste=()=>billes>1?' · il en reste '+billes:billes===1?' · c’est la dernière !':'';
 function dire(txt,sous,col,d){msg={txt,sous,col,t:TJ,d:(d||5)*[1,1.3,1.6][lect]}}
@@ -172,7 +172,7 @@ function trappes(dt){if(!niv||!face||SCENE.enRetournement())return;let k=0;const
 /* ---------- ce que l'écran dit aux téléphones ---------- */
 let derDiff=0;
 function diffuse(force){const T=reel();if(!force&&T-derDiff<.25)return;derDiff=T;const rg=REGLES[regle],
-    t=ph==='attente'?(departA?departA-TJ:0):ph==='intro'?9-(TJ-t0):ph==='annonce'?dAnnonce()-(TJ-t0):ph==='jeu'?tReste:ph==='reussi'?7-(TJ-t0):dFin()-(TJ-t0),
+    t=ph==='attente'?(departA?departA-TJ:0):ph==='intro'?6*[1,1.3,1.6][lect]-(TJ-t0):ph==='annonce'?dAnnonce()-(TJ-t0):ph==='jeu'?tReste:ph==='reussi'?5*[1,1.25,1.5][lect]-(TJ-t0):dFin()-(TJ-t0),
     m={ph,t:Math.max(0,+t.toFixed(1)),n:J.size,plein,pl:pl+1,np:NPL,b:billes,rg:regle,rt:rg.t,rs:rg.tel,pil:pilote?pilote.id:'',ev:evt,res:resultat,gage:ph==='fin'?gage:'',fa:fautif?fautif.id:'',bo:bonus?1:0,
       j:humains().map(p=>[p.id,p.n,p.k,p.role?((p.role==='x')===(p.k===0||p.k===2)?'g':'a'):'',p.direct?1:0,p.fautes])};
   const s=JSON.stringify(m);for(const cl of clients)if(cl.connected)cl.publish(SUJET+code+'/e',s,{qos:0})}
@@ -253,7 +253,7 @@ function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle
     if(vide){panneau({etq:'Jeu d’équipe avec les téléphones · 1 à 12 joueurs',emo:'bille',txt:'La bille géante',sous:'Scannez le QR code : votre téléphone, tenu à plat, fait pencher le plateau. Tous ensemble, menez la bille jusqu’à la coupelle de laiton, sans tomber dans les trous !'});carteQR(u*2.85);bas('Scannez le QR code avec votre téléphone')}
     else{fronton({emo:'bille',txt:'La bille géante · entraînez-vous !',sous:MUR?'Téléphone à plat dans la main, le haut tourné vers l’écran : penchez, le plateau suit. Penchez vers l’avant, la bille monte.':'Téléphone à plat, le haut tourné vers l’image : penchez, le plateau suit. Dites à votre téléphone de quel côté de l’image vous êtes : chaque bord a sa couleur.',prog:t/25,sec:t});carteQR(0);bas(plein?'Salle pleine : douze joueurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':''))}
     }
-  else if(ph==='intro'){const D=9*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'bille',txt:MUR?'Tous face à l’écran !':'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers '+(MUR?'l’écran':'l’image')+'. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas(MUR?'Téléphone à plat, le haut tourné vers l’écran':'Téléphone à plat, le haut tourné vers l’image')}
+  else if(ph==='intro'){const D=6*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'bille',txt:MUR?'Tous face à l’écran !':'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers '+(MUR?'l’écran':'l’image')+'. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas(MUR?'Téléphone à plat, le haut tourné vers l’écran':'Téléphone à plat, le haut tourné vers l’image')}
   else if(ph==='annonce'){const D=dAnnonce(),r=D-a;etiquettes(r>3);
     if(r>3)panneau({etq:'Plateau '+(pl+1)+' sur '+NPL+(pl===NPL-1?' · le dernier !':''),emo:rg.e,txt:rg.t,sous:rg.s,prog:1-a/D,sec:Math.ceil(r)});
     else{fronton({etq:'Plateau '+(pl+1)+' sur '+NPL,emo:rg.e,txt:rg.t,sous:rg.c,billes:1});const[sx,sy]=[W/2,(yH+yB)/2],z=u*1.5,q=r-Math.floor(r);c.globalAlpha=.9;c.fillStyle='rgba(24,14,8,.82)';c.beginPath();c.arc(sx,sy,z*.75,0,TAU);c.fill();c.strokeStyle=OR;c.lineWidth=u*.05;c.stroke();c.globalAlpha=1;texte(String(Math.max(1,Math.ceil(r))),sx,sy+z*.05,z*(.8+.25*q),'#fff',z*1.4,F1,400,'center')}
@@ -262,7 +262,7 @@ function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle
     if(m)fronton({etq:'Plateau '+(pl+1)+' sur '+NPL+' · '+rg.t,emo:'💥',txt:m.txt,sous:m.sous,billes:1,prog:tReste/D,sec:Math.max(0,Math.ceil(tReste)),c:m.col,fond:{h:'rgba(86,26,14,.96)',b:'rgba(46,12,6,.96)',bord:m.col}});
     else fronton({etq:'Plateau '+(pl+1)+' sur '+NPL,emo:rg.e,txt:regle==='tour'&&pilote?'Pilote : '+pilote.n+' · '+Math.max(1,Math.ceil(TPIL-(TJ-tPil)))+' s':rg.t,sous:rg.c,billes:1,prog:tReste/D,sec:Math.max(0,Math.ceil(tReste)),c:col});
     bas(m?m.txt+' '+m.sous:rg.c+' · '+Math.max(0,Math.ceil(tReste))+' s',m?m.col:null);if(!tourne)flottants()}
-  else if(ph==='reussi'){etiquettes(false);const D=7*[1,1.25,1.5][lect];fronton({etq:'Plateau '+(pl+1)+' sur '+NPL+' · '+rg.t,emo:'⭐',txt:pl===NPL-1?'Dans la coupelle !':'Plateau réussi !',sous:(bonus?'Sans une seule chute : une bille de plus en réserve ! ':chutes+' chute'+(chutes>1?'s':'')+' sur ce plateau. ')+(pl<NPL-1?'Le plateau se retourne…':''),billes:1,prog:1-a/D,sec:Math.ceil(D-a),c:'#8fe0a0',fond:{h:'rgba(22,64,36,.96)',b:'rgba(10,36,20,.96)',bord:'#8fe0a0'}});bas(pl<NPL-1?'Bravo ! Plateau suivant dans '+Math.ceil(D-a)+' s':'Bravo à tous !','#b6f0c0')}
+  else if(ph==='reussi'){etiquettes(false);const D=5*[1,1.25,1.5][lect];fronton({etq:'Plateau '+(pl+1)+' sur '+NPL+' · '+rg.t,emo:'⭐',txt:pl===NPL-1?'Dans la coupelle !':'Plateau réussi !',sous:(bonus?'Sans une seule chute : une bille de plus en réserve ! ':chutes+' chute'+(chutes>1?'s':'')+' sur ce plateau. ')+(pl<NPL-1?'Le plateau se retourne…':''),billes:1,prog:1-a/D,sec:Math.ceil(D-a),c:'#8fe0a0',fond:{h:'rgba(22,64,36,.96)',b:'rgba(10,36,20,.96)',bord:'#8fe0a0'}});bas(pl<NPL-1?'Bravo ! Plateau suivant dans '+Math.ceil(D-a)+' s':'Bravo à tous !','#b6f0c0')}
   else if(ph==='fin'){etiquettes(true);const D=dFin(),g=resultat.startsWith('gagne'),rec=resultat.endsWith('+');
     for(const q of conf){q.y+=q.v*dt;q.r+=dt*7;c.save();c.translate(q.x+Math.sin(q.r)*u*.08,q.y%(H+30));c.rotate(q.r);c.scale(Math.abs(Math.cos(q.r))*q.w+.1,q.w);c.fillStyle=q.c;c.fillRect(-u*.07,-u*.04,u*.14,u*.08);c.restore()}
     panneau(g?{etq:'Niveau '+RANGS[rang].nom+' · '+fmt(tPartie)+' · '+billes+' bille'+(billes>1?'s':'')+' en réserve'+(rec?' · nouveau record !':''),emo:'🏆',txt:'Les cinq plateaux sont vaincus !',sous:(gage?'Gage du plus maladroit : '+gage:'Pas une seule chute : équipe parfaite, aucun gage !')+(rangSuivant!=null&&rangSuivant!==rang?' Prochaine partie : niveau '+RANGS[rangSuivant].nom+'.':''),prog:1-a/D,sec:Math.ceil(D-a),c:'#8fe0a0',fond:{h:'rgba(22,64,36,.97)',b:'rgba(10,36,20,.97)',bord:'#8fe0a0'}}
@@ -293,6 +293,7 @@ let tRedim=0;addEventListener('resize',()=>{clearTimeout(tRedim);tRedim=setTimeo
 SCENE.init($('gl'));mesureEcran();reperesEcran();relais();
 const pret=()=>{phase('attente');requestAnimationFrame(boucle);window.__pret=true};
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('400 20px "Alfa Slab One"'),document.fonts.load('700 20px "Zilla Slab"')]).then(pret,pret);else pret();
+GEOGAME.salon({ph:()=>ph,n:()=>actifs().length,passe:'intro annonce reussi fin',lance(){departA=TJ},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,B,phase,partie,tick,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get niv(){return niv},get pl(){return pl},set pl(v){pl=v},get billes(){return billes},set billes(v){billes=v},get regle(){return regle},get regles(){return regles},set regles(v){regles=v},
   get inc(){return inc},get pilote(){return pilote},get rang(){return rang},get tReste(){return tReste},set tReste(v){tReste=v},get resultat(){return resultat},get rAnnonce(){return dAnnonce()-(TJ-t0)},set auto(v){forceAuto=v},avance(s){t0-=s;if(departA)departA-=s},
   /* pour les bancs : fait tourner le jeu n pas sans dessiner */

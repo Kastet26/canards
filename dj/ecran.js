@@ -10,7 +10,7 @@ const MUR=!!(window.ECRAN&&ECRAN.mur),DM=MUR?1.6:0,$=i=>document.getElementById(
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"',FT='Lilita,"Arial Black",system-ui,'+EMO+',sans-serif',FN='Nunito,system-ui,"Segoe UI",'+EMO+',sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('dj_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('dj_code',code)}
-const NMAX=12,BOTS=['Tonton','Mamie','Le voisin'],INTRO=11,LECT=10.5,BILAN=10.5,FIN=24;
+const NMAX=12,BOTS=['Tonton','Mamie','Le voisin'],INTRO=8,LECT=10.5,BILAN=10.5,FIN=15;
 const GAGES=['fait une minute de DJ avec deux assiettes en carton','choisit quelqu’un et danse un slow avec, très sérieusement','mime la chanson de son choix jusqu’à ce qu’on la trouve','présente la prochaine partie avec une voix de radio','danse comme ses parents pendant trente secondes','garde un casque imaginaire sur l’oreille pendant toute la partie suivante',
   'fait le tour de la piste en marche arrière lunaire',MUR?'lance une chenille dans toute la pièce':'lance une chenille autour du disque','fait un solo de guitare à genoux sur la piste','apprend à tout le monde un pas de danse inventé à l’instant','va servir à boire en dansant','remercie son public comme à une remise de prix'];
 
@@ -89,7 +89,7 @@ function tick(dt){const T=now();
   else if(ph==='intro'){if(T-t0>=INTRO)manche(0)}
   else if(ph==='manche'){const k=temps(T);for(const p of jeu)if(p.bot)robot(p,k);if(T>G.b0+G.fin*G.per+1)bilan()}
   else if(ph==='bilan'){if(T-t0>=(M().essai?5:BILAN)){if(G.mi+1<MANCHES.length)manche(G.mi+1);else phase('fin')}}
-  else if(ph==='fin'){if(T-t0>FIN){for(const[id,p]of J)if(p.bot)retire(id);else p.part=false;departA=humains().length?T+15:0;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>FIN){for(const[id,p]of J)if(p.bot)retire(id);else p.part=false;departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;
@@ -335,5 +335,6 @@ try{Promise.all([document.fonts.load('400 20px Lilita'),document.fonts.load('700
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{MUSIQUE.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('dj_code',code);for(const id of[...J.keys()])retire(id);jeu=[];departA=0;phase('attente');relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'intro bilan fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,G,recoit,juge,moment,temps,partie,manche,bilan,phase,layout,get jeu(){return jeu},get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},avance(s){t0-=s;G.b0-=s;if(departA)departA-=s}};
 }

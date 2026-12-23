@@ -7,7 +7,7 @@ const MUR=!!(window.ECRAN&&ECRAN.mur),$=i=>document.getElementById(i),ls=(k,v)=>
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),FONT='system-ui,"Segoe UI",Roboto,sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('bl_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('bl_code',code)}
-const NMAX=12,BOTS=['Tonton','Mamie','Le clown'],S0=.08,DUREE=25,BILAN=8,cm=s=>Math.round(18+s*42);
+const NMAX=12,BOTS=['Tonton','Mamie','Le clown'],S0=.08,DUREE=25,BILAN=6.5,cm=s=>Math.round(18+s*42);
 const MANCHES=[{t:'Manche 1',s:'Gonflez sans faire éclater !',lim:[.5,1],x:1},{t:'Manche 2',s:'Ballons fragiles : doucement…',lim:[.3,.88],x:1},{t:'Manche 3',s:'Attention à la guêpe ! Points doublés',lim:[.5,1],x:2,guepe:1}];
 
 /* ---------- joueurs et déroulé ---------- */
@@ -50,12 +50,12 @@ function tick(dt){const T=now();
     if(M.guepe)gp.tick(T,dt,a);
     if(jeu.every(p=>p.etat)||a>=DUREE){for(const p of jeu)if(!p.etat)noue(p,true);phase('bilan')}}
   else if(ph==='bilan'){if(T-t0>=BILAN){if(mi<2){mi++;phase('intro')}else phase('fin')}}
-  else if(ph==='fin'){if(T-t0>16){departA=humains().length?T+12:0;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>12){departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;
   const list=ph==='attente'?humains().sort((a,b)=>a.arr-b.arr):jeu,
-    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?4-(T-t0):ph==='gonfle'?DUREE-(T-t0):ph==='bilan'?BILAN-(T-t0):16-(T-t0),
+    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?4-(T-t0):ph==='gonfle'?DUREE-(T-t0):ph==='bilan'?BILAN-(T-t0):12-(T-t0),
     m={ph,t:+t.toFixed(1),mi,q:np*10+mi+1,n:humains().length,plein,gp:gp.etat!=='loin'&&gp.cible?gp.cible.id:'',j:list.map(p=>[p.id,p.n,p.c,p.etat,cm(p.s),p.pm,p.tot,p.rang,p.gr?1:0])};
   const s=JSON.stringify(m);for(const c of clients)if(c.connected)c.publish(SUJET+code+'/e',s,{qos:0})}
 
@@ -332,7 +332,7 @@ function boucle(){const T=now(),dt=Math.min(.05,T-tp);tp=T;tick(dt);musique();
   else if(ph==='gonfle'){noms(T,list);const a=T-t0,r=Math.max(0,Math.ceil(DUREE-a));bandes(a<2.5?'Secouez pour gonfler ! « Je noue ! » garde vos centimètres':MANCHES[mi].guepe?'Encore '+r+' s · La guêpe pique les ballons pas noués !':'Encore '+r+' s · Nouez avant que ça éclate !',r<=5?'#ffd23a':'#fff');
     if(a<1.2)pastille('Gonflez !',W/2,L/2,s*.06,'#1a1a1a','rgba(255,210,58,.94)')}
   else if(ph==='bilan'){noms(T,list);if(T-t0>1.2)tableau(T,'Fin de la '+MANCHES[mi].t.toLowerCase(),false);bandes(mi<2?'Prochaine manche dans '+Math.max(0,Math.ceil(BILAN-(T-t0)))+' s':'Résultats dans '+Math.max(0,Math.ceil(BILAN-(T-t0)))+' s')}
-  else if(ph==='fin'){noms(T,list);const g=[...jeu].sort((x,y)=>x.rang-y.rang)[0];tableau(T,g?'Bravo '+g.n+' !':'Bravo !',true);bandes('Bravo à tous ! Nouvelle partie dans '+Math.max(0,Math.ceil(16-(T-t0)))+' s')}
+  else if(ph==='fin'){noms(T,list);const g=[...jeu].sort((x,y)=>x.rang-y.rang)[0];tableau(T,g?'Bravo '+g.n+' !':'Bravo !',true);bandes('Bravo à tous ! Nouvelle partie dans '+Math.max(0,Math.ceil(12-(T-t0)))+' s')}
   requestAnimationFrame(boucle)}
 requestAnimationFrame(boucle);
 
@@ -340,5 +340,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('bl_code',code);for(const id of[...J.keys()])retire(id);jeu=[];phase('attente');departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'intro bilan fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},phase,get jeu(){return jeu},get mi(){return mi},set mi(v){mi=v},gp,eclate,noue,avance(s){t0-=s;if(departA)departA-=s}};
 }

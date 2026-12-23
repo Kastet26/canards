@@ -192,5 +192,6 @@ $('cleOk').onclick=async()=>{const k=$('cle').value.trim();if(!k)return;$('cleEt
 $('cleNon').onclick=()=>{YTB.oublie();peint();diffuse(true)};
 let sur=0;$('zero').onclick=()=>{if(now()-sur>5){sur=now();$('zero').textContent='Clique encore pour tout vider';setTimeout(()=>$('zero').textContent='Nouvelle soirée (vide la file et les notes)',5000);return}
   YTB.stop();S={file:[],pass:{},notes:[],serie:[],refus:[],sid:S.sid};garde();code=gen();ls('kr_code',code);J.clear();ch=null;depart=0;sur=0;phase('attente');rends();relais()};
+GEOGAME.commandes({actif:()=>ph!=='attente'||S.file.length>0,suite(){if(ph==='attente')depart=now();else passe()},nom:()=>ph==='attente'?'Première chanson':'Passer'}); // touches communes
 window.__ecran={J,SON,get S(){return S},get ph(){return ph},get ch(){return ch},get code(){return code},get relaisOk(){return relaisOk},get note(){return note},get gage(){return gage},get V(){return V},votes,passe,avance(x){t0-=x;if(depart)depart-=x}};
 }
