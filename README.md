@@ -10,6 +10,7 @@ Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application 
 
 - `manifest.webmanifest`, `icones/`, `sw.js` : ce qui rend le site installable et lui donne une copie de secours des pages déjà ouvertes.
 - `lib/app.js` : chargé par `lib/image-sol.js` sur chaque page de jeu, il ajoute le bouton « ← Geogame » de retour à l'accueil.
+- PC, téléphone et tablette : l'aide du bouton « Installer l'application » donne la marche à suivre pour Chrome ou Edge sur PC, Chrome sur Android et Safari sur iPhone ou iPad, et s'ouvre sur l'appareil reconnu. Pendant un jeu, `lib/app.js` empêche l'écran de se mettre en veille et, sur un téléphone tenu debout, demande de le tourner à l'horizontale.
 - Une carte ajoutée à `menu.html` est classée toute seule : « Téléphones » si elle est sous un titre qui parle de téléphones, « Spotify » si ses étiquettes (`.infos`) contiennent le mot Spotify (« Spotify possible » = facultatif), « Décors » sous le titre Décors, sinon « Sans rien ».
 - Les jeux du moteur « Jeux au sol » s'ouvrent par `musique/?jeu=<clé>` (leurs images sont dans `musique/carte`, `photo`, `jeu`, `toit`). Leurs cartes sont entre `<!-- sol:debut -->` et `<!-- sol:fin -->`.
 
