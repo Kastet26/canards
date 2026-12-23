@@ -33,6 +33,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
 - Les urgences : https://kastet26.github.io/canards/urgences/
+- La disparue du lac : https://kastet26.github.io/canards/lac/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -336,3 +337,19 @@ Une garde compte quatre patients, et le chirurgien change à chaque fois. À par
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), arrivées et départs en cours de partie, nouvelle garde toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.
 
 Fichiers (`urgences/`) : `donnees.js` (instruments, maux, patients, complications, gages : le fichier des textes), `corps.js` (la radiographie du patient, dessinée par le programme), `icones.js` (pictogrammes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `USURE`, `GAIN_PAS`, `COUT_FAUX`, `TOL`…), `sons.js` (moniteur, défibrillateur, berceuse, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (`icones.mjs` refabrique les pictogrammes ; bancs de test : `cap.mjs` pour les captures de l'écran, `tel.mjs` pour une garde entière avec de vraies pages de téléphone et des robots, `dep.mjs` pour les arrivées et départs, `endurance.mjs` pour des gardes à toute vitesse). Pictogrammes de game-icons.net (Lorc, Delapouite et contributeurs, CC BY 3.0) et polices sous licence libre : voir `urgences/LICENCES.txt`.
+
+## La disparue du lac
+
+Enquête coopérative à téléphones (`lac/`), de 1 à 12 joueurs (c'est mieux à partir de 3), 15 à 20 minutes, personne à l'ordinateur. Brumeval, 15 août 1996 : pendant le feu d'artifice de la fête du lac, Solène Aubry, monitrice de voile, disparaît. Sa barque est retrouvée vide, l'affaire est classée. Trente ans plus tard, on vide le lac pour réparer le barrage et on trouve un bidon étanche : des photos, des lettres, des cassettes. L'image montre le lac vu du ciel, la nuit de la fête ; c'est le tableau d'enquête commun, avec les quatre suspects épinglés autour.
+
+Le principe : à chaque chapitre, les pièces du dossier sont réparties entre les téléphones, et personne n'a les mêmes. Une photo se regarde (on peut l'agrandir), un papier se lit, une cassette s'écoute. Il faut donc se raconter ce qu'on a sous les yeux pour répondre à la question du chapitre.
+
+- Quatre chapitres : le rendez-vous, ce qu'elle avait vu, la barque vide, quatre alibis. Aux trois premiers, l'équipe répond ensemble depuis les téléphones : la réponse part quand tout le monde est d'accord, ou quand une majorité tient huit secondes. Une fausse piste barre la réponse et coûte une étoile (trois essais). Un indice arrive à la moitié du temps.
+- Au dernier chapitre, chacun accuse en secret un des quatre suspects. Puis viennent le verdict, le mobile, le récit de la nuit, et un téléphone qui sonne : celui d'un joueur tiré au sort, qui décroche pour toute la tablée. S'il ne répond pas, un autre sonne, puis l'écran prend l'appel.
+- La vérité change à chaque partie : la personne que Solène fuyait est tirée au sort parmi les quatre, et les pièces qui la désignent changent avec elle (photo des fûts, journal de bord, lettre du laboratoire, et les quatre preuves d'alibi). Les trois innocents ont chacun un petit secret, révélé à la fin.
+- Bilan : étoiles, grade, et un gage pour ceux qui ont accusé à tort (ou, à défaut, pour le champion des fausses pistes).
+- Au sol, un rappel court est écrit à l'envers en bas de l'image pour ceux qui sont de l'autre côté, et les récits s'affichent aussi sur les téléphones. Au mur ou sur une télé, rien n'est retourné.
+
+Boutons de l'écran : temps par chapitre (3, 4 ou 6 minutes), « Cassettes : avec les voix » ou « texte seulement » (les téléphones affichent alors la transcription), arrêter la partie, nouveau code, régler l'image. Sur chaque cassette, un bouton « Lire la transcription » reste disponible.
+
+Fichiers (`lac/`) : `affaire.js` (les suspects, les chapitres, toutes les pièces, les gages, l'appel de la fin : c'est le fichier des textes, lu par l'écran et par les téléphones), `ecran.js` (déroulé, relais, dessin du tableau), `sons.js` (grillons, feu d'artifice, sonnerie, fabriqués par le navigateur), `m.html` et `manette.js` (le téléphone : pièces, visionneuse, cassettes, appel), `img/` (le lac de nuit et vidé, les photos du dossier, calculés en 3D avec Blender), `son/` (les onze cassettes, en voix de synthèse passées par un effet de bande), `polices/`, `outils/` (scripts des images et des cassettes, banc `tlac.mjs` qui joue une enquête entière avec de faux téléphones : voir `outils/LISEZMOI.md`). Crédits des voix et des polices : `lac/LICENCES.txt`.
