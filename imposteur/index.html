@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>L'imposteur</title>
+<meta name="description" content="Jeu de bluff à projeter au sol : tous les téléphones reçoivent le même mot secret, sauf un. On mime, on parle, on vote, et les masques tombent.">
+<style>
+@font-face{font-family:"Abril Fatface";src:url(polices/abril-fatface.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;src:url(../soiree/polices/nunito-900.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#12060d;overflow:hidden}
+body{color:#fff4e0;font:700 16px/1.45 Nunito,system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+#barre[hidden],button[hidden]{display:none}
+button{font:700 15px Nunito,system-ui,sans-serif;padding:10px 17px;border-radius:999px;border:0;background:#4a1a30;color:#fff;cursor:pointer;white-space:nowrap}
+button:hover{background:#6a2745}
+button:focus-visible{outline:3px solid #f4c869;outline-offset:2px}
+button.vif{background:#f4c869;color:#2a0c18}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(720px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#240c18;border:2px solid #f4c869;border-radius:18px;padding:24px 30px}
+#panneau[hidden]{display:none}
+h1{margin:0 0 12px;font:400 34px/1.1 "Abril Fatface",Georgia,serif;color:#f4c869}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:22px;background:#12060d}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#fff4e0;color:#2a0c18}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages de l'imposteur" hidden>
+  <h1>Réglages</h1>
+  <div class="ligne"><span>Manches par partie</span><div class="choix" data-k="manches"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button></div></div>
+  <div class="ligne"><span>Épreuves</span><div class="choix" data-k="epreuves"><button type="button" data-v="melange">Mélange</button><button type="button" data-v="bouge">On bouge</button><button type="button" data-v="mots">On parle</button></div></div>
+  <div class="ligne"><span>L'imposteur</span><div class="choix" data-k="mode"><button type="button" data-v="mixte">Selon la manche</button><button type="button" data-v="sait">N'a pas de mot</button><button type="button" data-v="voisin">A un mot voisin</button></div></div>
+  <div class="ligne"><span>Temps de lecture et de jeu</span><div class="choix" data-k="temps"><button type="button" data-v="0.75">Rapide</button><button type="button" data-v="1">Normal</button><button type="button" data-v="1.5">Long</button></div></div>
+  <div class="ligne"><span>Musique de bal</span><div class="choix" data-k="musique"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (nouveau code)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-imposteur-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="listes.js"></script>
+<script src="scene.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

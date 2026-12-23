@@ -1,0 +1,36 @@
+/* compléments à ../aventure/style.css */
+#haut .picto,#bas .picto{display:grid;place-items:center;font-size:9.2vmin;line-height:1}
+#haut:not(.long) .picto{width:11vmin;height:11vmin;font-size:7.6vmin}
+#haut:not(.long) b{font-size:6.4vmin}
+#haut.long .picto{font-size:12vmin;width:17vmin;height:17vmin}
+#haut.long span{font-size:3.3vmin}
+#haut.long b{font-size:6.8vmin}
+#bas .picto{font-size:4.6vmin}
+/* l'oreille du monstre : huit crans qui montent avec le bruit */
+#oreille{flex:none;display:none;flex-direction:column;align-items:center;gap:.6vmin;font-size:3.4vmin;line-height:1}
+.mesure #oreille{display:flex}
+#oreille div{display:flex;flex-direction:column-reverse;gap:.4vmin}
+#oreille i{display:block;width:6.4vmin;height:.75vmin;border-radius:.5vmin;background:rgba(255,255,255,.17)}
+#oreille i.on{background:#5fe08a}
+#oreille i.on:nth-child(n+4){background:#ffcf50}
+#oreille i.on:nth-child(n+7){background:#ff5340}
+.cri #oreille i.on{background:#ff8a3a}
+/* le temps qui reste : un trait qui fait le tour de l'image */
+#chrono{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+#chrono.vu{opacity:1}
+#chrono rect{x:.9vmin;y:.9vmin;width:calc(100% - 1.8vmin);height:calc(100% - 1.8vmin);fill:none}
+#chrono .f{stroke:rgba(10,15,20,.55);stroke-width:1.8vmin}
+#chrono .p{stroke:#ffcf50;stroke-width:1.2vmin;stroke-dasharray:1 1}
+#chrono.alerte .p{stroke:#ff4b3a}
+#etat{display:flex;align-items:center;gap:1vmin;white-space:nowrap}
+#etat:empty{display:none}
+#rouge{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,20,.75) 105%)}
+/* fiche */
+#micro{background:#090f14;border-radius:14px;padding:12px 16px;margin:8px 0}
+#micro p{margin:2px 0 8px}
+#micro select{font:700 15px Nunito,system-ui,sans-serif;max-width:100%;padding:8px 10px;border-radius:10px;border:1px solid #3a4f60;background:#14202b;color:#fff;margin:0 8px 6px 0}
+#vu{height:14px;border-radius:7px;background:#1d2b37;overflow:hidden;position:relative;margin-top:6px}
+#vu i{position:absolute;inset:0 auto 0 0;width:0;background:#5fe08a}
+#vu i.fort{background:#ff5340}
+#vu b{position:absolute;top:0;bottom:0;width:3px;background:#ffcf50}
+#go:disabled{opacity:.6;cursor:default}

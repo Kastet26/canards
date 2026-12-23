@@ -2,10 +2,10 @@
    Crevasses à sauter, trous de phoque à éviter, glace fendue à casser du talon, ombre de l'orque : plus personne ne bouge. */
 'use strict';
 jeu('banquise',{nom:'La banquise',mot:'La glace défile et se casse : saute les crevasses, brise la glace fendue à coups de talon, et plus un geste quand l’orque passe dessous.',
-  regles:['Chacun se place dans un couloir, sur son anneau, face au haut de l’image.','Crevasse : saute par-dessus. Glace fendue : tape du talon pour la casser. Trou d’eau : change de côté.','Quand l’ombre de l’orque glisse sous la glace, le décor s’arrête : ne bouge plus du tout.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Crevasse : saute par-dessus. Glace fendue : tape du talon pour la casser. Trou d’eau : change de côté.','Quand l’ombre de l’orque glisse sous la glace, le décor s’arrête : ne bouge plus du tout.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
   bpm:80,pas:1.75,fin:'Terre ferme !',compteur:metres,finTxt:()=>'Vous avez traversé '+metres()+' de banquise. Nouvelle partie dans un instant.',
   niveaux:[
-    {titre:'Saute les crevasses !',txt:'La glace s’ouvre sur l’eau : quand l’anneau est plein, saute de l’autre côté.',picto:'saute',n:7},
+    {titre:'Saute les crevasses !',txt:'La glace s’ouvre sur l’eau : quand la crevasse arrive dans ta case, saute de l’autre côté.',picto:'saute',n:7},
     {titre:'Casse la glace !',txt:'Une plaque fendue arrive sous tes pieds : un grand coup de talon dessus.',picto:'casse',n:8},
     {titre:'Évite les trous d’eau !',txt:'Un phoque a percé la glace : passe vite dans un couloir libre.',picto:'bouge',n:9},
     {titre:'L’orque est là !',txt:'Quand son ombre glisse sous la glace, ne bouge plus et ne parle plus.',picto:'statue',n:9},
@@ -37,7 +37,10 @@ float corps(vec2 p){float w=.95*sqrt(max(0.,1.-pow(abs(p.y-.35)/3.05,2.)))*smoot
     this.mNoir=new T.MeshStandardMaterial({color:0x15181c,roughness:.42});this.mVentre=new T.MeshStandardMaterial({color:0xf3f2ec,roughness:.6});this.mBec=new T.MeshStandardMaterial({color:0xe89a2c,roughness:.5});this.mPhoque=new T.MeshStandardMaterial({color:0x6e7378,roughness:.28,envMapIntensity:1.1});this.mOeil=new T.MeshStandardMaterial({color:0x050505,roughness:.05});
     this.mBloc=new T.MeshStandardMaterial({map:this.glace.map,normalMap:this.glace.normalMap,roughness:.5,color:0xf0f8ff})},
   /* bords de la glace à gauche et à droite, visibles si l'image est large */
-  debut(){this.bas=-14;this.prec=null;this.trous=[];this.fin2=0;this.orques=[];this.orq.value.z=0;this.lar=Math.max(V.WH/2+1,8)},
+  /* tirets creusés dans la neige : un bord éclairé, un fond bleu */
+  cases:{force:.8,peint(c,w,h){const t=(col,y,a)=>{c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.roundRect(8,y,w-16,h*.5,h*.25);c.fill()};t('#ffffff',h*.36,1);t('#3f8cba',h*.2,1);t('#1f6591',h*.2,.35);c.globalAlpha=.5;c.fillStyle='#7cc3e4';c.beginPath();c.roundRect(20,h*.44,w-40,h*.18,h*.09);c.fill();c.globalAlpha=1}},
+  vide(x,d){return this.vides.some(v=>v.w?Math.abs(d-v.d)<v.w/2+.16:G.beat>=v.b&&((x-v.x)/v.rx)**2+((d-v.d)/v.rz)**2<1)},
+  debut(){this.vides=[];this.bas=-14;this.prec=null;this.trous=[];this.fin2=0;this.orques=[];this.orq.value.z=0;this.lar=Math.max(V.WH/2+1,8)},
   bord(){const L=this.lar*2,n=46,r=graine(ent(1e6)),a=r()*9,b=r()*9;return Array.from({length:n+1},(_,i)=>{const x=-L/2+L*i/n;return[x,Math.sin(x*.7+a)*.16+Math.sin(x*1.9+b)*.09+(r()-.5)*.13]})},
   /* une plaque de d0 à d1 : contour ondulé, trous éventuels, tranche turquoise */
   plaque(d0,d1,av,ap,trous){const s=new T.Shape(),o=(d0+d1)/2;av.forEach(([x,y],i)=>i?s.lineTo(x,d0-o+y):s.moveTo(x,d0-o+y));for(let i=ap.length-1;i>=0;i--)s.lineTo(ap[i][0],d1-o+ap[i][1]);s.closePath();
@@ -46,7 +49,7 @@ float corps(vec2 p){float w=.95*sqrt(max(0.,1.-pow(abs(p.y-.35)/3.05,2.)))*smoot
     const m=new T.Mesh(g,[this.glace,this.tranche]);m.rotation.x=-Math.PI/2;m.position.y=-.57;m.receiveShadow=m.castShadow=true;m.userData.propre=1;const gr=new T.Group();gr.add(m);const q=pose(gr,o,0,q=>{if(q.d+(d1-d0)/2-G.D<V.zP-V.zB-1.5)q.fini=1});q.marge=99;return q},
   /* la glace est fabriquée d'une crevasse à la suivante, une fois les trous connus */
   coupe(d,w){const av=this.prec||this.bord(),ap=this.bord(),T0=this.trous.filter(t=>t.d>this.bas&&t.d<d);this.trous=this.trous.filter(t=>t.d>=d);this.plaque(this.bas,d-w/2,av,ap,T0);this.bas=d+w/2;this.prec=ap.map(([x,y])=>[x,y+rnd(.1,-.1)])},
-  image(dt){this.temps.value+=dt;this.mer.material.uniforms.d.value=G.D;
+  image(dt){this.temps.value+=dt;this.vides=this.vides.filter(v=>v.d>G.D-5);this.mer.material.uniforms.d.value=G.D;
     /* assez de glace devant : on ferme la plaque en cours par une simple fissure quand aucune crevasse n'est prévue */
     const loin=G.D+(V.zP-V.zH)+3;while(this.bas<loin){const c=G.ev.filter(e=>e.crev&&!e.coupe).map(e=>({e,d:defil(e.b)})).filter(c=>c.d>this.bas).sort((a,b)=>a.d-b.d)[0];if(c&&c.d-this.bas<16){c.e.coupe=1;this.coupe(c.d,c.e.crev)}else{let d=this.bas+(c?Math.min(9,(c.d-this.bas)/2):9);for(let k=0;k<4;k++)for(const t of this.trous)if(Math.abs(t.d-d)<2)d=t.d-2.05;this.coupe(d,.07)}}
     let z=0;for(const e of G.ev)if(e.orque){const t=G.beat-e.b+1;if(t>-1.5&&t<e.orque+1){const k=(t+1)/(e.orque+1.6);this.orq.value.set(e.x0+Math.sin(k*5)*.8,lerp(V.zH-4,V.zB+4,k),lisse((t+1.5)*2),G.clock*3.2);z=1}}if(!z)this.orq.value.z*=.9},
@@ -62,10 +65,10 @@ float corps(vec2 p){float w=.95*sqrt(max(0.,1.-pow(abs(p.y-.35)/3.05,2.)))*smoot
     {niv:3,p:1.8,min:2,f(b,lv){const L=[ent(V.n)];if(V.n>2&&lv>3)L.push((L[0]+1+ent(V.n-1))%V.n);J.phoque(b+1,L);return 4}},
     {niv:4,p:1.5,f(b){J.orque(b+1);return 9}},
     {niv:5,p:1.8,f(b){J.crevasse(b);J.fendue(b+2);J.crevasse(b+4);J.fendue(b+6);return 9}}],
-  crevasse(b){ev({b,crev:rnd(1.35,1.1),picto:'saute',verbe:'Saute la crevasse !',voies:tous('saute'),action(){SON.saut();vent(.8,.12,500,0,.8,'lowpass',200)}})},
-  fendue(b){ev({b,picto:'casse',verbe:'Casse la glace !',voies:tous('casse'),cree(e){e.o=[];const d=defil(b);for(let i=0;i<V.n;i++){const r=Math.min(V.LV*.42,1.45),c=contour(30,.22),t={x:voie(i),d,r,k:.86,c};J.trous.push(t);const g=new T.ShapeGeometry(forme(c,r*1.04,r*.86*1.04)),u=g.attributes.uv,p=g.attributes.position;for(let k=0;k<u.count;k++)u.setXY(k,p.getX(k)/r/2.4+.5,p.getY(k)/r/2.4+.5);const m=new T.Mesh(g,J.mFendue);m.rotation.x=-Math.PI/2;m.position.y=-.06;m.receiveShadow=true;m.userData.propre=1;const q=new T.Group();q.add(m);e.o.push(pose(q,d,t.x))}},
+  crevasse(b){const w=rnd(1.35,1.1);J.vides.push({d:defil(b),w});ev({b,crev:w,picto:'saute',verbe:'Saute la crevasse !',voies:tous('saute'),action(){SON.saut();vent(.8,.12,500,0,.8,'lowpass',200)}})},
+  fendue(b){ev({b,picto:'casse',verbe:'Casse la glace !',voies:tous('casse'),cree(e){e.o=[];const d=defil(b);for(let i=0;i<V.n;i++){const r=Math.min(V.LV*.42,1.45),c=contour(30,.22),t={x:voie(i),d,r,k:.86,c};J.trous.push(t);J.vides.push({x:t.x,d,rx:r,rz:r*.86,b});const g=new T.ShapeGeometry(forme(c,r*1.04,r*.86*1.04)),u=g.attributes.uv,p=g.attributes.position;for(let k=0;k<u.count;k++)u.setXY(k,p.getX(k)/r/2.4+.5,p.getY(k)/r/2.4+.5);const m=new T.Mesh(g,J.mFendue);m.rotation.x=-Math.PI/2;m.position.y=-.06;m.receiveShadow=true;m.userData.propre=1;const q=new T.Group();q.add(m);e.o.push(pose(q,d,t.x))}},
       action(e){SON.glace();SON.plouf(.6);G.choc=1.1;e.o.forEach((o,i)=>{jette(o);gerbe({geo:J.gEclat,mat:J.mEclat,n:46,x:voie(i),y:.05,ray:1.2,v:[.8,4.2],vy:[2,6.5],t:[.18,.62],vie:1.9,rebond:.25});gerbe({geo:J.gGoutte,mat:J.mGoutte,n:110,x:voie(i),ray:.9,v:[1,4.6],vy:[2,6],t:[.015,.05],eau:1,vie:1.4,ombre:false})})}})},
-  phoque(b,L){ev({b,picto:'bouge',verbe:'Change de côté !',sous:'Trou d’eau !',voies:tous('ok').map((a,i)=>L.includes(i)?'bouge':a),cree(e){const d=defil(b);for(const i of L){const r=Math.min(V.LV*.4,1.35);J.trous.push({x:voie(i),d,r,k:.95,c:contour(34,.13)});
+  phoque(b,L){ev({b,picto:'bouge',verbe:'Change de côté !',sous:'Trou d’eau !',voies:tous('ok').map((a,i)=>L.includes(i)?'bouge':a),cree(e){const d=defil(b);for(const i of L){const r=Math.min(V.LV*.4,1.35);J.trous.push({x:voie(i),d,r,k:.95,c:contour(34,.13)});J.vides.push({x:voie(i),d,rx:r+.1,rz:r+.05,b:0});
         const g=new T.Group(),t=objet(new T.SphereGeometry(.44,30,22),J.mPhoque,0,.12,0);t.scale.set(.9,1,1.08);const mu=objet(new T.SphereGeometry(.24,20,14),J.mPhoque,0,.2,.36);mu.scale.set(1.15,.75,.8);const ne=objet(new T.SphereGeometry(.07,12,10),J.mOeil,0,.32,.53);const co=objet(new T.SphereGeometry(.62,28,18),J.mPhoque,0,-.55,-.3);g.add(t,mu,ne,co);for(const s of[-1,1])g.add(objet(new T.SphereGeometry(.085,14,12),J.mOeil,s*.22,.42,.24));g.children.forEach(q=>q.userData.propre=1);const f=rnd(TAU),w=new T.Group();w.add(g);
         pose(w,d,voie(i),()=>{g.position.y=-.32+Math.sin(G.clock*1.6+f)*.13;g.rotation.y=Math.sin(G.clock*.9+f)*.6})}},action(){SON.plouf(.5)}})},
   orque(b){const l=5;gele(b,l);ev({b,orque:l,x0:rnd(1.5,-1.5),reste:l+2,picto:'statue',verbe:'Ne bouge plus !',sous:'L’orque passe dessous…',tient:l-.7,voies:tous('statue'),action(){son(196,2.6,.12,'sine',0,392);son(294,2.2,.08,'sine',.5,175);vent(2.5,.1,200,0,.6,'lowpass')}});

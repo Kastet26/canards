@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d0913">
+<link rel="icon" href="data:,">
+<title>L'imposteur : mon masque</title>
+<style>
+@font-face{font-family:"Abril Fatface";src:url(polices/abril-fatface.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse 120% 70% at 50% 0,#5a1a38 0,#2a0d1c 55%,#17060e 100%) fixed;color:#fff4e0;font:700 18px/1.4 Nunito,system-ui,sans-serif;overflow-wrap:break-word}
+.page{display:none;min-height:100%;max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.page.on{display:flex}
+h1{font:400 40px/1.08 "Abril Fatface",Georgia,serif;margin:0;color:#f4c869;text-wrap:balance}
+p{margin:0;max-width:26em;text-wrap:pretty}
+.doux{color:#d9c3b4;font-size:16px}
+input{font:700 22px Nunito,system-ui,sans-serif;width:100%;max-width:320px;padding:14px 16px;border-radius:12px;border:2px solid #f4c869;color:#2a0c18;background:#fff8ea;text-align:center}
+button{font:700 18px/1.2 Nunito,system-ui,sans-serif;border:0;border-radius:14px;padding:14px 18px;min-height:52px;background:#4a1a30;color:#fff;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #fff4e0;outline-offset:3px}
+.gros{font:400 25px/1.1 "Abril Fatface",Georgia,serif;padding:18px 36px;border-radius:999px;background:linear-gradient(#ffdc8a,#e5ab42);color:#2a0c18;box-shadow:0 5px 0 #8a5a16}
+.gros:disabled{box-shadow:none}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px}
+.grille button{padding:4px;background:rgba(0,0,0,.28);border:2px solid transparent;aspect-ratio:1}
+.grille button[aria-pressed=true]{border-color:#f4c869;background:rgba(244,200,105,.18)}
+.grille img{width:100%;display:block}
+.moi{width:min(56vw,230px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+#bandeau{display:flex;align-items:center;gap:10px;font-size:16px;color:#d9c3b4}
+#bandeau img{width:44px}
+/* la carte secrète : dos identique pour tous, elle ne se retourne que tant que le doigt appuie */
+#carte{width:min(100%,350px);aspect-ratio:7/5;perspective:1100px;padding:0;background:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#carte:active{transform:none}
+#carte>span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .28s ease}
+#carte.vue>span{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.dos{background:repeating-conic-gradient(from 45deg,#8e1224 0 25%,#a31a2d 0 50%) 0 0/34px 34px;border:9px solid #fff4e0;outline:2px solid #c0913e;outline-offset:-16px}
+.dos b{background:#2a0c18;border:2px solid #f4c869;border-radius:999px;padding:10px 20px;font:400 20px/1.15 "Abril Fatface",Georgia,serif;color:#f4c869}
+.recto{transform:rotateY(180deg);background:linear-gradient(135deg,#fff8e8,#efdfbf);color:#2a0c18;border:4px solid #8e1224;outline:2px solid #c0913e;outline-offset:-13px}
+.recto small{color:#8e1224;font-size:15px}.recto i{font-size:44px;line-height:1.1;font-style:normal}
+.recto strong{font:400 30px/1.08 "Abril Fatface",Georgia,serif}
+#phrase{font:400 26px/1.2 "Abril Fatface",Georgia,serif;color:#fff4e0}
+#temps{font:400 30px/1 "Abril Fatface",Georgia,serif;color:#f4c869;min-height:30px;font-variant-numeric:tabular-nums}
+#choix{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
+#choix button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid rgba(244,200,105,.35);padding:10px 8px}
+#choix img{width:min(100%,112px)}#choix i{font-size:34px;line-height:1.1;font-style:normal}
+#choix button[aria-pressed=true]{background:#f4c869;color:#2a0c18;border-color:#fff4e0}
+#rang{list-style:none;margin:0;padding:0;width:100%;max-width:360px;display:grid;gap:6px}
+#rang li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border-radius:12px;padding:6px 14px 6px 8px;text-align:left}
+#rang li.je{outline:2px solid #f4c869}#rang img{width:40px}#rang span{flex:1;min-width:0}#rang b{color:#f4c869}#rang em{font-style:normal;color:#54d68a}
+body.toi{background:radial-gradient(ellipse 120% 80% at 50% 0,#a87420 0,#5a2a14 55%,#2a0d1c 100%) fixed}
+@media (prefers-reduced-motion:reduce){#carte>span{transition:none}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <h1>L'imposteur</h1>
+  <p>Choisis ton masque et entre au bal.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="grille" id="masques"></div>
+  <button type="button" class="gros" id="go">J'entre au bal</button>
+  <p class="doux" id="avis" role="status"></p>
+</section>
+<main class="page" id="jeu">
+  <div id="bandeau"><img id="bMasque" alt=""><span id="bTexte"></span></div>
+  <img class="moi" id="grandMasque" alt="">
+  <h1 id="titre" aria-live="polite"></h1>
+  <p id="phrase" hidden></p>
+  <p id="texte"></p>
+  <div id="temps"></div>
+  <button type="button" id="carte" aria-label="Garder le doigt appuyé pour voir la carte secrète" hidden><span><span class="face dos"><b>Garde le doigt appuyé pour voir</b></span><span class="face recto"><small id="cHaut"></small><i id="cEmo"></i><strong id="cMot"></strong><small id="cBas"></small></span></span></button>
+  <div id="choix" hidden></div>
+  <ol id="rang" hidden></ol>
+  <button type="button" class="gros" id="action" hidden></button>
+</main>
+<script>window.JEU_SUJET="jeuxausol-imposteur-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="listes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
