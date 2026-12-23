@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le juke-box des invités</title>
+<meta name="description" content="Les invités cherchent leurs chansons sur leur téléphone, sans compte. Le juke-box les joue chacun son tour et crée la playlist de la soirée sur ton Spotify.">
+<style>
+@font-face{font-family:Lilita;src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Oswald;font-weight:500;src:url(polices/oswald-500.woff2) format("woff2")}
+@font-face{font-family:Oswald;font-weight:700;src:url(polices/oswald-700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#150a07;overflow:hidden}
+body{color:#fbf0da;font:700 16px/1.45 Nunito,system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+body.calme #barre{opacity:0;pointer-events:none}
+button,.bouton{font:700 15px Nunito,system-ui,sans-serif;padding:10px 17px;min-height:42px;border-radius:999px;border:0;background:#4b1a17;color:#fff;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.bouton:hover{background:#6a2722}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcb52;outline-offset:2px}
+button.vif{background:#ffcb52;color:#2b1204}
+button.sp{background:#1ed760;color:#06210f}
+#panneau{position:fixed;inset:0;margin:auto;width:min(740px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#24100c;border:2px solid #d9b77c;border-radius:22px;padding:24px 30px}
+h1{margin:0 0 6px;font:400 34px/1.1 Lilita,system-ui,sans-serif;color:#ffcb52}
+h2{margin:22px 0 6px;font:400 21px/1.2 Lilita,system-ui,sans-serif}
+p{margin:6px 0}ol{margin:8px 0;padding-left:22px}ol li{margin:5px 0}a{color:#ffcb52}
+.ok{color:#7be39a}.ko{color:#ffb08a}
+code{background:#120705;padding:2px 7px;border-radius:6px;color:#ffdf9a;word-break:break-all}
+input{width:100%;box-sizing:border-box;font:700 16px Nunito,system-ui,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #8a5b3c;background:#120705;color:#fff;margin:8px 0}
+#cid{font-family:ui-monospace,Consolas,monospace}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}.ligne>span{flex:1 1 220px}
+.choix{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#120705}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#fbf0da;color:#2b1204}
+#attente{list-style:none;margin:8px 0;padding:0}#attente li{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid rgba(217,183,124,.25)}#attente span{flex:1;min-width:0}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Lancer la musique</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages du juke-box" hidden>
+  <h1>Le juke-box des invités</h1>
+  <p>Les invités scannent le QR code, cherchent leurs chansons et les ajoutent. Le juke-box les joue chacun son tour et enregistre la playlist sur ton Spotify.</p>
+  <h2>Spotify</h2>
+  <p id="spEtat" class="etat"></p>
+  <div id="spCle" hidden>
+    <ol>
+      <li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, connecte-toi avec ton compte Spotify Premium, puis « Create app ».</li>
+      <li>Dans « Redirect URIs », colle exactement : <code id="uri"></code> <button type="button" id="copier">Copier</button></li>
+      <li>Coche « Web API », enregistre, puis copie le « Client ID » et colle-le ici :</li>
+    </ol>
+    <input id="cid" placeholder="Client ID (32 caractères)" autocomplete="off" spellcheck="false" aria-label="Client ID Spotify">
+  </div>
+  <button type="button" id="spBtn" class="sp">Relier Spotify</button>
+  <h2>La playlist</h2>
+  <p id="plEtat"></p>
+  <input id="plNom" maxlength="90" autocomplete="off" aria-label="Nom de la playlist">
+  <div class="ligne"><a id="plLien" class="bouton" target="_blank" rel="noopener" hidden>Ouvrir dans Spotify</a><button type="button" id="neuve">Nouvelle playlist</button></div>
+  <div class="ligne"><span>Les invités peuvent garder la playlist (elle devient visible par lien)</span><div class="choix" data-k="garde"><button type="button" data-v="0">Non</button><button type="button" data-v="1">Oui</button></div></div>
+  <h2>La soirée</h2>
+  <div class="ligne"><span>Le juke-box</span><div class="choix" data-k="joue"><button type="button" data-v="1">Joue les chansons</button><button type="button" data-v="0">Remplit seulement la playlist</button></div></div>
+  <div class="ligne"><span>Chansons en attente par invité</span><div class="choix" data-k="max"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+  <div class="ligne"><span>Vote des invités pour passer une chanson</span><div class="choix" data-k="passe"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Paroles explicites</span><div class="choix" data-k="cru"><button type="button" data-v="1">Acceptées</button><button type="button" data-v="0">Refusées</button></div></div>
+  <h2 id="attenteT" hidden>Chansons en attente</h2>
+  <ul id="attente"></ul>
+  <div class="ligne"><button type="button" id="ferme" class="vif">Ouvrir le juke-box</button><button type="button" data-image-sol>Régler l'image au sol</button></div>
+  <p>Touche → : chanson suivante. Échap : cette fiche.</p>
+</div>
+<script>window.JEU_SUJET="jeuxausol-jukebox-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/spotify.js"></script>
+<script src="../relais.js"></script>
+<script src="img/place.js"></script>
+<script src="moteur.js"></script>
+<script src="scene.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

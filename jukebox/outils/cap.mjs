@@ -1,0 +1,14 @@
+/* Captures du juke-box dans un état choisi : S=vide|depart|joue|ajout|pause|epuise|autre, VW, VH, ECRAN=mur|sol, X=suffixe, TEL=1 pour le téléphone */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const pw=require('playwright');import {fauxSpotify} from './faux-spotify.mjs';
+const E=process.env,VW=+(E.VW||1280),VH=+(E.VH||720),B='http://127.0.0.1:8800/jukebox/',RL='?relais='+encodeURIComponent('ws://127.0.0.1:8899')+'&ecran='+(E.ECRAN||'mur');
+const b=await pw.chromium.launch({args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),F=fauxSpotify({duree:200});
+const c=await b.newContext({viewport:{width:VW,height:VH}});await c.route(/spotify\.com|scdn\.co/,F.vers);const D='playlist-modify-private';await c.addInitScript(d=>{window.__banc=1;localStorage.setItem('st_cid','0123456789abcdef0123456789abcdef');localStorage.setItem('st_tok',JSON.stringify({access:'A',refresh:'R',exp:Date.now()+3600e3,droits:d}))},D);
+const s=await c.newPage();s.setDefaultTimeout(60000);s.on('response',r=>r.status()===404&&console.log('404',r.url()));s.on('pageerror',e=>console.log('E',e.message));s.on('console',m=>/error|warn/.test(m.type())&&console.log(m.text().slice(0,300)));await s.goto(B+RL);await s.waitForFunction(()=>window.__ecran&&__ecran.relaisOk>=0&&SCENE.pret);
+const G=[['Léa',0],['Tom',2],['Inès',4],['Mamie Jo',6],['Hugo',3]],pose=(i,g,o={})=>s.evaluate(([i,g,o])=>{const{t,p}=o.t;const r=__ecran.JUKE.ajoute(t,p);for(const x of o.co||[])__ecran.JUKE.coeur(r.it.k,x,1)},[i,g,{...o,t:{t:{id:F.CAT[i].id,ti:F.CAT[i].name,ar:F.CAT[i].artists.map(a=>a.name).join(', '),im:F.CAT[i].album.images[0].url.split('/').pop(),mi:F.CAT[i].album.images[2].url.split('/').pop(),d:200,x:0},p:{id:'inv'+g,n:G[g][0],c:G[g][1]}}}]);
+for(const S of(E.S||'joue').split(',')){
+  if(S!=='vide'&&!F.vu){F.vu=1;await pose(0,0,{co:['a1','a2','a3','a4']});if(S==='depart'){await s.waitForTimeout(8000);await s.screenshot({path:`/home/user/shots/jbc_depart${E.X||''}.jpg`,type:'jpeg',quality:90});continue}
+    for(const[i,g,o]of[[3,1,{co:['a1','a2']}],[8,2],[12,3,{co:['a3']}],[9,4],[1,0],[5,1]])await pose(i,g,o);await s.evaluate(()=>__ecran.JUKE.demarre());await s.waitForFunction(()=>__ecran.JUKE.ph==='joue');await s.waitForTimeout(9500);F.P.t0-=70;await s.evaluate(()=>__ecran.JUKE.regarde())}
+  if(S==='ajout')await pose(13,2);if(S==='pause'){await s.evaluate(()=>SPOT.pause());await s.waitForTimeout(500);await s.evaluate(()=>__ecran.JUKE.regarde())}
+  if(S==='epuise')await s.evaluate(()=>{const J=__ecran.JUKE;for(const i of J.suite()){i.e=2;i.jt=Date.now()-i.k*1000}});
+  await s.waitForTimeout(S==='ajout'?1500:2500);await s.evaluate(()=>document.body.classList.add('calme'));await s.waitForTimeout(500);await s.screenshot({path:`/home/user/shots/jbc_${S}${E.X||''}.jpg`,type:'jpeg',quality:90})}
+await b.close();

@@ -15,13 +15,13 @@ const SP={cid:new URLSearchParams(location.search).get('cid')||LS.getItem('st_ci
   async connecte(cid){cid=cid.trim();if(!/^[0-9a-f]{32}$/i.test(cid)){alert('Le Client ID doit faire 32 caractères (chiffres et lettres a à f).');return}
     this.cid=cid;LS.setItem('st_cid',cid);const v=this.b64(crypto.getRandomValues(new Uint8Array(48))),ch=this.b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
     sessionStorage.setItem('st_ver',v);location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:cid,
-      scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redir})},
-  garde(j){this.tok={access:j.access_token,refresh:j.refresh_token||this.tok?.refresh,exp:Date.now()+j.expires_in*1000};LS.setItem('st_tok',JSON.stringify(this.tok))},
+      scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-modify-private playlist-modify-public',code_challenge_method:'S256',code_challenge:ch,redirect_uri:this.redir})},
+  garde(j){this.tok={access:j.access_token,refresh:j.refresh_token||this.tok?.refresh,exp:Date.now()+j.expires_in*1000,droits:j.scope||this.tok?.droits||''};LS.setItem('st_tok',JSON.stringify(this.tok))},
   async jetonVers(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
     if(!r.ok)throw new Error('jeton '+r.status);this.garde(await r.json())},
   /* l'accord de Spotify revient toujours ici ; « state » dit vers quelle page du site repartir ensuite */
   async retour(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;history.replaceState(null,'',this.redir);
-    const vers=/^(musique|blindtest|soiree|chaises)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
+    const vers=/^(musique|blindtest|soiree|chaises|jukebox)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
     if(q.get('error')){this.etat='refus';if(vers)location.replace(vers+'refus');return}
     try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||''});this.etat='ok';if(vers){location.replace(vers+'ok');return}this.morceau()}
     catch(e){console.warn(e);this.etat='refus';if(vers)location.replace(vers+'refus')}},
