@@ -11,7 +11,7 @@ const DN=3.5;
 const CEINTURES=[['blanche','#f4f1ea'],['jaune','#f5c518'],['orange','#ee7a1c'],['verte','#2f9e4f'],['bleue','#2a62c9'],['marron','#7a4a26'],['noire','#17181c']];
 jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’aube : saute les ruelles, fuis les shurikens, casse les planches, traverse sur les bambous et gagne ta ceinture noire.',
   regles:['Chacun se place dans un couloir, sur ses empreintes, face au haut de l’image. Le ninja qui court devant montre le geste.','Ruelle et sabre : saute. Shuriken et lame géante : quitte le couloir rouge. Planches : casse-les d’un coup de talon.','Bambous : avance un pied devant l’autre sans tomber. Lanterne du garde : ne bouge plus. Fumigène : un tour sur toi-même.','Sept ceintures, de la blanche à la noire, environ cinq minutes, puis une nouvelle course repart toute seule.'],
-  sansVoyants:1,bpm:82,pas:1.75,incl:19,LVmax:4,fin:'Ceinture noire !',compteur:()=>'Ceinture '+CEINTURES[clamp(G.lv,1,7)-1][0],finTxt:()=>'Le jour se lève et la ville vous salue, maîtres ninjas. Nouvelle course dans un instant.',
+  bpm:82,pas:1.75,incl:19,LVmax:4,fin:'Ceinture noire !',compteur:()=>'Ceinture '+CEINTURES[clamp(G.lv,1,7)-1][0],finTxt:()=>'Le jour se lève et la ville vous salue, maîtres ninjas. Nouvelle course dans un instant.',
   niveaux:[
     {titre:'Saute les ruelles !',txt:'Ceinture blanche. Quand le vide arrive à tes pieds, saute d’un toit à l’autre.',picto:'saute',n:6},
     {titre:'Gare aux shurikens !',txt:'Ceinture jaune. Une étoile d’acier file dans le couloir rouge : change de côté.',picto:'bouge',n:7},

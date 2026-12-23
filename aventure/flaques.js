@@ -1,10 +1,10 @@
 /* Saute-flaques : une rue pavée après l'orage. Flaques où sauter, caniveau à enjamber, bouches d'égout à éviter, feuilles à shooter. */
 'use strict';
 jeu('flaques',{nom:'Saute-flaques',mot:'La rue pavée défile après l’orage : saute à pieds joints dans les flaques, enjambe le caniveau, évite les bouches d’égout.',
-  regles:['Chacun se place dans un couloir, sur son anneau, face au haut de l’image.','L’anneau se remplit : quand il est plein, on agit, au moment où l’obstacle passe sous les pieds.','Flaque : saute dedans. Caniveau : saute par-dessus. Trou : change de côté. Feuilles : un grand coup de pied.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Le décor avance vers vous : on agit au moment où l’obstacle arrive dans la case, sous les pieds.','Flaque : saute dedans. Caniveau : saute par-dessus. Trou : change de côté. Feuilles : un grand coup de pied.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
   bpm:84,pas:1.75,fin:'Trempés, mais bravo !',compteur:metres,finTxt:()=>'Vous avez parcouru '+metres()+' de rue. Nouvelle partie dans un instant.',
   niveaux:[
-    {titre:'Saute dans les flaques !',txt:'Attends que l’anneau soit plein, puis saute à pieds joints dedans.',picto:'plouf',n:7},
+    {titre:'Saute dans les flaques !',txt:'Quand la flaque arrive dans ta case, saute dedans à pieds joints.',picto:'plouf',n:7},
     {titre:'Enjambe le caniveau !',txt:'Une rigole traverse la rue : saute par-dessus sans mouiller tes pieds.',picto:'saute',n:8},
     {titre:'Attention aux trous !',txt:'Une bouche d’égout est ouverte : passe vite dans un couloir libre.',picto:'bouge',n:9},
     {titre:'Shoote dans les feuilles !',txt:'Un tas de feuilles mortes arrive : donne un grand coup de pied dedans.',picto:'shoote',n:9},
@@ -31,7 +31,7 @@ jeu('flaques',{nom:'Saute-flaques',mot:'La rue pavée défile après l’orage :
       vec2 hh(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
       vec2 gouttes(vec2 p,float f){vec2 c=floor(p*f),s=vec2(0.);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=c+vec2(i,j),q=hh(g);float T=t*.7+q.x*7.;float ph=fract(T);q=hh(g+floor(T)*3.1);if(q.y>.55)continue;vec2 d=p*f-g-q;float l=length(d)+1e-4,R=ph*1.1;s+=d/l*sin((l-R)*26.)*exp(-abs(l-R)*9.)*(1.-ph);}return s;}
       vec2 onde(vec2 p){return vec2(sin(p.x*3.1+t*1.3+sin(p.y*2.3+t)),cos(p.y*3.7-t*1.1+sin(p.x*1.9-t*.7)))*.012;}
-      vec3 miroir(vec2 n){vec3 V=normalize(cameraPosition-w),N=normalize(vec3(n.x,1.,n.y)),q=reflect(-V,N);vec2 k=q.xz/q.y;return texture2D(ref,fract(vec2(.5)+vec2(k.x,-k.y)*.62+vec2(w.x,-w.z)*.075)).rgb;}`;
+      vec3 miroir(vec2 n){vec3 V=normalize(cameraPosition-w),N=normalize(vec3(n.x,1.,n.y)),q=reflect(-V,N);vec2 k=q.xz/q.y;vec2 u=vec2(.5)+vec2(k.x,-k.y)*.62+vec2(w.x,-w.z)*.075;return texture2D(ref,abs(fract(u*.5)*2.-1.)).rgb;}`;
     const vs='varying vec2 u;varying vec3 w;void main(){u=uv*2.-1.;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fs2='\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n';
     this.eau=(forme)=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:this.temps,ag:{value:9},a:{value:1},ref:{value:this.reflet},f:{value:forme},r:{value:new T.Vector2}},vertexShader:vs,
       fragmentShader:eau+`uniform sampler2D f;void main(){float h=texture2D(f,u*.5+.5).r,e=smoothstep(.36,.5,h);if(h<.3)discard;float l=length(u);vec2 n=onde(w.xz)+gouttes(w.xz,1.15)*.05;
@@ -54,12 +54,14 @@ jeu('flaques',{nom:'Saute-flaques',mot:'La rue pavée défile après l’orage :
     this.mCone=new T.MeshStandardMaterial({color:0xf0531a,roughness:.5});this.mBlanc=new T.MeshStandardMaterial({color:0xf2f0ea,roughness:.55});
     this.mBois=new T.MeshStandardMaterial({color:0x7a4a28,roughness:.6});this.mFer=new T.MeshStandardMaterial({color:0x1f3a34,roughness:.4,metalness:.5});this.mTerre=new T.MeshStandardMaterial({color:0x3b2a1c,roughness:1});this.mFeuil=[0x3f6b2c,0x55813a,0x2f5626].map(c=>new T.MeshStandardMaterial({color:c,roughness:.7}))},
 
-  debut(){this.bords();G.ecume=0},
+  cases:{couleur:0xfff1cf,force:.9,large:.16,usure:1.2},
+  vide(x,d){return this.vides.some(v=>v.w?Math.abs(d-v.d)<v.w/2:((x-v.x)/v.rx)**2+((d-v.d)/v.rz)**2<1)},
+  debut(){this.bords();G.ecume=0;this.vides=[]},
   /* trottoirs : seulement s'il reste de la place à côté des couloirs */
   bords(){if(this.gB){sc.remove(this.gB);libere(this.gB)}const g=this.gB=new T.Group(),x0=this.x0=V.n*V.LV/2+.3;this.dv=[];for(const s of[-1,1]){const l=12;const d=new T.Mesh(new T.PlaneGeometry(l,30),this.dalle);d.userData.propre=1;d.rotation.x=-Math.PI/2;d.position.set(s*(x0+.45+l/2),.32,0);d.receiveShadow=true;const u=d.geometry.attributes.uv,p=d.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/4,p.getY(i)/4);g.add(d)}sc.add(g);
     for(let k=0;k<22;k++)for(const s of[-1,1]){const b=objet(new T.BoxGeometry(.46,.36,1.72),this.granit,s*(x0+.22),.16,0);b.userData.propre=1;g.add(b);this.dv.push([b,k])}},
   taille(){this.bords()},
-  flaque(e,i,r){const m=new T.Mesh(this.plan,this.eau(un(this.formes)));m.userData.propre=0;m.scale.set(r,1,r*rnd(.92,.74));m.rotation.y=0;m.position.y=.025;m.renderOrder=1;return pose(m,defil(e.b),voie(i)+rnd(.15,-.15))},
+  flaque(e,i,r){const m=new T.Mesh(this.plan,this.eau(un(this.formes)));m.userData.propre=0;m.scale.set(r,1,r*rnd(.92,.74));m.rotation.y=0;m.position.y=.025;m.renderOrder=1;const o=pose(m,defil(e.b),voie(i)+rnd(.15,-.15));this.vides.push({x:o.x,d:o.d,rx:m.scale.x*.66,rz:m.scale.z*.66});return o},
   decor(d){/* flaques de décor, feuilles isolées, mobilier des trottoirs */
     if(Math.random()<.5){const n=ent(3)+1,g=new T.InstancedMesh(this.gFeuille,this.mFeuille,n);for(let i=0;i<n;i++){_e.set(-Math.PI/2+rnd(.3,-.3),0,rnd(TAU));g.setMatrixAt(i,_m.compose(_p.set(rnd(V.W/2,-V.W/2),.06,rnd()),_q.setFromEuler(_e),_s.setScalar(rnd(.17,.1))));g.setColorAt(i,_c.set(un(this.cFeuille)))}g.castShadow=true;g.frustumCulled=false;pose(g,d);if(Math.random()<.4)g.position.y=.3}
     const place=V.WH/2-this.x0;if(place<1.1||d<(this.prochain||-99)&&d>0)return;if(d<=-6)this.prochain=-99;if(Math.random()<.45){const s=un([-1,1]),x=s*(this.x0+.7+Math.min(place*.45,1.4)),g=new T.Group();g.position.y=.32;const q=ent(3);
@@ -83,15 +85,15 @@ jeu('flaques',{nom:'Saute-flaques',mot:'La rue pavée défile après l’orage :
         for(const s of[-1,1])for(let x=-l/2;x<l/2;x+=1.3){const c=objet(new T.BoxGeometry(1.27,.16,.34),J.granit,x+.65,.03,s*(w/2+.15));c.rotation.y=rnd(.012,-.012);c.userData.propre=1;g.add(c)}
         /* un bateau en papier emporté par l'eau */
         const bat=new T.Group(),M=J.mBlanc,c=new T.Shape();c.moveTo(-.42,.0);c.lineTo(.42,0);c.lineTo(.26,-.0);const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute([-.5,.22,0,0,.02,.16,.5,.22,0, -.5,.22,0,0,.02,-.16,.5,.22,0, -.5,.22,0,0,.24,.2,.5,.22,0, 0,.24,.2,0,.02,.0,.5,.22,0, -.5,.22,0,0,.24,-.2,.5,.22,0, -.2,.1,.02,.2,.1,.02,0,.62,0, -.2,.1,-.02,.2,.1,-.02,0,.62,0],3));q.computeVertexNormals();const pm=J.mPapier=J.mPapier||new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.8,side:T.DoubleSide});const pb=objet(q,pm);pb.userData.propre=1;bat.add(pb);bat.scale.setScalar(1.15);bat.position.y=.06;g.add(bat);
-        const x0=rnd(-1,-5);e.o=pose(g,defil(b),0,(o)=>{bat.position.x=x0+(G.beat-b+6)*.95;bat.rotation.y=Math.sin(G.clock*2)*.3;bat.rotation.z=Math.sin(G.clock*3)*.1})},action(){SON.saut()}})},
+        const x0=rnd(-1,-5);J.vides.push({d:defil(b),w:w+.5});e.o=pose(g,defil(b),0,(o)=>{bat.position.x=x0+(G.beat-b+6)*.95;bat.rotation.y=Math.sin(G.clock*2)*.3;bat.rotation.z=Math.sin(G.clock*3)*.1})},action(){SON.saut()}})},
   trou(b,L){const A=tous('ok').map((a,i)=>L.includes(i)?'bouge':a);ev({b,picto:'bouge',verbe:'Change de côté !',sous:'Trou !',voies:A,cree(e){for(const i of L){const g=new T.Group(),r=Math.min(V.LV*.36,1.15);
         const p=new T.Mesh(new T.CircleGeometry(r,56),J.mPuits);p.rotation.x=-Math.PI/2;p.position.y=.035;p.userData.propre=1;g.add(p);const an=objet(new T.TorusGeometry(r+.09,.1,10,64),J.mFonte,0,.03,0);an.rotation.x=-Math.PI/2;an.scale.z=.7;an.userData.propre=1;g.add(an);
         const c=objet(new T.CylinderGeometry(r*.98,r*.98,.1,56),J.mFonte,r*.9*(i?-1:1),.14,-r*1.75);c.rotation.z=.05;c.userData.propre=1;g.add(c);
         for(const s of[-1,1]){const k=new T.Group(),x=s*Math.min(r+.35,V.LV*.44);k.add(objet(new T.BoxGeometry(.5,.05,.5),J.mCone,0,.05,0),objet(new T.CylinderGeometry(.05,.2,.75,24),J.mCone,0,.42,0),objet(new T.CylinderGeometry(.105,.145,.2,24),J.mBlanc,0,.46,0));k.children.forEach(q=>q.userData.propre=1);k.position.set(x,0,-r*.75);k.rotation.y=rnd(1);g.add(k)}
-        pose(g,defil(b),voie(i))}},action(){vent(.7,.12,300,0,2,'bandpass',900,.2)}})},
+        pose(g,defil(b),voie(i));J.vides.push({x:voie(i),d:defil(b),rx:r+.3,rz:r+.2})}},action(){vent(.7,.12,300,0,2,'bandpass',900,.2)}})},
   tas(b){ev({b,picto:'shoote',verbe:'Shoote dedans !',voies:tous('shoote'),cree(e){e.t=[];for(let i=0;i<V.n;i++){const n=210,g=new T.InstancedMesh(J.gFeuille,J.mFeuille,n),r=Math.min(V.LV*.44,1.55);for(let k=0;k<n;k++){const a=rnd(TAU),q=Math.sqrt(rnd()),h=(1-q*q)*.55;_e.set(-Math.PI/2+rnd(.8,-.8),rnd(.8,-.8),rnd(TAU));g.setMatrixAt(k,_m.compose(_p.set(Math.cos(a)*q*r,.07+rnd(h),Math.sin(a)*q*r*.75),_q.setFromEuler(_e),_s.setScalar(rnd(.27,.16))));g.setColorAt(k,_c.set(un(J.cFeuille)))}g.castShadow=g.receiveShadow=true;g.frustumCulled=false;e.t.push(pose(g,defil(b),voie(i)))}},
       action(e){SON.feuilles();e.t.forEach((o,i)=>{jette(o);gerbe({geo:J.gFeuille,mat:J.mFeuille,cols:J.cFeuille,n:190,x:voie(i),y:.2,ray:1.3,v:[.8,5],vy:[2.5,8],t:[.15,.26],g:7,frein:1.5,plane:1,plat:1,vie:4.5,fond:.8,y0:.06,angle:[Math.PI*.95,Math.PI*2.05]})})}})},
-  image(dt){this.temps.value+=dt;this.ch.defile();this.dalle.map.offset.y=(G.D-V.zP)/4;for(const[b,k]of this.dv)b.position.z=((k*1.76+G.D)%38.72+38.72)%38.72-22},
+  image(dt){this.temps.value+=dt;this.vides=this.vides.filter(v=>v.d>G.D-5);this.ch.defile();this.dalle.map.offset.y=(G.D-V.zP)/4;for(const[b,k]of this.dv)b.position.z=((k*1.76+G.D)%38.72+38.72)%38.72-22},
   /* accordéon et contrebasse, valse à quatre temps légère */
   musique(s,m,a,d,lv){const A=[[45,57,60,64],[50,57,62,65],[43,55,59,65],[48,55,60,64]][m>>1&3],q=[[76,,,74,,,72,,,,71,,72,,,],[74,,,72,,,69,,,,,,,,,,],[71,,,72,,,74,,,,77,,74,,,],[72,,,,,,67,,,,69,,71,,,]][m&3];
     if(s%8===0)INS.basse(a,A[0]-(s?5:0),d*3,.5);if(s%4===2)for(const n of A.slice(1))INS.corde(a,n,.1,.16);if(s%8===4)INS.caisse(a,.2);if(s%2===0)INS.char(a,s%4?.09:.05);if(s===0||s===8)INS.pied(a,.55);

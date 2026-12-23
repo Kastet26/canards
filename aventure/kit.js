@@ -124,18 +124,18 @@ function majGerbe(g,dt){const o=g.o,vie=o.vie||1.6;g.t+=dt;const f=clamp((vie-g.
     _e.set(p.r[0],p.r[1],p.r[2]);_q.setFromEuler(_e);_p.set(p.x,p.y,p.z);if(o.eau){_s.set(s,s*(1+Math.min(1.4,Math.abs(p.vy)*.12)),s);_q.identity()}else _s.setScalar(s);g.im.setMatrixAt(i,_m.compose(_p,_q,_s))});
   g.im.instanceMatrix.needsUpdate=true;if(g.t>=vie){sc.remove(g.im);g.im.dispose();g.fini=1}}
 
-/* ---------- voyants : un anneau par couloir, qui se remplit jusqu'au moment d'agir ---------- */
-function voyants(){for(const v of G.voy||[]){sc.remove(v);v.geometry.dispose();v.material.dispose()}G.voy=[];if(J.sansVoyants)return;
-  for(let i=0;i<V.n;i++){const r=Math.min(V.LV*.42,1.35),m=new T.Mesh(new T.PlaneGeometry(2*r,2*r),new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{k:{value:0},a:{value:0},c:{value:new T.Color}},
-      vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:`varying vec2 u;uniform float k,a;uniform vec3 c;void main(){float r=length(u),w=fwidth(r)*1.2,an=atan(u.x,u.y)/6.2832;an=an<0.?an+1.:an;
-        float g=smoothstep(.80-w,.80,r)*(1.-smoothstep(.97-w,.97,r)),f=smoothstep(.76-w,.76,r)*(1.-smoothstep(1.-w,1.,r));float p=step(an,k);
-        vec3 q=mix(vec3(.03,.05,.07),mix(vec3(1.),c,.92),g*p+g*(1.-p)*.28);float al=f*.86;gl_FragColor=vec4(q,al*a);
-        #include <encodings_fragment>
-        }`}));
-    m.rotation.x=-Math.PI/2;m.position.set(voie(i),.1,V.zP);m.renderOrder=5;sc.add(m);G.voy.push(m)}}
-function majVoyants(){(G.voy||[]).forEach((m,i)=>{const e=G.ev.find(e=>(!e.passe||e.tient&&G.beat<e.b+e.tient)&&e.voies&&e.voies[i]&&e.b-G.beat<(e.court||4)+.2),U=m.material.uniforms;m.position.y=J.hautVoyant||.1;
-    if(e&&G.ph!=='demo'){U.c.value.set(COUL[e.voies[i]]);U.k.value=clamp(1-(e.b-G.beat)/(e.court||4));U.a.value+=(1-U.a.value)*.2}else U.a.value*=.86;m.visible=U.a.value>.02})}
+/* ---------- cases : un pointillé discret par couloir, dans la matière du jeu, pour dire où se tenir ----------
+   J.cases = {couleur, force (opacité), large (épaisseur du trait), usure, peint(c,w,h) pour dessiner un tiret soi-même, relief : objet à répéter} ;
+   J.vide(x,d) répond vrai là où le sol manque : les tirets s'y effacent au lieu de flotter */
+const gTiret=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),TIRET=.36;
+function tiret(c,w,h){const C=J.cases;if(C.peint)return C.peint(c,w,h);c.fillStyle='#fff';c.beginPath();c.roundRect(6,10,w-12,h-20,h*.3);c.fill();c.globalCompositeOperation='destination-out';const r=graine(7);for(let i=0;i<w*h*.03*(C.usure||1);i++){c.globalAlpha=r()*.8;c.beginPath();c.arc(r()*w,r()*h,r()*2+.6,0,TAU);c.fill()}}
+function cases(){if(G.cas){G.cas.im.removeFromParent();G.cas.im.dispose();G.cas=null}const C=J.cases;if(!C)return;
+  const l=Math.min(V.LV*.86,3.4)/2,p=Math.min(1.32,l*1.15),q=.4,S=new T.Shape();S.moveTo(0,-p);S.lineTo(l-q,-p);S.quadraticCurveTo(l,-p,l,-p+q);S.lineTo(l,p-q);S.quadraticCurveTo(l,p,l-q,p);S.lineTo(q-l,p);S.quadraticCurveTo(-l,p,-l,p-q);S.lineTo(-l,q-p);S.quadraticCurveTo(-l,-p,q-l,-p);S.lineTo(0,-p);
+  const n=Math.round(S.getLength()/.62/2)*2,P=S.getSpacedPoints(n).slice(0,n),L=[];for(let i=0;i<V.n;i++)P.forEach((a,k)=>{const b=P[(k+1)%n],c=P[(k+n-1)%n];L.push({x:voie(i)+a.x,z:V.zP+a.y,r:-Math.atan2(b.y-c.y,b.x-c.x),a:0})});
+  const m=J.mCase=J.mCase||C.matiere||new T.MeshBasicMaterial({map:peinte(256,64,tiret),color:C.couleur||0xffffff,transparent:true,opacity:C.force||.6,depthWrite:false,toneMapped:false});
+  const im=new T.InstancedMesh(C.relief||gTiret,m,L.length);im.frustumCulled=false;im.renderOrder=.5;im.castShadow=im.receiveShadow=!!C.relief;sc.add(im);G.cas={im,L};majCases(1)}
+function majCases(dt){if(!G.cas)return;const{im,L}=G.cas,C=J.cases;L.forEach((t,i)=>{const la=G.ph!=='fin'&&!(J.vide&&J.vide(t.x,G.D+V.zP-t.z));t.a+=((la?1:0)-t.a)*Math.min(1,dt*13);const a=t.a<.02?0:t.a;_e.set(0,t.r,0);
+    im.setMatrixAt(i,_m.compose(_p.set(t.x,C.relief?.05:.026,t.z),_q.setFromEuler(_e),C.relief?_s.setScalar(a):_s.set(TIRET*a,1,C.large||.13)))});im.instanceMatrix.needsUpdate=true}
 
 /* ---------- partition : niveaux, annonces, motifs ----------
    J.niveaux = [{titre, txt, picto, n}] ; J.motifs = [{niv, p (poids), f(b,lv) → nombre de temps occupés}] */
@@ -155,7 +155,7 @@ function plan(){while(G.nx<G.beat+VIS+6&&!G.finB){const b=G.nx;
 function vide(){if(J&&J.scene){for(const o of G.objets||[]){J.scene.remove(o.obj);libere(o.obj)}for(const g of G.gerbes||[]){J.scene.remove(g.im);g.im.dispose()}}G.objets=[];G.gerbes=[]}
 const tempo=()=>J.bpm*{doux:.85,normal:1,rapide:1.15}[REG.vitesse]/60;
 function partie(ph){vide();G.ph=ph;Object.assign(G,{beat:0,D:0,bps:tempo(),ev:[],gels:[],intros:[],nx:ph==='demo'?3:4,lvP:0,num:0,lv:1,reste:0,finB:0,der:null,choc:0,p16:-1,dec:-V.zB+V.zP-2,t0:G.clock,cle:'',tFin:0});
-  G.pas=J.pas==null?1.7:J.pas;cadre();voyants();if(J.debut)J.debut();decor()}
+  G.pas=J.pas==null?1.7:J.pas;cadre();if(J.debut)J.debut();cases();decor()}
 function decor(){if(J.decor)while(G.dec<G.D+(V.zP-V.zH)+5){J.decor(G.dec);G.dec+=1}}
 
 function avance(dt){G.clock+=dt;if(!J||!J.scene)return;
@@ -168,7 +168,7 @@ function avance(dt){G.clock+=dt;if(!J||!J.scene)return;
   G.objets=G.objets.filter(o=>!o.fini);for(const g of G.gerbes)majGerbe(g,dt);G.gerbes=G.gerbes.filter(g=>!g.fini);
   for(const i of G.intros)if(!i.vu&&G.beat>=i.b){i.vu=1;G.lv=i.lv;if(i.lv>1)SON.gong()}
   if(G.ph!=='fin'&&G.finB&&G.beat>=G.finB){if(G.ph==='demo')partie('demo');else{G.ph='fin';G.tFin=G.clock+16;SON.bravo();if(J.bravo)J.bravo()}}
-  if(J.image)J.image(dt);majVoyants();G.choc*=Math.exp(-dt*6);
+  if(J.image)J.image(dt);majCases(dt);G.choc*=Math.exp(-dt*6);
   CAM.position.copy(V.cam);if(G.choc>.01){CAM.position.x+=Math.sin(G.clock*71)*G.choc*.16;CAM.position.z+=Math.sin(G.clock*57+1)*G.choc*.16}if(J.camera)J.camera(dt);
   musique()}
 
@@ -211,6 +211,6 @@ function demarre(){
     for(const c of b.parentNode.children)c.setAttribute('aria-pressed',String(c===b));if(J)partie('demo')};
   $('retour').onclick=menu;$('go').onclick=lance;$('reglages').onclick=arret;
   addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);
-  addEventListener('resize',()=>{if(!J)return;cadre();voyants();if(J.taille)J.taille()});
+  addEventListener('resize',()=>{if(!J)return;cadre();if(J.taille)J.taille();cases()});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const k=new URLSearchParams(location.search).get('jeu');if(JEUX[k])fiche(k);requestAnimationFrame(image)}
