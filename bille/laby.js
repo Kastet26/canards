@@ -69,7 +69,7 @@ function essai(o,rnd){const C=o.C,R=o.R,x0=o.x0||0,Cg=C-x0,rg=RANGS[o.rang],pl=o
   let nf=0;for(const q of cand){if(T.filter(t=>!t.trappe).length>=nT)break;if(q.t==='trappe'||!libre(q.i,q.t==='fausse'?1:2))continue;if(q.t==='fausse'&&nf>=Math.ceil(nT/3))continue;
     const p=ctr(ch[q.i]),rt=rg.rt,k=q.t==='fausse'?.86:fin-rt;if(q.t==='fausse')nf++;T.push({x:p.x+q.nx*k,z:p.z+q.nz*k,r:rt,i:q.i,t:q.t,nx:q.nx,nz:q.nz});pris.push(q.i)}
   /* le tracé gravé : il passe au large des trous */
-  const pts=ch.map((q,i)=>{const p=ctr(q);for(const t of T)if(t.i===i&&t.t!=='trappe'&&t.t!=='fausse'){p.x-=t.nx*.15;p.z-=t.nz*.15}return p});
+  const pts=ch.map((q,i)=>{const p=ctr(q);for(const t of T)if(t.i===i&&t.t!=='trappe'&&t.t!=='fausse'){p.x-=t.nx*.19;p.z-=t.nz*.19}return p});
   const m=murs(g,x0);if(x0)for(let j=0;j<R;j++)m.M.push({x1:x0,z1:j,x2:x0,z2:j+1});
   const niv={C,R,x0,rang:o.rang,plateau:pl,murs:m.M,plots:m.P,depart:pts[0],but:{x:pts[L-1].x,z:pts[L-1].z,r:.31},trous:T,reperes:iRep.map(i=>({x:pts[i].x,z:pts[i].z,i})),route:pts,L,g:rg.g};
   return niv}

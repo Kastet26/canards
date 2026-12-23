@@ -125,10 +125,12 @@ function melange(dt,A){let x=0,z=0,nx=0,nz=0;const sens=regle==='miroir'&&(ph===
   if(SCENE.enRetournement())x=z=0;const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}const f=Math.min(1,dt*24);inc[0]+=(x-inc[0])*f;inc[1]+=(z-inc[1])*f}
 /* pilote automatique (démonstration quand la salle est vide, et bancs d'essai) : il suit le tracé gravé */
 function piloteAuto(){const r=niv.route,n=r.length;let i=clamp(B.ri,1,n-1);while(i<n-1&&Math.hypot(r[i].x-B.x,r[i].z-B.z)<.28)i++;B.ri=i;
-  const dx=r[i].x-B.x,dz=r[i].z-B.z,d=Math.hypot(dx,dz)||1,v=Math.min(1.5,d*2.4+.25),ax=(dx/d*v-B.vx)*2.6,az=(dz/d*v-B.vz)*2.6;return[clamp(ax/niv.g,-1,1),clamp(az/niv.g,-1,1)]}
+  /* devant une trappe qui clignote ou qui bâille, il attend */
+  let stop=false;for(const t of niv.trous)if(t.trappe&&(t.al||t.ouv>0)){const dt=Math.hypot(t.x-B.x,t.z-B.z),dw=Math.hypot(t.x-r[i].x,t.z-r[i].z);if(dt>.55&&dt<1.45&&dw<dt)stop=true}
+  const dx=r[i].x-B.x,dz=r[i].z-B.z,d=Math.hypot(dx,dz)||1,v=stop?0:Math.min(1.5,d*2.4+.25),ax=(dx/d*v-B.vx)*2.6,az=(dz/d*v-B.vz)*2.6;return[clamp(ax/niv.g,-1,1),clamp(az/niv.g,-1,1)]}
 
 /* ---------- la bille ---------- */
-function lache(x,z,apres){B.x=x;B.z=z;B.vx=B.vz=0;B.y=3;B.etat='arrive';B.t=TJ;B.apres=apres;B.ech=1;B.son=false}
+function lache(x,z,apres,ri=1){B.x=x;B.z=z;B.vx=B.vz=0;B.y=3;B.etat='arrive';B.t=TJ;B.apres=apres;B.ech=1;B.son=false;B.ri=ri}
 function impact(v){if(v<.3)return;const T=reel();if(T-derToc<.07)return;derToc=T;SONS.toc(v)}
 function choc(px,pz,dmin){const dx=B.x-px,dz=B.z-pz,d=Math.hypot(dx,dz);if(d>=dmin||d<1e-6)return;const nx=dx/d,nz=dz/d;B.x=px+nx*dmin;B.z=pz+nz*dmin;const vn=B.vx*nx+B.vz*nz;if(vn<0){B.vx-=(1+REBOND)*vn*nx;B.vz-=(1+REBOND)*vn*nz;impact(-vn)}}
 function physique(dt){if(B.etat!=='roule'){SONS.roule(0);return}const sav=regle==='savon'&&ph==='jeu',g=niv.g*(sav?1.75:1),fr=sav?.18:FREIN,mu=sav?.08:MU,dm=RB+WM/2,xa=(niv.x0||0)+dm,xb=niv.C-dm,za=dm,zb=niv.R-dm;let r=dt;
@@ -153,7 +155,7 @@ function coupable(t){const A=actifs();if(A.length<2)return null;let ux=B.vx,uz=B
 function tombe(t){B.etat='tombe';B.t=TJ;B.trou=t;B.y0=B.y;SONS.chute();SONS.roule(0);if(ph!=='jeu')return;billes--;chutes++;chutesTot++;
   const p=regle==='tour'?pilote:coupable(t);if(p)p.fautes++;dire(PLOUF[Math.random()*PLOUF.length|0],(p?(regle==='tour'?'Pilote : ':'Poussée fatale de ')+p.n:actifs().length>1?'Tous coupables !':'La bille a filé')+reste(),'#ff8a6a',5.5);evenement('chute',p?p.id:'')}
 function auBut(){B.etat='but';B.t=TJ;SONS.but();SONS.roule(0);SCENE.etincelles(niv.but.x,niv.but.z);if(ph==='jeu')phase('reussi');else if(ph==='attente'||ph==='intro')flotte(niv.but.x,niv.but.z,'Bravo !')}
-function repart(){if(ph==='jeu'&&billes<=0){resultat='perdu';phase('fin');return}const p=ph==='jeu'&&rep>=0?niv.reperes[rep]:niv.depart;B.ri=ph==='jeu'&&rep>=0?niv.reperes[rep].i+1:1;lache(p.x,p.z,ph==='annonce'?'pret':'roule')}
+function repart(){if(ph==='jeu'&&billes<=0){resultat='perdu';phase('fin');return}const p=ph==='jeu'&&rep>=0?niv.reperes[rep]:niv.depart;lache(p.x,p.z,ph==='annonce'?'pret':'roule',ph==='jeu'&&rep>=0?niv.reperes[rep].i+1:1)}
 function animeBille(dt){const a=TJ-B.t;
   if(B.etat==='arrive'){const q=a/.55;if(q<1)B.y=RB+3.2*(1-q)*(1-q);else{if(!B.son){B.son=true;SONS.lacher()}const q2=(a-.55)/.28;B.y=RB+.13*Math.sin(Math.min(1,q2)*Math.PI);if(q2>=1){B.y=RB;B.etat=B.apres;if(ph==='jeu'&&B.apres==='pret')B.etat='roule'}}}
   else if(B.etat==='tombe'){const t=B.trou,f=Math.min(1,dt*9);B.x+=(t.x-B.x)*f;B.z+=(t.z-B.z)*f;B.y=B.y0-9*a*a;if(a>1.7)repart()}
@@ -181,7 +183,9 @@ function relais(){for(const cl of clients)try{cl.end(true)}catch(e){}clients.len
 
 /* ---------- textes et repères dessinés par-dessus (2D) ---------- */
 const toile=(w,h,f)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;f(cv.getContext('2d'),w,h);return cv};
-let icoB=null;
+let icoB=null;const icos=new Map();function icone(z){z=Math.round(z);let i=icos.get(z);if(!i){if(icos.size>6)icos.clear();i=SCENE.icone(z);icos.set(z,i)}return i}
+/* le dessin à gauche d'un bandeau : la bille du jeu, ou un émoji */
+function embleme(e,cx,cy,z){if(e==='bille'){const i=icone(z*1.08);c.drawImage(i,cx-i.width/2,cy-i.height/2-z*.03)}else{c.font=`${z}px ${F2}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(e,cx,cy)}}
 function texte(s,x,y,z,col,max,police=F2,poids=700,al='left'){c.font=`${poids} ${z}px ${police}`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col||'#fff';c.fillText(s,x,y,max)}
 function coupe(txt,max,font){c.font=font;const L=[];let l='';for(const m of txt.split(' ')){const e=l?l+' '+m:m;if(c.measureText(e).width>max&&l){L.push(l);l=m}else l=e}if(l)L.push(l);return L}
 /* plaque d'ébène à liseré de laiton */
@@ -194,40 +198,48 @@ function reserve(xd,cy,z){if(!icoB||icoB.width!==Math.round(z))icoB=SCENE.icone(
 function fronton(o){const m=u*.1,x=m,y=m,w=W-2*m,h=yH-u*.46-m,col=o.c||OR;plaque(x,y,w,h,u*.16,o.fond);let xg=x+u*.3,xd=x+w-u*.3;
   if(o.prog!=null){const r=h*.34;sablier(xd-r,y+h/2,r,o.prog,o.sec,col);xd-=2*r+u*.3}
   if(o.billes){const z=Math.min(u*.36,h*.36);xd-=reserve(xd,y+h*.5,z)+u*.2}
-  if(o.emo){c.font=`${h*.56}px ${F2}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(o.emo,xg+h*.34,y+h*.54);xg+=h*.82}
+  if(o.emo){embleme(o.emo,xg+h*.34,y+h*.54,h*.56);xg+=h*.82}
   const tw=xd-xg;let L=o.sous?coupe(o.sous,tw,`700 ${h*.2}px ${F2}`):[];
   if(L.length>1||!o.etq){L=L.slice(0,2);const deux=L.length>1;texte(o.txt,xg,y+h*(deux?.25:.36),h*(deux?.3:.36),'#fff',tw,F1,400);L.forEach((l,i)=>texte(l,xg,y+h*(deux?.56:.74)+i*h*.235,h*.2,CREME,tw))}
   else{texte(o.etq.toUpperCase(),xg,y+h*.19,h*.15,col,tw,F2,700);texte(o.txt,xg,y+h*.5,h*.34,'#fff',tw,F1,400);if(L[0])texte(L[0],xg,y+h*.82,h*.2,CREME,tw)}}
 /* le grand panneau des annonces : il descend sur le haut du plateau le temps de lire la règle */
 function panneau(o){const m=u*.1,x=m,y=m,w=W-2*m,h=u*2.55,col=o.c||OR;plaque(x,y,w,h,u*.2,o.fond);let xg=x+u*.4,xd=x+w-u*.4;
   if(o.prog!=null){const r=u*.5;sablier(xd-r,y+h/2,r,o.prog,o.sec,col);xd-=2*r+u*.4}
-  if(o.emo){c.font=`${u*1.05}px ${F2}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(o.emo,xg+u*.65,y+h*.53);xg+=u*1.55}
+  if(o.emo){embleme(o.emo,xg+u*.65,y+h*.53,u*1.05);xg+=u*1.55}
   const tw=xd-xg,zs=u*.3,L=coupe(o.sous||'',tw,`700 ${zs}px ${F2}`).slice(0,3),ht=u*.3+u*.62+L.length*zs*1.22,y1=y+(h-ht)/2;
   texte((o.etq||'').toUpperCase(),xg,y1+u*.13,u*.2,col,tw,F2,700);texte(o.txt,xg,y1+u*.58,u*.5,'#fff',tw,F1,400);L.forEach((l,i)=>texte(l,xg,y1+u*1.1+i*zs*1.22,zs,CREME,tw))}
 /* rappel court en bas, retourné pour ceux d'en face */
 function bas(s,col){const y=yB+u*.46,h=H-y-u*.06;c.save();c.translate(W/2,y+h/2);c.rotate(Math.PI);c.fillStyle='rgba(24,14,8,.9)';c.beginPath();c.roundRect(-W/2+u*.1,-h/2,W-u*.2,h,h*.35);c.fill();texte(s,0,h*.03,h*.56,col||CREME,W-u*.8,F2,700,'center');c.restore()}
 let yH=0,yB=0,xG=0,xD=0;
 function reperesEcran(){yH=(5+geo.cz-geo.oz-geo.lev)*u;yB=(5+geo.cz+geo.oz+geo.lev)*u;xG=W/2-(geo.ox+geo.lev)*u;xD=W/2+(geo.ox+geo.lev)*u}
+/* double flèche dorée : la seule commande du joueur quand elles sont coupées en deux (de côté, ou d'avant en arrière, vu de sa place) */
+function fleche2(x,y,l,vert){c.save();c.translate(x,y);if(vert)c.rotate(Math.PI/2);c.strokeStyle=c.fillStyle='#f2c14e';c.lineWidth=l*.3;c.lineCap='butt';c.beginPath();c.moveTo(-l*.55,0);c.lineTo(l*.55,0);c.stroke();
+  for(const s of[-1,1]){c.beginPath();c.moveTo(s*l,0);c.lineTo(s*l*.42,-l*.5);c.lineTo(s*l*.42,l*.5);c.closePath();c.fill()}c.restore()}
 /* les prénoms, rangés sur le côté du cadre où chacun se tient et tournés vers lui ; la pastille montre où il pousse */
 function etiquettes(masqueHaut){const T=reel(),zb=u*.25,hp=u*.38;
   for(let k=0;k<4;k++){const L=humains().filter(p=>p.k===k).sort((a,b)=>a.arr-b.arr);if(!L.length||(k===2&&masqueHaut))continue;const vert=k===1||k===3,long=vert?yB-yH:xD-xG,pas=long/L.length,z=Math.min(zb,pas*.2);
     L.forEach((p,i)=>{const s=(i+.5)*pas,cx=k===3?xG-u*.23:k===1?xD+u*.23:xG+s,cy=k===2?yH-u*.23:k===0?yB+u*.23:yH+s,rot=[0,-Math.PI/2,Math.PI,Math.PI/2][k],on=T-p.tEch<1.5,pil=regle==='tour'&&ph==='jeu'&&p===pilote,eteint=regle==='tour'&&ph==='jeu'&&!pil;
-      c.font=`700 ${z}px ${F2}`;const tw=Math.min(pas-hp*1.9,c.measureText(p.n).width),w=tw+hp*1.55,h=Math.min(hp,z*1.5);
+      c.font=`700 ${z}px ${F2}`;const h=Math.min(hp,z*1.5),tw=Math.min(pas-hp*1.9-(p.role?h*.7:0),c.measureText(p.n).width),w=tw+hp*1.55+(p.role?h*.7:0);
       c.save();c.translate(cx,cy);c.rotate(rot);c.globalAlpha=on?(eteint?.55:1):.35;c.fillStyle=pil?'#f2c14e':'rgba(24,14,8,.92)';c.beginPath();c.roundRect(-w/2,-h/2,w,h,h/2);c.fill();c.strokeStyle=pil?'#fff':COTES[k][1];c.lineWidth=Math.max(1.5,u*.022);c.stroke();
       c.textAlign='left';c.textBaseline='middle';c.fillStyle=pil?'#1c1208':'#fff';c.fillText(p.n,-w/2+h*1.12,h*.05,tw);
-      if(p.role){c.fillStyle=OR;c.font=`700 ${z*.9}px ${F2}`;c.textAlign='right';c.fillText((p.role==='x')===(k===0||k===2)?'↔':'↕',w/2-h*.2,h*.02)}
+      if(p.role)fleche2(w/2-h*.62,0,h*.34,(p.role==='x')!==(k===0||k===2))
       else{c.fillStyle=p.direct?'#4be06a':'#ff9a2a';c.beginPath();c.arc(w/2-h*.28,0,h*.09,0,TAU);c.fill()}
       c.restore();
       /* le niveau à bulle du joueur, dessiné dans le sens de l'image : la bulle part du côté où il pousse */
       const d=w/2-h*.62,bx=cx+[-d,0,d,0][k],by=cy+[0,d,0,-d][k],r=h*.36;c.globalAlpha=on?1:.35;c.fillStyle='#0e2a1c';c.beginPath();c.arc(bx,by,r,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.stroke();
       c.fillStyle=pil?'#fff':eteint?'#888':'#9df0b8';c.beginPath();c.arc(bx+clamp(p.ex,-1,1)*r*.62,by+clamp(p.ez,-1,1)*r*.62,r*.42,0,TAU);c.fill();c.globalAlpha=1})}}
+/* le signe de chaque bord, le même que sur le bouton du téléphone : rond, losange, triangle, étoile */
+function signe(k,x,y,r,rot){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();if(k===0)c.arc(0,0,r*.82,0,TAU);else if(k===1){c.moveTo(0,-r);c.lineTo(r,0);c.lineTo(0,r);c.lineTo(-r,0)}else if(k===2){c.moveTo(0,-r);c.lineTo(r*.95,r*.72);c.lineTo(-r*.95,r*.72)}else for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r*1.08;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}
+  c.closePath();c.fillStyle='rgba(255,255,255,.95)';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=r*.5;c.fill();c.restore()}
+function signes(){const d=u*.11,r=u*.075;for(const f of[.1,.37,.63,.9]){const x=xG+(xD-xG)*f,y=yH+(yB-yH)*f;signe(0,x,yB-d,r,0);signe(2,x,yH+d,r,Math.PI);signe(1,xD-d,y,r,-Math.PI/2);signe(3,xG+d,y,r,Math.PI/2)}}
 function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=PARAM.get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const l=lienManette();if(l===qrUrl&&qrCv)return qrCv;qrUrl=l;const q=qrcode(0,'M');q.addData(l);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 /* le QR code, posé sur le tapis de feutre du plateau d'attente (ou au milieu si l'image est trop étroite) */
-function carteQR(yMin){let a,b;if(niv.x0){a=SCENE.repos(.3,.3);b=SCENE.repos(niv.x0-WM/2-.3,Rr-.3)}else{a=[W*.3,yH+u*.6];b=[W*.7,yB-u*.6]}a[1]=Math.max(a[1],yMin);const w=b[0]-a[0],h=b[1]-a[1],zt=Math.min(u*.3,w*.085),qs=Math.min(w,h-zt*3.6),cx=(a[0]+b[0])/2,y=a[1]+(h-qs-zt*3.6)/2;
+function carteQR(yMin){let a,b;if(niv.x0){a=SCENE.repos(.3,.3);b=SCENE.repos(niv.x0-WM/2-.3,Rr-.3)}else{a=[W*.3,yH+u*.6];b=[W*.7,yB-u*.6]}a[1]=Math.max(a[1],yMin);const w=b[0]-a[0],h=b[1]-a[1],zt=Math.min(u*.3,w*.085),son=!SONS.actif,pied=zt*(son?4.3:3.6),qs=Math.min(w,h-pied),cx=(a[0]+b[0])/2,y=a[1]+(h-qs-pied)/2;
   if(!niv.x0)plaque(a[0]-u*.2,a[1]-u*.2,w+u*.4,h+u*.4,u*.2,{h:'rgba(29,82,54,.97)',b:'rgba(20,60,40,.97)'});
   texte('Scannez pour jouer',cx,y+zt*.75,zt,'#fff',w,F1,400,'center');c.fillStyle='#fff';c.beginPath();c.roundRect(cx-qs/2,y+zt*1.6,qs,qs,qs*.04);c.fill();c.imageSmoothingEnabled=false;c.drawImage(qr(),cx-qs/2+qs*.02,y+zt*1.6+qs*.02,qs*.96,qs*.96);c.imageSmoothingEnabled=true;
-  texte('Salle '+code+(relaisOk<0?' · connexion…':' · sans compte ni application'),cx,y+zt*1.6+qs+zt*1.05,zt*.62,CREME,w,F2,700,'center')}
+  texte('Salle '+code+(relaisOk<0?' · connexion…':' · sans compte ni application'),cx,y+zt*1.6+qs+zt*1.05,zt*.62,CREME,w,F2,700,'center');
+  if(son)texte('Son coupé : cliquez sur « Plein écran et son »',cx,y+zt*1.6+qs+zt*1.9,zt*.52,OR,w,F2,700,'center')}
 const fx=[];function flotte(x,z,txt){fx.push({x,z,txt,t:TJ})}
 function flottants(){for(let i=fx.length-1;i>=0;i--){const f=fx[i],a=TJ-f.t;if(a>1.8){fx.splice(i,1);continue}const[sx,sy]=face.ecr(f.x,f.z,.3),z=u*.26;c.globalAlpha=clamp((1.8-a)*2.5,0,1);c.font=`400 ${z}px ${F1}`;const w=c.measureText(f.txt).width+z*1.2;
     c.fillStyle='rgba(24,14,8,.9)';c.beginPath();c.roundRect(sx-w/2,sy-u*.55-a*u*.25-z*.8,w,z*1.6,z*.8);c.fill();texte(f.txt,sx,sy-u*.55-a*u*.25+z*.04,z,OR,w,F1,400,'center');c.globalAlpha=1}}
@@ -235,12 +247,12 @@ let conf=[];function confettis(){const cols=['#f2c14e','#e0382e','#2f78ea','#2fa
 const fmt=s=>Math.floor(s/60)+' min '+String(Math.round(s)%60).padStart(2,'0');
 const txtRecord=()=>record?'Record de la maison (niveau '+RANGS[record.r].nom+') : '+(record.pl>=NPL?'les cinq plateaux en '+fmt(record.t)+', '+record.b+' bille'+(record.b>1?'s':'')+' en réserve':record.pl+' plateau'+(record.pl>1?'x':'')+' sur cinq'):'';
 
-function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle],tourne=SCENE.enRetournement();
+function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle],tourne=SCENE.enRetournement();if(ph==='attente'||ph==='intro'||ph==='annonce')signes();
   if(ph==='attente'){const t=departA?Math.max(0,Math.ceil(departA-TJ)):0,vide=n===0;etiquettes(vide);
-    if(vide){panneau({etq:'Jeu d’équipe avec les téléphones · 1 à 12 joueurs',emo:'🔮',txt:'La bille géante',sous:'Scannez le QR code : votre téléphone, tenu à plat, fait pencher le plateau. Tous ensemble, menez la bille jusqu’à la coupelle de laiton, sans tomber dans les trous !'});carteQR(u*2.85);bas('Scannez le QR code avec votre téléphone')}
-    else{fronton({emo:'🔮',txt:'La bille géante · entraînez-vous !',sous:'Téléphone à plat, le haut tourné vers l’image : penchez, le plateau suit. Dites à votre téléphone de quel côté de l’image vous êtes : chaque bord a sa couleur.',prog:t/25,sec:t});carteQR(0);bas(plein?'Salle pleine : douze joueurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':''))}
-    if(!SONS.actif)texte('Cliquez sur « Plein écran et son » pour activer le son',W/2,yB+u*.23,u*.19,'rgba(255,255,255,.85)',W*.6,F2,700,'center')}
-  else if(ph==='intro'){const D=9*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'🔮',txt:'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers l’image. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas('Téléphone à plat, le haut tourné vers l’image')}
+    if(vide){panneau({etq:'Jeu d’équipe avec les téléphones · 1 à 12 joueurs',emo:'bille',txt:'La bille géante',sous:'Scannez le QR code : votre téléphone, tenu à plat, fait pencher le plateau. Tous ensemble, menez la bille jusqu’à la coupelle de laiton, sans tomber dans les trous !'});carteQR(u*2.85);bas('Scannez le QR code avec votre téléphone')}
+    else{fronton({emo:'bille',txt:'La bille géante · entraînez-vous !',sous:'Téléphone à plat, le haut tourné vers l’image : penchez, le plateau suit. Dites à votre téléphone de quel côté de l’image vous êtes : chaque bord a sa couleur.',prog:t/25,sec:t});carteQR(0);bas(plein?'Salle pleine : douze joueurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':''))}
+    }
+  else if(ph==='intro'){const D=9*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'bille',txt:'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers l’image. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas('Téléphone à plat, le haut tourné vers l’image')}
   else if(ph==='annonce'){const D=dAnnonce(),r=D-a;etiquettes(r>3);
     if(r>3)panneau({etq:'Plateau '+(pl+1)+' sur '+NPL+(pl===NPL-1?' · le dernier !':''),emo:rg.e,txt:rg.t,sous:rg.s,prog:1-a/D,sec:Math.ceil(r)});
     else{fronton({etq:'Plateau '+(pl+1)+' sur '+NPL,emo:rg.e,txt:rg.t,sous:rg.c,billes:1});const[sx,sy]=[W/2,(yH+yB)/2],z=u*1.5,q=r-Math.floor(r);c.globalAlpha=.9;c.fillStyle='rgba(24,14,8,.82)';c.beginPath();c.arc(sx,sy,z*.75,0,TAU);c.fill();c.strokeStyle=OR;c.lineWidth=u*.05;c.stroke();c.globalAlpha=1;texte(String(Math.max(1,Math.ceil(r))),sx,sy+z*.05,z*(.8+.25*q),'#fff',z*1.4,F1,400,'center')}
@@ -259,7 +271,11 @@ function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle
 
 /* ---------- boucle ---------- */
 let tp=reel();
-function boucle(){const T=reel(),dt=Math.min(.05,T-tp);tp=T;tick(dt);SCENE.incline(SCENE.enRetournement()?0:inc[0],SCENE.enRetournement()?0:inc[1]);SCENE.anime(dt);SCENE.rendu();dessine(dt);
+let peine=0,fin=1;
+function boucle(){const T=reel(),brut=T-tp,dt=Math.min(.05,brut);tp=T;
+  /* moins de trente images par seconde pendant trois secondes : on allège le rendu, la réactivité passe avant la finesse */
+  if(brut>.03&&brut<.5)peine+=brut;else peine=Math.max(0,peine-brut*2);if(peine>3&&fin>.56&&!PARAM.has('net')){fin=Math.max(.55,fin*.8);SCENE.finesse(fin);peine=0}
+  tick(dt);SCENE.incline(SCENE.enRetournement()?0:inc[0],SCENE.enRetournement()?0:inc[1]);SCENE.anime(dt);SCENE.rendu();dessine(dt);
   if(ph==='jeu'||ph==='annonce')SONS.musique(TJ,pl+rang*5,noirOn?76:ph==='jeu'&&tReste<15?132:104,noirOn);requestAnimationFrame(boucle)}
 
 /* ---------- boutons ---------- */
@@ -277,7 +293,7 @@ SCENE.init($('gl'));mesureEcran();reperesEcran();relais();
 const pret=()=>{phase('attente');requestAnimationFrame(boucle);window.__pret=true};
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('400 20px "Alfa Slab One"'),document.fonts.load('700 20px "Zilla Slab"')]).then(pret,pret);else pret();
 window.__ecran={J,B,phase,partie,tick,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get niv(){return niv},get pl(){return pl},set pl(v){pl=v},get billes(){return billes},set billes(v){billes=v},get regle(){return regle},get regles(){return regles},set regles(v){regles=v},
-  get inc(){return inc},get pilote(){return pilote},get rang(){return rang},get tReste(){return tReste},set tReste(v){tReste=v},get resultat(){return resultat},set auto(v){forceAuto=v},avance(s){t0-=s;if(departA)departA-=s},
+  get inc(){return inc},get pilote(){return pilote},get rang(){return rang},get tReste(){return tReste},set tReste(v){tReste=v},get resultat(){return resultat},get rAnnonce(){return dAnnonce()-(TJ-t0)},set auto(v){forceAuto=v},avance(s){t0-=s;if(departA)departA-=s},
   /* pour les bancs : fait tourner le jeu n pas sans dessiner */
   tourne(n,dt){for(let i=0;i<n;i++){tick(dt);SCENE.anime(dt)}}};
 }

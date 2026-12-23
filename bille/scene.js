@@ -63,7 +63,9 @@ function init(canvas){R=new THREE.WebGLRenderer({canvas,antialias:true,powerPref
   const pm=new THREE.PMREMGenerator(R);for(const[k,nom]of[[1,'c'],[.05,'s']]){const t=tex(piece(k));t.mapping=THREE.EquirectangularReflectionMapping;const e=pm.fromEquirectangular(t).texture;if(nom==='c')envC=e;else envS=e;t.dispose()}pm.dispose();sc.environment=envC;
   matieres();pivot=new THREE.Group();sc.add(pivot);etincellesInit()}
 
-function taille(W,H){R.setSize(W,H,false);Vw=10*W/H;cam.aspect=W/H;cam.fov=2*Math.atan(5/HC)*180/Math.PI;cam.position.set(0,HC,0);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+/* si l'ordinateur peine, l'image 3D est calculée un peu moins fine (et étirée) pour que la bille reste vive */
+let fin=1,Wc=1,Hc=1;function finesse(f){fin=f;R.setSize(Math.round(Wc*fin),Math.round(Hc*fin),false)}
+function taille(W,H){Wc=W;Hc=H;R.setSize(Math.round(W*fin),Math.round(H*fin),false);Vw=10*W/H;cam.aspect=W/H;cam.fov=2*Math.atan(5/HC)*180/Math.PI;cam.position.set(0,HC,0);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
   Object.assign(cle.shadow.camera,{left:-Vw/2-1.5,right:Vw/2+1.5,top:7.5,bottom:-7.5,near:5,far:80});cle.shadow.camera.updateProjectionMatrix()}
 
 /* ---------- matières ---------- */
@@ -90,7 +92,7 @@ function matieres(){
         wx=F3(px*1.6+3,cy*1.6,pz*1.6)-.5,wy=F3(px*1.6,cy*1.6+5,pz*1.6)-.5,v=Math.sin((cy*2.2+px*1.1+wx*5+wy*3)*3.2),v2=Math.sin((pz*2.6-cy*1.2+wy*6)*2.6+1),f=F3(px*5,cy*5,pz*5),
         bl=clamp((v-.8)*6,0,1),cl=clamp((v2-.62)*3,0,1)*(1-bl),or=clamp(1-Math.abs(v+.25)*22,0,1)*.9,q=(j*w+i)*4;let r=10+f*14,g=44+f*36,b=165+f*60;
         r=mix(r,60,cl);g=mix(g,170,cl);b=mix(b,235,cl);r=mix(r,246,bl);g=mix(g,248,bl);b=mix(b,255,bl);r=mix(r,240,or);g=mix(g,186,or);b=mix(b,60,or);d[q]=r;d[q+1]=g;d[q+2]=b;d[q+3]=255}}x.putImageData(im,0,0)});
-  MAT.bille=new THREE.MeshPhysicalMaterial({map:tex(bil),roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5});
+  const tb=tex(bil);MAT.bille=new THREE.MeshPhysicalMaterial({map:tb,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5,emissive:0xffffff,emissiveMap:tb,emissiveIntensity:0});
   MAT.ombre=new THREE.MeshBasicMaterial({map:tex(toile(64,64,x=>{const g=x.createRadialGradient(32,32,6,32,32,31);g.addColorStop(0,'rgba(20,10,4,.6)');g.addColorStop(.6,'rgba(20,10,4,.25)');g.addColorStop(1,'rgba(20,10,4,0)');x.fillStyle=g;x.fillRect(0,0,64,64)})),transparent:true,depthWrite:false});
   /* étoile des repères : gravée, puis dorée quand la bille est passée */
   const etoile=(plein)=>toile(128,128,x=>{x.translate(64,64);x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?19:46;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();
@@ -198,12 +200,12 @@ function construit(niv){const C=niv.C,Rr=niv.R,k=geo.k,g=new THREE.Group(),inn=n
   const axe=V3(),qt=new THREE.Quaternion(),v=V3();
   return{g,inn,niv,bille,trappes,reperes,
     /* place la bille (x, z en cases ; y = hauteur de son centre) */
-    pose(x,z,y,vis,ech=1){bille.visible=vis;bille.position.set(x,y,z);bille.scale.setScalar(ech);ombre.visible=vis&&y>RB*.55&&y<RB*1.6;ombre.position.set(x+.02,.006,z+.02);ombre.material.opacity=clamp(1.6-y/RB,0,1)},
+    pose(x,z,y,vis,ech=1){bille.visible=vis;bille.position.set(x,y,z);bille.scale.setScalar(ech);ombre.visible=vis&&y>RB*.55&&y<RB*1.6&&noirV<.5;ombre.position.set(x+.02,.006,z+.02);ombre.material.opacity=clamp(1.6-y/RB,0,1)},
     roule(dx,dz){const l=Math.hypot(dx,dz);if(l<1e-6)return;axe.set(dz/l,0,-dx/l);qt.setFromAxisAngle(axe,l/RB);bille.quaternion.premultiply(qt)},
     trappe(i,ouv,alerte){const o=trappes[i];o.ch.rotation.z=-ouv*1.5;o.mt.emissiveIntensity=alerte},
     repere(i,ok){const o=reperes[i];if(o.ok===ok)return;o.ok=ok;o.me.material=ok?MAT.etoileOr:MAT.etoile;o.an.material=ok?MAT.or:MAT.laitonMat},
     /* position à l'écran (en pixels du canvas) d'un point du plateau */
-    ecr(x,z,y=0){v.set(x,y,z);inn.localToWorld(v);v.project(cam);const s=R.domElement;return[(v.x+1)/2*s.width,(1-v.y)/2*s.height]},
+    ecr(x,z,y=0){v.set(x,y,z);inn.localToWorld(v);v.project(cam);return[(v.x+1)/2*Wc,(1-v.y)/2*Hc]},
     monde(x,z,y=0){v.set(x,y,z);inn.localToWorld(v);return v},
     jette(){for(const o of jet)o.dispose()}}}
 
@@ -217,12 +219,12 @@ function incline(tx,tz){incl=[tx,tz]}
 function anime(dt){let a=0;if(flip){flip.t+=dt;const q=clamp(flip.t/flip.d,0,1),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;a=e*Math.PI+Math.sin(q*Math.PI)*0;
     if(q>=1){const f=flip.fin;flip=null;pivot.remove(face.g);face.jette();face=dessous;dessous=null;monte(face,true);a=0;if(f)f()}}
   pivot.rotation.set(incl[1]*geo.az+a,0,-incl[0]*geo.ax);
-  if(noirV>0&&face&&face.bille.visible){pivot.updateMatrixWorld(true);const p=face.monde(face.bille.position.x,face.bille.position.z,face.bille.position.y+.75);lanterne.position.copy(p)}
+  if(face)face.bille.castShadow=noirV<=0;if(noirV>0&&face&&face.bille.visible){pivot.updateMatrixWorld(true);const p=face.monde(face.bille.position.x,face.bille.position.z,face.bille.position.y+.75);lanterne.position.copy(p)}
   etincellesMaj(dt)}
 const enRetournement=()=>!!flip;
 
 /* panne de courant : 0 = plein jour, 1 = seule la lanterne de la bille éclaire */
-function noir(v){v=clamp(v,0,1);if(v===noirV)return;const avant=noirV>0;noirV=v;cle.intensity=mix(2.0,.0,v);hemi.intensity=mix(.58,.03,v);lanterne.intensity=v*2.6;lanterne.distance=4.6*geo.k;
+function noir(v){v=clamp(v,0,1);if(v===noirV)return;const avant=noirV>0;noirV=v;cle.intensity=mix(2.0,.0,v);hemi.intensity=mix(.58,.03,v);lanterne.intensity=v*2.6;MAT.bille.emissiveIntensity=v*.5;lanterne.distance=4.6*geo.k;
   if((v>0)!==avant){lanterne.visible=v>0;sc.environment=v>0?envS:envC}}
 
 /* ---------- étincelles de laiton quand la bille tombe dans la coupelle ---------- */
@@ -241,6 +243,6 @@ function icone(t){return toile(t,t,x=>{const c=t/2,g=x.createRadialGradient(c*.7
   const h=x.createRadialGradient(c*.68,c*.6,0,c*.68,c*.6,c*.4);h.addColorStop(0,'rgba(255,255,255,.95)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.beginPath();x.arc(c*.68,c*.6,c*.4,0,TAU);x.fill()})}
 
 /* position à l'écran d'un point du plateau quand il est à plat (pour poser le QR code sur le feutre) */
-function repos(x,z){const f=HC/(HC+PROF),s=R.domElement,un=s.height/10;return[s.width/2+(x-geo.C/2)*geo.k*f*un,s.height/2+(geo.cz+(z-geo.R/2)*geo.k)*f*un]}
+function repos(x,z){const f=HC/(HC+PROF),un=Hc/10;return[Wc/2+(x-geo.C/2)*geo.k*f*un,Hc/2+(geo.cz+(z-geo.R/2)*geo.k)*f*un]}
 const rendu=()=>R.render(sc,cam);
-return{init,taille,place,cadre,repos,pose,retourne,incline,anime,noir,etincelles,rendu,icone,enRetournement,COTES,HC,get geo(){return geo},get face(){return face},get suivant(){return dessous||face},get cam(){return cam}}})();
+return{init,taille,finesse,place,cadre,repos,pose,retourne,incline,anime,noir,etincelles,rendu,icone,enRetournement,COTES,HC,get geo(){return geo},get face(){return face},get suivant(){return dessous||face},get cam(){return cam}}})();
