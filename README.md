@@ -49,6 +49,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
 - Le petit bac : https://kastet26.github.io/canards/bac/
+- Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -437,3 +438,13 @@ La correction se fait catégorie par catégorie. Un mot connu du dictionnaire es
 Avant le départ, n'importe quel téléphone choisit le thème (Mélange, Classique, Soirée), le temps (60, 90, 120 s) et le nombre de manches, puis « On commence ». Chaque lecture se ferme dès que tous ont touché « Suivant » ; flèche droite au clavier : la suite.
 
 Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des textes), `regles.js` (comparaison des mots, points), `dico.js` (dictionnaire fabriqué, ne pas le modifier à la main), `ecran.js` et `ecran.css` (déroulé et tableau ; durées en tête), `sons.js`, `m.html` et `manette.js` (le téléphone), `outils/` : `mots.txt` (listes de mots à compléter), `dico.mjs` (refait `dico.js`), bancs `tregles.mjs`, `tbac.mjs` (partie entière avec de vraies pages de téléphone), `tdep.mjs` (imprévus), `vignette.mjs`. Licences : `LICENCES.txt`.
+
+## Le détecteur de mensonges
+
+Jeu de bluff à téléphones (`mensonge/`), de 2 à 12 joueurs, pensé d'abord pour la télé, personne à l'ordinateur. L'image est une vieille machine posée sur un bureau d'interrogatoire : un cadran, trois plumes sur du papier qui défile, deux gyrophares.
+
+Au début, tout le monde prépare son histoire en même temps : trois sujets au choix sur le téléphone, puis on décide en secret, vérité ou mensonge (chaque sujet a un mensonge prêt à raconter pour ceux qui n'ont pas d'idée). Ensuite les suspects s'enchaînent sans attente. Le suspect garde le pouce sur son empreinte : son téléphone envoie les vrais petits mouvements de sa main, qui dessinent la courbe rouge et agitent l'aiguille ; s'il lâche, « contact perdu ». Les autres poussent l'aiguille en direct (« J'y crois », « Mensonge ! »), posent des questions pièges, votent. La machine s'affole, hésite, puis donne la réponse. Un point par bon vote, un point par personne trompée ; le joker « sûr et certain » joue double dans les deux sens, une fois par tour ; le dernier suspect compte double. Tous les deux ou trois suspects (à partir de 4 joueurs), la machine sonde la pièce : chacun répond oui ou non en secret, puis devine combien ont avoué.
+
+La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et ce que chacun a décidé ne part jamais dans le message commun. Chaque étape se ferme dès que tout le monde a répondu. Départ 3 secondes après « On commence ! », nouvelle partie dès que quelqu'un touche « On rejoue ! ». Un retardataire reçoit un dossier et passe en dernier ; un suspect qui s'en va est remplacé par le suivant. Boutons de l'écran : plein écran et son, passer (ou flèche droite), réglages (passages, temps pour raconter, questions pièges, sujets tout public ou entre adultes, sondages, musique, nouveau code), régler l'image.
+
+Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
