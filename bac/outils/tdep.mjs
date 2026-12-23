@@ -1,0 +1,21 @@
+/* Banc des imprévus : page rechargée en pleine copie, départ, retardataire, balises dans une réponse, majorité, STOP trop tôt. Site 8800, relais 8899. */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const pw=require('playwright');
+const REL=encodeURIComponent('ws://127.0.0.1:8899'),U='http://127.0.0.1:8800/bac/',errs=[];let n=0,rate=0;const v=(ok,q)=>{n++;if(!ok)rate++;console.log(ok?'ok  ':'RATÉ',q)};
+const b=await pw.chromium.launch({args:['--no-sandbox']}),ec=await b.newPage();ec.on('pageerror',e=>errs.push(e.message));await ec.goto(U+'index.html?relais='+REL);await ec.waitForFunction(()=>window.__ecran&&__ecran.relaisOk>=0);const code=await ec.evaluate(()=>__ecran.code);
+const tel=async nom=>{const p=await(await b.newContext({viewport:{width:390,height:700}})).newPage();p.on('pageerror',e=>errs.push(nom+' '+e.message));await p.goto(U+'m.html?relais='+REL+'#'+code+'-0');await p.fill('#nom',nom);await p.click('#go');await ec.waitForFunction(n=>[...__ecran.J.values()].some(p=>p.n===n),nom);return p};
+const E=f=>ec.evaluate(f),ph=x=>ec.waitForFunction(x=>__ecran.ph===x,x,{timeout:12000}).then(()=>true).catch(()=>false);
+let A=await tel('Ana');const B=await tel('Bob'),C=await tel('Cléo');
+await E(()=>__ecran.regle(2,0));await ec.keyboard.press('ArrowRight');v(await E(()=>__ecran.G.depart>0),'flèche droite : lance le compte à rebours');v(await ph('ecrit'),'la partie démarre seule après le compte');
+const l=await E(()=>__ecran.G.lettre);await A.waitForSelector('#ch0');v(await A.isHidden('#stop'),'pas de STOP sur une copie vide');await A.fill('#ch0',l+'aaa');await A.fill('#ch1',l+'<img src=x onerror=alert(1)>');await A.waitForTimeout(300);
+await A.reload();await A.click('#go');await A.waitForSelector('#ch0');v(await A.inputValue('#ch0')===l+'aaa','page rechargée : la copie est retrouvée');
+for(let i=0;i<6;i++)await B.fill('#ch'+i,l+'zzq'+'abcdef'[i]);const D=await tel('Dan');v(await D.waitForSelector('#ch0',{timeout:4000}).then(()=>true).catch(()=>false),'un retardataire reçoit sa copie');
+await C.close();await B.waitForTimeout(800);await B.click('#stop');v(await ph('vote'),'STOP mène à la correction');v(await E(()=>__ecran.G.stop)==='Bob','STOP au bon nom');v(await E(()=>__ecran.G.tour.find(x=>x.n==='Ana').t)===l+'aaa','la réponse d’Ana est ramassée');
+await A.waitForSelector('#reps .act button');const vb=async(p,nom)=>p.evaluate(nom=>{const r=[...document.querySelectorAll('.rep')].find(r=>r.querySelector('small').textContent===nom),b=r&&r.querySelector('[aria-label^="Refuser"]');if(b)b.click();return!!b},nom);
+v(await vb(A,'Bob'),'Ana peut refuser le mot inconnu de Bob');await A.click('#suivant');await D.waitForTimeout(300);v(await vb(D,'Bob'),'Dan aussi');await D.click('#suivant');await B.click('#suivant');
+v(await E(()=>new Promise(r=>setTimeout(()=>r(__ecran.ph),700)))==='vote','on attend Cléo tant qu’elle vient de partir');v(await ec.waitForFunction(()=>__ecran.ph==='verdict',null,{timeout:16000}).then(()=>true).catch(()=>false),'puis on avance sans Cléo');
+v(await E(()=>__ecran.G.tour.find(x=>x.n==='Bob').etat)==='refus','le mot de Bob est refusé à la majorité');v(await ph('vote'),'catégorie suivante');v(await E(()=>!document.querySelector('#scene img')),'une balise dans une réponse reste du texte');
+for(let i=0;i<30&&await E(()=>__ecran.ph)!=='notes';i++){await ec.keyboard.press('ArrowRight');await ec.waitForTimeout(120)}v(await E(()=>__ecran.ph)==='notes','flèche droite : passe la correction');
+await ec.keyboard.press('ArrowRight');v(await E(()=>__ecran.G.manche)===2,'flèche droite : manche suivante');
+for(let i=0;i<60&&await E(()=>__ecran.ph)!=='fin';i++){await ec.keyboard.press('ArrowRight');await ec.waitForTimeout(60)}v(await E(()=>__ecran.ph)==='fin','la partie va jusqu’au bout sans réponse');
+await E(()=>__ecran.avance(60));v(await ph('attente'),'sans réaction, retour à l’accueil');v(await E(()=>__ecran.J.size)===3,'Cléo a quitté la liste');
+console.log(n-rate+' / '+n,errs.length?errs:'aucune erreur');await b.close();
