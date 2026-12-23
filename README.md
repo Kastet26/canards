@@ -26,6 +26,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
+- L'imposteur : https://kastet26.github.io/canards/imposteur/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -163,3 +164,13 @@ Pour ajouter un jeu : un fichier qui appelle `jeu('cle',{…})` avec ses niveaux
 `lib/image-sol.js` redresse la page entière (quatre coins, taille, largeur, hauteur, rotation, demi-tour). Le réglage est gardé dans le navigateur et vaut pour toutes les pages du site. On l'ouvre depuis le menu, avec le bouton « Régler l'image » d'un jeu, ou avec la touche I.
 
 Pour un nouveau jeu : charger `../lib/image-sol.js` dans le `<head>` et ajouter un `<button type="button" data-image-sol>Régler l'image</button>`. Rien d'autre à faire tant que le jeu se dessine selon `innerWidth` et `innerHeight`.
+
+## L'imposteur
+
+Un bal masqué vu de dessus (`imposteur/`). Chaque invité choisit un masque vénitien, posé au sol à son prénom. À chaque manche, tous les téléphones reçoivent le même mot secret, sauf celui de l'imposteur, qui n'a que le thème ou, une manche sur deux environ, un mot voisin sans le savoir. Une épreuve fait parler le mot (un seul mot, la phrase à finir, le mime, le bruitage, la démarche, la photo de groupe), puis on débat et on vote sur les téléphones : les cachets de cire tombent sur le masque accusé, qui se retourne au centre. Bon vote 2 points, imposteur en liberté 3 points, et l'imposteur démasqué qui retrouve le mot parmi six en sauve 2. Gage pour le dernier.
+
+Tout tourne seul, de 3 à 12 joueurs : départ quand tout le monde est prêt ou au bout du compte à rebours, joueur absent passé, égalité gérée, nouvelle partie automatique. Le mot et le nom de l'imposteur ne passent jamais par le message commun : chaque téléphone reçoit son secret sur son propre canal, et la carte ne se retourne que tant que le doigt appuie.
+
+- `listes.js` : les 303 mots (10 thèmes, par familles de mots proches), les épreuves, les débuts de phrase et les gages.
+- `scene.js` : le décor et les masques, modelés par le code. `masques/` : leurs portraits pour les téléphones (à refaire avec l'outil `vig.mjs` si on retouche les masques).
+- Réglages dans la page : nombre de manches, genre d'épreuves, imposteur avec ou sans mot voisin, temps, musique.
