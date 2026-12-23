@@ -48,6 +48,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
 - Le petit bac : https://kastet26.github.io/canards/bac/
+- Le grand plateau télé : https://kastet26.github.io/canards/plateau/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -388,6 +389,29 @@ Quand l'équipe est sûre, n'importe qui propose l'assaut sur un bâtiment et to
 Chaque partie est tirée au sort (cachette, anneaux, bruits, trajet de la camionnette, façades, témoins) et vérifiée : tous les indices réunis ne laissent qu'un seul bâtiment, et on ne peut pas être sûr avant le troisième appel. Tout s'enchaîne seul : départ dès que tout le monde a touché « Prêt », arrivées et départs en cours de partie (les pistes sont redistribuées), nouvelle enquête toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran (qui lance aussi le son), durée (8, 10 ou 13 minutes), arrêter l'enquête, nouveau code, régler l'image.
 
 Fichiers (`tueur/`) : `donnees.js` (pistes, quartiers, témoins, appels du Corbeau, énigmes, gages : le fichier des textes), `ville.js` (le plan de la ville et son dessin), `affaire.js` (le tirage d'une affaire et ce que reçoit chaque téléphone), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `T_VOTE`, `T_TRACE`, `T_LABO`, `T_SON`), `sons.js` (sonnerie, voix trafiquée, bruits de fond, sirènes : tout est fabriqué par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (bancs de test : `tirage.cjs` vérifie des milliers d'affaires, `cap.mjs` fait les captures de l'écran, `tel.mjs` joue une enquête entière avec de vraies pages de téléphone et des robots, `videos.mjs` montre les véhicules des caméras, `ville.html` affiche la ville seule). Polices sous licence libre : voir `tueur/polices/LICENCES.txt`.
+
+## Le grand plateau télé
+
+Jeu télévisé à téléphones (`plateau/`), de 1 à 12 joueurs, 7 à 15 minutes, personne à l'ordinateur. Pensé d'abord pour une télé ou un mur (« Image au mur ou sur une télé » dans l'accueil), il marche aussi au sol, avec un rappel retourné en bas de l'image. L'écran est un studio de télévision ; chaque téléphone est le pupitre d'un candidat, qui peut mettre sa photo sur le bandeau.
+
+Six manches s'enchaînent toutes seules :
+
+1. **Tous au tableau** : une question, quatre réponses, plus on est rapide plus on marque (50 à 100 points).
+2. **Doigt sur le buzzer** : quatre indices tombent un par un (200, 160, 120 puis 80 points). Le premier qui buzze a 9 secondes ; s'il se trompe, il perd 50 points et sort de l'énigme.
+3. **La minute éclair** : vrai ou faux à toute vitesse, chacun à son rythme sur son téléphone. À partir de cinq bonnes réponses de suite, elles valent 30 points au lieu de 20.
+4. **Au plus près** : un nombre à deviner, les plus proches marquent (150, 100, 60 points…), 100 points de plus pour le nombre exact.
+5. **La mise secrète** : on ne connaît que le thème, on mise, puis la question arrive.
+6. **Sous pression** : les deux premiers du classement se font face, chacun à côté d'une cuve. Une bonne réponse fait monter celle d'en face, une erreur fait monter la sienne ; les autres choisissent un camp et poussent avec lui. La première cuve qui explose a perdu. À un seul joueur, l'adversaire est « La Régie ».
+
+- Quatre jokers par émission, à jouer pendant les questions : Balai (deux mauvaises réponses en moins), Antisèche (voir ce que les autres ont répondu), Givre (l'écran du mieux classé gèle, il doit frotter), Double (points doublés, ou 60 points perdus).
+- Aucun arbitre : départ dès que tout le monde a touché « Prêt », étape suivante dès que tout le monde a touché « Suite », gage pour le dernier, nouvelle émission d'un seul appui. Arrivées et départs possibles en cours de route, un finaliste qui s'en va est remplacé.
+- Buzzer juste : chaque téléphone cale son horloge sur celle de l'écran et envoie l'heure de son appui. Un relais lent ne fait pas perdre la main.
+- La photo va directement du téléphone à l'écran (WebRTC), jamais par les relais publics, et n'est gardée nulle part.
+- Les questions déjà vues ne reviennent qu'une fois la réserve épuisée (localStorage `gp_vus`).
+
+Boutons de l'écran, aussi réglables depuis les téléphones : manche de départ, durée (express, normale, grand soir), difficulté (tout public, mélangées, corsées). Touches : → passe à la suite, ← revient au début de la manche.
+
+Fichiers (`plateau/`) : `questions.js` (171 questions, 46 énigmes, 140 vrai ou faux, 39 nombres, 24 gages, répliques et publicités : c'est le fichier des textes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `NIVEAUX`, `PTS_IND`, `PTS_NB`, `PRES`, `T_…`), `studio.js` (le décor : les images de `img/` contiennent chacune un groupe de projecteurs, mélangés et colorés en direct), `sons.js` et `son/` (la musique, composée par `outils/musique.py`), `m.html` et `manette.js` (le téléphone), `polices/`, `outils/` (fabrication du studio avec Blender, de la musique, et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `plateau/LICENCES.txt`.
 
 ## La disparue du lac
 

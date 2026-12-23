@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le grand plateau télé</title>
+<style>
+@font-face{font-family:Kanit;font-weight:600;src:url(polices/kanit-600-normal.woff2) format("woff2")}
+@font-face{font-family:Kanit;font-weight:800;font-style:italic;src:url(polices/kanit-800-italic.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#02040c;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#charge{position:fixed;inset:0;display:grid;place-items:center;color:#ffc94d;font:italic 800 34px Kanit,system-ui,sans-serif}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:96vw;transition:opacity .4s}
+#barre button{font:600 17px Kanit,system-ui,sans-serif;padding:9px 16px;border-radius:8px;border:1px solid #42579c;background:rgba(8,12,34,.95);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button:hover{background:#1a2659}
+#barre button.vif{background:#ffc94d;border-color:#ffc94d;color:#2a1a02}
+#barre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="charge">On allume les projecteurs…</div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="manche"></button><button id="duree"></button><button id="niveau"></button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-plateau-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="questions.js"></script>
+<script src="img/scene.js"></script>
+<script src="studio.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
