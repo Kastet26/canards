@@ -12,7 +12,7 @@ const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ent(i+1);[a[
 T.ColorManagement.legacyMode=false;
 
 /* ---------- réglages ---------- */
-const REG={couloirs:2,vitesse:'normal',lect:1,deux:1,bruit:1,musique:1};
+const REG={couloirs:2,vitesse:'normal',lect:1,deux:1,bruit:1,musique:1,joueurs:4,casse:.46};
 try{Object.assign(REG,JSON.parse(localStorage.getItem('aventure_reg')||'{}'))}catch(e){}
 const LISTE_REG=[
   ['couloirs','Couloirs (joueurs de front)',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],
@@ -21,6 +21,8 @@ const LISTE_REG=[
   ['deux','Rappel en bas, retourné',[[1,'Oui'],[0,'Non']]],
   ['musique','Musique du jeu',[[1,'Oui'],[0,'Non']]],
   ['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]];
+/* un jeu peut avoir ses propres réglages (regl), montrés en premier */
+const regDe=j=>[...(j&&j.regl||[]),...LISTE_REG];
 const lecture=t=>clamp(3.5+String(t).split(/\s+/).length*.55,6,22)*REG.lect;
 
 /* ---------- pictogrammes ---------- */
@@ -176,13 +178,17 @@ function musique(){if(!sonOn()||!REG.musique||G.ph!=='jeu'||!J.musique)return;co
   while(p/4<G.beat+.13*G.bps){const a=ac.currentTime+Math.max(0,(p/4-G.beat)/G.bps);J.musique(p%16,p>>4,a,d,G.lv);G.p16=p;p++}}
 
 /* ---------- textes ---------- */
+const chiffre=n=>'<svg viewBox="0 0 100 100"><text x="50" y="83" text-anchor="middle" font-family="Lilita One" font-size="94" fill="#10181f">'+n+'</text></svg>';
+PICTO.pret=PICTO.statue;
 function texte(){if(G.ph==='demo'||G.ph==='menu')return;let o=null;const it=G.intros.find(i=>G.beat>=i.b&&G.beat<i.fin);
   if(G.ph==='fin')o={cle:'fin',long:1,p:'bravo',c:'#ffcf50',s:'Fin de la partie',b:J.fin||'Bravo à tous !',t:J.finTxt(),bas:'Bravo !'};
   else if(it)o={cle:'n'+it.lv,long:1,p:it.N.picto,c:COUL[it.N.picto],s:'Niveau '+it.lv+' sur '+J.niveaux.filter((_,k)=>jouable(k+1)).length,b:it.N.titre,t:it.N.txt,bas:it.N.titre};
-  else{const e=G.ev.find(e=>e.verbe&&(!e.passe||G.beat<e.b+(e.tient||.35))&&e.b-G.beat<(e.annonce||6));if(e)o={cle:e.verbe+e.b,p:e.picto,c:e.coul||COUL[e.picto],s:'',b:e.verbe,t:e.sous||'',bas:e.verbe,k:e.b-G.beat}}
+  else{const e=G.ev.find(e=>e.verbe&&(!e.passe||G.beat<e.b+(e.tient||.35))&&e.b-G.beat<(e.annonce||6));if(e)o={cle:e.verbe+e.b,p:e.picto,c:e.coul||COUL[e.picto],s:'',b:e.verbe,t:e.sous||'',bas:e.verbe,k:e.b-G.beat};
+    /* compte à rebours : le chiffre prend la place du pictogramme, l'ordre n'apparaît qu'au moment d'agir */
+    if(e&&e.compte){const n=Math.ceil(e.b-G.beat);o.compte=1;if(n>0){o.cle+='c'+Math.min(n,4);o.b=o.bas=e.compte;o.t='';o.c='#ffcf50';o.p=n>3?e.pret||'pret':chiffre(n)}}}
   const h=$('haut'),b=$('bas');
   if(!o){h.classList.remove('vu');b.classList.remove('vu');G.cle=''}
-  else{if(o.cle!==G.cle){G.cle=o.cle;h.classList.toggle('long',!!o.long);h.style.setProperty('--c',o.c);b.style.setProperty('--c',o.c);h.querySelector('.picto').innerHTML=b.querySelector('.picto').innerHTML=PICTO[o.p];
+  else{if(o.cle!==G.cle){G.cle=o.cle;h.classList.toggle('long',!!o.long);h.style.setProperty('--c',o.c);b.style.setProperty('--c',o.c);h.querySelector('.picto').innerHTML=b.querySelector('.picto').innerHTML=PICTO[o.p]||o.p;h.classList.toggle('compte',!!o.compte);
       h.querySelector('small').textContent=o.s;h.querySelector('b').textContent=o.b;h.querySelector('span').textContent=o.t;b.querySelector('b').textContent=o.bas}
     h.classList.add('vu');b.classList.toggle('vu',!!REG.deux);if(o.k!=null)h.querySelectorAll('.points i').forEach((p,i)=>p.classList.toggle('on',i<4-Math.ceil(o.k)+1&&o.k<4.02))}
   const t='Niveau '+Math.max(1,G.lv)+(J.compteur?' · '+J.compteur():'');if(G.txtEtat!==t){G.txtEtat=t;$('etat').textContent=t}}
@@ -197,7 +203,7 @@ function image(ms){requestAnimationFrame(image);const t=ms/1000,dr=clamp(t-vrai,
 /* ---------- pages ---------- */
 function monte(cle){J=JEUX[cle];if(!J.scene){sc=J.scene=new T.Scene();J.monte()}sc=J.scene;partie('demo')}
 function fiche(cle){J=null;const j=JEUX[cle];document.body.className='fiche';$('fNom').textContent=j.nom;$('fMot').textContent=j.mot;$('fRegles').innerHTML=j.regles.map(r=>'<li>'+r+'</li>').join('');
-  $('fRegl').innerHTML=LISTE_REG.filter(l=>!(j.sansReg||[]).includes(l[0])).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(REG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
+  $('fRegl').innerHTML=regDe(j).filter(l=>!(j.sansReg||[]).includes(l[0])).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(REG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
   history.replaceState(null,'','?jeu='+cle);const go=$('go');go.disabled=true;go.textContent='Préparation du décor…';
   setTimeout(()=>{try{if(!rendu())throw 0;monte(cle);avance(.01);R.render(J.scene,CAM);go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);J=null;$('panne').hidden=false;go.textContent='3D indisponible'}},60)}
 function menu(){J=null;G.ph='menu';document.body.className='menu';history.replaceState(null,'',location.pathname)}
@@ -207,7 +213,7 @@ let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(t
 function demarre(){
   $('cartes').innerHTML=ORDRE.map(k=>'<button type="button" class="carte" data-k="'+k+'"><img src="vignette/'+k+'.jpg" alt="" loading="lazy"><b>'+JEUX[k].nom+'</b><small>'+JEUX[k].mot+'</small></button>').join('');
   $('cartes').onclick=e=>{const b=e.target.closest('.carte');if(b)fiche(b.dataset.k)};
-  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;REG[k]=LISTE_REG.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('aventure_reg',JSON.stringify(REG));
+  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;REG[k]=regDe(JEUX[new URLSearchParams(location.search).get('jeu')]).find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('aventure_reg',JSON.stringify(REG));
     for(const c of b.parentNode.children)c.setAttribute('aria-pressed',String(c===b));if(J)partie('demo')};
   $('retour').onclick=menu;$('go').onclick=lance;$('reglages').onclick=arret;
   addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);

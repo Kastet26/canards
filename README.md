@@ -152,6 +152,7 @@ La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spot
 - Parcours ninja : https://kastet26.github.io/canards/aventure/?jeu=ninja (remplace l'ancien `musique/?jeu=ninja`, retiré)
 - Saute-flaques : https://kastet26.github.io/canards/aventure/?jeu=flaques
 - La banquise : https://kastet26.github.io/canards/aventure/?jeu=banquise
+- Le sol fragile : https://kastet26.github.io/canards/aventure/?jeu=fragile (1 à 6 joueurs ; réglage « La cassure arrive » pour la caler sur l’atterrissage)
 - Écrase-fruits : https://kastet26.github.io/canards/aventure/?jeu=fruits
 - Tempête à bord : https://kastet26.github.io/canards/aventure/?jeu=tempete
 - Pop-corn géant : https://kastet26.github.io/canards/aventure/?jeu=popcorn
