@@ -14,6 +14,17 @@ Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application 
 - Une carte ajoutée à `menu.html` est classée toute seule : « Téléphones » si elle est sous un titre qui parle de téléphones, « Spotify » si ses étiquettes (`.infos`) contiennent le mot Spotify (« Spotify possible » = facultatif), « Décors » sous le titre Décors, sinon « Sans rien ».
 - Les jeux du moteur « Jeux au sol » s'ouvrent par `musique/?jeu=<clé>` (leurs images sont dans `musique/carte`, `photo`, `jeu`, `toit`). Leurs cartes sont entre `<!-- sol:debut -->` et `<!-- sol:fin -->`.
 
+## Le même rythme dans tous les jeux
+
+On ne fait pas attendre les joueurs, et tous les jeux se commandent de la même façon :
+
+- premier geste au plus tard quelques secondes après le lancement, 4 à 7 secondes pour une annonce qui ne demande rien (titre, règle, niveau), nouvelle partie 12 secondes après la fin ;
+- un texte à lire en entier pour jouer (gage, question, indice, prophétie) garde tout son temps de lecture ;
+- « Niveau de départ » : première ligne des réglages de chaque jeu à niveaux ;
+- pendant le jeu : → la suite (passe l'attente, le niveau, ou relance depuis l'écran de fin ; dans un jeu à téléphones, lance la partie sans attendre le décompte), ← niveau précédent, Échap retour à la fiche. Les mêmes boutons s'affichent en haut à gauche quand la souris bouge.
+
+Pour un nouveau jeu, tout est dans `lib/image-sol.js` : `GEOGAME.commandes({actif, suite, retour, nom})`, `GEOGAME.salon({ph, n, passe, lance, saute})` pour un jeu à téléphones, `GEOGAME.annonce(texte, k)` (durée d'une annonce) et `GEOGAME.depart(noms, avant, raz)` (la ligne « Niveau de départ »). `lib/app.js` branche les touches et les boutons. Dans le moteur « Jeux au sol » (`musique/`), c'est l'objet `Rythme`.
+
 ## Jeux avec les téléphones des invités
 
 Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
@@ -36,6 +47,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
+- Le petit bac : https://kastet26.github.io/canards/bac/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
@@ -45,6 +57,16 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
+
+## Un seul QR code pour la soirée
+
+Les invités scannent une fois, puis leur téléphone suit l'écran : quand le PC ouvre un jeu à téléphones, chaque téléphone ouvre la manette de ce jeu, prénom et couleur déjà remplis, et il ne reste qu'à toucher le bouton d'entrée. Entre deux jeux, ou pendant un jeu sans téléphone, il attend au salon.
+
+- Le QR code est à l'accueil Geogame et, en grand, sur https://kastet26.github.io/canards/salon/ (un étang la nuit où chaque invité dépose une lanterne à son prénom). Celui de chaque jeu porte le même code de soirée : il marche aussi bien, pour les retardataires.
+- `lib/salon.js` fait tout. Sur les écrans, il est chargé par `lib/app.js` ; sur les téléphones, par `relais.js`. L'écran annonce toutes les 2 secondes le jeu ouvert et son code de salle ; les téléphones écoutent. Si deux fenêtres Geogame sont ouvertes sur le PC, un jeu l'emporte sur l'accueil.
+- Le code de la soirée est gardé dans le navigateur du PC (`geogame_soiree`) et ne change que si l'on touche « Nouveau code » dans le salon. Chaque jeu garde en plus son propre code de salle ; le bouton « Nouveau code » d'un jeu ne perd personne.
+- Un nouveau jeu à téléphones est suivi sans rien ajouter, à condition de garder le schéma des autres : `index.html` et `m.html` dans son dossier, toutes les liaisons par `brancheRelais()`, premier sujet écouté par l'écran `SUJET+code+'/j/+'`, lien du QR code avec `paramsManette()`, joueur en `cn_id`, `cn_nom`, `cn_coul`.
+- Fichiers du salon (`salon/`) : `index.html` et `ecran.js` (l'écran), `m.html` et `manette.js` (le téléphone), `lanterne.js` (le dessin commun).
 
 ## Le tombeau du pharaon
 
@@ -125,7 +147,7 @@ Jeu de groupe pour vidéoprojecteur au sol. L'écran montre une rivière avec de
 ## Lancer une partie
 
 1. Sur le PC relié au projecteur, ouvrir https://kastet26.github.io/canards/ dans Chrome ou Edge.
-2. Cliquer sur « Plein écran et son ».
+2. Cliquer sur « Plein écran et son ». La touche → lance la partie dès que tout le monde est là.
 3. Les invités scannent le QR code affiché au sol (ou ouvrent le lien avec le code de la course).
 4. Le départ part tout seul 20 secondes après l'arrivée du 2e joueur. Personne n'a besoin de rester à l'ordinateur.
 
@@ -197,6 +219,16 @@ Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : http
 - Rien ne clignote : chaque mouvement reste sous 1,5 alternance par seconde en un point, les fondus sont lents, et le réglage « Illusions : douces » baisse le contraste et la vitesse.
 - Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
 - Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
+
+## Le flipper géant
+
+Un jeu d'esquive au sol, sans téléphone et sans arbitre (`flipper/`) : https://kastet26.github.io/canards/flipper/
+
+- Les joueurs sont dans le flipper. Une seule règle : touché par la bille ou par un piège, on sort de la table jusqu'à la bille suivante ; encore sur la table quand la bille est perdue, on marque 1 point. Le jeu ne voit pas les joueurs, chacun se juge.
+- Six billes, environ cinq minutes : la bille d'acier, les champignons (cercles rouges), les gants de boxe à ressort (rangées rouges), les grandes battes (on saute, à l'aller et au retour), le multibille, puis la bille monstre jusqu'au jackpot. En surprise, « TILT ! » : la machine s'éteint et plus personne ne bouge. À la fin, un gage (réglable), puis une nouvelle partie démarre seule.
+- La physique est calculée une à deux secondes en avance (`SIM.av`) : les lampes et le ruban de lumière montrent le vrai chemin de la bille, rebonds compris. À chaque rebond actif, la bille vise les endroits où elle n'est pas passée depuis longtemps (`vise`, carte `FROID`) : aucun coin n'est sûr. L'aimant du centre l'attrape avant chaque piège, puis la relâche dans une direction tirée à la roulette.
+- Réglages : niveau de départ, vitesse, durée de chaque bille, forme de l'image (comme l'écran ou carrée), gage, temps de lecture, rappel retourné, musique, bruitages. Flèche droite : la suite ; flèche gauche : la bille d'avant.
+- `table.js` : la table (plateau peint, lampes, bille qui reflète vraiment le plateau, champignons, battes, gants, aimant). `jeu.js` : physique, meneur de jeu, textes, musique et bruitages fabriqués sur place. S'appuie sur `aventure/kit.js` et `aventure/matieres.js`. Banc d'essai dans `outils/`.
 
 ## Le casse du siècle
 
@@ -385,6 +417,16 @@ Chaque analyse livre un fait sur le coupable (semelle, empreinte, groupe sanguin
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), outils et fichiers redistribués quand quelqu'un arrive ou s'en va, coups de pouce du légiste quand plus rien n'avance, nouvelle affaire toute seule (l'affaire est tirée au sort à chaque fois). Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers ; au sol, chaque téléphone peut tourner sa vue pour qu'elle corresponde à ce qu'il voit de sa place). Boutons de l'écran : plein écran et son, durée (6, 9 ou 12 minutes), nouveau code, régler l'image.
 
 Fichiers (`crime/`) : `commun.js` (suspects, outils, lieux de la pièce, sortes de pistes, fausses alertes, tirage d'une affaire, dessins des empreintes et des semelles : le fichier à retoucher pour les textes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `AIDE1`, `AIDE2`, `GAGES`), `sons.js` (contrebasse et bruitages, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone : la vue, les trois gestes du labo, les fichiers, le vote), `img/` (la pièce et les six portraits, calculés avec Blender), `outils/` (scripts des images et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js`, relais MQTT en secours. Polices sous licence libre : `crime/polices/LICENCES.txt`.
+
+## Le petit bac
+
+Jeu à téléphones (`bac/`), de 1 à 12 joueurs, 3, 5 ou 8 manches, personne à l'ordinateur. L'image est un tableau noir d'école, le téléphone une copie à grands carreaux. Une lettre est tirée, chacun remplit six catégories, et le premier dont la copie est pleine touche STOP.
+
+La correction se fait catégorie par catégorie. Un mot connu du dictionnaire est accepté d'office (petites fautes de frappe pardonnées, articles et accents ignorés). Un mot inconnu est soumis aux autres joueurs : il est refusé si plus de la moitié le refusent. Points : 10 pour un mot unique, 5 pour un mot en double, 15 pour qui est seul à avoir trouvé (dès 3 joueurs), 5 de plus pour la réponse la plus drôle des catégories pour rire, et tout compte double à la dernière manche. Le dernier a un gage.
+
+Avant le départ, n'importe quel téléphone choisit le thème (Mélange, Classique, Soirée), le temps (60, 90, 120 s) et le nombre de manches, puis « On commence ». Chaque lecture se ferme dès que tous ont touché « Suivant » ; flèche droite au clavier : la suite.
+
+Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des textes), `regles.js` (comparaison des mots, points), `dico.js` (dictionnaire fabriqué, ne pas le modifier à la main), `ecran.js` et `ecran.css` (déroulé et tableau ; durées en tête), `sons.js`, `m.html` et `manette.js` (le téléphone), `outils/` : `mots.txt` (listes de mots à compléter), `dico.mjs` (refait `dico.js`), bancs `tregles.mjs`, `tbac.mjs` (partie entière avec de vraies pages de téléphone), `tdep.mjs` (imprévus), `vignette.mjs`. Licences : `LICENCES.txt`.
 
 ## Le détecteur de mensonges
 

@@ -1,0 +1,198 @@
+# Le petit bac : les listes de mots écrites à la main, une rubrique par catégorie.
+# outils/dico.mjs les réunit avec les prénoms de l'Insee et les communes de l'API Géo pour fabriquer ../dico.js.
+# Un mot de ces listes est accepté d'office ; un mot absent n'est pas refusé, il est seulement laissé au vote des joueurs.
+# Les mots sont séparés par des virgules ; accents, majuscules et pluriels sont ignorés à la comparaison.
+
+[pays]
+Afghanistan, Afrique du Sud, Albanie, Algérie, Allemagne, Andorre, Angleterre, Angola, Antigua-et-Barbuda, Arabie saoudite, Argentine, Arménie, Australie, Autriche, Azerbaïdjan,
+Bahamas, Bahreïn, Bangladesh, Barbade, Belgique, Belize, Bénin, Bhoutan, Biélorussie, Birmanie, Bolivie, Bosnie-Herzégovine, Bosnie, Botswana, Brésil, Brunei, Bulgarie, Burkina Faso, Burkina, Burundi,
+Cambodge, Cameroun, Canada, Cap-Vert, Centrafrique, République centrafricaine, Chili, Chine, Chypre, Colombie, Comores, Congo, Corée du Nord, Corée du Sud, Corée, Costa Rica, Côte d'Ivoire, Croatie, Cuba,
+Danemark, Djibouti, Dominique, République dominicaine, Écosse, Égypte, Émirats arabes unis, Émirats, Équateur, Érythrée, Espagne, Estonie, Eswatini, États-Unis, Éthiopie,
+Fidji, Finlande, France, Gabon, Gambie, Géorgie, Ghana, Grande-Bretagne, Grèce, Grenade, Groenland, Guatemala, Guinée, Guinée-Bissau, Guinée équatoriale, Guyana,
+Haïti, Hollande, Honduras, Hongrie, Hong Kong, Inde, Indonésie, Irak, Iran, Irlande, Irlande du Nord, Islande, Israël, Italie, Jamaïque, Japon, Jordanie,
+Kazakhstan, Kenya, Kirghizistan, Kiribati, Kosovo, Koweït, Laos, Lesotho, Lettonie, Liban, Liberia, Libye, Liechtenstein, Lituanie, Luxembourg,
+Macédoine, Macédoine du Nord, Madagascar, Malaisie, Malawi, Maldives, Mali, Malte, Maroc, Îles Marshall, Maurice, Île Maurice, Mauritanie, Mexique, Micronésie, Moldavie, Monaco, Mongolie, Monténégro, Mozambique, Myanmar,
+Namibie, Nauru, Népal, Nicaragua, Niger, Nigeria, Norvège, Nouvelle-Zélande, Oman, Ouganda, Ouzbékistan,
+Pakistan, Palaos, Palestine, Panama, Papouasie-Nouvelle-Guinée, Papouasie, Paraguay, Pays-Bas, Pays de Galles, Pérou, Philippines, Pologne, Porto Rico, Portugal, Qatar,
+Roumanie, Royaume-Uni, Russie, Rwanda, Sainte-Lucie, Saint-Marin, Îles Salomon, Salvador, Samoa, Sao Tomé-et-Principe, Sénégal, Serbie, Seychelles, Sierra Leone, Singapour, Slovaquie, Slovénie, Somalie, Soudan, Soudan du Sud, Sri Lanka, Suède, Suisse, Suriname, Swaziland, Syrie,
+Tadjikistan, Taïwan, Tanzanie, Tchad, Tchéquie, République tchèque, Tchécoslovaquie, Thaïlande, Tibet, Timor oriental, Togo, Tonga, Trinité-et-Tobago, Tunisie, Turkménistan, Turquie, Tuvalu,
+Ukraine, Uruguay, USA, URSS, Vanuatu, Vatican, Venezuela, Vietnam, Viêt Nam, Yémen, Yougoslavie, Zaïre, Zambie, Zimbabwe
+
+[ville]
+Abidjan, Abou Dabi, Abuja, Accra, Addis-Abeba, Agadir, Alexandrie, Alger, Amman, Amsterdam, Ankara, Antananarivo, Anvers, Athènes, Atlanta, Auckland,
+Bagdad, Bakou, Bâle, Bamako, Bangkok, Bangui, Barcelone, Belfast, Belgrade, Berlin, Berne, Bethléem, Beyrouth, Bilbao, Birmingham, Bogota, Bologne, Bombay, Boston, Brasilia, Bratislava, Brazzaville, Brisbane, Bruges, Bruxelles, Bucarest, Budapest, Buenos Aires,
+Le Caire, Calcutta, Calgary, Canberra, Cancún, Le Cap, Caracas, Casablanca, Charleroi, Chicago, Cologne, Colombo, Conakry, Copenhague, Cordoue, Cotonou, Cracovie,
+Dakar, Dallas, Damas, Dar es Salam, Delhi, Denver, Détroit, Djakarta, Djibouti, Doha, Dortmund, Dresde, Dubaï, Dublin, Durban, Düsseldorf,
+Édimbourg, Edmonton, Eindhoven, Erevan, Essaouira, Essen, Fès, Florence, Francfort, Fribourg, Gand, Gênes, Genève, Glasgow, Göteborg, Graz, Grenade, Guadalajara,
+Haïfa, Hambourg, Hanoï, Hanovre, La Havane, Helsinki, Hiroshima, Hô Chi Minh-Ville, Hong Kong, Honolulu, Houston, Ibiza, Innsbruck, Islamabad, Ispahan, Istanbul, Izmir,
+Jaipur, Jakarta, Jeddah, Jéricho, Jérusalem, Johannesburg, Kaboul, Kampala, Karachi, Katmandou, Khartoum, Kiev, Kyiv, Kigali, Kingston, Kinshasa, Kuala Lumpur, Kyoto,
+Lagos, Lausanne, Las Vegas, Leipzig, Libreville, Liège, Lima, Lisbonne, Liverpool, Ljubljana, Lomé, Londres, Los Angeles, Louvain, Luanda, Lugano, Lusaka, Luxembourg,
+Madrid, Malaga, Manchester, Manille, Marrakech, Mascate, La Mecque, Medellín, Melbourne, Memphis, Mexico, Miami, Milan, Minsk, Mogadiscio, Monaco, Monrovia, Montevideo, Montréal, Moscou, Mumbai, Munich,
+Nagasaki, Nagoya, Nairobi, Namur, Naples, Nashville, Nazareth, New Delhi, New York, Niamey, Nicosie, Nouakchott, La Nouvelle-Orléans, Nouvelle-Orléans, Nuremberg,
+Odessa, Oran, Osaka, Oslo, Ottawa, Ouagadougou, Ouarzazate, Oulan-Bator, Oxford, Palerme, Panama, La Paz, Pékin, Perth, Philadelphie, Phnom Penh, Pise, Port-au-Prince, Porto, Prague, Pretoria,
+Québec, Quito, Rabat, Reykjavik, Riga, Rio de Janeiro, Rio, Riyad, Rome, Rotterdam, Saint-Pétersbourg, Salzbourg, San Francisco, San José, Santiago, São Paulo, Sarajevo, Seattle, Séoul, Séville, Shanghai, Sofia, Stockholm, Stuttgart, Sydney,
+Tallinn, Tanger, Tbilissi, Téhéran, Tel Aviv, Tirana, Tokyo, Toronto, Tripoli, Tunis, Turin, Uppsala, Ushuaïa, Utrecht, Valence, Vancouver, Varsovie, Venise, Vérone, Vienne, Vilnius,
+Washington, Wellington, Windhoek, Winnipeg, Wuhan, Yamoussoukro, Yaoundé, Yokohama, Zagreb, Zanzibar, Zermatt, Zurich
+
+[region]
+Alsace, Aquitaine, Auvergne, Bourgogne, Bretagne, Champagne, Corse, Franche-Comté, Languedoc, Limousin, Lorraine, Midi-Pyrénées, Normandie, Picardie, Poitou, Provence, Rhône-Alpes, Roussillon, Savoie,
+Anjou, Béarn, Berry, Pays basque, Périgord, Touraine, Vendée, Quercy, Gascogne, Flandre, Artois, Dauphiné, Beaujolais, Camargue, Sologne, Beauce, Bresse, Cévennes, Jura, Vosges, Morvan, Vercors, Luberon, Médoc, Côte d'Azur, Île-de-France, Nord-Pas-de-Calais, Poitou-Charentes, Basse-Normandie, Haute-Normandie, Languedoc-Roussillon, Champagne-Ardenne
+
+[animal]
+Abeille, Addax, Agneau, Agouti, Aigle, Aigrette, Albatros, Alevin, Alligator, Alouette, Alpaga, Anaconda, Anchois, Âne, Ânesse, Anémone de mer, Anguille, Antilope, Ara, Araignée, Asticot, Atèle, Aurochs, Autruche, Avocette, Axolotl,
+Babouin, Baleine, Bar, Barracuda, Basset, Beagle, Bécasse, Belette, Bélier, Béluga, Bengali, Berger allemand, Bernache, Bernard-l'ermite, Biche, Bigorneau, Bison, Blaireau, Blatte, Boa, Bœuf, Bonobo, Bouc, Bouledogue, Bouquetin, Bourdon, Bourricot, Bouvreuil, Boxer, Brebis, Brochet, Buffle, Bulot, Buse,
+Cabillaud, Cacatoès, Cachalot, Cafard, Caille, Caïman, Calamar, Calao, Calmar, Caméléon, Campagnol, Canard, Canari, Caniche, Capybara, Carcajou, Caribou, Carpe, Casoar, Castor, Cerf, Chacal, Chameau, Chamois, Chardonneret, Chat, Chaton, Chauve-souris, Chenille, Cheval, Chèvre, Chevreuil, Chien, Chihuahua, Chimpanzé, Chinchilla, Chiot, Choucas, Chouette, Cigale, Cigogne, Cistude, Civette, Cloporte, Coati, Cobaye, Cobra, Coccinelle, Cochon, Cochon d'Inde, Cocker, Colibri, Colley, Colombe, Condor, Coq, Corbeau, Cormoran, Corneille, Coucou, Couleuvre, Courlis, Coyote, Crabe, Crapaud, Crevette, Criquet, Crocodile, Crotale, Cygne,
+Daim, Dalmatien, Daman, Dauphin, Daurade, Dinde, Dindon, Dingo, Dinosaure, Dodo, Dogue, Dorade, Doryphore, Dragon de Komodo, Dromadaire, Dugong,
+Écrevisse, Écureuil, Effraie, Eider, Élan, Éléphant, Émeu, Engoulevent, Épagneul, Épervier, Éponge, Escargot, Espadon, Esturgeon, Étalon, Étoile de mer, Étourneau,
+Faisan, Faon, Faucheux, Faucon, Fauvette, Fennec, Flamant rose, Flamant, Fou de Bassan, Fouine, Fourmi, Fourmilier, Frégate, Frelon, Furet,
+Gardon, Gavial, Gazelle, Geai, Gecko, Gélinotte, Genette, Gerbille, Gerboise, Gibbon, Girafe, Glouton, Gnou, Goéland, Goret, Gorille, Goujon, Grèbe, Grenouille, Grillon, Grive, Grizzli, Grue, Guenon, Guépard, Guêpe, Gypaète,
+Hamster, Hanneton, Hareng, Harfang, Hase, Hérisson, Hermine, Héron, Hibou, Hippocampe, Hippopotame, Hirondelle, Homard, Huître, Hulotte, Huppe, Husky, Hyène,
+Ibex, Ibis, Iguane, Impala, Inséparable, Insecte, Isard, Jabiru, Jaguar, Jars, Jaseur, Jument, Kakapo, Kangourou, Kiwi, Koala, Kookaburra, Koudou, Krill,
+Labrador, Lagopède, Lama, Lamantin, Langouste, Langoustine, Lapin, Lémurien, Léopard, Lérot, Lévrier, Lézard, Libellule, Lieu, Lièvre, Limace, Limule, Lion, Lionne, Loir, Lombric, Loriot, Lotte, Loup, Loutre, Lucane, Luciole, Lynx,
+Macaque, Macareux, Mammouth, Manchot, Mangouste, Mante religieuse, Maquereau, Marabout, Marmotte, Marsouin, Martin-pêcheur, Martinet, Martre, Méduse, Merle, Mérou, Mésange, Milan, Mille-pattes, Moineau, Morse, Morue, Mouche, Mouette, Mouflon, Moule, Moustique, Mouton, Mule, Mulet, Mulot, Murène, Musaraigne, Mustang, Mygale,
+Naja, Nandou, Narval, Nasique, Nautile, Ocelot, Oie, Oiseau, Oisillon, Okapi, Once, Opossum, Orang-outan, Orignal, Ornithorynque, Orque, Orvet, Oryx, Otarie, Ouistiti, Ours, Ours blanc, Ours polaire, Oursin, Outarde,
+Palourde, Panda, Pangolin, Panthère, Paon, Papillon, Paresseux, Pékinois, Pélican, Perche, Perdrix, Perroquet, Perruche, Persan, Phacochère, Phoque, Pic-vert, Pie, Pieuvre, Pigeon, Pingouin, Pinson, Pintade, Pipistrelle, Piranha, Pivert, Pluvier, Poisson, Poisson rouge, Poisson-clown, Poney, Porc, Porc-épic, Pou, Poulain, Poule, Poulet, Poulpe, Poussin, Puce, Puceron, Puma, Punaise, Putois, Python,
+Quetzal, Quokka, Ragondin, Raie, Rainette, Rascasse, Rat, Raton laveur, Renard, Renne, Requin, Rhinocéros, Roitelet, Rorqual, Rossignol, Rouge-gorge, Rouget,
+Saïmiri, Saint-Bernard, Salamandre, Sanglier, Sangsue, Sarcelle, Sardine, Saumon, Sauterelle, Scarabée, Scorpion, Seiche, Serpent, Serval, Setter, Siamois, Silure, Singe, Sittelle, Sole, Souris, Suricate,
+Tamanoir, Tanche, Tapir, Tarentule, Tarsier, Tatou, Taupe, Taureau, Teckel, Termite, Tétras, Thon, Tigre, Tigron, Tique, Tortue, Toucan, Tourteau, Tourterelle, Triton, Truie, Truite, Turbot,
+Unau, Uranoscope, Urial, Urubu, Vache, Varan, Vautour, Veau, Ver de terre, Ver, Ver luisant, Vigogne, Vipère, Vison, Wallaby, Wapiti, Wombat, Yack, Yak, Yorkshire, Zèbre, Zébu, Zibeline, Zorille
+
+[fruit]
+Abricot, Açaï, Ail, Airelle, Amande, Ananas, Anone, Arbouse, Artichaut, Asperge, Aubergine, Avocat,
+Banane, Batavia, Bergamote, Betterave, Bigarreau, Blette, Brocoli, Brugnon, Butternut, Cacahuète, Carambole, Cardon, Carotte, Cassis, Céleri, Cèpe, Cerise, Champignon, Chanterelle, Châtaigne, Chayote, Chou, Chou-fleur, Chou de Bruxelles, Chou rouge, Christophine, Citron, Citron vert, Citrouille, Clémentine, Coing, Combava, Concombre, Cornichon, Corossol, Courge, Courgette, Cranberry, Cresson, Crosne,
+Daïkon, Datte, Durian, Échalote, Edamame, Endive, Épinard, Fenouil, Fève, Figue, Figue de Barbarie, Flageolet, Fraise, Framboise, Frisée, Fruit de la passion, Fruit du dragon,
+Gingembre, Girolle, Goji, Gombo, Goyave, Grenade, Griotte, Groseille, Haricot, Haricot vert, Haricot rouge, Haricot blanc, Igname, Jacquier, Jujube,
+Kaki, Kiwano, Kiwi, Kumquat, Laitue, Lentille, Lime, Litchi, Longane, Mâche, Maïs, Mandarine, Mangoustan, Mangue, Manioc, Maracuja, Marron, Melon, Mirabelle, Morille, Mûre, Myrtille,
+Nashi, Navet, Nectarine, Nèfle, Noisette, Noix, Noix de coco, Noix de cajou, Noix de pécan, Oca, Oignon, Okra, Olive, Orange, Orange sanguine, Oseille,
+Pamplemousse, Panais, Papaye, Pastèque, Patate, Patate douce, Pâtisson, Pêche, Petit pois, Physalis, Piment, Pissenlit, Pistache, Pleurote, Poire, Poireau, Pois, Pois chiche, Poivron, Pomelo, Pomme, Pomme de terre, Potimarron, Potiron, Prune, Pruneau,
+Quetsche, Radis, Raifort, Raisin, Ramboutan, Ratte, Reine-claude, Rhubarbe, Roquette, Rutabaga, Salade, Salsifis, Scarole, Shiitake, Soja, Sureau,
+Tamarin, Tangerine, Tomate, Tomate cerise, Topinambour, Truffe, Ugli, Vitelotte, Yuzu, Zucchini
+
+[metier]
+Acrobate, Acteur, Actrice, Agent immobilier, Agent de police, Agent secret, Agriculteur, Agricultrice, Aide-soignant, Aide-soignante, Ambassadeur, Ambulancier, Ambulancière, Analyste, Anesthésiste, Animateur, Animatrice, Antiquaire, Apiculteur, Arbitre, Arboriculteur, Archéologue, Architecte, Archiviste, Armurier, Artisan, Artiste, Assistant, Assistante, Assistante maternelle, Assistante sociale, Assureur, Astronaute, Astronome, Astrophysicien, Aubergiste, Auteur, Autrice, Aviateur, Avocat, Avocate,
+Bagagiste, Banquier, Banquière, Barman, Barmaid, Batelier, Berger, Bergère, Bibliothécaire, Bijoutier, Bijoutière, Biologiste, Bottier, Boucher, Bouchère, Boulanger, Boulangère, Brancardier, Brasseur, Brodeuse, Bûcheron, Buraliste,
+Cadreur, Caissier, Caissière, Cameraman, Carreleur, Cartographe, Cascadeur, Cascadeuse, Chanteur, Chanteuse, Chapelier, Charcutier, Charcutière, Charpentier, Chaudronnier, Chauffeur, Chauffeur de taxi, Chauffeur de bus, Chef, Chef cuisinier, Chef d'orchestre, Cheminot, Chercheur, Chercheuse, Chimiste, Chirurgien, Chirurgienne, Chocolatier, Clown, Coach, Cocher, Coiffeur, Coiffeuse, Comédien, Comédienne, Commerçant, Commerçante, Commercial, Commerciale, Commissaire, Comptable, Concierge, Conducteur, Conductrice, Confiseur, Conseiller, Conseillère, Contrôleur, Contrôleuse, Cordonnier, Costumier, Costumière, Couturier, Couturière, Couvreur, Crêpier, Crêpière, Croque-mort, Croupier, Cuisinier, Cuisinière, Cultivateur,
+Danseur, Danseuse, Décorateur, Décoratrice, Déménageur, Dentiste, Dépanneur, Dermatologue, Designer, Dessinateur, Dessinatrice, Détective, Développeur, Développeuse, Diététicien, Diététicienne, Diplomate, Directeur, Directrice, Docteur, Dompteur, Dompteuse, Doreur, Douanier, Douanière,
+Ébéniste, Éboueur, Écrivain, Écrivaine, Éditeur, Éditrice, Éducateur, Éducatrice, Égoutier, Électricien, Électricienne, Éleveur, Éleveuse, Employé, Employée, Encadreur, Enseignant, Enseignante, Entraîneur, Entraîneuse, Entrepreneur, Épicier, Épicière, Ergothérapeute, Esthéticienne, Étalagiste,
+Facteur, Factrice, Fauconnier, Fermier, Fermière, Ferronnier, Fleuriste, Footballeur, Footballeuse, Forgeron, Fromager, Fromagère,
+Garagiste, Garde forestier, Garde du corps, Gardien, Gardienne, Gendarme, Géologue, Géomètre, Gouvernante, Graphiste, Greffier, Greffière, Grutier, Guide, Guitariste,
+Herboriste, Horloger, Horlogère, Horticulteur, Horticultrice, Hôtelier, Hôtelière, Hôtesse de l'air, Hôtesse, Huissier, Humoriste, Hypnotiseur,
+Illustrateur, Illustratrice, Imprimeur, Infirmier, Infirmière, Influenceur, Influenceuse, Informaticien, Informaticienne, Ingénieur, Ingénieure, Inspecteur, Inspectrice, Instituteur, Institutrice, Interprète,
+Jardinier, Jardinière, Joaillier, Jockey, Jongleur, Jongleuse, Journaliste, Juge, Juriste, Kinésithérapeute, Kiné, Kiosquier,
+Laborantin, Laborantine, Lavandière, Laveur de vitres, Libraire, Lingère, Livreur, Livreuse, Lunetier, Luthier,
+Maçon, Magasinier, Magicien, Magicienne, Magistrat, Magistrate, Maire, Maître-nageur, Maître, Maîtresse, Maître d'hôtel, Mannequin, Manutentionnaire, Maquilleur, Maquilleuse, Maraîcher, Maraîchère, Marchand, Marchande, Maréchal-ferrant, Marin, Marin-pêcheur, Masseur, Masseuse, Matelot, Mécanicien, Mécanicienne, Médecin, Menuisier, Météorologue, Meunier, Militaire, Mineur, Ministre, Moniteur, Monitrice, Musicien, Musicienne,
+Naturopathe, Navigateur, Navigatrice, Nettoyeur, Neurologue, Notaire, Nounou, Nourrice, Nutritionniste,
+Océanographe, Oculiste, Œnologue, Officier, Opérateur, Opératrice, Ophtalmologue, Opticien, Opticienne, Orfèvre, Ornithologue, Orthodontiste, Orthophoniste, Orthoptiste, Ostéopathe, Ouvrier, Ouvrière,
+Paléontologue, Palefrenier, Parfumeur, Pâtissier, Pâtissière, Paysagiste, Paysan, Paysanne, Pêcheur, Pédiatre, Peintre, Pharmacien, Pharmacienne, Philosophe, Photographe, Physicien, Physicienne, Pianiste, Pilote, Pizzaïolo, Plâtrier, Plombier, Plongeur, Podologue, Poète, Poissonnier, Poissonnière, Policier, Policière, Pompier, Pompiste, Porteur, Portier, Postier, Postière, Potier, Préfet, Président, Présidente, Présentateur, Présentatrice, Prêtre, Producteur, Productrice, Professeur, Professeure, Prof, Programmeur, Programmeuse, Psychiatre, Psychologue, Puéricultrice,
+Questeur, Quincaillier, Radiologue, Ramoneur, Réalisateur, Réalisatrice, Réceptionniste, Rédacteur, Rédactrice, Relieur, Rémouleur, Réparateur, Reporter, Restaurateur, Restauratrice, Routier,
+Sage-femme, Sapeur-pompier, Sauveteur, Scénariste, Scientifique, Sculpteur, Sculptrice, Secrétaire, Sellier, Sénateur, Sénatrice, Serrurier, Serveur, Serveuse, Skipper, Soigneur, Soigneuse, Soldat, Sommelier, Sommelière, Soudeur, Souffleur de verre, Standardiste, Steward, Styliste, Surveillant, Surveillante,
+Tailleur, Tapissier, Tatoueur, Tatoueuse, Taxi, Technicien, Technicienne, Teinturier, Tisserand, Toiletteur, Toiletteuse, Torero, Tourneur, Trader, Traducteur, Traductrice, Traiteur, Trapéziste,
+Urbaniste, Urgentiste, Urologue, Usineur, Vannier, Vendeur, Vendeuse, Verrier, Vétérinaire, Vigile, Vigneron, Vigneronne, Viticulteur, Viticultrice, Vitrier, Volcanologue, Voyant, Voyante, Vulcanologue,
+Webmaster, Web designer, Webdesigner, Wedding planner, Youtubeur, Youtubeuse, Zingueur, Zoologiste, Zoologue
+
+[sport]
+Accrobranche, Aérobic, Aïkido, Alpinisme, Apnée, Aquagym, Athlétisme, Aviron, Badminton, Baseball, Basket, Basketball, Beach-volley, Biathlon, Billard, BMX, Bobsleigh, Bodybuilding, Boules, Bowling, Boxe,
+Canoë, Canoë-kayak, Capoeira, Catch, Char à voile, Course, Course à pied, Course d'orientation, Cricket, Croquet, Cross, Crossfit, Curling, Cyclisme,
+Danse, Décathlon, Deltaplane, Duathlon, Échecs, Équitation, Escalade, Escrime, Fitness, Fléchettes, Foot, Football, Football américain, Footing, Formule 1, Futsal,
+Golf, Gym, Gymnastique, Haltérophilie, Hand, Handball, Heptathlon, Hippisme, Hockey, Hockey sur glace, Hockey sur gazon, Hurling,
+Javelot, Jeu de paume, Jiu-jitsu, Jogging, Jorkyball, Joute, Judo, Karaté, Karting, Kayak, Kendo, Kickboxing, Kin-ball, Kitesurf, Krav-maga, Kung-fu,
+Lacrosse, Lancer de poids, Lancer du javelot, Longboard, Luge, Lutte, Marathon, Marche, Marche nordique, Moto, Motocross, Musculation, Natation, Netball,
+Padel, Paddle, Paintball, Parachutisme, Parapente, Patinage, Patinage artistique, Pelote basque, Pentathlon, Pétanque, Pilates, Ping-pong, Planche à voile, Plongée, Plongeon, Pole dance, Polo,
+Rafting, Rallye, Randonnée, Rodéo, Roller, Rugby, Saut à la perche, Saut en hauteur, Saut en longueur, Skate, Skateboard, Ski, Ski de fond, Ski nautique, Snowboard, Softball, Spéléologie, Squash, Sumo, Surf,
+Taekwondo, Tai-chi, Tchoukball, Tennis, Tennis de table, Tir, Tir à l'arc, Trail, Trampoline, Triathlon, Twirling, Ultimate, Ultra-trail, Unihockey, Voile, Volley, Volley-ball, VTT,
+Wakeboard, Water-polo, Windsurf, Wingsuit, Yoga, Zumba
+
+[couleur]
+Abricot, Acajou, Aigue-marine, Amande, Amarante, Ambre, Améthyste, Anis, Anthracite, Ardoise, Argent, Argenté, Aubergine, Auburn, Azur,
+Beige, Bistre, Blanc, Blanc cassé, Bleu, Bleu ciel, Bleu marine, Bleu roi, Bleu turquoise, Bleu nuit, Blond, Bordeaux, Brique, Bronze, Brun,
+Café, Capucine, Caramel, Carmin, Céladon, Cerise, Chartreuse, Châtain, Chocolat, Citron, Coquelicot, Corail, Cramoisi, Crème, Cuivre, Cyan,
+Doré, Ébène, Écarlate, Écru, Émeraude, Fauve, Framboise, Fuchsia, Garance, Glauque, Grège, Grenat, Gris, Groseille, Havane, Indigo, Ivoire,
+Jade, Jaune, Jonquille, Kaki, Lavande, Lie-de-vin, Lilas, Lin, Magenta, Marine, Marron, Mauve, Menthe, Miel, Moutarde, Nacre, Noir, Noisette,
+Ocre, Olive, Or, Orange, Orangé, Outremer, Parme, Pêche, Pervenche, Pistache, Pourpre, Prune, Rose, Rouge, Rouille, Roux, Rubis,
+Sable, Safran, Saphir, Saumon, Sépia, Taupe, Terracotta, Terre de Sienne, Tilleul, Tomate, Topaze, Turquoise, Vanille, Vermillon, Vert, Vert pomme, Vert d'eau, Violet, Violine, Zinzolin
+
+[plante]
+Abricotier, Acacia, Agave, Ail des ours, Ajonc, Aloe vera, Aloès, Amandier, Amaryllis, Ancolie, Anémone, Aneth, Arum, Aubépine, Azalée,
+Bambou, Bananier, Baobab, Basilic, Bégonia, Belle-de-nuit, Blé, Bleuet, Bonsaï, Bougainvillier, Bouleau, Bourrache, Bouton d'or, Bruyère, Buis,
+Cacaoyer, Cactus, Caféier, Camélia, Camomille, Campanule, Capucine, Cèdre, Cerisier, Chardon, Charme, Châtaignier, Chêne, Chèvrefeuille, Chrysanthème, Ciboulette, Citronnier, Clématite, Cocotier, Colza, Coquelicot, Coriandre, Cosmos, Crocus, Cyclamen, Cyprès,
+Dahlia, Dattier, Datura, Digitale, Dracaena, Échinacée, Edelweiss, Églantier, Églantine, Épicéa, Érable, Estragon, Eucalyptus,
+Ficus, Figuier, Forsythia, Fougère, Freesia, Frêne, Fuchsia, Fusain, Gardénia, Genêt, Genévrier, Gentiane, Géranium, Gerbera, Ginkgo, Giroflée, Glaïeul, Glycine, Gueule-de-loup, Gui,
+Hellébore, Héliotrope, Hêtre, Hévéa, Hibiscus, Hortensia, Houx, If, Immortelle, Impatiens, Ipomée, Iris, Jacaranda, Jacinthe, Jasmin, Jonc, Jonquille, Joubarbe,
+Kalanchoé, Kapokier, Kentia, Lantana, Laurier, Laurier-rose, Lavande, Lierre, Lilas, Lin, Lis, Lys, Liseron, Lobélia, Lotus, Lupin, Luzerne,
+Magnolia, Marguerite, Marronnier, Mauve, Mélèze, Mélisse, Menthe, Millepertuis, Mimosa, Monstera, Mousse, Muguet, Mûrier, Myosotis, Myrte,
+Narcisse, Néflier, Nénuphar, Nigelle, Noisetier, Noyer, Œillet, Olivier, Oranger, Orchidée, Origan, Orme, Ortie, Oseille, Osier,
+Palmier, Papyrus, Pâquerette, Passiflore, Pavot, Pêcher, Pensée, Perce-neige, Persil, Pervenche, Pétunia, Peuplier, Phlox, Pin, Pissenlit, Pivoine, Platane, Poirier, Pommier, Primevère, Prunier,
+Reine-marguerite, Renoncule, Rhododendron, Rhubarbe, Romarin, Ronce, Rose, Rose trémière, Roseau, Rosier, Santal, Sapin, Sauge, Saule, Saule pleureur, Séquoia, Sorbier, Souci, Sureau,
+Tabac, Tamaris, Thuya, Thym, Tilleul, Tournesol, Trèfle, Tremble, Troène, Tulipe, Valériane, Vanillier, Véronique, Verveine, Vigne, Violette, Viorne, Volubilis, Yeuse, Ylang-ylang, Yucca, Zamioculcas, Zinnia
+
+[instrument]
+Accordéon, Alto, Balafon, Balalaïka, Bandonéon, Banjo, Basse, Basson, Batterie, Biniou, Bombarde, Bongo, Bouzouki, Bugle,
+Caisse claire, Cajón, Carillon, Castagnettes, Célesta, Charango, Cithare, Clairon, Clarinette, Clavecin, Clavier, Claves, Cloche, Contrebasse, Cor, Cor de chasse, Cor des Alpes, Cornemuse, Cornet, Crécelle, Cymbale,
+Darbouka, Didgeridoo, Djembé, Épinette, Fifre, Flûte, Flûte à bec, Flûte traversière, Flûte de Pan, Glockenspiel, Gong, Grelot, Grosse caisse, Guimbarde, Guitare, Guitare électrique,
+Hang, Harmonica, Harmonium, Harpe, Hautbois, Kalimba, Kazoo, Kora, Koto, Luth, Lyre, Mandoline, Maracas, Marimba, Mélodica, Métallophone,
+Ocarina, Orgue, Orgue de Barbarie, Oud, Piano, Piccolo, Pipeau, Sanza, Saxo, Saxophone, Scie musicale, Shamisen, Sifflet, Sitar, Synthé, Synthétiseur,
+Tabla, Tambour, Tambourin, Tam-tam, Thérémine, Timbale, Triangle, Trombone, Trompe, Trompette, Tuba, Ukulélé, Vibraphone, Vielle, Violon, Violoncelle, Vuvuzela, Washboard, Xylophone
+
+[vetement]
+Anorak, Babouches, Baggy, Ballerines, Bandana, Bandeau, Bas, Basket, Bavoir, Béret, Bermuda, Bikini, Blazer, Blouse, Blouson, Bob, Body, Boléro, Bonnet, Bottes, Bottines, Boxer, Brassière, Bretelles, Bustier,
+Caban, Cagoule, Caleçon, Camisole, Canotier, Cape, Capeline, Capuche, Cardigan, Casquette, Ceinture, Châle, Chandail, Chapeau, Charentaises, Chaussettes, Chaussons, Chaussures, Chemise, Chemise de nuit, Chemisier, Ciré, Claquettes, Collant, Combinaison, Corsage, Corset, Costume, Coupe-vent, Cravate, Culotte,
+Débardeur, Derbies, Djellaba, Dos-nu, Doudoune, Duffle-coat, Écharpe, Escarpins, Espadrilles, Étole, Fichu, Foulard, Frac, Gabardine, Gaine, Galoches, Gants, Gilet, Grenouillère, Guêtres,
+Habit, Haut, Haut-de-forme, Hoodie, Imper, Imperméable, Jambières, Jarretière, Jean, Jodhpur, Jogging, Jupe, Jupon, Justaucorps, K-way, Képi, Kilt, Kimono, Kippa,
+Legging, Lingerie, Liquette, Maillot, Maillot de bain, Manteau, Mantille, Marcel, Marinière, Mitaines, Mocassins, Moufles, Nœud papillon, Nu-pieds, Nuisette,
+Paréo, Pantalon, Pantoufles, Parka, Peignoir, Polo, Poncho, Pull, Pull-over, Pyjama, Queue-de-pie, Redingote, Robe, Robe de chambre,
+Sabots, Salopette, Sandales, Santiags, Sari, Sarouel, Short, Slip, Smoking, Socquettes, Sombrero, Sous-pull, Soutien-gorge, String, Survêtement, Sweat,
+Tablier, Tailleur, T-shirt, Tee-shirt, Tennis, Tong, Toque, Trench, Tricot, Tunique, Turban, Tutu, Uniforme, Vareuse, Veste, Veston, Voile, Voilette
+
+[corps]
+Abdomen, Aine, Aisselle, Annulaire, Artère, Auriculaire, Avant-bras, Bassin, Biceps, Bouche, Bras, Bronches, Buste,
+Canine, Cerveau, Cervelet, Cheville, Cheveux, Cheveu, Cil, Clavicule, Coccyx, Cœur, Colonne vertébrale, Côlon, Cornée, Côte, Cou, Coude, Crâne, Cubitus, Cuisse,
+Deltoïde, Dent, Derme, Derrière, Diaphragme, Doigt, Dos, Duodénum, Épaule, Épiderme, Estomac, Fémur, Fesse, Foie, Front,
+Gencive, Genou, Genoux, Glotte, Gorge, Gosier, Hanche, Humérus, Hypophyse, Incisive, Index, Intestin, Iris, Jambe, Jarret, Joue, Jugulaire,
+Langue, Larynx, Lèvre, Ligament, Lobe, Luette, Mâchoire, Main, Majeur, Menton, Moelle, Molaire, Mollet, Muscle, Narine, Nerf, Nez, Nombril, Nuque,
+Œil, Œsophage, Omoplate, Ongle, Oreille, Orteil, Os, Palais, Pancréas, Paume, Paupière, Peau, Péroné, Phalange, Pied, Poignet, Poing, Poitrine, Pommette, Pouce, Poumon, Pupille,
+Quadriceps, Radius, Rate, Rein, Rétine, Rotule, Sein, Sinus, Sourcil, Squelette, Sternum, Talon, Tempe, Tendon, Tête, Thorax, Thyroïde, Tibia, Torse, Trachée, Trapèze, Triceps, Tympan,
+Urètre, Uretère, Utérus, Veine, Ventre, Vertèbre, Vésicule, Vessie, Visage, Yeux, Zygomatique
+
+[transport]
+Aéroglisseur, Aéroplane, Ambulance, Ascenseur, Auto, Autobus, Autocar, Automobile, Avion, Bac, Barge, Barque, Bateau, Berline, Bétaillère, Bicyclette, Brouette, Bulldozer, Bus,
+Cabriolet, Calèche, Camion, Camionnette, Camping-car, Canoë, Car, Caravane, Cargo, Carrosse, Catamaran, Chaloupe, Chalutier, Char, Chariot, Charrette, Cheval, Corbillard, Coupé, Cyclomoteur,
+Deltaplane, Dépanneuse, Diligence, Dirigeable, Draisienne, Drakkar, Dromadaire, Escalator, Felouque, Ferry, Fiacre, Fourgon, Fourgonnette, Funiculaire, Fusée,
+Galère, Galion, Goélette, Gondole, Gyropode, Hélicoptère, Hors-bord, Hoverboard, Hydravion, Hydroglisseur, Jeep, Jet, Jet-ski, Jonque, Kart, Kayak,
+Landau, Limousine, Locomotive, Luge, Métro, Minibus, Mobylette, Monocycle, Monorail, Monospace, Montgolfière, Moto, Motoneige, Navette, Navette spatiale, Navire, Omnibus,
+Paquebot, Parapente, Patinette, Pédalo, Péniche, Pick-up, Pirogue, Planche à roulettes, Planeur, Pousse-pousse, Poussette, Quad,
+Radeau, Remorque, RER, Rickshaw, Roller, Roulotte, Scooter, Semi-remorque, Side-car, Skate, Skateboard, Ski, Solex, Sous-marin,
+Tandem, Tank, Taxi, Télécabine, Téléphérique, Télésiège, TGV, Tracteur, Train, Traîneau, Tram, Tramway, Tricycle, Trimaran, Triporteur, Trolleybus, Trottinette, Tuk-tuk,
+ULM, Utilitaire, Vaisseau, Vaisseau spatial, Van, Vedette, Vélo, Vélomoteur, Vespa, Voilier, Voiture, Voiturette, Wagon, Wagonnet, Yacht, Zeppelin, Zodiac
+
+[aliment]
+Aïoli, Aligot, Andouillette, Baba au rhum, Bagel, Baguette, Bavarois, Beignet, Beurre, Bifteck, Biscotte, Biscuit, Blanquette, Blini, Bœuf, Bœuf bourguignon, Bonbon, Boudin, Bouillabaisse, Bouillon, Boulette, Bretzel, Brioche, Brochette, Brownie, Bruschetta, Bûche, Burger, Burrito,
+Cabillaud, Cake, Calisson, Calzone, Camembert, Canelé, Cannelé, Cannelloni, Caramel, Carbonara, Cassoulet, Céréales, Cervelas, Chantilly, Charcuterie, Charlotte, Chausson aux pommes, Chili con carne, Chipolata, Chips, Chocolat, Chorizo, Chou farci, Choucroute, Chouquette, Churros, Clafoutis, Compote, Confit de canard, Confiture, Cookie, Coq au vin, Cordon bleu, Couscous, Crème, Crème brûlée, Crêpe, Croissant, Croque-monsieur, Croquette, Crumble, Curry,
+Dahl, Daube, Dinde, Dinde aux marrons, Donut, Dragée, Éclair, Edam, Emmental, Endives au jambon, Entrecôte, Escalope, Escargots, Fajitas, Falafel, Far breton, Farine, Feuilleté, Financier, Flammekueche, Flan, Foie gras, Fondant, Fondue, Fougasse, Frangipane, Fricassée, Frites, Fromage,
+Galette, Galette des rois, Garbure, Gaspacho, Gâteau, Gaufre, Gigot, Glace, Gnocchi, Goulash, Granola, Gratin, Gratin dauphinois, Guacamole,
+Hachis parmentier, Haggis, Hamburger, Hareng, Haricots, Harissa, Hot-dog, Houmous, Huître, Île flottante, Jambon, Jambon-beurre, Jardinière de légumes, Jarret, Joue de bœuf,
+Kebab, Kefta, Ketchup, Knack, Kouign-amann, Lait, Langue de chat, Lapin à la moutarde, Lardons, Lasagne, Lentilles,
+Macaron, Macaronis, Madeleine, Magret, Marron glacé, Mayonnaise, Merguez, Meringue, Miel, Mille-feuille, Minestrone, Moussaka, Mousse au chocolat, Moutarde, Mozzarella, Muffin,
+Naan, Nachos, Navarin, Nems, Nougat, Nouilles, Nuggets, Œuf, Œuf dur, Œufs brouillés, Œufs mimosa, Omelette, Opéra, Osso buco,
+Paella, Pain, Pain au chocolat, Pain d'épices, Pain perdu, Pancake, Panini, Pâté, Pâtes, Paupiette, Pesto, Petit-beurre, Petit-suisse, Pissaladière, Pizza, Poire belle-Hélène, Poisson pané, Pot-au-feu, Potage, Poulet, Poulet rôti, Profiterole, Purée,
+Quenelle, Quiche, Quiche lorraine, Raclette, Ragoût, Ratatouille, Raviolis, Religieuse, Rillettes, Risotto, Riz, Riz au lait, Rosbif, Rôti,
+Sablé, Saint-honoré, Salade de fruits, Salami, Samoussa, Sandwich, Sauce, Saucisse, Saucisson, Saumon fumé, Semoule, Sorbet, Soufflé, Soupe, Soupe à l'oignon, Spaghetti, Steak, Sucre, Sushi,
+Taboulé, Tacos, Tagliatelles, Tajine, Tapas, Tartare, Tarte, Tarte tatin, Tartiflette, Tartine, Terrine, Tian, Tiramisu, Tofu, Tortilla, Tourte, Tripes, Truffade,
+Udon, Velouté, Vermicelles, Viande, Vinaigrette, Vol-au-vent, Wasabi, Welsh, Wok, Wrap, Yakitori, Yaourt, Yaourt nature, Yaourt aux fruits
+
+[boisson]
+Absinthe, Armagnac, Beaujolais, Bière, Bissap, Blanc cassis, Bloody Mary, Bordeaux, Bourbon, Bourgogne, Café, Café au lait, Caïpirinha, Calvados, Camomille, Cappuccino, Champagne, Chartreuse, Chicorée, Chocolat chaud, Cidre, Citronnade, Coca, Cocktail, Cognac, Crémant,
+Daiquiri, Diabolo, Diabolo menthe, Eau, Eau gazeuse, Eau minérale, Eau pétillante, Eau-de-vie, Espresso, Evian, Expresso, Fanta, Génépi, Gewurztraminer, Gin, Grenadine, Grog,
+Hydromel, Hypocras, Ice tea, Infusion, Irish coffee, Jus, Jus d'orange, Jus de pomme, Jus de fruits, Jus de raisin, Jus de tomate, Kéfir, Kir, Kirsch, Kombucha,
+Lait, Lait fraise, Lait de coco, Lassi, Latte, Limonade, Limoncello, Liqueur, Margarita, Martini, Maté, Menthe à l'eau, Milkshake, Mimosa, Mojito, Monaco, Muscat,
+Nectar, Oasis, Orangeade, Orangina, Orgeat, Ouzo, Panaché, Pastis, Perrier, Piña colada, Poiré, Porto, Prosecco, Punch, Rhum, Ricard, Riesling, Rosé,
+Saké, Sangria, Sauternes, Schweppes, Sirop, Smoothie, Soda, Sprite, Spritz, Suze, Tequila, Thé, Thé glacé, Thé vert, Thé à la menthe, Tisane, Tonic,
+Vermouth, Verveine, Vin, Vin blanc, Vin rouge, Vin chaud, Vittel, Vodka, Volvic, Whisky, Yaourt à boire
+
+[fromage]
+Abondance, Appenzeller, Babybel, Banon, Beaufort, Bleu, Bleu d'Auvergne, Bleu de Bresse, Bleu des Causses, Boulette d'Avesnes, Boursin, Brie, Brie de Meaux, Brillat-savarin, Brocciu, Bûche de chèvre, Burrata,
+Cabécou, Camembert, Cancoillotte, Cantal, Caprice des dieux, Carré de l'Est, Chabichou, Chaource, Chaumes, Cheddar, Chèvre, Comté, Coulommiers, Crottin de Chavignol, Crottin, Curé nantais,
+Edam, Emmental, Époisses, Etorki, Feta, Fourme d'Ambert, Fourme, Fromage blanc, Gaperon, Gex, Gorgonzola, Gouda, Gruyère, Halloumi, Kiri,
+Laguiole, Langres, Leerdammer, Livarot, Maasdam, Manchego, Maroilles, Mascarpone, Mimolette, Mont-d'or, Morbier, Mozzarella, Munster, Neufchâtel, Ossau-iraty,
+Parmesan, Pavé d'Affinois, Pecorino, Pélardon, Petit-suisse, Picodon, Pont-l'évêque, Port-salut, Pouligny-saint-pierre, Provolone,
+Raclette, Reblochon, Ricotta, Rigotte, Rocamadour, Roquefort, Saint-agur, Saint-albray, Saint-félicien, Saint-marcellin, Saint-nectaire, Saint-paulin, Sainte-maure, Salers, Scamorza, Selles-sur-cher, Stilton,
+Tête de moine, Tilsit, Tome des Bauges, Tomme, Tomme de Savoie, Vache qui rit, Vacherin, Valençay, Vieux-Lille, Vieux pané

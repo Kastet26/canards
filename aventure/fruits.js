@@ -1,7 +1,7 @@
 /* Écrase-fruits : un tapis roulant de marché. On écrase les fruits, on saute le rouleau à pâtisserie, on épargne le hérisson. */
 'use strict';
 jeu('fruits',{nom:'Écrase-fruits',mot:'Le tapis roulant du marché s’emballe : écrase pastèques, oranges et tomates, saute le rouleau, mais épargne le hérisson.',
-  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Fruit : saute dessus à pieds joints pour l’écrabouiller. Rouleau à pâtisserie : saute par-dessus.','Hérisson : change de côté, on ne l’écrase pas ! Œufs : piétine à chaque temps.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Fruit : saute dessus à pieds joints pour l’écrabouiller. Rouleau à pâtisserie : saute par-dessus.','Hérisson : change de côté, on ne l’écrase pas ! Œufs : piétine à chaque temps.','Cinq niveaux, moins de trois minutes, puis une nouvelle partie repart toute seule.'],
   bpm:88,pas:1.7,fin:'Quel carnage !',compteur(){return G.ecr+(G.ecr>1?' fruits':' fruit')},finTxt:()=>G.ecr+' fruits sont passés sous vos pieds. Nouvelle partie dans un instant.',
   niveaux:[
     {titre:'Écrase les fruits !',txt:'Quand le fruit arrive dans ta case, saute dessus à pieds joints.',picto:'casse',n:7},

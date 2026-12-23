@@ -47,7 +47,7 @@ function bilan(){A.total=A.etoiles.reduce((a,b)=>a+(b||0),0);A.grade=GRADES.find
   if(A.faux.length){A.pour=liste(A.faux)+(A.faux.length>1?', qui ont accusé':', qui a accusé')+' à tort';A.gage=hasard(GAGES)}
   else if(m>0){const L=G.filter(g=>g.k===m).map(g=>g.n);A.pour=liste(L)+(L.length>1?', rois':', champion')+' des fausses pistes';A.gage=hasard(GAGES)}
   else A.pour=A.gage='';SONS.juste()}
-function salle(){file=[];A=null;SONS.nappe(false);SONS.sonnerie(false);for(const[id,p]of J)if(!vivant(p))J.delete(id);departA=J.size?now()+50:0;P={k:'attente',n:++num,t0:now(),dur:0,d:{}};diffuse(true);prives(true)}
+function salle(){file=[];A=null;SONS.nappe(false);SONS.sonnerie(false);for(const[id,p]of J)if(!vivant(p))J.delete(id);departA=J.size?now()+20:0;P={k:'attente',n:++num,t0:now(),dur:0,d:{}};diffuse(true);prives(true)}
 /* la réponse de l'équipe : tout le monde d'accord, ou une majorité qui tient 8 secondes */
 function juge(o,dernier){const d=P.d,c=d.c,bon=CHAPITRES[c].bon(A.x)===A.perm[c][o];
   if(bon)return clos([3,2,1][d.err]||1);
@@ -328,6 +328,7 @@ $('nouveau').onclick=()=>{code=gen();ls('la_code',code);J.clear();file=[];A=null
 let cal=0;const reveille=()=>{document.body.classList.remove('calme');clearTimeout(cal);cal=setTimeout(()=>document.body.classList.add('calme'),4000)};addEventListener('mousemove',reveille);reveille();
 (async()=>{try{await navigator.wakeLock?.request('screen')}catch(e){}})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})});
 requestAnimationFrame(image);
+GEOGAME.commandes({actif:()=>P.k==='attente'?J.size>0:['intro','titre','reponse','verdict','mobile','nuit','secret','bilan'].includes(P.k),suite(){if(P.k==='attente')departA=now();else P.t0=now()-P.dur},nom:()=>P.k==='attente'?'Commencer l’enquête':'Passer'}); // touches communes
 window.__ecran={get code(){return code},get relaisOk(){return relaisOk},get P(){return P},get A(){return A},J,get file(){return file},avance(s){P.t0-=s;if(departA)departA-=s;if(P.d.gel)P.d.gel-=s;if(P.d.val)P.d.val.t0-=s;if(P.d.tq)P.d.tq-=s;if(P.d.t1)P.d.t1-=s},suite,salle,partie,presents,
   set x(v){forceX=v},saute(k){while(file.length&&file[0].k!==k)file.shift();suite()}};
 }

@@ -54,9 +54,10 @@ function peintSol(n,motif){const u=Math.min(200,2900/W),w=Math.round(W*u),h=Math
       x+=lx}z+=hz;r++}
   a.restore();e.restore();bruit(a,w,h,[7,24,90,340],.09);bruit(e,w,h,[90,340,900],.05);
   for(const x of[a,e]){x.save();x.translate(w/2,h/2);x.scale(u,u)}
-  frise(a,e);motif&&motif(a,e,u);a.restore();e.restore();
+  /* les creux du relief se dessinent nets sur une toile à part, adoucis en une seule fois : un flou par signe figeait la page de longues secondes */
+  e.creux=toile(w,h,()=>{}).getContext('2d');frise(a,e);motif&&motif(a,e,u);a.restore();e.restore();e.filter='blur(1px)';e.drawImage(e.creux.canvas,0,0);e.filter='none';
   for(const k of['map','normalMap'])if(solM[k])solM[k].dispose();solM.map=tex(alb);solM.normalMap=tex(relief(ht,.022),false);solM.needsUpdate=true}
-const creuse=(a,e,f,col,al=1)=>{a.save();a.globalAlpha=al;a.strokeStyle=a.fillStyle=col;f(a);a.restore();e.save();e.strokeStyle=e.fillStyle='#2c2c2c';e.filter='blur(1px)';f(e);e.restore()};
+const creuse=(a,e,f,col,al=1)=>{a.save();a.globalAlpha=al;a.strokeStyle=a.fillStyle=col;f(a);a.restore();const g=e.creux;g.save();g.setTransform(e.getTransform());g.strokeStyle=g.fillStyle='#2c2c2c';f(g);g.restore()};
 /* la bordure peinte autour du plateau : blocs de couleur entre deux filets, comme dans les tombes de la vallée des Rois */
 function frise(a,e){const D=B/2+.08,ep=.24,C=[PEINT.turq,PEINT.or,PEINT.rouge,PEINT.or,PEINT.lapis,PEINT.or],n=42,l=(2*D+ep)/n;
   for(let c=0;c<4;c++){for(const x of[a,e]){x.save();x.translate(0,ZC);x.rotate(c*Math.PI/2);x.translate(-D-ep/2,-D-ep/2)}
@@ -143,7 +144,7 @@ let peau=null;function peauCercueil(){if(peau)return peau;const w=760,h=1800,C=w
     x.fillStyle=x.strokeStyle=col(N);[0x132F9,0x13080,0x131A3,0x13216,0x13153,0x131F3,0x132BD].forEach((q,i)=>signe(x,String.fromCodePoint(q),C,1058+i*88,70,.04));
     for(const y of[1150,1330,1510])for(const k of[-1,1]){F(O,()=>x.rect(k<0?0:C+63,y,C-63,42));x.fillStyle=x.strokeStyle=col(L);for(let i=0;i<5;i++)signe(x,String.fromCodePoint([0x13171,0x1309D,0x133CF,0x13254,0x1308B][i]),C+k*(92+i*46),y+21,32,.05)}
     F(L,()=>x.rect(0,1660,w,16));F(O,()=>x.rect(0,1676,w,130));for(let i=0;i<16;i++)F(i%2?T:V,()=>{x.moveTo(i*50,1800);x.lineTo(i*50+25,1700);x.lineTo(i*50+50,1800)})};
-  const m=toile(w,h,x=>{f(x,false);bruit(x,w,h,[30,160],.06)}),r=toile(w,h,x=>{x.filter='blur(1.5px)';f(x,true)});return peau={map:tex(m),normalMap:tex(relief(r,.03),false)}}
+  const m=toile(w,h,x=>{f(x,false);bruit(x,w,h,[30,160],.06)}),n=toile(w,h,x=>f(x,true)),r=toile(w,h,x=>{x.drawImage(n,0,0);x.filter='blur(1.5px)';x.drawImage(n,0,0)});return peau={map:tex(m),normalMap:tex(relief(r,.03),false)}}
 function cercueil(L,l,bombe,mat){const nt=130,ns=36,P=[],U=[],I=[];for(let i=0;i<=nt;i++){const t=serre(i/nt),w=large(t)*l/2,hh=(t<.21?.75+.25*Math.sin(t/.21*Math.PI):t>.88?.8+.4*Math.sin((t-.88)/.12*Math.PI):1)*Math.min(1,large(t)*2.4);for(let j=0;j<=ns;j++){const s=j/ns*2-1,x=s*w;P.push(x,bombe*hh*Math.pow(1-Math.pow(Math.abs(s),2.6),.6),(t-.5)*L);U.push(.5+x/l,1-t)}}
   for(let i=0;i<nt;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;I.push(a,b,a+1,a+1,b,b+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}
 const contour=(L,l)=>{const s=new THREE.Shape();for(let i=0;i<=110;i++){const t=serre(i/110);s[i?'lineTo':'moveTo'](large(t)*l/2,(.5-t)*L)}for(let i=110;i>=0;i--){const t=serre(i/110);s.lineTo(-large(t)*l/2,(.5-t)*L)}return s};

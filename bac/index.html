@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le petit bac</title>
+<link rel="stylesheet" href="ecran.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="fond"></canvas>
+<main id="scene"></main>
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="rappel" aria-hidden="true"></div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="bTheme"></button><button id="bTemps"></button><button id="bManches"></button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-bac-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="regles.js"></script>
+<script src="dico.js"></script>
+<script src="categories.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

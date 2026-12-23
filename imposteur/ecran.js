@@ -207,5 +207,6 @@ const peint=()=>{for(const g of document.querySelectorAll('.choix'))for(const b 
 for(const g of document.querySelectorAll('.choix'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;REG[g.dataset.k]=isNaN(+v)?v:+v;ls('im_reg',JSON.stringify(REG));peint();MUS.regle()};
 $('reglages').onclick=()=>{$('panneau').hidden=false;$('barre').hidden=true;peint()};$('ferme').onclick=()=>{$('panneau').hidden=true;$('barre').hidden=false;bouge=vit()};
 $('zero').onclick=()=>{code=gen();ls('im_code',code);J.clear();partie=0;SCENE.effaceVotes();SCENE.finRevele();repos();relais()};
+GEOGAME.commandes({actif:()=>ph!=='attente'||presents().length>=MIN,suite(){if(ph==='attente')depart=now();else passe()},nom:()=>ph==='attente'?'Lancer la partie':'Passer'}); // touches communes
 window.__ecran={J,REG,SON,get ma(){return ma},get ph(){return ph},get no(){return no},get code(){return code},get relaisOk(){return relaisOk},get gage(){return gage},get classe(){return classe},passe,avance(x){saut+=x;for(const p of J.values())p.vu+=x}};
 }

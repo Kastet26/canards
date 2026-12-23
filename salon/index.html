@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le QR code de la soirée</title>
+<style>
+@font-face{font-family:"Lilita One";src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url(../soiree/polices/nunito-900.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#03141b;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s}
+#barre button,#barre a{font:700 18px Nunito,system-ui,sans-serif;padding:10px 18px;border-radius:99px;border:1px solid #6b5426;background:rgba(6,20,26,.94);color:#fff;cursor:pointer;white-space:nowrap;text-decoration:none}
+#barre .vif{background:#ffcf50;border-color:#ffcf50;color:#2a1a06}
+#barre button:focus-visible,#barre a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="eau"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><a href="../menu.html">Choisir un jeu</a><button type="button" id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="lanterne.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

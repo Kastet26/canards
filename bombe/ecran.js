@@ -8,7 +8,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
 const now=()=>performance.now()/1000,E=EPREUVES,{ecrit,zebre,POCHOIR,BARLOW}=SCENE,EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('bo_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('bo_code',code)}
-const NMAX=12,NB=5,VIES=2,BRIEF=11,GAGNE=10,BOUM=15,FIN=26;
+const NMAX=12,NB=5,VIES=2,BRIEF=9,GAGNE=7,BOUM=15,FIN=16;
 const REGL=[['Facile',1.35],['Normal',1],['Difficile',.78]];let regl=clamp(+(ls('bo_regl')??1)|0,0,2);
 /* [émoji, gage] : {n} est la « main qui tremble » */
 const GAGES=[['🐌','{n} traverse la pièce au ralenti, comme au cinéma après l’explosion.'],['🧤','{n} garde les deux mains sur la tête jusqu’à la fin de la prochaine épreuve.'],['📻','{n} commente la prochaine bombe comme un match de foot.'],['🎶','{n} chante « Joyeux anniversaire » à la bombe, très tendrement.'],['🤖','{n} parle comme un robot pendant toute la prochaine bombe.'],['🕺','{n} fait la danse du démineur : trente secondes, en freestyle.'],['🥤','{n} sert à boire à toute l’équipe, avec des gestes de chirurgien.'],['🦆','{n} remplace le mot « fil » par « canard » jusqu’à la fin de la partie.'],['🙏','{n} présente ses excuses officielles à la bombe, à genoux.'],['🎭','{n} rejoue l’explosion en mime, bruitages compris.'],['🐧','{n} fait le tour de l’image en pingouin.'],['📣','{n} doit crier « Chef, oui chef ! » avant chaque phrase, pendant une bombe.'],['🧘','{n} montre à tous sa plus belle posture de zen. Dix secondes sans rire.'],['🦸','{n} fait une entrée de super-héros par la porte la plus proche.'],['💃','{n} choisit quelqu’un pour un tango dramatique autour du cratère.'],['🗿','{n} reste en statue jusqu’à la prochaine bombe.']];
@@ -80,7 +80,7 @@ function tick(dt){const T=B.T=now();for(const p of actifs()){p.av+=((T-p.vu<1.5?
     const r=Math.ceil(B.fin-T);if(r!==B.dernierTic){B.dernierTic=r;SONS.tic(r)}}
   else if(ph==='gagne'){if(T-t0>GAGNE){if(B.niv<NB){B.niv++;brief()}else phase('fin')}}
   else if(ph==='boum'){if(T-t0>BOUM){if(B.vies>0)brief();else phase('fin')}}
-  else if(ph==='fin'){if(T-t0>FIN){SCENE.finExplose();B.nouveau=false;departA=T+15;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>FIN){SCENE.finExplose();B.nouveau=false;departA=T+8;phase('attente')}}
   const r=ph==='jeu'?B.fin-T:99;SONS.tension(clamp(1-r/Math.max(60,B.duree),0,1),ph==='jeu')}
 const clients=[];
 function relais(){for(const c of clients)try{c.end(true)}catch(e){}clients.length=0;relaisOk=-1;listeRelais().forEach((url,i)=>{clients.push(brancheRelais(url,[SUJET+code+'/j/+'],recoit,e=>{if(e==='ok'&&(relaisOk<0||i<relaisOk)){relaisOk=i;qrUrl=null}}))})}
@@ -124,7 +124,7 @@ function textes(T,dt){const W=hud.width,H=hud.height;c.clearRect(0,0,W,H);const 
     panneau('BOMBE DÉSAMORCÉE !',['Il restait '+(B.resteFin<60?plur(Math.floor(B.resteFin),'seconde'):mmss(B.resteFin))+'. '+(B.resteFin<15?'C’était moins une !':B.resteFin<60?'Joli travail d’équipe.':'Des professionnels.'),star&&star.ok?'Mains en or : '+star.n+', '+star.ok+(star.ok>1?' bonnes actions':' bonne action')+'.':''].filter(Boolean),'Désamorcée !',{col:'#48ff7e',uni:1,k:(T-t0)/GAGNE})}
   else if(ph==='boum'){const g=B.gage;panneau('BOUM !',[g[1].replace('{n}',B.coupable?B.coupable.n:'Le plus jeune'),B.vies>0?'On recommence cette bombe, avec un peu plus de temps.':'C’était la dernière chance de l’équipe.'],B.coupable?'Gage pour '+B.coupable.n:'Boum !',{emo:g[0],col:'#ff6a3c',apres:2.1,k:(T-t0-2)/(BOUM-2)})}
   else if(ph==='fin'){const g=B.gagnees>=NB;if(g)dessineConf(dt);SCENE.chrono(g?'0:07':'0:00',g?'vert':'');const L=actifs(),or=[...L].sort((a,b)=>b.ok-a.ok)[0],tr=[...L].sort((a,b)=>b.err-a.err)[0],zen=L.filter(p=>!p.err&&p.ok&&p!==or).sort((a,b)=>b.ok-a.ok)[0];
-    panneau(g?'MISSION ACCOMPLIE !':'MISSION TERMINÉE',[plur(B.gagnees,'bombe')+' désamorcée'+(B.gagnees>1?'s':'')+' sur '+NB+'. '+(B.nouveau&&B.gagnees?'Nouveau record de la maison !':'Record de la maison : '+B.record+'.'),[or&&or.ok?'Mains en or : '+or.n:'',tr&&tr.err?'Main qui tremble : '+tr.n:'',zen?'Sang-froid : '+zen.n:''].filter(Boolean).join('   ·   '),'Nouvelle mission dans '+Math.max(0,Math.ceil(FIN+15-(T-t0)))+' s.','On peut encore scanner et rejoindre l’équipe.'].filter(Boolean),plur(B.gagnees,'bombe')+' sur '+NB,{col:g?'#48ff7e':'#ffc61a',uni:g})}}
+    panneau(g?'MISSION ACCOMPLIE !':'MISSION TERMINÉE',[plur(B.gagnees,'bombe')+' désamorcée'+(B.gagnees>1?'s':'')+' sur '+NB+'. '+(B.nouveau&&B.gagnees?'Nouveau record de la maison !':'Record de la maison : '+B.record+'.'),[or&&or.ok?'Mains en or : '+or.n:'',tr&&tr.err?'Main qui tremble : '+tr.n:'',zen?'Sang-froid : '+zen.n:''].filter(Boolean).join('   ·   '),'Nouvelle mission dans '+Math.max(0,Math.ceil(FIN+8-(T-t0)))+' s.','On peut encore scanner et rejoindre l’équipe.'].filter(Boolean),plur(B.gagnees,'bombe')+' sur '+NB,{col:g?'#48ff7e':'#ffc61a',uni:g})}}
 
 /* ---------- boucle ---------- */
 let derT=now(),nImg=0,fin3D=1,lent=0;
@@ -139,5 +139,6 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 const majN=()=>$('niveau').textContent='Temps : '+REGL[regl][0].toLowerCase();majN();$('niveau').onclick=()=>{regl=(regl+1)%3;ls('bo_regl',regl);majN()};
 $('nouveau').onclick=()=>{code=gen();ls('bo_code',code);J.clear();departA=0;SCENE.finExplose();B.slots.forEach((s,i)=>SCENE.ferme(i));B.slots=[];phase('attente');relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>J.size,passe:'brief gagne boum fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,B,E,recoit,mission,brief,demarre,explose,gagne,phase,image,nouveau,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},avance(s){t0-=s;if(departA)departA-=s;B.fin-=s}};
 }

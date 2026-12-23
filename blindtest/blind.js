@@ -135,8 +135,8 @@ async function prepare(){const tour=++J.tour,suis=()=>tour===J.tour;phase('charg
 function avance(now){const d=now-J.t0;
   if(J.ph==='ecoute'){const reste=REG.temps-d,s=Math.ceil(reste);if(s!==J.sec){J.sec=s;if(s<=5&&s>0)tic(s)}if(reste<=0){phase('stop');roulement()}}
   else if(J.ph==='stop'&&d>1.9){phase('reponse');cloche();confettis(TAPIS[J.q.bon])}
-  else if(J.ph==='reponse'&&d>9){J.manche++;if(J.manche>=REG.manches){phase('fin');J.q=null;fanfare();for(const t of TAPIS)confettis(t)}else prepare()}
-  else if(J.ph==='fin'&&d>16){J.manche=0;prepare()}
+  else if(J.ph==='reponse'&&d>7){J.manche++;if(J.manche>=REG.manches){phase('fin');J.q=null;fanfare();for(const t of TAPIS)confettis(t)}else prepare()}
+  else if(J.ph==='fin'&&d>12){J.manche=0;prepare()}
   else if(J.ph==='souci'&&d>6&&J.vrai)prepare()}
 
 let avant=0;
@@ -170,4 +170,6 @@ let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(t
 addEventListener('mousemove',calme);addEventListener('resize',taille);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>CACHE.clear());
 taille();majPanneau();if(SPOT.on)SPOT.morceau().then(majPanneau);requestAnimationFrame(image);
+GEOGAME.commandes({actif:()=>J.vrai&&['ecoute','stop','reponse','fin','souci'].includes(J.ph),suite(){J.t0-=999},nom:()=>J.ph==='ecoute'?'Voir la réponse':J.ph==='reponse'?'Morceau suivant':J.ph==='fin'?'Rejouer':'Passer'}); // touches communes
+addEventListener('keydown',e=>{if(e.key==='Escape'&&J.vrai)$('reglages').click()});
 window.__bt={J,REG,TAPIS};

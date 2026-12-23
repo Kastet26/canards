@@ -51,7 +51,7 @@ const ICONES={
 /* ---------- état ---------- */
 const P={on:false,pret:false,D:[],fx:[],ecl:[],file:[],chant:[],cur:null,t:0,txt:null,neuf:0,compte:0,partie:0,km:0,suspense:0,tete:'',etat:'',lay:null,
   oeil:{ouv:0,ouvV:0,rx:0,rz:0,vx:0,vz:0,pup:.34,pupV:.34,suit:null,clin:4,force:1,forceV:1}};
-const lire=(t,min=5.5)=>clamp(2.2+String(t).split(/\s+/).length*.5,min,22)*CFG.lect;
+const lire=(t,min=5.5)=>clamp(2.2+String(t).split(/\s+/).length*.5,min,22)*CFG.lect,court=t=>GEOGAME.annonce(t,CFG.lect);
 const fine=t=>String(t||'').replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
 function dit(o){if(o)for(const k of['b','t','s','bas'])o[k]=fine(o[k]);P.txt=o;P.neuf=1}
 
@@ -174,7 +174,7 @@ function deroule(dt){if(!P.cur){P.cur=P.file.shift();if(!P.cur)return;P.t=0;P.ie
   while(c.ev&&P.ie<c.ev.length&&P.t>=c.ev[P.ie][0])c.ev[P.ie++][1]();if(c.maj)c.maj(P.t,dt);if(P.t>=c.d){if(c.fin)c.fin();P.cur=null}}
 const parle=(o,plus=0,min)=>({d:lire(o.b+' '+(o.t||''),min)+plus,deb(){dit(o)}});
 /* le compte des pas : un chiffre et un coup de tambour par pas */
-function compteur(n,o){const pas=n>=9?Math.min(CFG.allure,1.3):CFG.allure;return{d:1+n*pas+1.2,deb(){if(P.txt!==o)dit(o);P.compte=0;ferme()},maj(t){const i=Math.min(n,Math.floor((t-1)/pas)+1);if(t>=1&&i>P.compte){P.compte=i;BRUIT.tic(i,n);for(const d of presentes())d.pouls=Math.max(d.pouls,.55)}},fin(){P.compte=0}}}
+function compteur(n,o){const pas=n>=9?Math.min(CFG.allure,1.3):CFG.allure;return{pas:1,d:1+n*pas+1.2,deb(){if(P.txt!==o)dit(o);P.compte=0;ferme()},maj(t){const i=Math.min(n,Math.floor((t-1)/pas)+1);if(t>=1&&i>P.compte){P.compte=i;BRUIT.tic(i,n);for(const d of presentes())d.pouls=Math.max(d.pouls,.55)}},fin(){P.compte=0}}}
 /* le Sol cherche, puis fait tomber des dalles vides */
 function retrait(cases,nr){const n=cases.length>1?1:0,v=un(VIDE)[n],t=(nr<2?RATTRAPE:un(ADIEU)[n]),D=()=>cases.map(i=>P.D[i]);let dernier=0,pasT=.36;
   return[{d:2.9,deb(){ouvre(1,.3);P.suspense=1;dernier=0;pasT=.36;dit({ic:'oeil',c:OR,b:un(CONCENTRE),t:'',bas:'Le Sol cherche…'})},maj(t){if(t-dernier>pasT){dernier=t;pasT=Math.max(.12,pasT*.86);const d=un(presentes());if(d){d.pouls=1.5;regarde(d);BRUIT.cherche()}}}},
@@ -188,7 +188,7 @@ function demo(){let chemin=[];const f=P.follet;return{d:8.6,deb(){ouvre(.9);cons
 
 /* toutes les étapes d'une manche, d'après le tour tiré */
 function sequence(def,plan){const S=[],n=plan.C*plan.L,der=plan.g;let nr=0,np=0;
-  S.push({d:lire(def.titre+' '+def.txt(n),6.5)+1.2,deb(){ouvre(1);BRUIT.magie();dit({ic:'oeil',c:OR,b:def.titre,t:def.txt(n),bas:def.titre})}});
+  S.push({d:court(def.titre+' '+def.txt(n)),deb(){ouvre(1);BRUIT.magie();dit({ic:'oeil',c:OR,b:def.titre,t:def.txt(n),bas:def.titre})}});
   if(def.pred)S.push({d:lire('Ma prédiction est scellée Je viens d’écrire sur cette carte la dalle où vous finirez tous. Elle reste retournée jusqu’à la fin.',7)+1,deb(){CARTE.scelle();BRUIT.carte();dit({ic:'carte',c:MAUVE,b:'Ma prédiction est scellée',t:'Je viens d’écrire sur cette carte la dalle où vous finirez tous. Elle reste retournée jusqu’à la fin.',bas:'Prédiction scellée'})},ev:[[5,()=>CARTE.range()]],fin(){CARTE.range()}});
   S.push({d:lire('Choisissez chacun une dalle Montez dessus, où vous voulez. On peut être plusieurs sur la même. Je ferme les yeux !')+7,deb(){ferme();dit({ic:'dort',c:ACT,b:'Choisissez chacun une dalle',t:'Montez dessus, où vous voulez. On peut être plusieurs sur la même. Je ferme les yeux !',bas:'Choisissez une dalle',k:1})}});
   for(const e of plan.etapes){
@@ -217,12 +217,15 @@ function tire(def){const[C,L]=grille(def.g),N=C*L,tours=N<=9?3:N<=12?def.tours:4
   TOUR.verifie(plan);return{plan,syms}}
 function manche(k){P.km=k;const def=P.def=P.ordre[k],{plan,syms}=tire(def);P.plan=plan;P.syms=syms;P.tete='Manche '+(k+1)+' sur '+P.ordre.length+' · '+def.titre;chantier(def,plan,syms);P.file.push(...sequence(def,plan),{d:2.5,deb(){P.oeil.forceV=1}},{d:0,deb(){suite()}})}
 function suite(){const k=P.km+1;if(k<P.ordre.length){P.file.push({d:2.6,deb(){dit(null);P.D.forEach(quitte);ouvre(1)},fin(){manche(k)}});return}
-  P.file.push({d:16*CFG.lect,deb(){ouvre(1,.3);P.tete='Fin de la partie';dit({ic:'bravo',c:OR,b:'Le Sol vous salue',t:'Une nouvelle partie commence dans quelques instants, avec d’autres dalles et d’autres surprises.',bas:'Le Sol vous salue'})},ev:[[9,()=>P.D.forEach(quitte)]],fin(){partie(P.partie+1)}})}
+  P.file.push({d:12*CFG.lect,deb(){ouvre(1,.3);P.tete='Fin de la partie';dit({ic:'bravo',c:OR,b:'Le Sol vous salue',t:'Une nouvelle partie commence dans quelques instants, avec d’autres dalles et d’autres surprises.',bas:'Le Sol vous salue'})},ev:[[7,()=>P.D.forEach(quitte)]],fin(){partie(P.partie+1)}})}
 function partie(n){P.partie=n;const L=CFG.manches===2?[0,2]:CFG.manches===3?[0,1,2]:[0,1,2,3];P.ordre=L.map(i=>({...MANCHES[i]}));
   /* dès la deuxième partie : d'autres pierres et d'autres nombres secrets */
   if(n>0){const pi=melange(Object.keys(PIERRES)),th=melange(Object.keys(SECRETS));P.ordre.forEach((d,i)=>{d.pierre=pi[i%pi.length];d.doubles=d.doubles.map((_,j)=>th[(i+j)%th.length])})}
   P.file=[];P.cur=null;P.txt=null;P.compte=0;P.suspense=0;P.km=0;CARTE.ote();oteDalles();P.tete='Le sol qui lit dans les pensées';P.etat='';
-  P.file.push({d:lire('Je suis le Sol On me marche dessus toute la journée… alors vos pensées, je les connais par cœur.',7)+2,deb(){ouvre(1);SON.gong();dit({ic:'oeil',c:OR,b:'Je suis le Sol',t:'On me marche dessus toute la journée… alors vos pensées, je les connais par cœur.',bas:'Je suis le Sol'})},fin(){manche(0)}})}
+  P.file.push({d:court('Je suis le Sol On me marche dessus toute la journée… alors vos pensées, je les connais par cœur.'),deb(){ouvre(1);SON.gong();dit({ic:'oeil',c:OR,b:'Je suis le Sol',t:'On me marche dessus toute la journée… alors vos pensées, je les connais par cœur.',bas:'Je suis le Sol'})},fin(){manche(clamp(GEOGAME.dep.n,1,P.ordre.length)-1)}})}
+/* → : l'étape en cours se termine tout de suite. Le compte des pas ne se saute pas : le tour de magie en dépend */
+const passable=()=>P.on&&!!P.cur&&!P.cur.pas&&P.cur.d>0;
+function saute(){if(!passable())return;const c=P.cur;while(c.ev&&P.ie<c.ev.length)c.ev[P.ie++][1]();P.t=c.d}
 
 /* ---------- textes ---------- */
 function texte(){const h=$('haut'),b=$('bas'),o=P.on&&P.txt,c=$('chrono');if(!o){h.classList.remove('vu');b.classList.remove('vu');c.classList.remove('vu')}
@@ -241,16 +244,16 @@ function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vu,
 
 /* ---------- fiche et réglages ---------- */
 function vitrine(){P.on=false;P.file=[];P.cur=null;P.txt=null;P.compte=0;P.suspense=0;CARTE.ote();G.gerbes=G.gerbes||[];const def=MANCHES[1];P.def=def;try{const{plan,syms}=tire({...def,g:0});P.plan=plan;P.syms=syms;chantier({...def,pierre:'lapis'},plan,syms,1)}catch(e){console.error(e)}P.oeil.ouvV=.85;P.oeil.pupV=.34;P.oeil.suit=null;P.oeil.forceV=1}
-function majFiche(){$('fRegl').innerHTML=REGL.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');REG.bruit=CFG.bruit;REG.lect=CFG.lect}
+function majFiche(){$('fRegl').innerHTML=REGL.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');REG.bruit=CFG.bruit;REG.lect=CFG.lect;GEOGAME.depart((CFG.manches===2?[0,2]:CFG.manches===3?[0,1,2]:[0,1,2,3]).map(i=>MANCHES[i].titre),$('fRegl'))}
 function lance(){if(!P.pret)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;ZIK.on=true;ferme();P.oeil.ouv=0;partie(0);calme()}
 function arret(){if(!P.on)return;ZIK.on=false;G.ph='demo';document.body.className='fiche';document.body.classList.remove('calme');vitrine();texte()}
 async function demarrePensees(){majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];try{localStorage.setItem('pensees_reg',JSON.stringify(CFG))}catch(e){}majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&['dalles','deux'].includes(k)){taille();vitrine()}};
-  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();if($('carte').classList.contains('vue'))CARTE.place(CARTE.mode)}});
+  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});GEOGAME.commandes({actif:passable,suite:saute,nom:()=>'Passer'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();if($('carte').classList.contains('vue'))CARTE.place(CARTE.mode)}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation des pierres…';G.ph='demo';G.gerbes=[];
   try{if(!rendu())throw new Error('WebGL');try{await document.fonts.load('900 40px Cinzel')}catch(e){}monteScene();taille();const L=Object.keys(PIERRES);
     for(let i=0;i<L.length;i++){go.textContent='Préparation des pierres… '+(i+1)+' sur '+L.length;await new Promise(r=>setTimeout(r,30));champ(L[i])}
-    vitrine();while(P.chant.length)majDalles(0);P.pret=true;pas(.016);R.render(sc,CAM);go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    vitrine();while(P.chant.length)majDalles(0);P.pret=true;pas(.016);R.render(sc,CAM);go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarrePensees();

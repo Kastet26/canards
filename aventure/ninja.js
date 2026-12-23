@@ -137,7 +137,7 @@ jeu('ninja',{nom:'Parcours ninja',mot:'Cours sur les toits du couchant à l’au
 
   debut(){$('etat').classList.add('serre');this.vides=[];this.empreintes();this.bas=-14;this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.trous=[];this.dl=null;this.h=null;this.xN=0;this.voieN=0;this.tourneN=0;this.nuit=0;this.mZone.uniforms.l.value=V.LV;this.mZone.uniforms.n.value=V.n;this.mZone.uniforms.a.value.set(0,0,0,0);this.fumee.visible=false;for(const l of this.lampes)l.userData.o=null},
   taille(){this.lp=Math.min(V.n*V.LV/2+.32,V.W/2+2);this.mZone.uniforms.l.value=V.LV;this.empreintes()},
-  niv(d){let n=1;for(const i of G.intros){if(i.d==null)i.d=defil(i.b);if(i.d<=d+.01)n=Math.max(n,J.niveaux.indexOf(i.N)+1)}return n},
+  niv(d){let n=(G.dep||0)+1;for(const i of G.intros){if(i.d==null)i.d=defil(i.b);if(i.d<=d+.01)n=Math.max(n,J.niveaux.indexOf(i.N)+1)}return n},
   /* un morceau de bâtiment de d0 à d1 ; av / ap : ce bout donne sur le vide */
   morceau(d0,d1,s,av,ap){const l=d1-d0,o=(d0+d1)/2,L=this.lp,g=new T.Group(),q=new T.BoxGeometry(2*L,.4,l),uv=q.attributes.uv,p=q.attributes.position;for(let i=0;i<uv.count;i++)if(i>=8&&i<12)uv.setXY(i,p.getX(i)/7,(o-p.getZ(i))/7);
     const add=(ge,m,x,y,z,pr=1)=>{const e=objet(ge,m,x,y,z);if(pr)e.userData.propre=1;g.add(e);return e},bord=s==='pont'||s==='laque'?this.mVermillon:s==='pierre'?this.mSocle:s==='toit'?this.mTuile:this.mSombre;

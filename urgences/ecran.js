@@ -14,7 +14,7 @@ const TEAL='#3ddbc9',ECGV='#62ff9c',ROUGE='#ff5a4c',AMBRE='#ffb53d',CLAIR='#eaf6
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('ur_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('ur_code',code)}
 /* ---------- réglages ---------- */
-const NMAX=12,NPAT=4,BRIEF1=24,BRIEF=15,BILAN=8.5,PERDU=24,FIN=30;
+const NMAX=12,NPAT=4,BRIEF1=18,BRIEF=11,BILAN=7,PERDU=24,FIN=18;
 const NMAUX=[3,4,4,5];           // maux par patient (avec un seul chirurgien)
 const USURE=[.6,.8,.95,1.1];     // ce que le cœur perd par seconde, en %, selon le patient (un peu moins après chaque arrêt, 6 s de répit après un choc)
 const RELANCE=[60,50,42,36];     // où repart le cœur après le 1er, 2e, 3e… choc réussi
@@ -125,7 +125,7 @@ function sauve(){G.sauves++;G.ev=null;SONS.sauve();phase('bilan')}
 function perdu(){G.ev=null;SONS.plat(false);SONS.charge(0);SONS.perdu();const L=actifs().filter(p=>p.faux>0).sort((a,b)=>b.faux-a.faux||Math.random()-.5);G.victime=L[0]||null;
   let g;do g=hasard(URG.GAGES);while(URG.GAGES.length>1&&g===G.gage);G.gage=g;if(G.sauves>G.record){G.record=G.sauves;ls('ur_record',G.record);G.nouveauRecord=true}G.rejoue=true;phase('perdu')}
 function victoire(){G.gagne=true;G.nouveauRecord=G.record<NPAT;G.record=NPAT;ls('ur_record',NPAT);G.rejoue=true;SONS.victoire();confettis();phase('fin')}
-function accueil(){G.ev=null;G.maux=[];G.chir=[];SONS.plat(false);SONS.charge(0);for(const p of J.values()){p.pan=[];p.role='';p.pret=false}departA=J.size?now()+25:0;phase('attente')}
+function accueil(){G.ev=null;G.maux=[];G.chir=[];SONS.plat(false);SONS.charge(0);for(const p of J.values()){p.pan=[];p.role='';p.pret=false}departA=J.size?now()+8:0;phase('attente')}
 /* les événements pour toute l'équipe */
 function lance(type,T){const e=G.ev={type,e:type==='eternue'?1:0,t0:T,j:type==='reveil'?.25:0,ok:false,essai:0,fini:false,n:0,N:0,niv:0,doux:0,fort:0,tic:0,tire:false,note:0,ni:0};
   for(const p of J.values()){p.choc=null;p.tapeV=0;p.ind=''}
@@ -341,7 +341,7 @@ function textes(T,dt){const W=hud.width,H=hud.height;c.setTransform(1,0,0,1,0,0)
   else if(ph==='fin'){if(G.gagne)dessineConf(dt);const L=actifs(),main=[...L].sort((a,b)=>b.passes-a.passes)[0],bist=[...L].sort((a,b)=>b.soins-a.soins)[0],gauche=[...L].sort((a,b)=>b.faux-a.faux)[0];
     bas=panneau(G.gagne?'GARDE TERMINÉE : TOUS SAUVÉS !':'FIN DE LA GARDE',[G.gagne?'Quatre patients sur quatre rentrent chez eux.'+(G.nouveauRecord?' Première fois !':'')+(G.arrets?' '+plur(G.arrets,'arrêt')+' cardiaque'+(G.arrets>1?'s':'')+' rattrapé'+(G.arrets>1?'s':'')+' au défibrillateur.':''):'Patients sauvés : '+G.sauves+' sur '+NPAT+'. '+(G.nouveauRecord?'Nouveau record de la maison !':'Record de la maison : '+G.record+' sur '+NPAT+'.'),
       [main&&main.passes?'Mains d’or : '+main.n:'',bist&&bist.soins&&L.length>1?'Bistouri d’or : Dr '+bist.n:'',gauche&&gauche.faux&&L.length>1?'Deux mains gauches : '+gauche.n:''].filter(Boolean).join('   ·   '),
-      'Nouvelle garde dans '+Math.max(0,Math.ceil(FIN+25-(T-t0)))+' s. On peut encore scanner et entrer au bloc.'],G.gagne?'Tous sauvés !':'Patients sauvés : '+G.sauves+' sur '+NPAT,{col:G.gagne?ECGV:TEAL,zt:.07})+H*.02}
+      'Nouvelle garde dans '+Math.max(0,Math.ceil(FIN+8-(T-t0)))+' s. On peut encore scanner et entrer au bloc.'],G.gagne?'Tous sauvés !':'Patients sauvés : '+G.sauves+' sur '+NPAT,{col:G.gagne?ECGV:TEAL,zt:.07})+H*.02}
   G.yT+=(Math.min(bas,H*.46)-G.yT)*Math.min(1,dt*4.5);
   /* le cœur souffre : rouge sur les bords ; choc électrique : éclair blanc */
   const ch=G.choc?Math.max(0,1-(T-G.choc)*1.5):0,bas25=ph==='jeu'&&!G.ev&&G.H<25?.25+.2*Math.sin(T*6):0,rg=Math.max(ch*.5,bas25);
@@ -358,5 +358,6 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 const majN=()=>$('niveau').textContent='Rythme : '+REGL[regl][0].toLowerCase();majN();$('niveau').onclick=()=>{regl=(regl+1)%3;ls('ur_regl',regl);majN()};
 $('nouveau').onclick=()=>{code=gen();ls('ur_code',code);J.clear();accueil();departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>J.size,passe:'brief bilan perdu fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,G,ECG,DUR,recoit,garde,patient,demarre,sauve,perdu,victoire,accueil,phase,image,tick,nouveau,lance,tend,opere,pasFait,valse,ajuste,porteurs,instDe,coeur,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},avance(s){t0-=s;if(departA)departA-=s}};
 }

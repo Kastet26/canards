@@ -18,7 +18,7 @@ const LISTE_REG=[
   ['deux','Textes en double, retournés pour ceux d\'en face',[[1,'Oui'],[0,'Non']]],
   ['musique','Musique du jeu',[[1,'Oui'],[0,'Non']]],
   ['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]].filter(l=>!(MUR&&l[0]==='deux'));
-const lecture=t=>clamp(3.5+String(t).split(/\s+/).length*.55,6,22)*REG.lect;
+const lecture=t=>clamp(3.5+String(t).split(/\s+/).length*.55,6,22)*REG.lect,bref=t=>GEOGAME.annonce(t,REG.lect);
 const G={ph:'fiche',t:0,fil:null,att:0,ch:null,roue:null,num:0,N:12,sec:''};
 /* déroulé d'une partie selon sa durée : C classique, V pour de vrai, M choix mystère, R rafale, F final */
 const PLANS={8:'CCVCMRCF',12:'CCVCMCRCVCMF',16:'CCVCMCRCVCMCRVCF'};
@@ -77,7 +77,7 @@ function*compte(d,o={}){if(MED.aig>0)anime(MED,'aig',0,.25);G.ch=Object.assign({
 function majRoue(dt){const r=G.roue;if(!r)return;r.t+=dt;const u=clamp(r.t/r.d);MED.ang=lerp(r.de,r.vers,1-Math.pow(1-u,3.3));const c=Math.floor(MED.ang/(TAU/8));if(c!==r.cran){r.cran=c;SON.cran()}}
 
 /* ---------- les temps d'une manche ---------- */
-function*rappel(o={}){o=Object.assign({s:etq(),b:MUR?'Tous au milieu !':'Tous sur la ligne !',t:MUR?'Face à l\'écran, bien au centre de la pièce.':'Au milieu de l\'image, un pied de chaque côté.',bas:'Tous sur la ligne !'},o);hud(o);anime(D,'guide',1,.4);face('logo');MUSIQUE.joue('attente');yield Math.max(4.5,lecture(o.b+' '+o.t)*.85)}
+function*rappel(o={}){o=Object.assign({s:etq(),b:MUR?'Tous au milieu !':'Tous sur la ligne !',t:MUR?'Face à l\'écran, bien au centre de la pièce.':'Au milieu de l\'image, un pied de chaque côté.',bas:'Tous sur la ligne !'},o);hud(o);anime(D,'guide',1,.4);face('logo');MUSIQUE.joue('attente');yield bref(o.b+' '+o.t)}
 function*pose(P,o){hud(Object.assign({s:etq(),b:'Tu préfères…',t:'Lis bien les deux côtés. On ne bouge pas encore !',bas:'Tu préfères…'},o));MUSIQUE.joue('attente');anime(D,'guide',.4,.5);
   const max=Math.min(taille(P[0][0]),taille(P[1][0]));for(const i of[0,1]){texte(i,P[i][0],Object.assign({max},P[i][2]));icone(i,P[i][1]);SON.pose();if(!i)yield 1.1}yield lecture(P[0][0]+' '+P[1][0])+1}
 function*choix(o={}){anime(D,'guide',0,.3);hud(Object.assign({s:etq(),b:'Choisis ton camp !',t:MUR?'À gauche ou à droite de la pièce : plus personne au milieu !':'Le sol s\'ouvre : plus personne au milieu !',bas:'Choisis ton camp !',c:COUL.or},o));
@@ -106,7 +106,7 @@ function*verdict(sort){
 
 /* ---------- les cinq sortes de manches ---------- */
 function*classique(sort){const P=paire(pioche('c',DILEMMES));yield*rappel();yield*pose(P);yield*choix();yield*stop();
-  hud({s:etq(),b:'Comptez-vous !',t:'Quel est le plus petit camp ? Égalité : la flèche de la roue choisira.',bas:'Comptez-vous !'});MUSIQUE.joue('suspens');yield 7*REG.lect;
+  hud({s:etq(),b:'Comptez-vous !',t:'Quel est le plus petit camp ? Égalité : la flèche de la roue choisira. Tous ensemble : tout le monde y passe !',bas:'Comptez-vous !'});MUSIQUE.joue('suspens');yield 7*REG.lect;
   yield*roue(sort);yield*verdict(sort);yield*ferme()}
 function*pourDeVrai(){const e=pioche('v',VRAIS),P=paire(e),s=etq('Pour de vrai');
   yield*rappel({s,t:'Attention : cette fois, ce que tu choisis, tu le fais !',c:COUL.or});yield*pose(P,{s,b:'Tu préfères… pour de vrai ?',t:'Ce que tu choisis, tu devras le faire juste après.',c:COUL.or});yield*choix({s});yield*stop();
@@ -132,15 +132,14 @@ function*finale(){const P=paire(pioche('c',DILEMMES)),s='Dilemme final',c=COUL.o
 /* ---------- une partie entière, puis la suivante ---------- */
 function*intro(suite){face('logo');MUSIQUE.joue('attente');const c=COUL.or,s='Tu préfères ?';
   if(suite){hud({s,b:'Nouvelle partie !',t:'Mêmes règles, nouveaux dilemmes.',c});yield 5.5;return}
-  const P=paire(DILEMMES[0]);hud({s,b:'Deux choix, deux camps.',t:MUR?'Quand l\'image s\'ouvre, file du côté de ton choix : à gauche ou à droite de la pièce.':'Quand le sol s\'ouvre, choisis ton côté.',c});yield 1.5;for(const i of[0,1]){texte(i,P[i][0]);icone(i,P[i][1])}yield 2;anime(D,'gap',V.gmax*.7,2.2,'doux');yield lecture('Deux choix deux camps quand le sol ouvre choisis ton côté'+(MUR?' à gauche ou à droite de la pièce':''))*.8;
-  hud({s,b:'À STOP, on se compte.',t:'Le plus petit camp s\'explique… ou reçoit un gage : la roue décide.',c});face('roue');anime(MED,'aig',1,.4);anime(MED,'haut',1,.9,'doux');G.roue={de:0,vers:TAU*2.3,t:0,d:6,cran:0};yield lecture('À STOP on se compte le plus petit camp explique ou reçoit un gage la roue décide');G.roue=null;anime(MED,'haut',0,.9,'doux');
-  hud({s,b:'Pas d\'arbitre, pas de triche.',t:'Égalité ? La flèche de la roue montre un camp. Tous du même côté ? C\'est pour tout le monde.',c});yield lecture('Pas arbitre pas de triche égalité la flèche de la roue montre un camp tous du même côté est pour tout le monde');
+  const P=paire(DILEMMES[0]);hud({s,b:'Deux choix, deux camps.',t:MUR?'Quand l\'image s\'ouvre, file du côté de ton choix : à gauche ou à droite de la pièce.':'Quand le sol s\'ouvre, choisis ton côté.',c});for(const i of[0,1]){texte(i,P[i][0]);icone(i,P[i][1])}yield 1.2;anime(D,'gap',V.gmax*.7,2.2,'doux');yield 3.6*REG.lect;
+  hud({s,b:'À STOP, on se compte.',t:'Le plus petit camp s\'explique… ou reçoit un gage : la roue décide.',c});face('roue');anime(MED,'aig',1,.4);anime(MED,'haut',1,.9,'doux');G.roue={de:0,vers:TAU*2.3,t:0,d:4.6,cran:0};yield 5*REG.lect;G.roue=null;anime(MED,'haut',0,.9,'doux');
   yield*ferme()}
 function*partie(suite){G.N=REG.duree;const plan=window.__plan||PLANS[G.N]||PLANS[12],nc=plan.split('C').length-1,sp=melange(['retour','tous','grace']);
   const reste=nc<=4?['gage','plaid',sp[0]]:nc<=6?['gage','plaid',sp[0],sp[1],un(['gage','plaid'])]:['gage','plaid','gage','plaid',...sp],sorts=window.__sorts||[un(['gage','plaid']),...melange(reste)];let k=0;
   G.num=0;yield*intro(suite);
   for(let i=0;i<plan.length;i++){G.num=i+1;const m=plan[i];if(m==='C')yield*classique(sorts[k++%sorts.length]);else if(m==='V')yield*pourDeVrai();else if(m==='M')yield*mystere();else if(m==='R')yield*rafale();else yield*finale()}
-  hud({s:'Fin de la partie',b:'Merci d\'avoir tranché !',t:G.N+' dilemmes, zéro arbitre. Une nouvelle partie démarre toute seule.',ic:'party-popper',bas:'Fin de la partie',c:COUL.or});MUSIQUE.joue('fete');confettis(240);SON.applaudis(4);yield 9;confettis(160);yield 9;hud(null);MUSIQUE.joue(null);yield 2}
+  hud({s:'Fin de la partie',b:'Merci d\'avoir tranché !',t:G.N+' dilemmes, zéro arbitre. Une nouvelle partie démarre toute seule.',ic:'party-popper',bas:'Fin de la partie',c:COUL.or});MUSIQUE.joue('fete');confettis(240);SON.applaudis(4);yield 5;confettis(160);yield 5;hud(null);MUSIQUE.joue(null);yield 2}
 /* derrière la fiche : le sol s'ouvre et se referme sur quelques dilemmes, sans texte de jeu */
 function*demo(){const L=melange(DILEMMES.filter(e=>!e[4]).slice(0,40));let i=0;for(;;){const P=paire(L[i++%L.length]);for(const k of[0,1]){texte(k,P[k][0]);icone(k,P[k][1])}face('logo');yield 2.2;anime(D,'gap',V.gmax*.78,3,'doux');yield 7;for(const k of[0,1]){texte(k,'');icone(k,'')}anime(D,'gap',0,1.3,'doux');yield 2.4}}
 
@@ -163,7 +162,9 @@ function reglages(){$('fRegl').innerHTML=LISTE_REG.map(([k,t,C])=>'<div class="l
     for(const c of b.parentNode.children)c.setAttribute('aria-pressed',String(c===b));if(k==='deux'&&R){V.deux=REG.deux;cadre()}}}
 function demarre(){reglages();const go=$('go'),polices=Promise.race([Promise.all(['400 40px Anton','700 40px "Barlow Condensed"','600 40px "Barlow Condensed"'].map(f=>document.fonts.load(f,'Tu préfères ?'))),new Promise(r=>setTimeout(r,3000))]);
   polices.then(()=>new Promise(r=>setTimeout(r,60))).then(()=>{V.deux=REG.deux;if(!monte()){$('panne').hidden=false;go.textContent='3D indisponible';return}
-    face('logo');pret(Object.values(SORTS).map(s=>s.ic)).then(()=>{if(MED.mode==='roue')face('roue')});G.ph='demo';G.fil=demo();avance(.01);rend();go.disabled=false;go.textContent='Plein écran et son'});
-  go.onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(R)cadre()});
+    face('logo');pret(Object.values(SORTS).map(s=>s.ic)).then(()=>{if(MED.mode==='roue')face('roue')});G.ph='demo';G.fil=demo();avance(.01);rend();go.disabled=false;go.textContent='Lancer la partie'});
+  go.onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});
+  /* → : l'étape en cours se termine tout de suite */
+  GEOGAME.commandes({actif:()=>G.ph==='jeu',suite(){G.ch=null;secondes('');G.att=0},nom:()=>'Passer'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(R)cadre()});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});requestAnimationFrame(image)}
 demarre();

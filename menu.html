@@ -27,6 +27,17 @@
   .intro b{color:var(--texte)}
   .bouton{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:12px;padding:13px 20px;background:var(--or);color:#2a1a06;cursor:pointer}
   .bouton:focus-visible,.puce:focus-visible,#cherche:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+  .salon{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;margin:0 0 16px;padding:20px 22px;border-radius:18px;background:linear-gradient(100deg,#0c333d,#211c17 72%);border:1px solid rgba(111,208,255,.25)}
+  .salon canvas{width:168px;height:168px;border-radius:12px;background:#fff;flex:none;image-rendering:pixelated}
+  .salon>div{flex:1 1 340px}
+  .salon h2{margin:0 0 6px;font:400 clamp(25px,3vw,33px)/1.1 "Lilita One",system-ui,sans-serif;color:var(--or)}
+  .salon p{margin:0 0 12px;color:var(--doux);max-width:720px}
+  .salon p b{color:var(--texte)}
+  .salon a.bouton{display:inline-block;text-decoration:none}
+  #qui{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-weight:700;font-size:15px}
+  #qui li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border-radius:99px;background:rgba(0,0,0,.35)}
+  #qui i{width:14px;height:14px;border-radius:50%}
+  #qui .rien{padding-left:12px;font-weight:400;color:var(--doux)}
   .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:0 0 16px}
   .type{background:var(--carte);border-radius:18px;padding:18px 20px;border-top:4px solid var(--or)}
   .type.tel{border-color:var(--tel)}.type.spo{border-color:var(--spo)}
@@ -94,6 +105,17 @@
     </div>
     <button type="button" class="bouton" id="installer">Installer l'application</button>
   </header>
+  <!-- salon:debut (un seul QR code par soirée : lib/salon.js, dossier salon/) -->
+  <section class="salon" aria-labelledby="salonT">
+    <canvas id="salonQr" width="10" height="10" role="img" aria-label="QR code de la soirée"></canvas>
+    <div>
+      <h2 id="salonT">Un seul QR code pour la soirée</h2>
+      <p>Les invités le scannent <b>une seule fois</b>. Ensuite, leur téléphone ouvre tout seul chaque jeu à téléphones que tu lances ici : il ne reste qu'à toucher « Je joue ». Le QR code affiché dans un jeu marche aussi, pour les retardataires.</p>
+      <a class="bouton" href="salon/">Afficher en grand pour les invités</a>
+      <ul id="qui" aria-live="polite"><li class="rien">Personne n'a encore scanné.</li></ul>
+    </div>
+  </section>
+  <!-- salon:fin -->
   <section class="types" aria-label="Les trois sortes de jeux">
     <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p><span data-mur="Un QR code s'affiche à l'écran">Un QR code s'affiche au sol</span> : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
     <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
@@ -279,6 +301,15 @@
         <h2>La scène de crime</h2>
         <p>Minuit passé, le bureau d'un antiquaire, six suspects. Chaque téléphone devient un outil de la police scientifique, qu'on promène dans la pièce du bout du doigt : lampe UV, détecteur de métaux et caméra thermique trouvent les pistes ; loupe, poudre à empreintes et kit ADN les font parler. Les fichiers des suspects sont répartis entre vous : il faut tout croiser pour nommer le coupable.</p>
         <div class="infos"><span>1 à 12 joueurs</span><span>6 à 12 minutes</span><span>Coopératif</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="bac/">
+      <img src="apercus/bac.jpg" alt="Tableau noir d'école avec une grande lettre B à la craie, six catégories et le temps qui reste" loading="lazy">
+      <div class="corps">
+        <h2>Le petit bac</h2>
+        <p>Une lettre, six catégories, et chacun remplit sa copie sur son téléphone. Le premier qui a fini touche STOP : tous les crayons se lèvent ! On corrige ensemble, on refuse les réponses douteuses et on met un cœur à la plus drôle. Le dernier de la classe a un gage.</p>
+        <div class="infos"><span>1 à 12 joueurs</span><span>6 à 20 minutes</span><span>Vite et drôle</span></div>
         <span class="lancer">Lancer le jeu</span>
       </div>
     </a>
@@ -619,6 +650,15 @@
   <h2 class="section">Jeux d'aventure</h2>
   <p class="sous">On saute, on casse, on esquive sur un décor réaliste vu du dessus. Sans téléphone, tout tourne seul.</p>
   <div class="grille">
+    <a class="jeu" href="flipper/">
+      <img src="apercus/flipper.jpg" alt="Table de flipper de fête foraine vue du dessus : trois billes d’acier, des champignons, et le chemin des billes qui s’allume" loading="lazy">
+      <div class="corps">
+        <h2>Le flipper géant</h2>
+        <p>Vous êtes dans le flipper ! La bille d’acier rebondit partout et cherche les coins où l’on se cache : ses lampes montrent où elle va passer. Champignons, gants de boxe à ressort, grandes battes à sauter, multibille, puis la bille monstre et le jackpot.</p>
+        <div class="infos"><span>Esquiver, sauter</span><span>6 billes, 5 min</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
     <a class="jeu" href="casse/">
       <img src="apercus/casse.jpg" alt="Chambre forte de musée vue du dessus, la nuit : un gardien et sa lampe, un projecteur rond sur le marbre et un diamant sous sa vitrine" loading="lazy">
       <div class="corps">
@@ -877,7 +917,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','urgences/','tueur/','lac/','crime/','mensonge/','blindtest/','hypno/','preferes/',
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','urgences/','tueur/','lac/','crime/','bac/','mensonge/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
 const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],
@@ -930,6 +970,16 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e});
 addEventListener('appinstalled',()=>{invite=null;$('#installer').hidden=true});
 $('#installer').onclick=async()=>{if(invite){invite.prompt();await invite.userChoice.catch(()=>{});invite=null}else $('#aide').showModal()};
 })();
+</script>
+<script src="lib/qrcode.js"></script>
+<script>
+/* le QR code de la soirée et les prénoms de ceux qui attendent (lib/salon.js, chargé par lib/app.js) */
+(()=>{const cv=document.getElementById('salonQr'),qui=document.getElementById('qui'),C=['#ffd23a','#e8423a','#3a7be8','#3fbf5a','#ff7ac0','#ff8f2a','#9a5ae8','#f4f1ea','#2ec8c0','#3a3a40','#a8693a','#9aa2aa'];let fait='';
+function qr(){const u=SALON.lien();if(u===fait)return;fait=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=3,x=cv.getContext('2d');cv.width=cv.height=(n+2*m)*k;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+m)*k,(i+m)*k,k,k)}
+function liste(L){qr();qui.replaceChildren(...(L.length?L:[null]).map(p=>{const li=document.createElement('li');if(!p){li.className='rien';li.textContent='Personne n’a encore scanné.';return li}
+  const i=document.createElement('i');i.style.background=C[p.c];li.append(i,p.n||'Invité');return li}))}
+const pret=()=>SALON.suit(liste);if(window.SALON)pret();else addEventListener('salon',pret,{once:true})})();
 </script>
 </body>
 </html>
