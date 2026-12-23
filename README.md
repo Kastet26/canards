@@ -57,6 +57,16 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
+## Un seul QR code pour la soirée
+
+Les invités scannent une fois, puis leur téléphone suit l'écran : quand le PC ouvre un jeu à téléphones, chaque téléphone ouvre la manette de ce jeu, prénom et couleur déjà remplis, et il ne reste qu'à toucher le bouton d'entrée. Entre deux jeux, ou pendant un jeu sans téléphone, il attend au salon.
+
+- Le QR code est à l'accueil Geogame et, en grand, sur https://kastet26.github.io/canards/salon/ (un étang la nuit où chaque invité dépose une lanterne à son prénom). Celui de chaque jeu porte le même code de soirée : il marche aussi bien, pour les retardataires.
+- `lib/salon.js` fait tout. Sur les écrans, il est chargé par `lib/app.js` ; sur les téléphones, par `relais.js`. L'écran annonce toutes les 2 secondes le jeu ouvert et son code de salle ; les téléphones écoutent. Si deux fenêtres Geogame sont ouvertes sur le PC, un jeu l'emporte sur l'accueil.
+- Le code de la soirée est gardé dans le navigateur du PC (`geogame_soiree`) et ne change que si l'on touche « Nouveau code » dans le salon. Chaque jeu garde en plus son propre code de salle ; le bouton « Nouveau code » d'un jeu ne perd personne.
+- Un nouveau jeu à téléphones est suivi sans rien ajouter, à condition de garder le schéma des autres : `index.html` et `m.html` dans son dossier, toutes les liaisons par `brancheRelais()`, premier sujet écouté par l'écran `SUJET+code+'/j/+'`, lien du QR code avec `paramsManette()`, joueur en `cn_id`, `cn_nom`, `cn_coul`.
+- Fichiers du salon (`salon/`) : `index.html` et `ecran.js` (l'écran), `m.html` et `manette.js` (le téléphone), `lanterne.js` (le dessin commun).
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
