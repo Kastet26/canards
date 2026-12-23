@@ -13,3 +13,5 @@ Il faut le site servi sur 8800 (`python3 -m http.server 8800` à la racine du d�
 - `cap.mjs` : captures de l'écran, état par état, avec de faux joueurs (`S`, `N`, `V=1|0`, `ECRAN=mur|sol`, `VW`, `VH`, `DOS`).
 - `logique.mjs` : les règles sans téléphone (départ, secret gardé, points, joker, retardataire, fuite du suspect, sondage, relance).
 - `tel.mjs` : une partie entière avec de vraies pages de téléphone et des robots (`NT`, `ECRAN`, `REG` en JSON, `ARRIVE=1`, `DEPART=1`, `DIRECT=0`, `PHOTO=dossier`, `MAXI` en secondes).
+
+À 10 ou 12 téléphones, garder `VIT=1.4` et `MAXI=330` : l'horloge accélérée fait sinon passer pour absents des téléphones qui répondent trop lentement au banc (l'écran attend 12 secondes de jeu sans nouvelles).
