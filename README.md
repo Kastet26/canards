@@ -256,6 +256,17 @@ Pour ajouter un jeu : un fichier qui appelle `jeu('cle',{…})` avec ses niveaux
 
 Pour un nouveau jeu : charger `../lib/image-sol.js` dans le `<head>` et ajouter un `<button type="button" data-image-sol>Régler l'image</button>`. Rien d'autre à faire tant que le jeu se dessine selon `innerWidth` et `innerHeight`.
 
+## Image au mur ou sur une télé
+
+À l'accueil (`menu.html`), le choix « Image au sol » ou « Image au mur ou sur une télé » vaut pour tout le site. Il est gardé dans le navigateur (`localStorage`, clé `geogame_ecran`) et peut être forcé par l'adresse avec `?ecran=mur` ou `?ecran=sol`.
+
+- `lib/image-sol.js` expose `window.ECRAN` (`ECRAN.mur`, `ECRAN.sol`, `ECRAN.lieu`, `ECRAN.choisit('mur')`) et pose `data-ecran` sur `<html>`. Le réglage des quatre coins a sa propre mémoire au mur (`image_mur`), utile pour un projecteur mural ; sur une télé il n'y a rien à régler.
+- Au mur, tout le monde regarde dans le même sens : plus de texte ni de QR code retourné, un seul bandeau en haut de l'écran, étiquettes des joueurs droites, consignes qui ne parlent plus du sol. Chaque jeu lit `ECRAN.mur`.
+- Dans une page d'écran, un élément `data-mur="…"` prend ce texte au mur, et le bouton `data-image-sol` devient « Régler l'image au mur ».
+- Les téléphones apprennent le mode par le QR code : `paramsManette(r)` de `relais.js` ajoute `ecran=mur` au lien, et la manette lit `AU_MUR` (ses éléments `data-mur` changent de texte aussi).
+- Jeux adaptés : les quinze jeux à téléphones, le Blind test (on répond en levant 1 à 4 doigts), L'hypnotiseur (sans les épreuves où l'on marche sur l'image, vote à gauche ou à droite de la pièce), Tu préfères ? et neuf jeux de soirée (tous sauf Le juste chiffre). À l'accueil, leur liste est `AU_MUR` dans le script de `menu.html` : les autres jeux se jouent debout sur l'image et ne sont proposés qu'au sol.
+- Nouveau jeu : lire `const MUR=!!(window.ECRAN&&ECRAN.mur)`, ne rien dessiner à l'envers quand `MUR` est vrai, puis l'inscrire dans `AU_MUR`.
+
 ## L'imposteur
 
 Un bal masqué vu de dessus (`imposteur/`). Chaque invité choisit un masque vénitien, posé au sol à son prénom. À chaque manche, tous les téléphones reçoivent le même mot secret, sauf celui de l'imposteur, qui n'a que le thème ou, une manche sur deux environ, un mot voisin sans le savoir. Une épreuve fait parler le mot (un seul mot, la phrase à finir, le mime, le bruitage, la démarche, la photo de groupe), puis on débat et on vote sur les téléphones : les cachets de cire tombent sur le masque accusé, qui se retourne au centre. Bon vote 2 points, imposteur en liberté 3 points, et l'imposteur démasqué qui retrouve le mot parmi six en sauve 2. Gage pour le dernier.

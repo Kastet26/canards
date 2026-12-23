@@ -16,7 +16,7 @@ let pc=null,dc=null,direct=false,essais=0,kSig=0,rtt=-1,vuDirect=0;
 $('nom').value=moi.n;
 const cs=$('couleurs');COULEURS.forEach(([n,h],i)=>{const b=document.createElement('button');b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};cs.appendChild(b)});
 function peint(){document.documentElement.style.setProperty('--c',COULEURS[moi.c][1]);[...cs.children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c))}peint();
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour recevoir ton plateau.';$('go').disabled=true;$('go').style.opacity=.4}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour recevoir ton plateau.';$('go').disabled=true;$('go').style.opacity=.4}
 function montre(id){for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id)}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
@@ -81,7 +81,7 @@ function recoit(m){vu=performance.now();const j=(m.j||[]).find(x=>x[0]===moi.id)
   $('score').textContent=j?eur(j[3]):'';$('verres').textContent=j&&(ph==='service'||ph==='attente'||ph==='annonce')?j[4]+' verre'+(j[4]>1?'s':''):'';$('barre').firstElementChild.style.width=(j&&ph==='service'?Math.round(j[5]*100):0)+'%';
   let t='',s='';
   if(!j){t='On t’ajoute…';s=m.plein?'La salle est pleine : tu joueras la prochaine partie.':ph!=='attente'?'Un service est en cours : tu joueras la prochaine partie.':'Patiente une seconde.'}
-  else if(ph==='attente'){t='Entraîne-toi, '+moi.n+' !';s='Ton plateau est au sol, à ton prénom. Penche : les verres glissent. '+(m.t>0?'Départ dans '+Math.ceil(m.t)+' s.':m.n<2?'Encore un serveur et c’est parti !':'')}
+  else if(ph==='attente'){t='Entraîne-toi, '+moi.n+' !';s='Ton plateau est sur la grande image, à ton prénom. Penche : les verres glissent. '+(m.t>0?'Départ dans '+Math.ceil(m.t)+' s.':m.n<2?'Encore un serveur et c’est parti !':'')}
   else if(ph==='intro'){t='Prêts ?';s='Debout, téléphone bien à plat dans la main, écran vers le plafond.'}
   else if(ph==='annonce'){t=m.df?m.df[1]:'';s=(m.df?m.df[2]:'')+' Tiens ton plateau à plat…'}
   else if(ph==='service'){t=m.hh?'Pourboires doublés !':m.df?m.df[1]:'';s=j[4]===0?'Plateau vide ! On te recharge…':'Marche pour livrer : la barre se remplit. Ne penche pas !'}

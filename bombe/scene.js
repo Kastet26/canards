@@ -1,7 +1,8 @@
 /* Le décor en 3D : une énorme bombe en acier vue de dessus, posée sur du béton.
    Une ou deux baies fermées par des volets s'ouvrent sur les épreuves ; écran et compte à rebours sont doublés, tête-bêche,
-   pour être lus des deux côtés de l'image. Tout est modélisé ou peint ici, sans image à télécharger. */
+   pour être lus des deux côtés de l'image (au mur ou sur une télé, MUR, les deux se lisent à l'endroit). Tout est modélisé ou peint ici, sans image à télécharger. */
 const SCENE=(()=>{
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 const POCHOIR='Pochoir,"Arial Black",Impact,sans-serif',BARLOW='Barlow,"Arial Narrow",system-ui,sans-serif',SEG='Seg,ui-monospace,monospace';
 const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});R.setPixelRatio(1);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -78,7 +79,7 @@ function gyro(g,x,z){pose(g,new THREE.CylinderGeometry(.34,.38,.12,36),M.sombre,
 
 /* écran du haut (et son double retourné) : bandeau de texte ambré + chronomètre à diodes */
 const LC=1500,HB=1.62;let largE=11,textE='',texteC='';
-function bandeau(g,r){const b=new THREE.Group(),w=largE,wc=3.5,wt=w-wc-.35;b.position.z=r?Lw/2-.32-HB/2:-(Lw/2-.32-HB/2);b.rotation.y=r?PI:0;g.add(b);
+function bandeau(g,r){const b=new THREE.Group(),w=largE,wc=3.5,wt=w-wc-.35;b.position.z=r?Lw/2-.32-HB/2:-(Lw/2-.32-HB/2);b.rotation.y=r&&!MUR?PI:0;g.add(b);
   pose(b,boite(w,HB,.14,.34,.05),M.sombre,0,YF-.1,0);
   const xt=-w/2+wt/2+.13,xc=w/2-wc/2-.13,e=peint(b,wt,HB-.26,LC/wt,()=>{},xt,YF+.3,0,true),c=peint(b,wc,HB-.26,170,()=>{},xc,YF+.3,0,true);
   pose(b,cadreGeo(wt,HB-.26,.045,.05,.04),M.noir,xt,YF+.27,0);pose(b,cadreGeo(wc,HB-.26,.045,.05,.04),M.noir,xc,YF+.27,0);for(const s of[-1,1])for(const t of[-1,1])vis(b,s*(w/2+.02-.05),t*(HB/2-.04),YF+.24,.05);
@@ -107,7 +108,7 @@ const voletM=()=>{const t=voletT.clone();t.needsUpdate=true;t.wrapS=THREE.Repeat
 function baie(g,x,k,nom){const b=new THREE.Group();b.position.set(x,YF-.06,0);b.scale.setScalar(k);g.add(b);const l=.3/k;
   pose(b,cadreGeo(6,5,l,.16,.26/k),M.acier,0,0,0);pose(b,boite(6,5,.1,.02,0),M.sombre,0,0,0);for(const s of[-1,1])for(const t of[-1,0,1])vis(b,s*(3+l/2),t*(2.5+l/2-.02),.29/k,.075/k);
   const vo=[-1,1].map((s,i)=>{const v=new THREE.Group();v.position.y=.17/k;b.add(v);const p=plan(v,3,5,voletM(),0,.05,0);p.receiveShadow=true;p.castShadow=true;return{v,s,p}});
-  const pl=(r)=>{const w=2.1,h=.3,m=peint(b,w,h,220,(c,W,H)=>{c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(2,2,W-4,H-4,8);c.fill();c.strokeStyle='#c9ccca';c.lineWidth=3;c.stroke()},0,.31/k,(r?-1:1)*-(2.5+l/2));m.rotation.y=r?PI:0;return m};
+  const pl=(r)=>{const w=2.1,h=.3,m=peint(b,w,h,220,(c,W,H)=>{c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(2,2,W-4,H-4,8);c.fill();c.strokeStyle='#c9ccca';c.lineWidth=3;c.stroke()},0,.31/k,(r?-1:1)*-(2.5+l/2));m.rotation.y=r&&!MUR?PI:0;return m};
   const B={g:b,k:0,vise:0,vo,contenu:null,maj:null,M:null,nom,x,s:k,plaques:[pl(0),pl(1)],serie:''};return B}
 function serieBaie(B,s){if(B.serie===s)return;B.serie=s;for(const m of B.plaques){const c=m.c,W=m.cv.width,H=m.cv.height;c.clearRect(0,0,W,H);c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(2,2,W-4,H-4,8);c.fill();c.strokeStyle='#c9ccca';c.lineWidth=3;c.stroke();ecrit(c,(B.nom?'PANNEAU '+B.nom+'  ·  ':'')+'N° '+s,W/2,H*.54,H*.68,'#f1efe6',W*.92);m.t.needsUpdate=true}}
 /* découpe des volets : ils rentrent dans le cadre (on rétrécit la tôle visible) */

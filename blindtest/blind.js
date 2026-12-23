@@ -8,6 +8,8 @@ const attends=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- réglages, gardés dans ce navigateur ---------- */
 const REG={temps:20,manches:10,type:'mix',milieu:1,deux:1};
 try{Object.assign(REG,JSON.parse(LS.getItem('bt_reg')||'{}'))}catch(e){}
+/* image au mur ou sur une télé : personne ne monte sur les tapis, chacun répond en levant 1, 2, 3 ou 4 doigts ; textes dans un seul sens, bandeau en haut */
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const TAPIS=[{nom:'rouge',c:'#b9402d',f:'#8a2a1c',s:'rond'},{nom:'bleu',c:'#1f6d8c',f:'#154c62',s:'carre'},{nom:'vert',c:'#3c8a4e',f:'#296236',s:'triangle'},{nom:'jaune',c:'#dba32a',f:'#a87512',s:'etoile'}];
 const DEMO=['Le rond rouge','Le carré bleu','Le triangle vert','L’étoile jaune'];
 
@@ -74,7 +76,7 @@ function mise(txt,w,h,police,lignes){const k=txt+'|'+Math.round(w)+'|'+Math.roun
 function ecrit(txt,px,py,w,h,col,police=TEXTE,lignes=3){const r=mise(txt,w,h,police,lignes);x.font=police(r.z);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';r.L.forEach((s,i)=>x.fillText(s,px,py+(i-(r.L.length-1)/2)*r.z*1.14))}
 
 /* une carte de papier posée sur chaque tapis : la réponse, lisible des deux côtés */
-function carte(t,i,now){const q=J.q,rep=J.ph==='reponse',txt=q?q.rep[i]:J.ph==='charge'?'…':DEMO[i],bon=rep&&q&&i===q.bon,faux=rep&&q&&i!==q.bon;
+function carte(t,i,now){const q=J.q,rep=J.ph==='reponse',txt=q?q.rep[i]:J.ph==='charge'?'…':MUR?'Réponse '+(i+1):DEMO[i],bon=rep&&q&&i===q.bon,faux=rep&&q&&i!==q.bon;
   if(faux){x.fillStyle='rgba(18,10,6,.6)';rr(x,t.x,t.y,t.w,t.h,m*.034);x.fill()}
   if(bon){const p=.5+.5*Math.sin(now*7);x.save();x.shadowColor='#ffe27a';x.shadowBlur=m*(.03+.03*p);x.strokeStyle='rgba(255,222,110,'+(.75+.25*p)+')';x.lineWidth=m*.014;rr(x,t.x+m*.007,t.y+m*.007,t.w-m*.014,t.h-m*.014,m*.03);x.stroke();x.restore()}
   if(J.ph==='stop'){x.fillStyle='rgba(18,10,6,'+(.18+.14*Math.sin(now*14+i*1.6))+')';rr(x,t.x,t.y,t.w,t.h,m*.034);x.fill()}
@@ -82,8 +84,9 @@ function carte(t,i,now){const q=J.q,rep=J.ph==='reponse',txt=q?q.rep[i]:J.ph==='
   x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=m*.022;x.shadowOffsetY=m*.007;x.fillStyle=bon?'#eaffdc':'#f6ecd6';rr(x,-t.cw/2,-t.ch/2,t.cw,t.ch,m*.018);x.fill();x.shadowColor='transparent';
   x.strokeStyle=bon?'#2e9d4c':t.f;x.lineWidth=m*.006;rr(x,-t.cw/2+m*.009,-t.ch/2+m*.009,t.cw-m*.018,t.ch-m*.018,m*.012);x.stroke();
   const pad=m*.026,w=t.cw-pad*2,enc='#2a1a0c';
-  if(REG.deux){const h=t.ch/2-pad*1.2;ecrit(txt,0,t.ch/4,w,h,enc);x.rotate(Math.PI);ecrit(txt,0,t.ch/4,w,h,enc);x.rotate(Math.PI);x.strokeStyle='rgba(60,40,20,.28)';x.lineWidth=1.5;x.setLineDash([6,6]);x.beginPath();x.moveTo(-w/2,0);x.lineTo(w/2,0);x.stroke();x.setLineDash([])}
+  if(REG.deux&&!MUR){const h=t.ch/2-pad*1.2;ecrit(txt,0,t.ch/4,w,h,enc);x.rotate(Math.PI);ecrit(txt,0,t.ch/4,w,h,enc);x.rotate(Math.PI);x.strokeStyle='rgba(60,40,20,.28)';x.lineWidth=1.5;x.setLineDash([6,6]);x.beginPath();x.moveTo(-w/2,0);x.lineTo(w/2,0);x.stroke();x.setLineDash([])}
   else ecrit(txt,0,0,w,t.ch-pad*2,enc,TEXTE,4);
+  if(MUR){const r=m*.047,px=-t.cw/2+m*.012,py=-t.ch/2+m*.012;x.fillStyle=t.f;x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.strokeStyle='#f6ecd6';x.lineWidth=m*.007;x.stroke();x.font=TITRE(r*1.45);x.fillStyle='#fff8ea';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),px,py+r*.08)}
   if(bon){x.fillStyle='#2e9d4c';x.beginPath();x.arc(t.cw/2-m*.012,-t.ch/2+m*.012,m*.034,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=m*.009;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(t.cw/2-m*.03,-t.ch/2+m*.012);x.lineTo(t.cw/2-m*.017,-t.ch/2+m*.026);x.lineTo(t.cw/2+m*.006,-t.ch/2-m*.004);x.stroke()}
   x.restore()}
 
@@ -103,6 +106,7 @@ function platine(now,reste){const rep=J.ph==='reponse'||J.ph==='fin',rl=R*(rep&&
 
 /* bandeau en bas, et le même retourné en haut pour ceux d'en face */
 function bandeau(txt,or){const w=Math.min(W-2*g,m*1.7),h=bh,un=()=>{x.fillStyle='rgba(24,14,8,.9)';rr(x,-w/2,-h/2,w,h,h/2);x.fill();x.strokeStyle='rgba(230,180,90,.85)';x.lineWidth=m*.004;rr(x,-w/2+m*.006,-h/2+m*.006,w-m*.012,h-m*.012,h/2);x.stroke();ecrit(txt,0,h*.03,w-h*1.2,h*.74,or?'#ffcf50':'#f6eee3',TITRE,1)};
+  if(MUR){x.save();x.translate(W/2,g*.8+h/2);un();x.restore();return}
   x.save();x.translate(W/2,H-g*.8-h/2);un();x.restore();x.save();x.translate(W/2,g*.8+h/2);x.rotate(Math.PI);un();x.restore()}
 function confettis(t){const C=['#ffcf50','#ff6b4a','#4ac6ff','#7be07f','#fff','#ff9de1'];for(let i=0;i<110;i++){const a=rnd(TAU),v=m*rnd(.5,.12);J.conf.push({x:t.x+t.w/2,y:t.y+t.h/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(TAU),vr:rnd(9,-9),c:C[i%C.length],z:m*rnd(.016,.008),n:0,d:rnd(3.2,1.8)})}}
 
@@ -141,10 +145,10 @@ function image(ms){const now=ms/1000,dt=Math.min(.1,now-avant);avant=now;if(J.vr
   const d=now-J.t0,reste=REG.temps-d;J.rot+=dt*(J.ph==='stop'||J.ph==='souci'?0:J.ph==='charge'?1.2:3.5);
   TAPIS.forEach((t,i)=>carte(t,i,now));platine(now,reste);
   const q=J.q,n=Math.min(J.manche+1,REG.manches)+' / '+REG.manches;
-  if(J.ph==='attente')bandeau('Blind test au sol');
+  if(J.ph==='attente')bandeau(MUR?'Blind test  ·  Répondez avec les doigts : 1, 2, 3 ou 4':'Blind test au sol');
   else if(J.ph==='charge')bandeau('Morceau '+n+'  ·  Écoutez bien…');
-  else if(J.ph==='ecoute')bandeau('Morceau '+n+'  ·  '+(q.type==='artiste'?'Qui chante ?':'Quel est le titre ?'));
-  else if(J.ph==='stop')bandeau('Stop ! On ne bouge plus…',1);
+  else if(J.ph==='ecoute')bandeau('Morceau '+n+'  ·  '+(q.type==='artiste'?'Qui chante ?':'Quel est le titre ?')+(MUR?'  Levez 1, 2, 3 ou 4 doigts':''));
+  else if(J.ph==='stop')bandeau(MUR?'Stop ! Les doigts en l’air, on ne change plus…':'Stop ! On ne bouge plus…',1);
   else if(J.ph==='reponse')bandeau(court(net(q.mo.nom))+'  ·  '+court(q.mo.art),1);
   else if(J.ph==='fin')bandeau('Fin du blind test ! Comptez vos points',1);
   else if(J.ph==='souci')bandeau(J.msg);
@@ -152,7 +156,7 @@ function image(ms){const now=ms/1000,dt=Math.min(.1,now-avant);avant=now;if(J.vr
   requestAnimationFrame(image)}
 
 /* ---------- panneau de réglages ---------- */
-function majPanneau(){$('spEtat').textContent=SPOT.texte();$('spEtat').style.color=SPOT.on&&!['aucun','rien','premium','reseau'].includes(SPOT.etat)?'#7be07f':'#ffb08a';
+function majPanneau(){if(MUR){const l=document.querySelector('[data-k="deux"]');if(l)l.parentNode.style.display='none'}$('spEtat').textContent=SPOT.texte();$('spEtat').style.color=SPOT.on&&!['aucun','rien','premium','reseau'].includes(SPOT.etat)?'#7be07f':'#ffb08a';
   $('spCle').hidden=SPOT.on;$('spDeco').hidden=!SPOT.on;if(!$('cid').value)$('cid').value=SPOT.cid;$('uri').textContent=SPOT.retour;
   $('go').disabled=!SPOT.on;$('aide').textContent=SPOT.on?'Le jeu passe tout seul d’un morceau à l’autre. Bouge la souris pour retrouver le bouton Réglages.':'Connecte d’abord Spotify : c’est lui qui joue les morceaux à deviner.';
   for(const b of document.querySelectorAll('.choix button'))b.setAttribute('aria-pressed',String(REG[b.parentNode.dataset.k])===b.dataset.v)}

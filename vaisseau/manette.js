@@ -10,7 +10,7 @@ const reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.v
 $('nom').value=moi.n;
 const cs=$('couleurs');COULEURS.forEach(([n,h],i)=>{const b=document.createElement('button');b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};cs.appendChild(b)});
 function peint(){document.documentElement.style.setProperty('--c',COULEURS[moi.c][1]);[...cs.children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c))}peint();
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour embarquer.';$('go').disabled=true}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour embarquer.';$('go').disabled=true}
 let page='accueil';function montre(id){if(id===page)return;page=id;for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id);$(id).scrollTop=0}
 addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -53,7 +53,7 @@ function recoit(m){if(!m||!m.ph)return;const t=reel();vu=t;etat('');
     else{$('pan').classList.remove('pret');ordre(m.o,t);$('chauffe').classList.toggle('on',m.bl>0)}}
   else if(m.ph==='al'){montre('al');alerte(m.al,t)}
   else if(m.ph==='saut'){montre('al');saut(m)}
-  else{if(cleAl){cleAl='';lache()}montre('attente');$('a_titre').textContent=m.ti||'';$('a_texte').textContent=m.tx||'';const lobby=m.np!==undefined&&m.ph==='att';$('pret').hidden=!(lobby&&m.np>1&&!m.pr);$('a_petit').textContent=lobby?(m.np>1?(m.pr?'Prêt ! '+m.npr+' sur '+m.np+' ont validé.':'Installez-vous autour de l’image. Quand tout le monde est là, touchez « Prêt ».'):'Seul, tu peux t’entraîner. À plusieurs, c’est le chaos !'):''}
+  else{if(cleAl){cleAl='';lache()}montre('attente');$('a_titre').textContent=m.ti||'';$('a_texte').textContent=m.tx||'';const lobby=m.np!==undefined&&m.ph==='att';$('pret').hidden=!(lobby&&m.np>1&&!m.pr);$('a_petit').textContent=lobby?(m.np>1?(m.pr?'Prêt ! '+m.npr+' sur '+m.np+' ont validé.':(AU_MUR?'Installez-vous face à l’écran.':'Installez-vous autour de l’image.')+' Quand tout le monde est là, touchez « Prêt ».'):'Seul, tu peux t’entraîner. À plusieurs, c’est le chaos !'):''}
   if(m.ph!=='al'&&m.ph!=='saut'&&cleAl){cleAl='';lache()}}
 function message(t,bien){const e=$('msg');e.textContent=t;e.className='on'+(bien?' bien':'');clearTimeout(tMsg);tMsg=setTimeout(()=>e.className='',1500)}
 function retour(t){if(t==='ok'){flash=reel()+1.1;$('ordre').className='ok';$('o_tit').textContent='Exécuté !';vib(50)}

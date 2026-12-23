@@ -1,8 +1,9 @@
-/* La bombe à désamorcer : le déroulé de la partie, sur l'écran projeté au sol.
+/* La bombe à désamorcer : le déroulé de la partie, sur l'écran projeté au sol, ou au mur et sur une télé (MUR).
    Cinq bombes de plus en plus dures, deux vies. Chaque épreuve répartit entre les téléphones des morceaux du mode d'emploi et des commandes :
    personne n'a tout, il faut se crier les consignes avant la fin du compte à rebours. À partir de sept joueurs, deux panneaux s'ouvrent à la fois.
    Tout tourne seul, sans personne à l'ordinateur ; on peut arriver ou partir en cours de partie. */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),hasard=L=>L[Math.random()*L.length|0];
 const now=()=>performance.now()/1000,E=EPREUVES,{ecrit,zebre,POCHOIR,BARLOW}=SCENE,EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
@@ -33,7 +34,7 @@ function envoie(p){if(!p.cl||!p.cl.connected)return;const T=p.envoye=now(),m={ph
   else if(ph==='brief'){m.ti='Bombe n° '+B.niv;m.tx='Le mode d’emploi arrive ici, en morceaux. Lis le tien à voix haute.'}
   else if(ph==='jeu'){m.ti=p.slot<0?'Tu entres à la prochaine épreuve':s&&s.m&&s.m.fini?'Bien joué !':'Prépare-toi…';m.tx='Le prochain panneau s’ouvre dans un instant.'}
   else if(ph==='gagne'){m.ti='Bombe désamorcée !';m.tx='Respire. La suivante arrive.'}
-  else if(ph==='boum'){m.ti='BOUM !';m.tx=B.coupable===p?'Regarde au sol : tu as un gage.':B.vies>0?'Il reste une chance à l’équipe.':'La mission est terminée.'}
+  else if(ph==='boum'){m.ti='BOUM !';m.tx=B.coupable===p?'Regarde la bombe : tu as un gage.':B.vies>0?'Il reste une chance à l’équipe.':'La mission est terminée.'}
   else{m.ti=B.gagnees>=NB?'Mission accomplie !':'Mission terminée';m.tx='Bombes désamorcées : '+B.gagnees+'. Bonnes actions : '+p.ok+'. Erreurs : '+p.err+'. Garde cette page ouverte, ça repart tout seul.'}
   p.cl.publish(SUJET+code+'/r/'+p.id,JSON.stringify(m),{qos:0})}
 const tous=()=>{for(const p of J.values())envoie(p)};
@@ -88,7 +89,7 @@ function relais(){for(const c of clients)try{c.end(true)}catch(e){}clients.lengt
 const hud=$('hud'),c=hud.getContext('2d');let qrUrl=null,qrCv=null,cW=0;
 function layout(force){const ww=clamp(10*innerWidth/innerHeight,8,24),n=ph==='attente'?1:Math.max(1,B.slots.length);if(!force&&SCENE.nB===n&&cW===ww)return;cW=ww;SCENE.layout(ww,n,B.serie);B.slots.forEach((s,i)=>{if(s.m&&s.ouvert&&ph==='jeu')SCENE.ouvre(i,s.m,J)})}
 function taille(){SCENE.taille(innerWidth,innerHeight);hud.width=innerWidth;hud.height=innerHeight;layout(true);SCENE.rafraichit()}addEventListener('resize',taille);
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8;qrCv=document.createElement('canvas');qrCv.width=qrCv.height=n*k;const x=qrCv.getContext('2d');x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect(i*k,j*k,k,k);return qrCv}
 /* l'étiquette d'expédition collée sur les volets, avec le QR code */
 function etiquette(T){const W=hud.width,H=hud.height,s=Math.min(W,H*1.2),h=H*.52,w=h*1.02,q=qr(),qs=h*.6;c.save();c.translate(W/2,H/2);c.rotate(-.018);c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=s*.02;c.shadowOffsetY=s*.008;c.fillStyle='#f3efe4';c.fillRect(-w/2,-h/2,w,h);c.shadowColor='transparent';
@@ -101,6 +102,7 @@ function panneau(titre,lg,rappel,o={}){const W=hud.width,H=hud.height,w=Math.min
   c.save();c.globalAlpha=e;const cadre=(w,h)=>{c.fillStyle='rgba(12,13,14,.94)';c.beginPath();c.roundRect(-w/2,-h/2,w,h,H*.012);c.fill();c.save();c.beginPath();c.roundRect(-w/2,-h/2,w,b,[H*.012,H*.012,0,0]);c.clip();c.translate(-w/2,-h/2);if(o.uni){c.fillStyle=col;c.fillRect(0,0,w,b)}else zebre(c,w,b,b);c.restore()};
   c.translate(W/2,h/2+H*.02);cadre(w,h);let y=-h/2+b+H*.012;if(o.emo){c.font=H*.1+'px '+EMO;c.textAlign='center';c.textBaseline='middle';c.fillText(o.emo,0,y+H*.066);y+=H*.12}ecrit(c,titre,0,y+zt*.62,zt,col,w*.93);y+=zt*1.32;L.forEach((l,i)=>ecrit(c,l,0,y+zl*(.5+i*1.28),zl,'#f6f1e6',w*.94,BARLOW));
   if(o.k!==undefined){c.fillStyle='rgba(255,255,255,.14)';c.fillRect(-w/2,h/2-H*.007,w,H*.007);c.fillStyle=col;c.fillRect(-w/2,h/2-H*.007,w*clamp(o.k,0,1),H*.007)}c.restore();
+  if(MUR)return; // au mur, tout le monde lit le panneau du haut
   c.save();c.globalAlpha=e;const h2=H*.1,w2=w*.8;c.translate(W/2,H-h2/2-H*.02);c.rotate(Math.PI);cadre(w2,h2);ecrit(c,rappel,0,b*.5,H*.056,col,w2*.93);c.restore()}
 let conf=[];function confettis(){const H=hud.height;conf=[...Array(150)].map((_,i)=>({x:Math.random()*hud.width,y:-Math.random()*H,v:H*rnd(.12,.3),r:Math.random()*6,w:rnd(.7,1.4),c:COULEURS[i%9][1]}))}
 function dessineConf(dt){const H=hud.height;for(const q of conf){q.y+=q.v*dt;q.r+=dt*3;if(q.y>H+20)continue;c.save();c.translate(q.x+Math.sin(q.r)*H*.02,q.y);c.rotate(q.r);c.scale(1,Math.cos(q.r*1.7));c.fillStyle=q.c;c.fillRect(-H*.007*q.w,-H*.012*q.w,H*.014*q.w,H*.024*q.w);c.restore()}}
@@ -110,7 +112,7 @@ function textes(T,dt){const W=hud.width,H=hud.height;c.clearRect(0,0,W,H);const 
     SCENE.bandeauTexte({titre:n?'DÉPART DANS '+t+' S':'LA BOMBE À DÉSAMORCER',lignes:[!SONS.ac&&T%9<3?'Cliquez sur « Plein écran et son »':n?plur(n,'démineur')+(n<2?' : à plusieurs, c’est bien plus drôle':plein?' : équipe au complet':' : il en faut toujours un de plus'):'Le mode d’emploi est éparpillé sur vos téléphones'],bas:n?plur(n,'démineur')+' : départ dans '+t+' s':'Scannez pour rejoindre l’équipe'});
     SCENE.chrono(n&&t<=60?'0:'+String(Math.min(59,t)).padStart(2,'0'):'-:--','')}
   else if(ph==='brief'){SCENE.chrono('-:--','');SCENE.bandeauTexte({titre:'BOMBE N° '+B.niv,lignes:['Préparez-vous'],prog:B.prog});
-    panneau('BOMBE N° '+B.niv+' SUR '+NB,B.niv===1&&B.vies===VIES?['Chaque téléphone affiche un morceau du mode d’emploi, ou une commande de la bombe.','Lisez à voix haute, écoutez les autres, et décrivez ce que vous voyez au sol. Chaque erreur coûte des secondes.']:[B.slots.length>1?'Deux panneaux s’ouvrent à la fois : votre téléphone dit si vous êtes au panneau A ou B.':plur(B.prog.length,'épreuve')+' avant l’explosion. Parlez-vous !',B.vies<VIES?'Dernière chance : au prochain boum, la mission s’arrête.':'Vous avez droit à une explosion. Pas deux.'],'Regardez votre téléphone',{k:(T-t0)/BRIEF})}
+    panneau('BOMBE N° '+B.niv+' SUR '+NB,B.niv===1&&B.vies===VIES?['Chaque téléphone affiche un morceau du mode d’emploi, ou une commande de la bombe.','Lisez à voix haute, écoutez les autres, et décrivez ce que vous voyez sur la bombe. Chaque erreur coûte des secondes.']:[B.slots.length>1?'Deux panneaux s’ouvrent à la fois : votre téléphone dit si vous êtes au panneau A ou B.':plur(B.prog.length,'épreuve')+' avant l’explosion. Parlez-vous !',B.vies<VIES?'Dernière chance : au prochain boum, la mission s’arrête.':'Vous avez droit à une explosion. Pas deux.'],'Regardez votre téléphone',{k:(T-t0)/BRIEF})}
   else if(ph==='jeu'){const r=B.fin-T,L=[...new Set(B.slots.map(s=>s.m).filter(Boolean))],m=L[0],gel=!B.file.length&&B.slots.every(q=>!q.m||q.m.fini);if(!gel)B.reste=r;const rr=B.reste;
     SCENE.chrono(mmss(Math.min(rr,B.duree)),gel?'vert':rr<30&&rr%1<.5?'blanc':'');const f=B.msg&&T-B.msg.t<(B.msg.rouge?2.8:2.2);let o;
     if(f)o={titre:B.msg.x,lignes:[],alerte:B.msg.rouge,vert:!B.msg.rouge};

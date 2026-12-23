@@ -7,6 +7,8 @@
 const REG={public:'famille',duree:12,choix:10,lect:1,fetes:0,deux:1,musique:1,bruit:1},CHOISI={};
 try{Object.assign(CHOISI,JSON.parse(localStorage.getItem('preferes_reg')||'{}'))}catch(e){}
 {const d=new Date();REG.fetes=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)?1:0}Object.assign(REG,CHOISI);
+/* image au mur ou sur une télé : tout le monde regarde dans le même sens (pas de textes retournés), les camps sont la gauche et la droite de la pièce */
+const MUR=!!(window.ECRAN&&ECRAN.mur);if(MUR)REG.deux=0;
 const LISTE_REG=[
   ['public','Public',[['famille','En famille'],['adultes','Entre adultes']]],
   ['duree','Durée de la partie',[[8,'Courte, 8 dilemmes'],[12,'Normale, 12'],[16,'Longue, 16']]],
@@ -15,7 +17,7 @@ const LISTE_REG=[
   ['fetes','Dilemmes de Noël et du Nouvel An',[[1,'Oui'],[0,'Non']]],
   ['deux','Textes en double, retournés pour ceux d\'en face',[[1,'Oui'],[0,'Non']]],
   ['musique','Musique du jeu',[[1,'Oui'],[0,'Non']]],
-  ['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]];
+  ['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]].filter(l=>!(MUR&&l[0]==='deux'));
 const lecture=t=>clamp(3.5+String(t).split(/\s+/).length*.55,6,22)*REG.lect;
 const G={ph:'fiche',t:0,fil:null,att:0,ch:null,roue:null,num:0,N:12,sec:''};
 /* déroulé d'une partie selon sa durée : C classique, V pour de vrai, M choix mystère, R rafale, F final */
@@ -75,10 +77,10 @@ function*compte(d,o={}){if(MED.aig>0)anime(MED,'aig',0,.25);G.ch=Object.assign({
 function majRoue(dt){const r=G.roue;if(!r)return;r.t+=dt;const u=clamp(r.t/r.d);MED.ang=lerp(r.de,r.vers,1-Math.pow(1-u,3.3));const c=Math.floor(MED.ang/(TAU/8));if(c!==r.cran){r.cran=c;SON.cran()}}
 
 /* ---------- les temps d'une manche ---------- */
-function*rappel(o={}){o=Object.assign({s:etq(),b:'Tous sur la ligne !',t:'Au milieu de l\'image, un pied de chaque côté.',bas:'Tous sur la ligne !'},o);hud(o);anime(D,'guide',1,.4);face('logo');MUSIQUE.joue('attente');yield Math.max(4.5,lecture(o.b+' '+o.t)*.85)}
+function*rappel(o={}){o=Object.assign({s:etq(),b:MUR?'Tous au milieu !':'Tous sur la ligne !',t:MUR?'Face à l\'écran, bien au centre de la pièce.':'Au milieu de l\'image, un pied de chaque côté.',bas:'Tous sur la ligne !'},o);hud(o);anime(D,'guide',1,.4);face('logo');MUSIQUE.joue('attente');yield Math.max(4.5,lecture(o.b+' '+o.t)*.85)}
 function*pose(P,o){hud(Object.assign({s:etq(),b:'Tu préfères…',t:'Lis bien les deux côtés. On ne bouge pas encore !',bas:'Tu préfères…'},o));MUSIQUE.joue('attente');anime(D,'guide',.4,.5);
   const max=Math.min(taille(P[0][0]),taille(P[1][0]));for(const i of[0,1]){texte(i,P[i][0],Object.assign({max},P[i][2]));icone(i,P[i][1]);SON.pose();if(!i)yield 1.1}yield lecture(P[0][0]+' '+P[1][0])+1}
-function*choix(o={}){anime(D,'guide',0,.3);hud(Object.assign({s:etq(),b:'Choisis ton camp !',t:'Le sol s\'ouvre : plus personne au milieu !',bas:'Choisis ton camp !',c:COUL.or},o));
+function*choix(o={}){anime(D,'guide',0,.3);hud(Object.assign({s:etq(),b:'Choisis ton camp !',t:MUR?'À gauche ou à droite de la pièce : plus personne au milieu !':'Le sol s\'ouvre : plus personne au milieu !',bas:'Choisis ton camp !',c:COUL.or},o));
   MUSIQUE.joue('choix');SON.craque();D.choc=.6;anime(D,'gap',.18,.25,'sort');eboule(16);poudre(22,.6);yield*compte(REG.choix,{tic:1,ouvre:1})}
 function*stop(o={}){hud(Object.assign({b:'STOP !',t:'Plus personne ne bouge.',bas:'STOP !',c:ROUGE},o));MUSIQUE.joue(null);SON.stop();eclair();D.choc=1.3;anime(D,'gap',V.gmax,.35,'sort');eboule(70);face('logo');yield 2.8}
 function*ferme(){hud(null);for(const i of[0,1]){texte(i,'');icone(i,'')}anime(MED,'aig',0,.3);anime(MED,'haut',0,.4);anime(D,'guide',0,.3);MUSIQUE.joue(null);anime(D,'gap',0,.75,'entre',.25,()=>{SON.boum();poudre(56);D.choc=.8});face('logo');yield 2}
@@ -123,14 +125,14 @@ function*rafale(){const n=5,L=[];while(L.length<n)L.push(pioche('r',RAFALES));
     hud({s:'La rafale · '+(i+1)+' sur '+n,b:'Vite, choisis !',t:'Personne au milieu.',bas:'Vite, choisis !',c:COUL.or});yield*compte(5,{tic:1});SON.ding();for(const p of D.pl){p.eclat=.3;anime(p,'eclat',0,.5,'sort')}D.choc=.4}
   hud({s:'La rafale',b:'Ouf ! On souffle.',t:'Bien couru. Le sol se referme.',bas:'Ouf !',c:COUL.or});MUSIQUE.joue(null);SON.applaudis(2.4);yield 3.4;yield*ferme()}
 function*finale(){const P=paire(pioche('c',DILEMMES)),s='Dilemme final',c=COUL.or;
-  yield*rappel({s,b:'Cette fois, le petit camp gagne !',t:'Tous sur la ligne. Devine où il y aura le moins de monde…',bas:'Le petit camp gagne !',c});yield*pose(P,{s,c});yield*choix({s});yield*stop();
+  yield*rappel({s,b:'Cette fois, le petit camp gagne !',t:(MUR?'Tous au milieu.':'Tous sur la ligne.')+' Devine où il y aura le moins de monde…',bas:'Le petit camp gagne !',c});yield*pose(P,{s,c});yield*choix({s});yield*stop();
   hud({s,b:'Comptez-vous !',t:'Le plus petit camp gagne. Égalité ? Tout le monde gagne.',bas:'Comptez-vous !',c});MUSIQUE.joue('suspens');yield 7*REG.lect;
   hud({s,b:'Haie d\'honneur !',t:'Le grand camp forme une haie, le petit camp passe dessous en saluant.',ic:'trophy',bas:'Haie d\'honneur !',c});MUSIQUE.joue('fete');SON.fanfare();confettis(200);yield 2.5;yield*compte(15);yield*ferme()}
 
 /* ---------- une partie entière, puis la suivante ---------- */
 function*intro(suite){face('logo');MUSIQUE.joue('attente');const c=COUL.or,s='Tu préfères ?';
   if(suite){hud({s,b:'Nouvelle partie !',t:'Mêmes règles, nouveaux dilemmes.',c});yield 5.5;return}
-  const P=paire(DILEMMES[0]);hud({s,b:'Deux choix, deux camps.',t:'Quand le sol s\'ouvre, choisis ton côté.',c});yield 1.5;for(const i of[0,1]){texte(i,P[i][0]);icone(i,P[i][1])}yield 2;anime(D,'gap',V.gmax*.7,2.2,'doux');yield lecture('Deux choix deux camps quand le sol ouvre choisis ton côté')*.8;
+  const P=paire(DILEMMES[0]);hud({s,b:'Deux choix, deux camps.',t:MUR?'Quand l\'image s\'ouvre, file du côté de ton choix : à gauche ou à droite de la pièce.':'Quand le sol s\'ouvre, choisis ton côté.',c});yield 1.5;for(const i of[0,1]){texte(i,P[i][0]);icone(i,P[i][1])}yield 2;anime(D,'gap',V.gmax*.7,2.2,'doux');yield lecture('Deux choix deux camps quand le sol ouvre choisis ton côté'+(MUR?' à gauche ou à droite de la pièce':''))*.8;
   hud({s,b:'À STOP, on se compte.',t:'Le plus petit camp s\'explique… ou reçoit un gage : la roue décide.',c});face('roue');anime(MED,'aig',1,.4);anime(MED,'haut',1,.9,'doux');G.roue={de:0,vers:TAU*2.3,t:0,d:6,cran:0};yield lecture('À STOP on se compte le plus petit camp explique ou reçoit un gage la roue décide');G.roue=null;anime(MED,'haut',0,.9,'doux');
   hud({s,b:'Pas d\'arbitre, pas de triche.',t:'Égalité ? La flèche de la roue montre un camp. Tous du même côté ? C\'est pour tout le monde.',c});yield lecture('Pas arbitre pas de triche égalité la flèche de la roue montre un camp tous du même côté est pour tout le monde');
   yield*ferme()}

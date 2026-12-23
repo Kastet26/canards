@@ -1,10 +1,11 @@
-/* Vaisseau en détresse : le déroulé de la partie, sur l'écran projeté au sol.
+/* Vaisseau en détresse : le déroulé de la partie, sur l'écran projeté au sol, ou au mur et sur une télé (MUR : pas de rappel retourné).
    Chaque téléphone est un poste du vaisseau (machines, boucliers, pilotage, radar…) avec ses commandes, et reçoit des ordres à crier :
    la commande demandée est presque toujours sur le téléphone d'un autre. Chaque ordre fait arriver une menace sur le vaisseau, cerclée de la
    couleur de celui qui doit le crier : exécuté à temps, elle est détruite ; trop tard, elle frappe la coque. Assez d'ordres réussis et le saut
    hyperspatial est prêt : tout le monde garde le doigt sur son levier. Cinq secteurs, des alertes pour tout l'équipage (météores, pirates, éruption).
    Tout tourne seul, sans personne à l'ordinateur ; on peut arriver ou partir en cours de partie. */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,PI=Math.PI,rnd=(a,b)=>a+Math.random()*(b-a),hasard=L=>L[Math.random()*L.length|0];
 const now=()=>performance.now()/1000,V=VAISSEAU,PO=V.POSTES,SE=V.SECTEURS,NS=V.NS;
 const OX='Oxanium,"Arial Black",Impact,sans-serif',BA='Barlow,"Arial Narrow",system-ui,sans-serif',EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
@@ -42,13 +43,13 @@ function recoit(t,m,cl){if(!m||typeof m.id!=='string'||!/^[\w-]{1,12}$/.test(m.i
 function envoie(p){if(!p.cl||!p.cl.connected)return;const T=p.envoye=now(),n=J.size,m={ph:'att',e:+T.toFixed(2),ack:p.ack,co:p.c,fb:p.fb,ft:p.ft};
   const poste=()=>{m.po=p.poste;m.pv=p.pv;m.pan=p.pan.map(id=>{const k=G.ctl.get(id);return V.fiche(id,k.d,k.v)});m.q=Math.round(100*clamp(G.pv/G.pvMax,0,1));m.s=Math.round(100*clamp(G.charge/G.cible,0,1));m.n=G.sect+1};
   if(ph==='attente'){m.ti='Bienvenue à bord, '+p.n+' !';m.tx=departA?'Décollage dans '+Math.max(1,Math.ceil(departA-T))+' s.':'Décollage imminent.';m.np=n;m.pr=p.pret?1:0;m.npr=actifs().filter(q=>q.pret).length}
-  else if(p.poste<0||!p.pan.length){m.ti='Tu embarques au prochain secteur';m.tx='Regarde l’image au sol en attendant.'}
+  else if(p.poste<0||!p.pan.length){m.ti='Tu embarques au prochain secteur';m.tx='Regarde la grande image en attendant.'}
   else if(ph==='brief'){m.ph='brief';poste();m.sec=SE[G.sect].nom;m.r=+Math.max(0,(G.sect?BRIEF:BRIEF1)-(T-t0)).toFixed(1)}
   else if(ph==='jeu'&&G.al){const a=G.al,D=DUR[a.type];m.ph='al';m.al={t:a.type,e:a.e,r:+Math.max(0,a.e===0?D[0]-(T-a.t0):a.e===1?D[1]-(T-a.t1):0).toFixed(1),j:+a.j.toFixed(2),ok:a.ok?1:0,pr:p.pris?1:0}}
   else if(ph==='jeu'){m.ph='jeu';poste();m.o=p.o?{k:p.o.k,x:p.o.x,r:+Math.max(0,p.o.fin-T).toFixed(2),d:+p.o.d.toFixed(2)}:null;m.bl=+Math.max(0,p.bloque-T).toFixed(1)}
   else if(ph==='saut'){m.ph='saut';m.te=p.tenu?1:0;m.nt=actifs().filter(q=>q.tenu).length;m.np=n}
   else if(ph==='hyper'){m.ph='hyper';m.ti='Saut hyperspatial !';m.tx='Accrochez-vous.'}
-  else if(ph==='boum'){m.ti='Vaisseau détruit';m.tx=G.victime===p?'Regarde au sol : tu as un gage.':'Regarde au sol : il y a un gage.'}
+  else if(ph==='boum'){m.ti='Vaisseau détruit';m.tx=G.victime===p?'Regarde la grande image : tu as un gage.':'Regarde la grande image : il y a un gage.'}
   else{m.ti=G.gagne?'Sauvés !':'Fin de la mission';m.tx='Ordres bien criés : '+p.ok+'. Commandes exécutées : '+p.fait+'. Ordres perdus : '+p.rate+'. Garde cette page ouverte, ça repart tout seul.'}
   p.cl.publish(SUJET+code+'/r/'+p.id,JSON.stringify(m),{qos:0})}
 const tous=()=>{for(const p of J.values())envoie(p)};
@@ -128,7 +129,7 @@ function relais(){for(const c of clients)try{c.end(true)}catch(e){}clients.lengt
 /* ---------- textes et jauges par-dessus le décor ---------- */
 const hud=$('hud'),c=hud.getContext('2d');let qrUrl=null,qrCv=null;
 function taille(){SCENE.taille(innerWidth,innerHeight);hud.width=innerWidth;hud.height=innerHeight}addEventListener('resize',taille);
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8;qrCv=document.createElement('canvas');qrCv.width=qrCv.height=n*k;const x=qrCv.getContext('2d');x.fillStyle='#06101c';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect(i*k,j*k,k,k);return qrCv}
 function ecrit(s,x,y,z,col,max,f=OX,al='center'){const g=f===OX?'700 ':'600 ';c.font=g+z+'px '+f;if(max){const w=c.measureText(s).width;if(w>max){z*=max/w;c.font=g+z+'px '+f}}c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y);return z}
 /* coupe un texte en lignes de largeur voisine, à la mesure du panneau */
@@ -143,13 +144,14 @@ function panneau(titre,lg,rappel,o={}){const W=hud.width,H=hud.height,w=Math.min
   c.save();c.globalAlpha=e;const x0=(W-w)/2,y0=H*.016;verre(x0,y0,w,h,col);let y=y0+H*.022;if(o.emo){c.font=H*.095+'px '+EMO;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(o.emo,W/2,y+H*.055);y+=H*.115}
   ecrit(titre,W/2,y+zt*.55,zt,col,w*.92);y+=zt*1.2;L.forEach((l,i)=>ecrit(l,W/2,y+zl*(.5+i*1.26),zl,'#eef6ff',w*.94,BA));
   if(o.k!==undefined){c.fillStyle='rgba(255,255,255,.14)';c.fillRect(x0+w*.1,y0+h-H*.012,w*.8,H*.006);c.fillStyle=col;c.fillRect(x0+w*.1,y0+h-H*.012,w*.8*clamp(o.k,0,1),H*.006)}
-  if(rappel){const h2=H*.092,w2=w*.72;c.translate(W/2,H-h2/2-H*.016);c.rotate(PI);verre(-w2/2,-h2/2,w2,h2,col);ecrit(rappel,0,H*.004,H*.054,col,w2*.92)}c.restore();return y0+h}
+  if(rappel&&!MUR){const h2=H*.092,w2=w*.72;c.translate(W/2,H-h2/2-H*.016);c.rotate(PI);verre(-w2/2,-h2/2,w2,h2,col);ecrit(rappel,0,H*.004,H*.054,col,w2*.92)}c.restore();return y0+h}
 /* pendant la partie : secteur, coque et charge du saut, en haut ; rappel des jauges en bas */
 function bandeau(T){const W=hud.width,H=hud.height,w=Math.min(W*.96,H*1.6),h=H*.132,x0=(W-w)/2,y0=H*.016,k=clamp(G.pv/G.pvMax,0,1),s=clamp(G.charge/G.cible,0,1),colC=k>.5?'#48e08a':k>.25?'#ffb02e':'#ff4a3a',alerte=k<=.25&&T%1<.5;
   verre(x0,y0,w,h,alerte?'#ff4a3a':'#5cc8ff');const xg=x0+w*.045,f=G.msg&&T-G.msg.t<2.6;
   ecrit('SECTEUR '+(G.sect+1)+' / '+NS,xg,y0+h*.28,H*.033,'#5cc8ff',w*.4,OX,'left');ecrit(f?G.msg.x:SE[G.sect].nom.toUpperCase(),xg,y0+h*.66,H*.056,f?'#ff6a5a':'#fff',w*.43,OX,'left');
   const xj=x0+w*.6,wj=w*.255,hj=h*.2;ecrit('COQUE',xj-w*.015,y0+h*.3,H*.031,colC,0,OX,'right');jauge(xj,y0+h*.3-hj/2,wj,hj,k,colC);ecrit(Math.round(k*100)+' %',x0+w*.965,y0+h*.3,H*.036,colC,0,OX,'right');
   ecrit('SAUT',xj-w*.015,y0+h*.7,H*.031,'#5cc8ff',0,OX,'right');jauge(xj,y0+h*.7-hj/2,wj,hj,s,'#5cc8ff');ecrit(Math.round(s*100)+' %',x0+w*.965,y0+h*.7,H*.036,'#5cc8ff',0,OX,'right');
+  if(MUR)return; // au mur, les jauges du haut suffisent
   const h2=H*.08,w2=w*.62;c.save();c.translate(W/2,H-h2/2-H*.016);c.rotate(PI);verre(-w2/2,-h2/2,w2,h2,alerte?'#ff4a3a':'#5cc8ff');ecrit('COQUE '+Math.round(k*100)+' %',-w2*.04,H*.003,H*.044,colC,w2*.42,OX,'right');ecrit('SAUT '+Math.round(s*100)+' %',w2*.04,H*.003,H*.044,'#5cc8ff',w2*.42,OX,'left');c.restore()}
 /* chaque menace porte l'anneau et le prénom de celui qui doit crier l'ordre */
 /* le noir ne se voit pas sur le ciel : son anneau est noir liseré de blanc, son prénom en blanc */

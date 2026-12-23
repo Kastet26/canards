@@ -11,7 +11,7 @@ let tDit=0;const dit=(t,d=5)=>{$('dit').textContent=t;$('dit').hidden=false;clea
 /* ---------- accueil ---------- */
 $('nom').value=moi.n;COULEURS.forEach(([n,k],i)=>{const b=el('button');b.type='button';b.style.background=k;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};$('couleurs').append(b)});
 const peint=()=>[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c));peint();
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour entrer.';$('go').disabled=true}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour entrer.';$('go').disabled=true}
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();return dit('Écris ton prénom : il s’affichera sur la scène.')}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);montre('salle');connecte(pref,0)};
 
 /* ---------- relais ---------- */
@@ -67,7 +67,7 @@ function suit(){if(page==='accueil'||!S)return;const c=S.ch,aMoi=c&&c.id===moi.i
   let p=page==='fiche'?'fiche':'salle';if(S.ph==='annonce'&&aMoi)p='tour';else if(S.ph==='chant'&&aMoi)p='chante';else if(S.ph==='vote'&&!aMoi&&page!=='fiche')p='vote';
   if(cle!==venuDe){venuDe=cle;if(p==='tour'&&vuTour!==c.sid){vuTour=c.sid;vib([300,120,300,120,500])}else if(p==='vote')vib(80);else if(S.ph==='refus'&&aMoi)vib([200,100,200]);eveil()}
   montre(p);
-  if(p==='tour'){$('toTitre').textContent=c.ti;$('toTexte').textContent=S.pr?'C’est parti ! Va en bas de l’image, face aux paroles.':'Va en bas de l’image, face aux paroles. Départ dans '+Math.ceil(S.t)+' s.';$('pret').hidden=$('tard').hidden=S.pr}
+  if(p==='tour'){$('toTitre').textContent=c.ti;$('toTexte').textContent=S.pr?'C’est parti ! Place-toi face aux paroles.':'Place-toi face aux paroles. Départ dans '+Math.ceil(S.t)+' s.';$('pret').hidden=$('tard').hidden=S.pr}
   if(p==='chante'){$('chTitre').textContent=c.ti;$('chReac').textContent=S.re?S.re+' encouragement'+(S.re>1?'s':'')+' du public':''}
   if(p==='vote'){const v=mesVotes[c.sid];$('voTitre').textContent=noms(c.n,c.duo);$('voTexte').textContent=v?'Vote envoyé. Tu peux encore changer d’avis.':'Alors, c’était comment ?';for(const b of $('votes').children)b.setAttribute('aria-pressed',String(+b.dataset.v===v))}
   const i=S.file.findIndex(f=>f[1]===moi.id),q=c?noms(c.n,c.duo):'';let t,x;

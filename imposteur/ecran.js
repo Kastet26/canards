@@ -1,7 +1,8 @@
-/* L'imposteur : l'écran projeté au sol. Il distribue les mots secrets, appelle chaque joueur, chronomètre, compte les votes,
+/* L'imposteur : l'écran projeté au sol, ou au mur et sur une télé (MUR : tout se lit dans un seul sens). Il distribue les mots secrets, appelle chaque joueur, chronomètre, compte les votes,
    démasque et donne les points. Personne n'a besoin de toucher l'ordinateur. Le mot et le nom de l'imposteur ne partent
    jamais dans le message commun : chaque téléphone reçoit son secret sur son propre canal. */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
 let saut=0;/* avance de l'horloge, pour les essais */
@@ -135,7 +136,7 @@ function lignes(t,z,max,f=FN){police(z,f);const L=[];let l='';for(const m of t.s
 /* un cartouche de laque sombre, double filet d'or et coins échancrés */
 function cartouche(x,y,w,h,r=s*.026){const X=x-w/2,Y=y-h/2,ch=(d,q)=>{const a=X+d,b=Y+d,l=w-2*d,k=h-2*d;c.beginPath();c.moveTo(a+q,b);c.lineTo(a+l-q,b);c.arc(a+l,b,q,Math.PI,Math.PI/2,true);c.lineTo(a+l,b+k-q);c.arc(a+l,b+k,q,-Math.PI/2,Math.PI,true);c.lineTo(a+q,b+k);c.arc(a,b+k,q,0,-Math.PI/2,true);c.lineTo(a,b+q);c.arc(a,b,q,Math.PI/2,0,true);c.closePath()};
   c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=s*.02;c.shadowOffsetY=s*.005;ch(0,r);const g=c.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#331021');g.addColorStop(1,'#180711');c.fillStyle=g;c.fill();c.restore();c.strokeStyle=OR;c.lineWidth=Math.max(2,s*.0045);ch(0,r);c.stroke();c.strokeStyle='rgba(244,200,105,.45)';c.lineWidth=Math.max(1,s*.0018);ch(s*.0095,r);c.stroke()}
-function retourne(t){const w=Math.min(W*.62,s*1.05),h=s*.066;c.save();c.translate(W/2,H-h/2-s*.012);c.rotate(Math.PI);cartouche(0,0,w,h,s*.016);ecrit(t,0,s*.002,s*.038,OR,w*.9);c.restore()}
+function retourne(t){if(MUR)return;const w=Math.min(W*.62,s*1.05),h=s*.066;c.save();c.translate(W/2,H-h/2-s*.012);c.rotate(Math.PI);cartouche(0,0,w,h,s*.016);ecrit(t,0,s*.002,s*.038,OR,w*.9);c.restore()}
 /* o : {sur, tit, sous, bas, emo, t (secondes restantes)} */
 function panneau(o){const w=Math.min(W*.965,s*1.62),y0=s*.014,zs=s*.036,gauche=o.emo?s*.155:s*.04,droite=o.t!==undefined?s*.155:gauche===s*.04?s*.04:s*.05,lib=w-gauche-droite,L=o.sous?lignes(o.sous,zs,lib):[],h=s*.028+(o.sur?s*.03:0)+s*.072+L.length*zs*1.2+s*.016,x=W/2,y=y0+h/2;
   cartouche(x,y,w,h);const cx=x-w/2+gauche+lib/2;let q=y0+s*.022;if(o.sur){ecrit(o.sur,cx,q+s*.014,s*.026,DOUX,lib,FN);q+=s*.03}ecrit(o.tit,cx,q+s*.036,s*.066,OR,lib);q+=s*.074;L.forEach((t,i)=>ecrit(t,cx,q+zs*(.6+i*1.2),zs,CREME,lib,FN));
@@ -143,7 +144,7 @@ function panneau(o){const w=Math.min(W*.965,s*1.62),y0=s*.014,zs=s*.036,gauche=o
   if(o.t!==undefined){const r=Math.min(s*.052,h*.4),a=x+w/2-s*.085,v=Math.max(0,Math.ceil(o.t));c.lineWidth=s*.009;c.strokeStyle='rgba(244,200,105,.22)';c.beginPath();c.arc(a,y,r,0,TAU);c.stroke();c.strokeStyle=v<=5?'#ff5a6e':OR;c.beginPath();c.arc(a,y,r,-Math.PI/2,-Math.PI/2+TAU*clamp(o.t/(o.d||30),0,1));c.stroke();ecrit(String(v),a,y+s*.003,s*.05,v<=5?'#ff8a98':CREME,r*1.6)}
   if(o.bas!==null)retourne(o.bas||o.tit);return y0+h}
 let qrU='',qrC=null;
-function qr(){const r=new URLSearchParams(location.search).get('relais'),u=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk);if(u===qrU)return qrC;qrU=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=2;
+function qr(){const r=new URLSearchParams(location.search).get('relais'),u=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk);if(u===qrU)return qrC;qrU=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=2;
   qrC=document.createElement('canvas');qrC.width=qrC.height=(n+2*m)*k;const x=qrC.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,qrC.width,qrC.width);x.fillStyle='#1a0610';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k);return qrC}
 const dessineQr=(x,y,z)=>{c.imageSmoothingEnabled=false;c.drawImage(qr(),x-z/2,y-z/2,z,z);c.imageSmoothingEnabled=true};
 const CX=()=>W/2,CYE=()=>H*SCENE.CY;

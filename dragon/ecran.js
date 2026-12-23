@@ -1,9 +1,9 @@
-/* Ne réveillez pas le dragon : l'écran projeté au sol (grotte au trésor vue de dessus).
+/* Ne réveillez pas le dragon : l'écran projeté au sol, ou au mur et sur une télé, voir MUR (grotte au trésor vue de dessus).
    Chaque invité scanne le QR code : sa main gantée part de son coffre, au bord de l'image. On la guide en penchant doucement son téléphone,
    on attrape l'or du dragon endormi et on le rapporte au coffre. Un geste brusque fait grogner le dragon ; quand il ouvre l'œil,
    tout le monde se fige, sinon jet de flammes et la main repart à vide. Tout tourne seul, sans personne à l'ordinateur. */
 {
-const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
+const MUR=!!(window.ECRAN&&ECRAN.mur),$=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),FONT='system-ui,"Segoe UI",Roboto,sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('dr_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('dr_code',code)}
@@ -50,7 +50,7 @@ function tick(dt){const T=now();
 function mains(p,dt,T){const s=p.v&&p.v.spot;if(!s)return;const b=base(p);
   if(p.bot)ia(p,T);
   let vx=0,vz=0;if(p.stun>0){p.stun-=dt;p.hx+=(b.x-p.hx)*Math.min(1,dt*4);p.hz+=(b.z-p.hz)*Math.min(1,dt*4);p.vx=p.vz=0;p.sp=0;p.bruit=0;return}
-  if(p.bot){vx=p.bvx;vz=p.bvz}else{const rx=-s.d.z,rz=s.d.x,k=VMAX*(p.porte&&p.porte.val>1?.75:1);vx=(p.tx*rx+p.ty*s.d.x)*k;vz=(p.tx*rz+p.ty*s.d.z)*k}
+  if(p.bot){vx=p.bvx;vz=p.bvz}else{const ax=MUR?0:s.d.x,az=MUR?-1:s.d.z,rx=-az,rz=ax,k=VMAX*(p.porte&&p.porte.val>1?.75:1);vx=(p.tx*rx+p.ty*ax)*k;vz=(p.tx*rz+p.ty*az)*k} // au mur, tout le monde regarde l'écran : « en avant » fait monter la main
   p.vx+=(vx-p.vx)*Math.min(1,dt*6);p.vz+=(vz-p.vz)*Math.min(1,dt*6);p.hx=clamp(p.hx+p.vx*dt,-Ww/2+.2,Ww/2-.2);p.hz=clamp(p.hz+p.vz*dt,-Lw/2+.2,Lw/2-.2);p.sp=Math.hypot(p.vx,p.vz);
   const tete=D.teteXZ(),pres=Math.hypot(p.hx-tete.x,p.hz-tete.z)<.65,dessus=D.surCorps(p.hx,p.hz);
   p.bruit=clamp((p.rate-1.2)/6,0,1.5)+Math.max(0,p.sp-.85)*.9+(pres?.6:0)+(dessus&&p.sp>.1?.15:0);
@@ -294,22 +294,27 @@ const hud=$('hud'),c=hud.getContext('2d');R.setSize(innerWidth,innerHeight,false
 const v3=new THREE.Vector3(),ecr=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x+1)/2*hud.width,(1-v3.y)/2*hud.height]};
 function texte(s,x,y,z,col,max,poids=800){c.font=`${poids} ${z}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=z*.16;c.strokeStyle='rgba(0,0,0,.5)';c.lineJoin='round';c.strokeText(s,x,y,max);c.fillStyle=col||'#fff';c.fillText(s,x,y,max)}
 function pastille(s,x,y,z,col,fond,max){c.font=`800 ${z}px ${FONT}`;const w=Math.min(max||1e9,c.measureText(s).width)+z*1.1;c.fillStyle=fond||'rgba(16,12,10,.75)';c.beginPath();c.roundRect(x-w/2,y-z*.8,w,z*1.6,z*.8);c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle=col||'#fff';c.fillText(s,x,y+z*.04,max||1e9);return w}
-function bandes(s,col,fond){const W=hud.width,L=hud.height,bh=Math.round(L*.07);for(const r of[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r)c.rotate(Math.PI);c.fillStyle=fond||'rgba(16,12,10,.78)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function bandes(s,col,fond){const W=hud.width,L=hud.height,bh=Math.round(L*(MUR?.08:.07));for(const r of MUR?[2]:[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r===1)c.rotate(Math.PI);c.fillStyle=fond||'rgba(16,12,10,.78)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 function panneau(x,y,w,h){const s=Math.min(hud.width,hud.height);c.fillStyle='rgba(16,12,10,.82)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,s*.03);c.fill()}
 function salle(T){const W=hud.width,L=hud.height,s=Math.min(W,L),q=qr(),qs=s*.3,x=W/2,y=L*.47;
   panneau(x,y+qs*.13,qs*1.5,qs*1.75);c.imageSmoothingEnabled=false;c.drawImage(q,x-qs/2,y-qs/2-qs*.08,qs,qs);c.imageSmoothingEnabled=true;
   texte('Scanne pour jouer !',x,y+qs*.6,s*.032,'#ffcf50',qs*1.4);texte('Code de la partie : '+code,x,y+qs*.8,s*.02,'#fff',qs*1.4,600);
   texte(relaisOk<0?'Connexion au relais…':'Ne réveillez pas le dragon',x,y-qs*.64,s*.02,'rgba(255,255,255,.85)',qs*1.4,600);
-  const n=humains().length,t=departA?Math.ceil(departA-T):0;bandes(n===0?'Scannez le QR code avec votre téléphone pour jouer':plein?'Partie pleine : douze voleurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':'')+' · Placez-vous devant votre coffre');
+  const n=humains().length,t=departA?Math.ceil(departA-T):0;bandes(n===0?'Scannez le QR code avec votre téléphone pour jouer':plein?'Partie pleine : douze voleurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':'')+(MUR?' · Repérez votre coffre à sa couleur':' · Placez-vous devant votre coffre'));
   if(!ac)texte('Clique sur « Plein écran et son » pour activer le son',W/2,L*.86,s*.018,'rgba(255,255,255,.85)',W*.8,500)}
 const fx=[];function flotte(p,txt,col,fond,dur=1.6){fx.push({p,txt,col,fond,t:now(),dur})}
+/* où poser le nom d'un joueur : au sol, tourné vers lui au bord de l'image ; au mur, toujours à l'endroit
+   (sur les côtés il passe au-dessus ou au-dessous) et jamais hors de l'image ni sous la bande du haut */
+function etiquette(sp,dist){if(!MUR){const[x,y]=ecr(sp.P.x+sp.n.x*dist,0,sp.P.z+sp.n.z*dist);return[x,y,sp.rot]}
+  const cote=Math.abs(sp.n.x)>Math.abs(sp.n.z),sg=sp.P.z>=0?1:-1,[x,y]=cote?ecr(sp.P.x,0,sp.P.z+sg*(dist+.15)):ecr(sp.P.x,0,sp.P.z+Math.sign(sp.n.z)*dist),W=hud.width,L=hud.height,m=Math.min(W,L)*.15;
+  return[clamp(x,m,W-m),clamp(y,L*.115,L-L*.03),0]}
 function noms(T,list){const s=Math.min(hud.width,hud.height),z=s*.021;
-  for(const p of list){const v=p.v,sp=v&&v.spot;if(!sp)continue;const[x,y]=ecr(sp.P.x+sp.n.x*.5,0,sp.P.z+sp.n.z*.5);c.save();c.translate(x,y);c.rotate(sp.rot);
+  for(const p of list){const v=p.v,sp=v&&v.spot;if(!sp)continue;const[x,y,rot]=etiquette(sp,.5);c.save();c.translate(x,y);c.rotate(rot);
     const txt=ph==='attente'?p.n:p.n+' · '+p.score,w=pastille(txt,z*.5,0,z,'#fff',p.stun>0?'rgba(170,50,20,.88)':'rgba(16,12,10,.75)',s*.26);c.fillStyle=COULEURS[p.c][1];c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=z*.12;c.beginPath();c.arc(z*.1-w/2,0,z*.42,0,TAU);c.fill();c.stroke();c.restore()}
   for(const f of fx){const a=T-f.t,v=f.p.v;if(a>f.dur||!v||!v.spot)continue;const[x,y]=ecr(f.p.hx,.6,f.p.hz),k=Math.min(1,a*5),sc2=k<1?1+.3*Math.sin(k*Math.PI):1;
-    c.save();c.translate(x,y);c.rotate(v.spot.rot);c.translate(0,-s*.05-a*s*.03);c.scale(sc2,sc2);c.globalAlpha=clamp((f.dur-a)*3,0,1);pastille(f.txt,0,0,z*1.15,f.col,f.fond,s*.42);c.restore()}
+    c.save();c.translate(MUR?clamp(x,s*.23,hud.width-s*.23):x,MUR?Math.max(y,hud.height*.2):y);c.rotate(MUR?0:v.spot.rot);c.translate(0,-s*.05-a*s*.03);c.scale(sc2,sc2);c.globalAlpha=clamp((f.dur-a)*3,0,1);pastille(f.txt,0,0,z*1.15,f.col,f.fond,s*.42);c.restore()}
   c.globalAlpha=1;for(let i=fx.length-1;i>=0;i--)if(T-fx[i].t>fx[i].dur)fx.splice(i,1)}
 function zzz(T){if(DR.etat!=='dort'||ph==='fin'||ph==='final')return;const s=Math.min(hud.width,hud.height),p=V3(0,.4,.5);D.tete.localToWorld(p);const[x,y]=ecr(p.x,p.y,p.z);
   for(let i=0;i<3;i++){const a=((T*.45+i/3)%1);c.globalAlpha=Math.sin(a*Math.PI)*.85;texte('z',x+a*s*.05+Math.sin(a*6)*s*.008,y-a*s*.07,s*(.02+a*.025),'#e8f0ff',s,800)}c.globalAlpha=1}

@@ -11,7 +11,7 @@ let client=null,ok=false,seq=0,derEnvoi=0,capteur=false,ori=false,gx=0,gy=0,gamm
 $('nom').value=moi.n;
 const cs=$('couleurs');COULEURS.forEach(([n,h],i)=>{const b=document.createElement('button');b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};cs.appendChild(b)});
 function peint(){document.documentElement.style.setProperty('--c',COULEURS[moi.c][1]);[...cs.children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c))}peint();
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour rejoindre la course.';$('go').disabled=true;$('go').style.opacity=.4}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour rejoindre la course.';$('go').disabled=true;$('go').style.opacity=.4}
 function montre(id){for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id)}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 

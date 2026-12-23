@@ -1,9 +1,9 @@
-/* Le ballon qui gonfle : l'écran projeté au sol (goûter sur la terrasse, vu de dessus, en plein jour).
+/* Le ballon qui gonfle : l'écran projeté au sol, ou au mur et sur une télé, voir MUR (goûter sur la terrasse, vu de dessus, en plein jour).
    Chaque invité scanne le QR code, choisit un prénom et une couleur : son ballon l'attend au bord de l'image, juste devant lui.
    On secoue le téléphone pour pomper, le ballon grossit… et peut éclater à tout moment. « Je noue ! » met les centimètres à l'abri.
    3 manches : normale, ballons fragiles, puis la guêpe (points doublés). Tout tourne seul, sans personne à l'ordinateur. */
 {
-const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
+const MUR=!!(window.ECRAN&&ECRAN.mur),$=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),FONT='system-ui,"Segoe UI",Roboto,sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('bl_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('bl_code',code)}
@@ -259,24 +259,29 @@ const hud=$('hud'),c=hud.getContext('2d');R.setSize(innerWidth,innerHeight,false
 const v3=new THREE.Vector3(),ecr=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x+1)/2*hud.width,(1-v3.y)/2*hud.height]};
 function texte(s,x,y,z,col,max,poids=800){c.font=`${poids} ${z}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=z*.16;c.strokeStyle='rgba(0,0,0,.45)';c.lineJoin='round';c.strokeText(s,x,y,max);c.fillStyle=col||'#fff';c.fillText(s,x,y,max)}
 function pastille(s,x,y,z,col,fond,max){c.font=`800 ${z}px ${FONT}`;const w=Math.min(max||1e9,c.measureText(s).width)+z*1.1;c.fillStyle=fond||'rgba(10,22,26,.72)';c.beginPath();c.roundRect(x-w/2,y-z*.8,w,z*1.6,z*.8);c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle=col||'#fff';c.fillText(s,x,y+z*.04,max||1e9);return w}
-function bandes(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*.07);for(const r of[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r)c.rotate(Math.PI);c.fillStyle='rgba(26,18,12,.72)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function bandes(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*(MUR?.08:.07));for(const r of MUR?[2]:[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r===1)c.rotate(Math.PI);c.fillStyle='rgba(26,18,12,.72)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 function panneau(x,y,w,h){const s=Math.min(hud.width,hud.height);c.fillStyle='rgba(26,18,12,.8)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,s*.03);c.fill()}
 function salle(T){const W=hud.width,L=hud.height,s=Math.min(W,L),q=qr(),qs=s*.3,x=W/2,y=L*.47;
   panneau(x,y+qs*.13,qs*1.5,qs*1.75);c.imageSmoothingEnabled=false;c.drawImage(q,x-qs/2,y-qs/2-qs*.08,qs,qs);c.imageSmoothingEnabled=true;
   texte('Scanne pour jouer !',x,y+qs*.6,s*.032,'#ffd23a',qs*1.4);texte('Code de la partie : '+code,x,y+qs*.8,s*.02,'#fff',qs*1.4,600);
   texte(relaisOk<0?'Connexion au relais…':'Le ballon qui gonfle',x,y-qs*.64,s*.02,'rgba(255,255,255,.8)',qs*1.4,600);
-  const n=humains().length,t=departA?Math.ceil(departA-T):0;bandes(n===0?'Scannez le QR code avec votre téléphone pour jouer':plein?'Partie pleine : douze ballons !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':'')+' · Placez-vous devant votre ballon');
+  const n=humains().length,t=departA?Math.ceil(departA-T):0;bandes(n===0?'Scannez le QR code avec votre téléphone pour jouer':plein?'Partie pleine : douze ballons !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':'')+(MUR?' · Repérez votre ballon à sa couleur':' · Placez-vous devant votre ballon'));
   if(!ac)texte('Clique sur « Plein écran et son » pour activer le son',W/2,L*.86,s*.018,'rgba(255,255,255,.8)',W*.8,500)}
 const fx=[];
 function flotte(p,txt,col,fond,dur=1.6){fx.push({p,txt,col,fond,t:now(),dur})}
+/* où poser le nom d'un joueur : au sol, tourné vers lui au bord de l'image ; au mur, toujours à l'endroit
+   (sur les côtés il passe au-dessus ou au-dessous) et jamais hors de l'image ni sous la bande du haut */
+function etiquette(sp,dist){if(!MUR){const[x,y]=ecr(sp.P.x+sp.n.x*dist,0,sp.P.z+sp.n.z*dist);return[x,y,sp.rot]}
+  const cote=Math.abs(sp.n.x)>Math.abs(sp.n.z),sg=sp.P.z>=0?1:-1,[x,y]=cote?ecr(sp.P.x,0,sp.P.z+sg*(dist+.15)):ecr(sp.P.x,0,sp.P.z+Math.sign(sp.n.z)*dist),W=hud.width,L=hud.height,m=Math.min(W,L)*.15;
+  return[clamp(x,m,W-m),clamp(y,L*.115,L-L*.03),0]}
 function noms(T,list){const s=Math.min(hud.width,hud.height),z=s*.021;
-  for(const p of list){const v=p.v,sp=v&&v.spot;if(!sp)continue;const[x,y]=ecr(sp.P.x+sp.n.x*.72,0,sp.P.z+sp.n.z*.72);c.save();c.translate(x,y);c.rotate(sp.rot);
+  for(const p of list){const v=p.v,sp=v&&v.spot;if(!sp)continue;const[x,y,rot]=etiquette(sp,.72);c.save();c.translate(x,y);c.rotate(rot);
     let txt=p.n,fond='rgba(26,18,12,.72)';if(ph!=='attente'&&p.etat===1){txt=p.n+' · '+cm(p.s)+' cm';fond='rgba(24,120,60,.88)'}else if(ph!=='attente'&&p.etat===2){txt=p.n+' · éclaté';fond='rgba(170,30,26,.85)'}
     const w=pastille(txt,z*.5,0,z,'#fff',fond,s*.26);c.fillStyle=COULEURS[p.c][1];c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=z*.12;c.beginPath();c.arc(z*.5-w/2+z*.15-z*.55,0,z*.42,0,TAU);c.fill();c.stroke();c.restore()}
   for(const f of fx){const a=T-f.t,v=f.p.v;if(a>f.dur||!v||!v.spot)continue;const[x,y]=ecr(v.cx,v.cy,v.cz),k=Math.min(1,a*5),sc2=k<1?1+.35*Math.sin(k*Math.PI):1;
-    c.save();c.translate(x,y);c.rotate(v.spot.rot);c.translate(0,-a*s*.035);c.scale(sc2,sc2);c.globalAlpha=clamp((f.dur-a)*3,0,1);pastille(f.txt,0,0,z*1.25,f.col,f.fond,s*.4);c.restore()}
+    c.save();c.translate(MUR?clamp(x,s*.22,hud.width-s*.22):x,y);c.rotate(MUR?0:v.spot.rot);c.translate(0,-a*s*.035);c.scale(sc2,sc2);c.globalAlpha=clamp((f.dur-a)*3,0,1);pastille(f.txt,0,0,z*1.25,f.col,f.fond,s*.4);c.restore()}
   c.globalAlpha=1;for(let i=fx.length-1;i>=0;i--)if(T-fx[i].t>fx[i].dur)fx.splice(i,1);
   for(let i=traits.length-1;i>=0;i--){const t=traits[i],a=(T-t.t)/.28;if(a>1){traits.splice(i,1);continue}const[x,y]=ecr(t.x,t.y,t.z),[x2]=ecr(t.x+t.R,t.y,t.z),r=Math.abs(x2-x);c.strokeStyle=`rgba(255,250,235,${.9*(1-a)})`;c.lineCap='round';c.lineWidth=r*.07*(1-a)+1;
     for(let k=0;k<16;k++){const an=k/16*TAU+t.t,r0=r*(1+a*1.6),r1=r*(1.5+a*2.2)*(k%2?.8:1);c.beginPath();c.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0);c.lineTo(x+Math.cos(an)*r1,y+Math.sin(an)*r1);c.stroke()}}}
