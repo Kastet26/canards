@@ -33,6 +33,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
 - Les urgences : https://kastet26.github.io/canards/urgences/
+- Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
@@ -337,6 +338,23 @@ Une garde compte quatre patients, et le chirurgien change à chaque fois. À par
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), arrivées et départs en cours de partie, nouvelle garde toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.
 
 Fichiers (`urgences/`) : `donnees.js` (instruments, maux, patients, complications, gages : le fichier des textes), `corps.js` (la radiographie du patient, dessinée par le programme), `icones.js` (pictogrammes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `USURE`, `GAIN_PAS`, `COUT_FAUX`, `TOL`…), `sons.js` (moniteur, défibrillateur, berceuse, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (`icones.mjs` refabrique les pictogrammes ; bancs de test : `cap.mjs` pour les captures de l'écran, `tel.mjs` pour une garde entière avec de vraies pages de téléphone et des robots, `dep.mjs` pour les arrivées et départs, `endurance.mjs` pour des gardes à toute vitesse). Pictogrammes de game-icons.net (Lorc, Delapouite et contributeurs, CC BY 3.0) et polices sous licence libre : voir `urgences/LICENCES.txt`.
+
+## Le tueur de la ville
+
+Enquête en équipe avec les téléphones (`tueur/`), de 1 à 12 joueurs, 10 à 15 minutes, personne à l'ordinateur. L'image montre Brumont la nuit, vue du ciel : le fleuve, la gare, la cathédrale, le port, la fête foraine… et seize bâtiments abandonnés, numérotés en rouge. Le tueur que les journaux appellent « le Corbeau » téléphone au commissariat : à minuit, il frappera de nouveau. Il se cache dans l'un des seize bâtiments, et l'horloge court de 21 h à minuit.
+
+Chaque téléphone suit une piste, et personne n'a tout : il faut se parler.
+
+- L'écoute : à chaque appel du Corbeau (quatre dans la soirée), garder le doigt appuyé pour le localiser. Un anneau de couleur apparaît sur la carte autour d'une antenne : la cachette est dedans. Puis isoler le bruit de fond de l'appel (cloches, train, corne de brume, manège, ambulance, usine) : un halo doré s'allume autour de l'endroit d'où il vient. Le deuxième appel est une énigme sur l'ancien métier du bâtiment.
+- Les caméras : sept caméras filment les passages entre les six quartiers. Il faut retrouver la camionnette grise du Corbeau parmi les autres véhicules (avec ou sans échelle sur le toit, un ou deux phares allumés) et épingler ses passages : ils s'affichent sur la carte, et le dernier dit dans quel quartier elle est restée.
+- Les témoins : six témoins arrivent au fil de la soirée. Ils décrivent la camionnette, la couleur des volets, la porte, et les quartiers où il ne se cache pas.
+- Les archives : les fiches des seize bâtiments (ancien usage, volets, porte), le fichier des véhicules volés et les relevés du service des eaux.
+
+Quand l'équipe est sûre, n'importe qui propose l'assaut sur un bâtiment et tout le monde vote sur son téléphone. Il y a trois équipes d'assaut : une mauvaise porte coûte 25 minutes, et le Corbeau rappelle pour se moquer. Bonne porte avant minuit : gagné, avec un grade selon l'heure. Minuit, ou plus d'équipe : perdu, et le Corbeau donne un gage collectif. À un seul joueur, le téléphone a les quatre pistes ; à deux ou trois, on en tient deux ; à partir de cinq, les pistes sont partagées entre plusieurs téléphones.
+
+Chaque partie est tirée au sort (cachette, anneaux, bruits, trajet de la camionnette, façades, témoins) et vérifiée : tous les indices réunis ne laissent qu'un seul bâtiment, et on ne peut pas être sûr avant le troisième appel. Tout s'enchaîne seul : départ dès que tout le monde a touché « Prêt », arrivées et départs en cours de partie (les pistes sont redistribuées), nouvelle enquête toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran (qui lance aussi le son), durée (8, 10 ou 13 minutes), arrêter l'enquête, nouveau code, régler l'image.
+
+Fichiers (`tueur/`) : `donnees.js` (pistes, quartiers, témoins, appels du Corbeau, énigmes, gages : le fichier des textes), `ville.js` (le plan de la ville et son dessin), `affaire.js` (le tirage d'une affaire et ce que reçoit chaque téléphone), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `T_VOTE`, `T_TRACE`, `T_LABO`, `T_SON`), `sons.js` (sonnerie, voix trafiquée, bruits de fond, sirènes : tout est fabriqué par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (bancs de test : `tirage.cjs` vérifie des milliers d'affaires, `cap.mjs` fait les captures de l'écran, `tel.mjs` joue une enquête entière avec de vraies pages de téléphone et des robots, `videos.mjs` montre les véhicules des caméras, `ville.html` affiche la ville seule). Polices sous licence libre : voir `tueur/polices/LICENCES.txt`.
 
 ## La disparue du lac
 
