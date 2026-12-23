@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03141b">
+<link rel="icon" href="data:,">
+<title>Geogame : ma soirée</title>
+<style>
+@font-face{font-family:"Lilita One";src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url(../soiree/polices/nunito-900.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(110% 60% at 50% 30%,#0f4350 0,#062832 45%,#03141b 100%) fixed;color:#f6eedd;font:700 18px/1.4 Nunito,system-ui,sans-serif;overflow-wrap:break-word}
+main{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+h1{margin:0;font:400 38px/1.05 "Lilita One",system-ui,sans-serif;color:#ffcf50;text-wrap:balance}
+p{margin:0;max-width:25em;text-wrap:pretty}
+.doux{font-size:16px;color:#b4cdd0}
+#lanterne{width:min(62vw,34vh,270px);aspect-ratio:1;animation:flotte 7s ease-in-out infinite}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+input{font:900 23px Nunito,system-ui,sans-serif;width:100%;max-width:320px;padding:14px 16px;border-radius:14px;border:2px solid #ffcf50;color:#10242b;background:#fffaf0;text-align:center}
+.couleurs{display:grid;grid-template-columns:repeat(6,46px);gap:10px;justify-content:center}
+.couleurs button{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0}
+.couleurs button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #062832,0 0 0 6px #ffcf50}
+.gros{font:400 25px/1.1 "Lilita One",system-ui,sans-serif;border:0;border-radius:99px;padding:17px 38px;background:#ffcf50;color:#2a1a06;box-shadow:0 5px 0 #8f6a1a}
+.gros:active{transform:translateY(3px);box-shadow:0 2px 0 #8f6a1a}
+.lien{font:700 16px Nunito,system-ui,sans-serif;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:12px 20px;min-height:46px;background:transparent;color:#f6eedd}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#moment{width:100%;padding:14px 18px;border-radius:16px;background:rgba(0,0,0,.32)}
+#moment b{display:block;font:400 23px/1.15 "Lilita One",system-ui,sans-serif;color:#fff;margin:2px 0 4px}
+#etat{font-size:14px;color:#8fb0b5}
+@media (prefers-reduced-motion:reduce){#lanterne{animation:none}}
+</style>
+</head>
+<body>
+<main id="accueil" hidden>
+  <h1>Bienvenue à la soirée !</h1>
+  <p>Choisis ton prénom et ta couleur : tu les garderas dans tous les jeux.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs" role="group" aria-label="Ta couleur"></div>
+  <button type="button" class="gros" id="go">J'arrive !</button>
+  <p class="doux" id="avis" role="status"></p>
+</main>
+<main id="salle" hidden>
+  <canvas id="lanterne" width="600" height="600" aria-hidden="true"></canvas>
+  <h1 id="titre"></h1>
+  <p id="texte">Garde cette page ouverte. Dès qu'un jeu à téléphones commence, il s'ouvre ici tout seul.</p>
+  <div id="moment" role="status" hidden><span class="doux">En ce moment</span><b id="m_nom"></b><span class="doux">Ce jeu se joue sans téléphone : tu peux poser le tien.</span></div>
+  <button type="button" class="lien" id="change">Changer de prénom ou de couleur</button>
+  <p class="doux">Si ton téléphone se met en veille, rallume-le : tu retrouveras le jeu en cours.</p>
+  <div id="etat" role="status"></div>
+</main>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="lanterne.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
