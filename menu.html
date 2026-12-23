@@ -264,6 +264,15 @@
         <span class="lancer">Lancer le jeu</span>
       </div>
     </a>
+    <a class="jeu" href="lac/">
+      <img src="apercus/lac.jpg" alt="Photo de vacances de 1996 : une jeune femme en ciré jaune, de dos au bout d'un ponton, regarde un feu d'artifice au-dessus d'un lac" loading="lazy">
+      <div class="corps">
+        <h2>La disparue du lac</h2>
+        <p>Été 1996 : une monitrice de voile disparaît pendant le feu d'artifice. Trente ans après, on vide le lac et le dossier se rouvre. Photos, lettres et cassettes sont réparties entre les téléphones : personne n'a les mêmes pièces, il faut se les raconter pour comprendre qui elle fuyait… jusqu'au coup de fil de la fin.</p>
+        <div class="infos"><span>1 à 12 joueurs</span><span>15 à 20 minutes</span><span>Enquête coopérative</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
   </div>
   <h2 class="section">Jeux avec Spotify</h2>
   <p class="sous">Sans téléphone : tout se passe sur la piste. Ces jeux coupent et relancent tout seuls ta playlist Spotify, avec une seule connexion pour tous.</p>
@@ -850,7 +859,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','urgences/','tueur/','blindtest/','hypno/','preferes/',
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','urgences/','tueur/','lac/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
 const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],
