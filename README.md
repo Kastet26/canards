@@ -25,13 +25,29 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
+- Le tombeau du pharaon : https://kastet26.github.io/canards/tombeau/
 - La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
 - L'imposteur : https://kastet26.github.io/canards/imposteur/
+- Meurtre au manoir : https://kastet26.github.io/canards/manoir/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
+- Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
+- Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
+- La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
+
+## Le tombeau du pharaon
+
+Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
+
+Six salles, tirées au sort à chaque partie (`enigmes.js`) : la porte aux signes (retrouver un ordre à partir d'indices répartis), le couloir des pièges (chacun ne voit que quelques pièges et n'a que certaines flèches), la balance d'Anubis (les poids sont connus de ceux qui ne peuvent pas poser l'amulette), les miroirs de Râ (renvoyer le rayon sur le seul joyau qui n'est pas maudit), le mur des sceaux (décrire un hiéroglyphe pour qu'un autre le retrouve), le nom du pharaon (déchiffrer le cartouche lettre par lettre), puis tout le monde lâche son écran en même temps pour ouvrir le sarcophage.
+
+Sans arbitre : le départ se fait quand tout le monde a touché « Je suis prêt » (ou au bout du compte à rebours), le Sphinx donne un coup de pouce quand une salle dure trop, les indices d'un joueur qui s'en va passent aux autres et un retardataire en reçoit. Trésor ou ensevelissement, puis une nouvelle partie se prépare toute seule.
+
+- `enigmes.js` : les règles des six salles, sans affichage (se teste avec Node). `scene.js` : le décor three.js. `ecran.js` : le déroulé et les textes au sol. `sons.js` : musique et bruitages fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
+- Les hiéroglyphes viennent de la police Noto Sans Egyptian Hieroglyphs, réduite aux signes utilisés (`polices/hieroglyphes.woff2`). Si un nouveau signe est ajouté dans le code, il faut refaire ce fichier, sinon il s'affiche en carré vide.
 
 ## La bombe à désamorcer
 
@@ -146,6 +162,15 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
 
+## Le sol qui lit dans les pensées
+
+`pensees/` : un tour de magie au sol, vu du dessus. Chacun choisit une dalle de pierre gravée d'or, se promène comme il veut, et le Sol (un œil géant sous les dalles) fait tomber les dalles vides une à une avant d'annoncer où tout le monde se trouve. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/pensees/
+
+- Le tour (`tour.js`) : les dalles forment un damier caché, et chaque pas change de couleur de damier. Le premier compte (pierres ou lettres de SA dalle : pair sur une couleur, impair sur l'autre) met tout le monde sur la même couleur ; ensuite on fait tous le même nombre de pas, ou deux fois un nombre secret (donc un nombre pair). Le Sol sait toujours quelle couleur est vide.
+- `TOUR.genere()` tire un tour au hasard et `TOUR.verifie()` le rejoue pour tous les départs et tous les chemins : un tour qui pourrait rater n'est jamais joué. Un joueur qui a mal compté passe sur une dalle voisine, ce qui le remet sur la bonne couleur.
+- Rien dans l'aspect d'une dalle ne doit dépendre de sa couleur de damier (pierre, teinte des joyaux, ordre d'arrivée sont tirés au hasard). Les noms des symboles (`SYMB` dans `dalles.js`) font le tour par leur nombre de lettres : huit pairs, huit impairs.
+- Manches : pierres précieuses, nombre secret, prédiction scellée sur une carte, puis deux nombres secrets. Réglages gardés dans `pensees_reg`. Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
+
 ## Le monstre qui dort
 
 `monstre/` : un monstre géant endormi, vu du dessus, qui entend vraiment la pièce par le micro du PC. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/monstre/
@@ -153,6 +178,61 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Déroulé (`jeu.js`) : 4, 6 ou 8 missions tirées parmi 16 (traverser sur la pointe des pieds, en chenille, à reculons…), une chaussette à sauver à chaque fois. Trop de bruit : il ouvre un œil, puis se réveille et il faut lui chanter une berceuse. Finale : tout le monde hurle, il rapetisse et s'enfuit.
 - Micro (`micro.js`) : le bruit de fond est mesuré au départ puis suivi ; le jeu ronfle pendant le calibrage pour mesurer ce que le micro reçoit de ses propres sons, et retire toujours cette part. Seule la bande 250 à 6500 Hz compte. Rien n'est enregistré. Sans micro, le monstre ouvre l'œil au hasard.
 - Image (`monstre.js`) : fourrure et herbe en mèches instanciées animées dans le shader ; les empreintes du chemin sont peintes dans un masque (`MASQUE`). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
+
+## L'hypnotiseur
+
+Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : https://kastet26.github.io/canards/hypno/
+
+- Trois actes qui s'enchaînent seuls, puis une nouvelle séance avec d'autres tours (7, 9 ou 11 minutes). Acte I, l'équilibre : spirale, puits sans fond, sol qui respire, fil d'or, manège, roues immobiles, anneaux vivants. Acte II, les yeux : sept illusions d'optique classiques ; on vote avec ses pieds, la preuve s'anime, les trompés font un gage. Acte III, la grande transe : quand la spirale tourne on obéit, quand elle se fige, statue.
+- Le jeu ne voit pas les joueurs : chacun se juge. La réponse des illusions change d'une fois à l'autre (égales, ou vraiment différentes), pour qu'on ne puisse pas répondre « pareil » à tous les coups.
+- `gl.js` : une scène = un shader WebGL 2 plein cadre (marbre, puits, spirale et œil, carte d'ivoire). `jeu.js` : la file des phases, les textes, la montre du cartel, le son (gamme de Shepard, boîte à musique), tout fabriqué sur place.
+- Rien ne clignote : chaque mouvement reste sous 1,5 alternance par seconde en un point, les fondus sont lents, et le réglage « Illusions : douces » baisse le contraste et la vitesse.
+- Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
+- Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
+
+## Le casse du siècle
+
+Un cambriolage de musée au sol, sans téléphone et sans arbitre (`casse/`) : https://kastet26.github.io/canards/casse/
+
+- Une seule règle : dans l'ombre on avance, dans la lumière on fait la statue de la salle. Celui qui bouge dans la lumière repart du mur d'où il vient ; les autres crient « Repéré ! ». Le jeu ne voit pas les joueurs, chacun se juge.
+- Cinq salles (trois en partie courte), un trésor et une surveillance par salle : ronde du gardien dans le grand hall, projecteurs du plafond dans la galerie, œil tournant en Égypte, caméras dans la salle du trône, tout à la fois dans la chambre forte. Dans chaque salle : aller dans l'ombre, le trésor part dans le sac, retour avant que le gardien allume. Au diamant, l'alarme se déclenche et il faut fuir.
+- Des surprises : éclair d'orage (tous statues), panne de courant (on fonce), demi-tour du gardien. À la fin, le journal du matin, un gage voté par le groupe (réglable), puis une nouvelle partie démarre seule.
+- La traversée se fait dans le grand côté de l'image (de gauche à droite sur une image large, de bas en haut sur une image carrée ; réglable). Les deux cases en pointillé sont des abris.
+- Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : le musée et les textes sont dessinés pour un carré, les ronds restent ronds.
+- `musee.js` : salles, mobilier, trésors, gardien et lumières (de vrais projecteurs three.js avec ombres portées). `jeu.js` : déroulé, statues à imiter, textes, musique et bruitages fabriqués sur place. S'appuie sur `aventure/kit.js` et `aventure/matieres.js`.
+
+## Pierre, feuille, ciseaux géant
+
+`chifoumi/` : pierre, feuille, ciseaux contre le sol, sur un bureau géant vu du dessus. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/chifoumi/
+
+- Trois tapis (pierre, feuille, ciseaux). Pendant le compte à rebours chacun se place sur le sien ; à « Pierre… Feuille… Ciseaux ! », l'objet du sol tombe sur chaque tapis et le duel s'y joue : la pierre casse les ciseaux, les ciseaux coupent la feuille, la feuille enveloppe la pierre. Une étiquette (gagné, égalité, perdu) claque sur chaque tapis.
+- Le jeu ne voit pas les joueurs et ne sait jamais combien il en reste : le nombre de manches est fixé par le réglage « Joueurs » (3 à 6), la règle « plus personne en piste ? tout le monde revient » garantit qu'il reste quelqu'un pour la finale, et face au boss chacun compte ses trois vies sur ses doigts (cinq coups, dont deux « doubles » où un seul tapis est sûr).
+- Coups tordus du sol (`ANNONCES` dans `jeu.js`) : il bluffe, il inverse les règles, les tapis déménagent, et la dernière manche est sans pitié. Formule « Gages » : personne ne sort, les perdants font un gage de `soiree/listes.js`.
+- Tout est dans `jeu.js` (matières, objets, décor, déroulé, musique). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`, les textes de `aventure/style.css` et `chaises/style.css`. Réglages gardés dans `chifoumi_reg`.
+
+## Tu préfères ?
+
+Le jeu des dilemmes absurdes, au sol, sans téléphone et sans arbitre (`preferes/`) : https://kastet26.github.io/canards/preferes/
+
+- L'image est un sol peint en deux moitiés, corail et bleue, vu du dessus. À chaque dilemme, tout le monde se met sur la ligne du milieu, lit les deux côtés, puis le sol se fend et s'écarte d'un cran par seconde au-dessus du vide : chacun file dans son camp avant « Stop ».
+- Le jeu ne voit pas les joueurs : on se compte soi-même. La roue du médaillon décide du sort du plus petit camp (plaidoirie, gage, grâce, retournement, gage général) ; en cas d'égalité, sa flèche montre un côté.
+- Cinq sortes de manches : classique, « pour de vrai » (chaque camp fait ce qu'il a choisi), choix mystère (un côté caché), rafale (cinq dilemmes de 5 secondes) et dilemme final, où le plus petit camp gagne. Une partie fait 8, 12 ou 16 dilemmes, puis une autre démarre seule avec des dilemmes neufs.
+- `listes.js` : les 142 dilemmes (dont 32 « entre adultes » et 14 de fêtes de fin d'année), les défis « pour de vrai », les choix mystère, les rafales, les 48 gages et les plaidoiries. C'est le fichier à modifier pour changer les textes ; chaque texte porte le nom de son pictogramme (dossier `ico/`).
+- `decor.js` : la scène three.js (plateaux, parois de roche, champs et nuages en contrebas, médaillon, textes peints sur le sol, à l'endroit en haut et retournés en bas). `jeu.js` : le déroulé, les panneaux, la roue, les réglages. `sons.js` : musique et bruitages fabriqués sur place, sans voix.
+- Réglages dans la page : public, durée, temps pour choisir, temps de lecture, dilemmes de fêtes, texte retourné pour ceux d'en face, musique, bruitages (gardés dans `preferes_reg`).
+- Pictogrammes Fluent Emoji de Microsoft (licence MIT) dans `preferes/ico/` ; polices Anton et Barlow Condensed (OFL) dans `preferes/polices/`.
+
+## La voyante
+
+Une table de tarot géante vue du dessus, sans téléphone et sans arbitre (`voyante/`) : https://kastet26.github.io/canards/voyante/
+
+- De 2 à 10 cartes sur une nappe de velours brodée d'or (réglage « Nombre de cartes » = nombre de joueurs). À chaque tirage, les cartes sont distribuées face cachée, chacun pose un pied sur la sienne, puis Madame Irma les retourne une à une : la prédiction s'affiche dans le grand panneau du haut, avec un rappel retourné en bas pour ceux d'en face.
+- Une carte rouge est une prophétie. Son médaillon reste en orbite autour de la boule de cristal, puis elle s'accomplit plus tard dans le jeu : tonnerre, la carte revient en grand, et la personne qui l'avait tirée (ou toute la table) a quelques secondes pour jouer la scène (couronne, comète, chat noir, pluie d'or, boule à facettes, montgolfière, baiser, gloire, coup de foudre, vague, éclipse, tempête).
+- Une séance fait 2, 3 ou 4 tirages (ce soir, ton secret, ton pouvoir, l'année qui vient), se termine par la carte « La Bonne Étoile » pour toute la table, puis recommence seule après une pause. Le jeu ne voit pas les joueurs : rien à valider, personne à l'ordinateur. Environ 9 minutes à six en séance normale.
+- `textes.js` : les 100 prédictions (25 par thème, une par arcane), les 12 prophéties et les mots de la fin. C'est le fichier à modifier pour changer les textes ; tout y est bienveillant.
+- `arcanes.js` : les 37 cartes, dessinées par le code (aucune image chargée). `decor.js` : nappe, bougies, boule de cristal. `effets.js` : la scène de chaque prophétie. `sons.js` : musique et bruitages fabriqués sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
+- Réglages dans la page : nombre de cartes, séance courte, normale ou longue, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `voyante_reg`). « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : la table est composée pour un carré, les cartes et les ronds gardent leurs proportions. Les prédictions déjà vues ne reviennent pas tant que la liste n'est pas épuisée.
+- Polices Cinzel, Cinzel Decorative et Lora (OFL) dans `voyante/polices/`.
 
 ## Jeux d'aventure
 
@@ -183,3 +263,16 @@ Tout tourne seul, de 3 à 12 joueurs : départ quand tout le monde est prêt ou 
 - `listes.js` : les 303 mots (10 thèmes, par familles de mots proches), les épreuves, les débuts de phrase et les gages.
 - `scene.js` : le décor et les masques, modelés par le code. `masques/` : leurs portraits pour les téléphones (à refaire avec l'outil `vig.mjs` si on retouche les masques).
 - Réglages dans la page : nombre de manches, genre d'épreuves, imposteur avec ou sans mot voisin, temps, musique.
+
+## Meurtre au manoir
+
+Une enquête à jouer debout autour de l'image (`manoir/`), de 4 à 12 joueurs, environ un quart d'heure. Le sol montre un manoir vu de dessus, la nuit, pendant l'orage. Chaque téléphone reçoit un des douze suspects, avec sa soirée (où il était, sa main, son odeur, ses chaussures, sa boisson), un petit secret honteux et des souvenirs sur les autres. L'un d'eux est l'assassin : lui seul a le droit de mentir.
+
+Déroulé, sans personne à l'ordinateur : le meurtre, la lecture des fiches, puis quatre indices qui s'allument un à un dans les pièces. Entre deux indices : chacun annonce où il était (acte 1), tête-à-tête à deux dans une pièce du plan (acte 2), un suspect choisi par vote passe sous la lampe au centre du hall (acte 3), grand débat (acte 4), vote secret, révélation, mobile, secrets de chacun et peine. Chaque moment a sa durée, et les joueurs peuvent passer à la suite depuis leur téléphone. À moins de 4, des suspects muets joués par le manoir complètent la table et leurs dépositions arrivent dans le carnet. Ceux qui arrivent en cours de partie votent comme inspecteurs.
+
+Chaque enquête est tirée au sort et vérifiée : une seule personne correspond aux quatre indices, et de vrais témoins savent quelque chose sur l'assassin. L'assassin est donc démasqué par déduction (il nie un souvenir vrai, ou donne un alibi dans une pièce où quelqu'un se trouvait), pas au hasard.
+
+- `affaire.js` : les suspects, leurs mobiles et secrets, les indices, les victimes, les armes, les peines, et la fabrique d'enquêtes. C'est le fichier à modifier pour changer les textes.
+- `ecran.js` (le sol), `m.html` et `manette.js` (le téléphone), `sons.js` (pluie, tonnerre, orgue et jazz fabriqués par le jeu).
+- `img/` : le manoir éclairé et de nuit, les douze portraits et les pièces à conviction, calculés en 3D avec Blender. Les scripts qui les fabriquent sont dans `outils/`.
+- Boutons de l'écran : rythme (rapide, normal, tranquille), arrêter la partie, nouveau code, régler l'image.

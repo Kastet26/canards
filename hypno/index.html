@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>L'hypnotiseur</title>
+<meta name="description" content="Une séance d'hypnose à projeter au sol : le marbre se creuse, gonfle et tourne, puis de vraies illusions d'optique trompent vos yeux. Sans téléphone, sans arbitre.">
+<link rel="stylesheet" href="../aventure/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="gl"></canvas>
+<div id="hud" aria-hidden="true">
+  <div id="etqs"></div>
+  <div id="cartel"><canvas id="montre" width="300" height="300"></canvas><div class="mots"><small></small><b></b><span></span></div><div class="med"></div></div>
+  <div id="rappel"><b></b></div>
+</div>
+<div id="fiche">
+  <h1>L'hypnotiseur</h1>
+  <p class="doux">Une séance d'hypnose pour toute la salle. Le sol de marbre se creuse, gonfle et tourne sous vos pieds, puis de vraies illusions d'optique trompent vos yeux. Tout s'enchaîne tout seul, sans téléphone et sans arbitre.</p>
+  <ol>
+    <li>Lance le jeu, puis tout le monde vient sur l'image. Une séance dure environ <span id="fDuree">9</span> minutes et la suivante démarre seule, avec d'autres tours.</li>
+    <li><b>Acte I, l'équilibre.</b> Spirale, puits sans fond, sol qui respire… Qui pose le pied ou perd l'équilibre finit l'épreuve en somnambule, bras tendus.</li>
+    <li><b>Acte II, les yeux.</b> On regarde, puis on vote avec ses pieds en se plaçant sur sa réponse. La preuve s'affiche et les trompés font le gage.</li>
+    <li><b>Acte III, la grande transe.</b> Quand la spirale tourne, on obéit à l'hypnotiseur. Quand elle se fige : statue !</li>
+  </ol>
+  <button id="go" class="vif" type="button">Plein écran et son</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <p class="doux">Les illusions bougent lentement et rien ne clignote. Si quelqu'un a la tête qui tourne, il regarde ailleurs quelques secondes ; pour un public sensible, choisis « Illusions : douces ».</p>
+  <p id="panne" class="doux" hidden>Ce navigateur ne peut pas afficher les illusions. Ouvre la page dans Chrome ou Edge et vérifie que l'accélération graphique est activée.</p>
+  <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ». <a href="../menu.html">Tous les jeux du site</a></p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="gl.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* L'hypnotiseur : compléments à ../aventure/style.css (fiche, boutons, réglages).
+   Dans #hud, toutes les tailles sont en --u = un centième du petit côté de l'image au sol. */
+@font-face{font-family:Limelight;font-weight:400;font-display:swap;src:url(polices/limelight.woff2) format("woff2")}
+@font-face{font-family:"Abril Fatface";font-weight:400;font-display:swap;src:url(polices/abril-fatface.woff2) format("woff2")}
+:root{--or:#e6b85c;--ivoire:#f5ead2;--u:1vmin}
+html,body{background:#07040a}
+#fiche{background:rgba(24,13,27,.95);box-shadow:0 0 0 2px #9a7430,0 24px 70px rgba(0,0,0,.6)}
+#fiche h1{font:400 44px/1.05 Limelight,"Lilita One",serif;color:var(--or)}
+#fiche li b{color:#fff}
+button.vif{background:var(--or)}
+
+/* l'image au sol : #hud prend sa forme réelle, puis est étiré à l'écran comme le dessin */
+#hud{inset:auto;left:50%;top:0;height:100%;transform-origin:50% 50%;overflow:hidden}
+
+/* ---------- le cartel du haut : laque sombre, double filet doré ---------- */
+#cartel{position:absolute;left:50%;top:calc(var(--u)*2.6);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*2.2);box-sizing:border-box;
+  width:max-content;max-width:95%;padding:calc(var(--u)*1.4) calc(var(--u)*3.2) calc(var(--u)*1.4) calc(var(--u)*1.6);
+  background:linear-gradient(180deg,rgba(46,24,46,.97),rgba(20,10,24,.97));border-radius:calc(var(--u)*1.1);
+  box-shadow:0 0 0 calc(var(--u)*.32) var(--or),0 0 0 calc(var(--u)*.85) #150a18,0 0 0 calc(var(--u)*1.08) #9a7430,0 calc(var(--u)*1.6) calc(var(--u)*4) rgba(0,0,0,.6);
+  opacity:0;transition:opacity .4s}
+#cartel.vu{opacity:1}
+#cartel::before,#cartel::after{content:"";position:absolute;top:50%;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);background:var(--or);transform:translateY(-50%) rotate(45deg);box-shadow:0 0 0 calc(var(--u)*.3) #150a18}
+#cartel::before{left:calc(var(--u)*-1.35)}
+#cartel::after{right:calc(var(--u)*-1.35)}
+#montre{width:calc(var(--u)*16);height:calc(var(--u)*16);flex:none;margin:calc(var(--u)*-.6) 0}
+#cartel .mots{display:flex;flex-direction:column;gap:calc(var(--u)*.7);min-width:0}
+#cartel small{font:900 calc(var(--u)*2.7)/1 Nunito,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--or)}
+#cartel b{font:400 calc(var(--u)*7)/1.06 Limelight,"Abril Fatface",serif;color:var(--ivoire);text-wrap:balance}
+#cartel span{font:400 calc(var(--u)*4.2)/1.2 "Abril Fatface",Georgia,serif;color:#ead9c0;text-wrap:balance;max-width:32em}
+#cartel small:empty,#cartel span:empty,#cartel .med:empty{display:none}
+#cartel.court b{font-size:calc(var(--u)*9.4)}
+#cartel.dense b{font-size:calc(var(--u)*5.8)}
+#cartel .mots.change{animation:entre .45s ease-out}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*.8))}to{opacity:1;transform:none}}
+#cartel .med{flex:none;width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*8.8);line-height:1;
+  background:radial-gradient(circle at 35% 30%,#4a2a4d,#1b0d20 70%);box-shadow:0 0 0 calc(var(--u)*.35) var(--or),inset 0 0 calc(var(--u)*2) rgba(0,0,0,.6)}
+
+/* ---------- le rappel du bas, retourné pour ceux d'en face ---------- */
+#rappel{position:absolute;left:50%;bottom:calc(var(--u)*2);transform:translateX(-50%) rotate(180deg);box-sizing:border-box;width:max-content;max-width:92%;padding:calc(var(--u)*.9) calc(var(--u)*2.6);
+  background:rgba(22,11,26,.95);border-radius:calc(var(--u)*.9);box-shadow:0 0 0 calc(var(--u)*.28) var(--or);opacity:0;transition:opacity .4s}
+#rappel.vu{opacity:1}
+#rappel b{font:400 calc(var(--u)*4.6)/1.1 Limelight,serif;color:var(--ivoire);white-space:nowrap}
+
+/* ---------- les réponses posées au sol : lisibles des deux côtés ---------- */
+.etq{position:absolute;transform:translate(-50%,-50%) scale(.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.5);box-sizing:border-box;
+  min-width:calc(var(--u)*15);min-height:calc(var(--u)*15);padding:calc(var(--u)*1.2) calc(var(--u)*2.2);border-radius:calc(var(--u)*7.5);
+  background:radial-gradient(circle at 35% 28%,#4a2a4d,#190c1e 75%);box-shadow:0 0 0 calc(var(--u)*.4) var(--or),0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(0,0,0,.55);
+  font:400 calc(var(--u)*5.4)/1 Limelight,serif;color:var(--ivoire);opacity:0;transition:opacity .45s,transform .45s,box-shadow .45s,filter .45s}
+.etq.vu{opacity:1;transform:translate(-50%,-50%)}
+.etq i{font-style:normal;display:block}
+.etq i+i{transform:rotate(180deg);opacity:.85}
+.etq.lettre{font-size:calc(var(--u)*6.6)}
+.etq.nu{min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;color:var(--or);font-size:calc(var(--u)*7);text-shadow:0 0 calc(var(--u)*.5) #120812,0 0 calc(var(--u)*.5) #120812,0 calc(var(--u)*.3) calc(var(--u)*.4) #000;flex-direction:row;gap:calc(var(--u)*.8)}
+.etq.rouge{box-shadow:0 0 0 calc(var(--u)*.7) #c81e2b,0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(0,0,0,.55)}
+.etq.bleue{box-shadow:0 0 0 calc(var(--u)*.7) #2a4fb4,0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(0,0,0,.55)}
+.etq.jaune{box-shadow:0 0 0 calc(var(--u)*.7) #ecdc6a,0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(0,0,0,.55)}
+.etq.marine{box-shadow:0 0 0 calc(var(--u)*.7) #2c3a96,0 calc(var(--u)*1) calc(var(--u)*2.6) rgba(0,0,0,.55)}
+.etq.bon{transform:translate(-50%,-50%) scale(1.22);box-shadow:0 0 0 calc(var(--u)*.7) #ffd978,0 0 calc(var(--u)*5) calc(var(--u)*1.6) rgba(255,205,96,.75);color:#fff}
+.etq.nu.bon{box-shadow:none;text-shadow:0 0 calc(var(--u)*1.6) #ffcf60,0 0 calc(var(--u)*.5) #120812}
+.etq.faux{opacity:.38;filter:grayscale(.7)}
+@media (prefers-reduced-motion:reduce){#cartel .mots.change{animation:none}}
+/* image étroite (carrée) : un cartel plus ramassé, pour laisser la place aux figures */
+#hud.etroit #cartel{gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*2.4) calc(var(--u)*1.2) calc(var(--u)*1.4)}
+#hud.etroit #cartel b{font-size:calc(var(--u)*5.5)}
+#hud.etroit #cartel.court b{font-size:calc(var(--u)*8)}
+#hud.etroit #cartel.dense b{font-size:calc(var(--u)*4.8)}
+#hud.etroit #cartel span{font-size:calc(var(--u)*3.6)}
+#hud.etroit #cartel small{font-size:calc(var(--u)*2.3)}
+#hud.etroit #montre{width:calc(var(--u)*12.5);height:calc(var(--u)*12.5)}
+#hud.etroit #cartel .med{width:calc(var(--u)*11.5);height:calc(var(--u)*11.5);font-size:calc(var(--u)*6.8)}
+#hud.etroit .etq{min-width:calc(var(--u)*12.5);min-height:calc(var(--u)*12.5);font-size:calc(var(--u)*4.6)}
+#hud.etroit .etq.lettre{font-size:calc(var(--u)*5.6)}
