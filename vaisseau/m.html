@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060c16">
+<link rel="icon" href="data:,">
+<title>Vaisseau en détresse : mon poste</title>
+<style>
+@font-face{font-family:Oxanium;font-weight:700;src:url(polices/oxanium-700.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+:root{--c:#5cc8ff;--cyan:#5cc8ff;--vert:#48e08a;--ambre:#ffb02e;--rouge:#ff4a3a;--fond:#060c16;--tole:#101b2a;--bord:#27405a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(120% 80% at 50% 0,#0d1a2c,#060c16 60%);color:#eaf4ff;font:600 18px/1.3 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 18px max(30px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}
+.centre{justify-content:safe center;text-align:center}
+h1{margin:0;font:700 34px/1.05 Oxanium,system-ui,sans-serif;color:var(--cyan);text-transform:uppercase;text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.petit{font-size:16px;color:#a9bed3}
+.trait{flex:none;height:4px;width:120px;background:var(--cyan);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+input{font:600 24px Barlow,system-ui,sans-serif;width:min(84vw,340px);padding:13px 16px;border-radius:6px;border:2px solid var(--bord);text-align:center;color:#fff;background:#0a1320}
+input:focus{outline:3px solid var(--cyan);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #25364a;padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 5px #fff}
+.gros{font:700 23px Oxanium,system-ui,sans-serif;text-transform:uppercase;padding:16px 30px;border-radius:6px;border:0;background:var(--cyan);color:#04121d;min-width:230px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.gros:active{transform:translateY(2px)}
+.gros[disabled]{opacity:.45}
+.gros.vert{background:var(--vert)}
+/* le poste */
+#jeu{gap:9px;padding-left:10px;padding-right:10px;padding-bottom:max(18px,env(safe-area-inset-bottom));overflow:hidden}
+#tete{flex:none;width:100%;display:flex;align-items:center;gap:9px}
+#tete svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#t_poste{font:700 19px/1 Oxanium;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t_nom{font-size:14px;color:#a9bed3;line-height:1.1}
+#jauges{margin-left:auto;display:grid;grid-template-columns:auto 74px;gap:3px 7px;align-items:center;font:700 11px/1 Oxanium;color:#a9bed3}
+#jauges i{display:block;height:8px;background:#1a2a3d;border-radius:2px;overflow:hidden}
+#jauges i b{display:block;height:100%;width:100%;transform-origin:0 0;background:var(--vert);transition:transform .3s}
+#j_saut b{background:var(--cyan)}
+/* l'ordre à crier */
+#ordre{flex:none;width:100%;min-height:124px;border-radius:8px;border:2px solid var(--ambre);background:linear-gradient(180deg,#2b1f05,#171103);padding:9px 14px 12px;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;transition:border-color .2s,background .2s}
+#ordre small{font:700 12px/1 Oxanium;letter-spacing:.12em;color:var(--ambre);text-transform:uppercase}
+#o_txt{flex:1;display:flex;align-items:center;font:700 25px/1.08 Oxanium;color:#fff;text-wrap:balance}
+#o_txt.long{font-size:21px}
+#o_barre{height:9px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+#o_barre b{display:block;height:100%;width:100%;transform-origin:0 0;background:var(--ambre)}
+#ordre.vide{border-color:var(--bord);background:#0b1422}#ordre.vide small{color:#6f8aa5}#ordre.vide #o_txt{color:#6f8aa5;font-size:19px}#ordre.vide #o_barre{visibility:hidden}
+#ordre.ok{border-color:var(--vert);background:linear-gradient(180deg,#07301b,#051a10)}#ordre.ok small{color:var(--vert)}
+#ordre.rate{border-color:var(--rouge);background:linear-gradient(180deg,#3a0c08,#1c0705)}#ordre.rate small{color:var(--rouge)}
+#ordre.presse{animation:presse .5s steps(2) infinite}@keyframes presse{50%{border-color:#fff}}
+/* les commandes */
+#pan{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;position:relative}
+#pan.pret{opacity:.75;pointer-events:none}
+.cmd{min-height:0;border-radius:8px;border:1px solid var(--bord);background:linear-gradient(180deg,#14233a,#0c1726);padding:7px 8px 9px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.cmd.seul{grid-column:1/-1}
+.cmd h3{margin:0;font:600 15px/1.1 Barlow;color:#cfe2f5;text-transform:uppercase;letter-spacing:.02em;min-height:2.2em;display:flex;align-items:center}
+.cmd .w{flex:1;min-height:0;display:flex;gap:5px}
+.cmd.s .w,.cmd.i.col .w{flex-direction:column}.cmd.s.seul .w{flex-direction:row}
+.cmd button{flex:1;min-width:0;min-height:0;touch-action:manipulation;font:700 17px/1 Oxanium;color:#9fb6cc;border:1px solid #2d4763;border-radius:6px;background:#0a1422;padding:2px 3px;overflow:hidden}
+.cmd.s button{font-size:15px}
+.cmd button.on{color:#04121d;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px rgba(92,200,255,.55)}
+.cmd.b button{color:#fff;background:linear-gradient(180deg,#e8552e,#b4320f);border-color:#ff7a4f;font-size:18px;text-transform:uppercase;box-shadow:0 4px 0 #5e1806;margin-bottom:4px}
+.cmd.b button:active,.cmd.b button.bas{transform:translateY(3px);box-shadow:0 1px 0 #5e1806;filter:brightness(1.3)}
+.cmd button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#chauffe{position:absolute;inset:-4px;border-radius:10px;background:rgba(40,8,4,.9);border:2px solid var(--rouge);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font:700 26px/1.1 Oxanium;color:var(--rouge);text-transform:uppercase;padding:14px}
+#chauffe.on{display:flex}#chauffe span{font:600 17px Barlow;color:#fff;text-transform:none}
+/* alertes, saut */
+.enorme{font:700 min(13vw,58px)/1.02 Oxanium;text-transform:uppercase;text-align:center;color:#fff;text-wrap:balance}
+.jauge{width:min(100%,360px);height:28px;border-radius:5px;background:#0a1422;border:1px solid var(--bord);overflow:hidden;flex:none}.jauge i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--cyan)}
+.rond{width:min(70vw,40vh,300px);aspect-ratio:1;border-radius:50%;border:0;font:700 26px/1.1 Oxanium;text-transform:uppercase;color:#04121d;touch-action:none;background:radial-gradient(circle at 40% 32%,#a6e6ff,#35aee8 62%,#0e6aa0);box-shadow:0 0 0 12px #14233a,0 12px 0 12px #04080f;flex:none}
+.rond.bas{box-shadow:0 0 0 12px #14233a,0 4px 0 12px #04080f,0 0 60px rgba(92,200,255,.8);transform:translateY(8px);filter:brightness(1.25)}
+.rond.vert{background:radial-gradient(circle at 40% 32%,#b9ffd6,#35d67c 62%,#0d8a47)}
+.rond.rouge{background:radial-gradient(circle at 40% 32%,#ffc2b5,#f0563e 62%,#a3200f);color:#fff}
+#al.grille{background:repeating-linear-gradient(0deg,#3a0c08 0 3px,#1c0705 3px 6px)}
+#msg{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;width:max-content;max-width:90vw;padding:12px 20px;border-radius:6px;font:700 21px/1.1 Oxanium;text-transform:uppercase;text-align:center;pointer-events:none;transition:transform .18s,opacity .18s;background:var(--rouge);color:#fff;z-index:5}
+#msg.on{transform:translate(-50%,0);opacity:1}#msg.bien{background:var(--vert);color:#04121d}
+#etat{position:fixed;left:0;right:0;bottom:max(3px,env(safe-area-inset-bottom));font-size:12px;color:#7f97af;text-align:center;pointer-events:none}
+@media (max-width:350px){.cmd button{font-size:15px}.cmd.b button{font-size:16px}.cmd.s button{font-size:14px}}
+@media (max-height:600px){#ordre{min-height:100px}#o_txt{font-size:21px}.cmd h3{font-size:13.5px;min-height:1.3em}.cmd{padding:5px 6px 6px;gap:4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="ecran centre on" id="accueil">
+  <div class="trait"></div>
+  <h1>Vaisseau en détresse</h1>
+  <p class="petit">Ton téléphone devient un poste du vaisseau. Des ordres vont s’afficher : crie-les, c’est un autre qui a la commande !</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">J’embarque !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran centre" id="attente">
+  <div class="trait"></div>
+  <h1 id="a_titre">Connexion…</h1>
+  <p id="a_texte">On cherche le vaisseau.</p>
+  <button class="gros vert" id="pret" hidden>Prêt !</button>
+  <p class="petit" id="a_petit">Installez-vous autour de l’image. Monte le son de ta voix : il va falloir crier.</p>
+</section>
+<section class="ecran" id="jeu">
+  <div id="tete"><svg viewBox="0 0 24 24" id="t_pic"></svg><div><div id="t_poste"></div><div id="t_nom"></div></div>
+    <div id="jauges"><span>COQUE</span><i id="j_coque"><b></b></i><span>SAUT</span><i id="j_saut"><b></b></i></div></div>
+  <div id="ordre" class="vide"><small id="o_tit">Ordre à crier</small><div id="o_txt"></div><div id="o_barre"><b></b></div></div>
+  <div id="pan"></div>
+</section>
+<section class="ecran centre" id="al"></section>
+<div id="msg" role="status"></div>
+<div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-vaisseau-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="postes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
