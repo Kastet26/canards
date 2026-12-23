@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le flipper géant</title>
+<meta name="description" content="Le flipper géant, à projeter au sol : vous êtes dans le flipper, il faut esquiver la bille d'acier, les champignons, les gants à ressort et le multibille.">
+<link rel="stylesheet" href="../aventure/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="gl"></canvas>
+<div id="vignettage"></div>
+<div id="hud" aria-hidden="true">
+  <div id="haut" class="panneau"><div class="picto"></div><div class="mots"><small></small><b></b><span></span></div></div>
+  <div id="bas" class="panneau"><div class="picto"></div><b></b></div>
+  <div id="compteur"><span id="noB"></span><div id="rx"></div></div>
+</div>
+<div id="fiche">
+  <h1>Le flipper géant</h1>
+  <p class="doux">Vous êtes dans le flipper. La bille d'acier roule vraiment sur la table, rebondit partout… et elle cherche les coins où l'on se cache.</p>
+  <ol>
+    <li>Tout le monde monte sur la table. Les lampes s'allument là où la bille va passer : sors de son chemin.</li>
+    <li>Touché par la bille ou par un piège ? Tu sors de la table, et tu reviens à la bille suivante.</li>
+    <li>Encore sur la table quand la bille est perdue ? Tu marques 1 point.</li>
+    <li>Le rouge rayé annonce un piège : quitte-le, ou saute quand le jeu le demande. «&nbsp;TILT&nbsp;!&nbsp;»&nbsp;: plus un geste.</li>
+  </ol>
+  <button id="go" class="vif" type="button">Plein écran et son</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <p class="doux">Six billes, environ quatre minutes, puis une nouvelle partie démarre toute seule. Pendant le jeu : flèche droite pour passer à la bille suivante, flèche gauche pour revenir à la précédente.</p>
+  <p id="panne" class="doux" hidden>Ce navigateur ne peut pas afficher la 3D. Ouvre la page dans Chrome ou Edge et vérifie que l'accélération graphique est activée.</p>
+  <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ». <a href="../menu.html">Tous les jeux du site</a></p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="../lib/three.min.js"></script>
+<script src="../aventure/kit.js"></script>
+<script src="../aventure/matieres.js"></script>
+<script src="table.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

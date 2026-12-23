@@ -198,6 +198,16 @@ Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : http
 - Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
 - Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
 
+## Le flipper géant
+
+Un jeu d'esquive au sol, sans téléphone et sans arbitre (`flipper/`) : https://kastet26.github.io/canards/flipper/
+
+- Les joueurs sont dans le flipper. Une seule règle : touché par la bille ou par un piège, on sort de la table jusqu'à la bille suivante ; encore sur la table quand la bille est perdue, on marque 1 point. Le jeu ne voit pas les joueurs, chacun se juge.
+- Six billes, environ cinq minutes : la bille d'acier, les champignons (cercles rouges), les gants de boxe à ressort (rangées rouges), les grandes battes (on saute, à l'aller et au retour), le multibille, puis la bille monstre jusqu'au jackpot. En surprise, « TILT ! » : la machine s'éteint et plus personne ne bouge. À la fin, un gage (réglable), puis une nouvelle partie démarre seule.
+- La physique est calculée une à deux secondes en avance (`SIM.av`) : les lampes et le ruban de lumière montrent le vrai chemin de la bille, rebonds compris. À chaque rebond actif, la bille vise les endroits où elle n'est pas passée depuis longtemps (`vise`, carte `FROID`) : aucun coin n'est sûr. L'aimant du centre l'attrape avant chaque piège, puis la relâche dans une direction tirée à la roulette.
+- Réglages : niveau de départ, vitesse, durée de chaque bille, forme de l'image (comme l'écran ou carrée), gage, temps de lecture, rappel retourné, musique, bruitages. Flèche droite : la suite ; flèche gauche : la bille d'avant.
+- `table.js` : la table (plateau peint, lampes, bille qui reflète vraiment le plateau, champignons, battes, gants, aimant). `jeu.js` : physique, meneur de jeu, textes, musique et bruitages fabriqués sur place. S'appuie sur `aventure/kit.js` et `aventure/matieres.js`. Banc d'essai dans `outils/`.
+
 ## Le casse du siècle
 
 Un cambriolage de musée au sol, sans téléphone et sans arbitre (`casse/`) : https://kastet26.github.io/canards/casse/
