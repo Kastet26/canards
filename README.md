@@ -188,6 +188,15 @@ Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : http
 - Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
 - Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
 
+## Pierre, feuille, ciseaux géant
+
+`chifoumi/` : pierre, feuille, ciseaux contre le sol, sur un bureau géant vu du dessus. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/chifoumi/
+
+- Trois tapis (pierre, feuille, ciseaux). Pendant le compte à rebours chacun se place sur le sien ; à « Pierre… Feuille… Ciseaux ! », l'objet du sol tombe sur chaque tapis et le duel s'y joue : la pierre casse les ciseaux, les ciseaux coupent la feuille, la feuille enveloppe la pierre. Une étiquette (gagné, égalité, perdu) claque sur chaque tapis.
+- Le jeu ne voit pas les joueurs et ne sait jamais combien il en reste : le nombre de manches est fixé par le réglage « Joueurs » (3 à 6), la règle « plus personne en piste ? tout le monde revient » garantit qu'il reste quelqu'un pour la finale, et face au boss chacun compte ses trois vies sur ses doigts (cinq coups, dont deux « doubles » où un seul tapis est sûr).
+- Coups tordus du sol (`ANNONCES` dans `jeu.js`) : il bluffe, il inverse les règles, les tapis déménagent, et la dernière manche est sans pitié. Formule « Gages » : personne ne sort, les perdants font un gage de `soiree/listes.js`.
+- Tout est dans `jeu.js` (matières, objets, décor, déroulé, musique). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`, les textes de `aventure/style.css` et `chaises/style.css`. Réglages gardés dans `chifoumi_reg`.
+
 ## Jeux d'aventure
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
