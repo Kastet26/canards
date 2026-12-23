@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2822">
+<link rel="icon" href="data:,">
+<title>Le détecteur de mensonges : mon capteur</title>
+<style>
+@font-face{font-family:"Bebas Neue";src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse 130% 70% at 50% 0,#4a6156 0,#2a3a32 50%,#161f1a 100%) fixed;color:#f2e6c8;font:600 18px/1.4 "Barlow Semi",system-ui,sans-serif;overflow-wrap:break-word}
+.page{display:none;min-height:100%;max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.page.on{display:flex}
+#jeu{justify-content:flex-start}
+h1{font:400 38px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.02em;margin:0;color:#f0bd5c;text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.doux{color:#cdbf9f;font-size:16px}
+input{font:600 22px "Barlow Semi",system-ui,sans-serif;width:100%;max-width:320px;padding:13px 16px;border-radius:8px;border:2px solid #b98c42;color:#1c140c;background:#f6edd5;text-align:center}
+button{font:600 18px/1.25 "Barlow Semi",system-ui,sans-serif;border:0;border-radius:10px;padding:13px 16px;min-height:50px;background:#3a4c43;color:#f2e6c8;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.98)}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offset:3px}
+.gros{font:400 28px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em;padding:18px 34px 15px;background:linear-gradient(#f6c666,#dc9c34);color:#1c1408;box-shadow:0 5px 0 #7c5212}
+.gros:disabled{box-shadow:none}
+.lien{background:none;color:#f0d9a4;text-decoration:underline;text-underline-offset:4px;font-size:16px;min-height:44px;padding:8px 12px}
+.papier{background:linear-gradient(140deg,#fbf4de,#e6d8b2);color:#211810;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:330px}
+.grille button{padding:7px;background:linear-gradient(140deg,#fbf4de,#e6d8b2);border:3px solid transparent;border-radius:6px;min-height:0;display:grid;place-items:center}
+.grille button[aria-pressed=true]{border-color:#f0bd5c;box-shadow:0 0 0 3px #1c1408}
+.grille canvas{width:70%;display:block}
+#bandeau{display:flex;align-items:center;gap:10px;width:100%;font-size:17px;min-height:52px}
+#bandeau canvas{width:34px;padding:3px 4px;background:#f1e7cb;border-radius:4px}
+#bandeau span{flex:1;text-align:left;color:#e6d8b2}
+#temps{font:400 34px/1 "Bebas Neue",Impact,sans-serif;color:#f0bd5c;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+#temps.vite{color:#ff8a72}
+#jeu>div,#jeu>ol{width:100%}
+.pile{display:grid;gap:11px}
+/* les fiches de sujet */
+.sujet{display:block;width:100%;text-align:left;padding:13px 16px 12px;font:400 20px/1.25 "Special Elite","Courier New",monospace;color:#211810;background:linear-gradient(140deg,#fbf4de,#e6d8b2);border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.sujet small{display:block;font:600 14px/1.2 "Barlow Semi",system-ui,sans-serif;color:#8e1c12;margin-bottom:5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.duo button{font:400 30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.02em;min-height:132px;padding:14px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:4px solid transparent}
+.duo small{font:600 15px/1.25 "Barlow Semi",system-ui,sans-serif;letter-spacing:0;opacity:.95}
+.vrai{background:linear-gradient(#358a50,#1f6237)!important}.faux{background:linear-gradient(#c33c2e,#8e1c12)!important}
+.duo button[aria-pressed=true]{border-color:#fff3d0;box-shadow:0 0 0 4px rgba(255,243,208,.3)}
+.duo.choisi button[aria-pressed=false]{opacity:.45}
+#reac button{min-height:150px;touch-action:none}
+/* l'enveloppe : elle ne s'ouvre que tant que le doigt appuie */
+#enveloppe{position:relative;width:100%;min-height:208px;padding:0;border-radius:4px;background:#b98d58;color:#2a1c0c;box-shadow:0 8px 20px rgba(0,0,0,.4);touch-action:none;-webkit-touch-callout:none;overflow:hidden}
+#enveloppe:active{transform:none}
+#envDos{display:grid;place-content:center;gap:10px;min-height:208px;background:linear-gradient(170deg,rgba(255,240,205,.25),rgba(80,48,16,.2)),linear-gradient(28deg,transparent 49.6%,rgba(80,48,16,.35) 50%,transparent 50.4%) left/50% 100% no-repeat,linear-gradient(-28deg,transparent 49.6%,rgba(80,48,16,.35) 50%,transparent 50.4%) right/50% 100% no-repeat,#b98d58}
+#envDos b{font:400 34px/1 "Bebas Neue",Impact,sans-serif;color:#8e1c12;border:3px solid #8e1c12;border-radius:6px;padding:8px 14px 5px;transform:rotate(-4deg);justify-self:center}
+#envDos span{font-size:16px}
+#envIn{display:none;padding:16px 16px 18px;text-align:left;font:400 18px/1.35 "Special Elite","Courier New",monospace;background:linear-gradient(140deg,#fbf4de,#e6d8b2)}
+#enveloppe.vue #envDos{display:none}#enveloppe.vue #envIn{display:block}
+#envIn b{display:block;font:400 32px/1 "Bebas Neue",Impact,sans-serif;margin-bottom:8px}
+#envIn em{font-style:normal;display:block;margin-bottom:8px}
+#envIn i{font-style:normal;display:block;font-size:16px;color:#4a3a26}
+/* le capteur : l'empreinte du joueur, sous son pouce */
+#maFiche{width:min(52vw,210px)!important;padding:18px 20px;transform:rotate(-2deg)}#maFiche canvas{width:100%;display:block}
+#pad{position:relative;width:min(62vw,30vh,250px);aspect-ratio:1/1.18;margin:0 auto;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#20302a,#0a0f0c);border:5px solid #c79a4c;box-shadow:inset 0 0 26px #000,0 6px 18px rgba(0,0,0,.5);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;overflow:hidden;display:grid;place-items:center}
+#pad canvas{width:68%;opacity:.55;transition:opacity .2s;pointer-events:none}
+#pad.on{border-color:#5fd88a;box-shadow:inset 0 0 40px rgba(95,216,138,.35),0 0 26px rgba(95,216,138,.45)}#pad.on canvas{opacity:1}
+#pad i{position:absolute;left:0;right:0;height:16%;top:-16%;background:linear-gradient(transparent,rgba(95,216,138,.55),transparent);display:none;pointer-events:none}
+#pad.on i{display:block;animation:balaie 1.5s linear infinite}
+@keyframes balaie{to{top:100%}}
+#trace{width:100%;height:58px;border-radius:4px;background:#e6d8b2;display:block}
+#suspect{display:grid;gap:12px;justify-items:center}
+#sujetSuspect{font:400 21px/1.25 "Special Elite","Courier New",monospace;padding:12px 16px;width:100%}
+#nombre{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#nombre button{font:400 32px/1 "Bebas Neue",Impact,sans-serif;min-height:62px;padding:8px 4px 5px;border:3px solid transparent}
+#nombre button[aria-pressed=true]{background:#f0bd5c;color:#1c1408;border-color:#fff3d0}
+#double{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:2px dashed #b98c42;background:rgba(0,0,0,.2)}
+#double[aria-pressed=true]{background:#f0bd5c;color:#1c1408;border-style:solid}
+#rang{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#rang li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.26);border-radius:8px;padding:6px 14px 6px 8px;text-align:left}
+#rang li.je{outline:2px solid #f0bd5c}#rang canvas{width:28px;padding:2px 3px;background:#f1e7cb;border-radius:3px}#rang span{flex:1;min-width:0}#rang b{color:#f0bd5c}
+#gage{background:#8e1c12;border-radius:8px;padding:14px 16px}#gage b{display:block;font:400 26px/1.05 "Bebas Neue",Impact,sans-serif;color:#ffe2a6;margin-bottom:4px}
+body.toi{background:radial-gradient(ellipse 130% 80% at 50% 0,#a0701f 0,#4a3216 55%,#1d140a 100%) fixed}
+body.bon{background:radial-gradient(ellipse 130% 80% at 50% 0,#2f8d4d 0,#1b4a2b 55%,#0f2316 100%) fixed}
+body.mauvais{background:radial-gradient(ellipse 130% 80% at 50% 0,#a83226 0,#571711 55%,#240a08 100%) fixed}
+@media (max-height:640px){h1{font-size:32px}.duo button,#reac button{min-height:108px}.page{gap:10px}}
+@media (prefers-reduced-motion:reduce){#pad.on i{animation:none;top:42%}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <h1>Le détecteur de mensonges</h1>
+  <p>Choisis ton empreinte et entre dans la salle.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="grille" id="doigts"></div>
+  <button type="button" class="gros" id="go">J'entre</button>
+  <p class="doux" id="avis" role="status"></p>
+</section>
+<main class="page" id="jeu">
+  <div id="bandeau"><span id="bTexte"></span><b id="temps"></b></div>
+  <h1 id="titre" aria-live="polite"></h1>
+  <p id="texte"></p>
+  <div id="choix" class="pile" hidden></div>
+  <div id="verite" class="pile" hidden>
+    <div class="sujet papier" id="leSujet"></div>
+    <div class="duo"><button type="button" class="vrai" data-v="1">Vérité<small>Je raconte ce qui m'est arrivé</small></button><button type="button" class="faux" data-v="0">Mensonge<small>J'invente tout, avec une idée si besoin</small></button></div>
+    <button type="button" data-v="2">La machine décide pour moi</button>
+    <button type="button" class="lien" id="retour">Revenir aux sujets</button>
+  </div>
+  <div id="suspect" hidden>
+    <div class="papier" id="sujetSuspect"></div>
+    <div id="pad" role="button" tabindex="0" aria-label="Capteur : garde le pouce appuyé"><i></i></div>
+    <canvas id="trace" aria-hidden="true"></canvas>
+  </div>
+  <div id="reac" class="duo" hidden><button type="button" class="vrai" data-r="-1">J'y crois<small>L'aiguille part à gauche</small></button><button type="button" class="faux" data-r="1">Mensonge !<small>L'aiguille part à droite</small></button></div>
+  <div id="questions" class="pile" hidden></div>
+  <div id="vote" class="pile" hidden><div class="duo"><button type="button" class="vrai" data-v="1">Vérité</button><button type="button" class="faux" data-v="0">Mensonge</button></div><button type="button" id="double" aria-pressed="false"></button></div>
+  <div id="ouinon" class="duo" hidden><button type="button" class="vrai" data-v="1">Oui</button><button type="button" class="faux" data-v="0">Non</button></div>
+  <div id="nombre" hidden></div>
+  <button type="button" id="enveloppe" aria-label="Garder le doigt appuyé pour relire le dossier secret" hidden><span id="envDos"><b>Dossier scellé</b><span>Garde le doigt appuyé pour le relire</span></span><span id="envIn"><b></b><em></em><i></i></span></button>
+  <div id="maFiche" class="papier" hidden></div>
+  <div id="gage" hidden><b></b><span></span></div>
+  <ol id="rang" hidden></ol>
+  <button type="button" class="gros" id="action" hidden></button>
+  <button type="button" class="lien" id="autre" hidden></button>
+</main>
+<script>window.JEU_SUJET="jeuxausol-mensonge-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="sujets.js"></script>
+<script src="empreinte.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
