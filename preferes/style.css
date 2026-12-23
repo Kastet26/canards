@@ -1,0 +1,59 @@
+@font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(polices/anton.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+:root{--creme:#fff3d6;--nuit:#121933;--or:#ffc53d;--a:#ee5536;--b:#2a5fe0;--c:#fff3d6}
+html,body{margin:0;height:100%;background:#0c1020;overflow:hidden;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef1fb}
+body.calme{cursor:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vignettage{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(6,9,24,.3) 100%)}
+#flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0}
+
+/* ---------- textes au sol : un panneau en haut, son rappel retourné en bas, rien au milieu ---------- */
+#hud{position:fixed;inset:0;pointer-events:none}
+body:not(.jeu) #hud{display:none}
+.panneau{position:absolute;left:50%;display:flex;align-items:center;box-sizing:border-box;background:rgba(18,25,51,.95);border-radius:2.2vmin;box-shadow:0 0 0 .45vmin var(--c),0 1.2vmin 3.4vmin rgba(4,6,20,.45);opacity:0;transition:opacity .25s}
+.panneau.vu{opacity:1}
+#haut{top:1.5vmin;transform:translateX(-50%);padding:1.4vmin 3.4vmin 1.6vmin;gap:2.6vmin;max-width:min(96vw,150vmin);width:max-content}
+#haut .mots{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.35vmin}
+#haut small{font:600 3vmin/1.1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+#haut b{font:400 7.6vmin/1.14 Anton,"Arial Narrow",sans-serif;color:var(--creme);letter-spacing:.012em;text-wrap:balance}
+#haut span{font:600 3.9vmin/1.14 "Barlow Condensed","Arial Narrow",sans-serif;color:#dbe3ff;text-wrap:balance}
+#haut small:empty,#haut span:empty{display:none}
+#haut.phrase b{font:700 5.4vmin/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:0}
+#haut.phrase small{font-size:2.7vmin}
+#haut.phrase span{font-size:3.5vmin}
+#haut .ic{width:13vmin;height:13vmin;flex:none;filter:drop-shadow(0 .5vmin .8vmin rgba(0,0,0,.4))}
+#haut .ic[hidden]{display:none}
+#haut .sec{font:400 10.5vmin/1 Anton,sans-serif;color:var(--c);min-width:9vmin;text-align:center}
+.sec:empty{display:none}
+#haut.pop{animation:pop .34s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:translateX(-50%) scale(.9)}to{transform:translateX(-50%) scale(1)}}
+#bas{bottom:1.6vmin;transform:translateX(-50%) rotate(180deg);padding:.9vmin 2.8vmin 1vmin;gap:2.2vmin;white-space:nowrap;width:max-content}
+#bas b{font:400 4.7vmin/1.2 Anton,"Arial Narrow",sans-serif;color:var(--creme);letter-spacing:.012em}
+#bas .sec{font:400 5.4vmin/1 Anton,sans-serif;color:var(--c)}
+
+/* ---------- fiche du jeu ---------- */
+#fiche{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box;background:rgba(18,25,51,.96);border-radius:22px;padding:24px 32px 26px;box-shadow:0 0 0 3px rgba(255,243,214,.9),0 24px 70px rgba(4,6,20,.6)}
+body:not(.fiche) #fiche{display:none}
+h1{margin:0 0 6px;font:400 54px/1.1 Anton,"Arial Narrow",sans-serif;color:var(--creme);letter-spacing:.01em}
+h1::after{content:"";display:block;width:132px;height:8px;margin-top:8px;border-radius:4px;background:linear-gradient(90deg,var(--a) 0 50%,var(--b) 50% 100%)}
+h2{margin:22px 0 8px;font:700 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
+p{margin:8px 0}
+.doux{color:#c3cbea;max-width:68ch}
+ol{margin:10px 0 12px;padding-left:22px;color:#e3e8fa}
+li{margin:5px 0}
+a{color:var(--or)}
+button{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em;padding:11px 18px;border-radius:12px;border:0;background:#2a3566;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:#3a4788}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button.vif{background:var(--or);color:#2a1a06;font-size:26px;padding:16px 30px;margin-top:14px}
+button.vif:hover{background:#ffd56b}
+button.vif:disabled{opacity:.6;cursor:default}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}
+.ligne>span{min-width:230px;flex:1 1 230px;font-weight:600}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#0b1024}
+.choix button{margin:0;background:none;color:#c3cbea;padding:9px 14px}
+.choix button[aria-pressed=true]{background:var(--creme);color:#16203f}
+#reglages{position:fixed;left:14px;bottom:14px;transition:opacity .4s;background:rgba(18,25,51,.92);box-shadow:0 0 0 2px rgba(255,243,214,.7)}
+body:not(.jeu) #reglages,body.calme #reglages{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.panneau{transition:none}#haut.pop{animation:none}}
