@@ -1,8 +1,8 @@
-/* Course de petites voitures : l'écran projeté au sol (circuit vu de dessus, un après-midi d'été).
+/* Course de petites voitures : l'écran projeté au sol, ou au mur et sur une télé, voir MUR (circuit vu de dessus, un après-midi d'été).
    Chaque invité scanne le QR code et pilote sa voiture en tournant son téléphone comme un volant. La voiture accélère toute seule :
    on choisit sa trajectoire pour passer sur les flèches turbo et éviter l'huile et les plots. Trois tours, classement, et ça repart seul. */
 {
-const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
+const MUR=!!(window.ECRAN&&ECRAN.mur),$=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),FONT='system-ui,"Segoe UI",Roboto,sans-serif',
   angle=(a,b)=>((b-a)%TAU+TAU*1.5)%TAU-Math.PI;
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
@@ -278,8 +278,8 @@ const hud=$('hud'),c=hud.getContext('2d');R.setSize(innerWidth,innerHeight,false
 const v3=new THREE.Vector3(),ecr=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x+1)/2*hud.width,(1-v3.y)/2*hud.height]};
 function texte(s,x,y,z,col,max,poids=800){c.font=`${poids} ${z}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=z*.16;c.strokeStyle='rgba(0,0,0,.5)';c.lineJoin='round';c.strokeText(s,x,y,max);c.fillStyle=col||'#fff';c.fillText(s,x,y,max)}
 function pastille(s,x,y,z,col,fond,max){c.font=`800 ${z}px ${FONT}`;const w=Math.min(max||1e9,c.measureText(s).width)+z*1.1;c.fillStyle=fond||'rgba(16,16,18,.75)';c.beginPath();c.roundRect(x-w/2,y-z*.8,w,z*1.6,z*.8);c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle=col||'#fff';c.fillText(s,x,y+z*.04,max||1e9);return w}
-function bandes(s,col,fond){const W=hud.width,L=hud.height,bh=Math.round(L*.07);for(const r of[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r)c.rotate(Math.PI);c.fillStyle=fond||'rgba(16,16,18,.78)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function bandes(s,col,fond){const W=hud.width,L=hud.height,bh=Math.round(L*(MUR?.08:.07));for(const r of MUR?[2]:[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r===1)c.rotate(Math.PI);c.fillStyle=fond||'rgba(16,16,18,.78)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 function panneau(x,y,w,h){const s=Math.min(hud.width,hud.height);c.fillStyle='rgba(16,16,18,.82)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,s*.03);c.fill()}
 function salle(T){const W=hud.width,L=hud.height,s=Math.min(W,L),q=qr(),qs=s*.28,x=W/2,y=L*.47;
@@ -290,7 +290,7 @@ function salle(T){const W=hud.width,L=hud.height,s=Math.min(W,L),q=qr(),qs=s*.28
   if(!ac)texte('Clique sur « Plein écran et son » pour activer le son',W/2,L*.86,s*.018,'rgba(255,255,255,.85)',W*.8,500)}
 const fx=[];function flotte(p,txt,col,fond,dur=1.6){fx.push({p,txt,col,fond,t:now(),dur})}
 const rangTxt=r=>r===1?'1er':r+'e';
-function bord(x,z){const u=x/(Ww/2),w=z/(Lw/2);let nx=Math.sign(u)*Math.abs(u)**6,nz=Math.sign(w)*Math.abs(w)**6;const l=Math.hypot(nx,nz);if(l<1e-6)return{nx:0,nz:1};return{nx:nx/l,nz:nz/l}}
+function bord(x,z){if(MUR)return{nx:0,nz:1}; /* au mur, les noms restent à l'endroit, au-dessus de la voiture */const u=x/(Ww/2),w=z/(Lw/2);let nx=Math.sign(u)*Math.abs(u)**6,nz=Math.sign(w)*Math.abs(w)**6;const l=Math.hypot(nx,nz);if(l<1e-6)return{nx:0,nz:1};return{nx:nx/l,nz:nz/l}}
 function noms(T,dt,list){const s=Math.min(hud.width,hud.height),z=s*.019;
   for(const p of list){const v=p.v;if(!v)continue;const x=v.g.position.x,zz=v.g.position.z,b=bord(x,zz),r=Math.atan2(-b.nx,b.nz);p.rot+=angle(p.rot,r)*Math.min(1,dt*3);
     const[sx,sy]=ecr(x-b.nx*.62,.3,zz-b.nz*.62);c.save();c.translate(sx,sy);c.rotate(p.rot);const txt=ph==='course'||ph==='fin'?rangTxt(ph==='fin'?p.rang:p.rl)+' · '+p.n:p.n;

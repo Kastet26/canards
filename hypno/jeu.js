@@ -9,12 +9,15 @@ const vers=(v,c,dt,tau)=>c+(v-c)*Math.exp(-dt/tau);
 const hasard=(a,b)=>a+Math.random()*(b-a),tire=L=>L[Math.floor(Math.random()*L.length)];
 const melange=L=>{L=L.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
 
+/* image au mur ou sur une télé : on regarde tous dans le même sens (ni rappel ni mots retournés), on vote en allant à gauche ou à droite de la pièce,
+   et les épreuves où l'on marche sur l'image (puits, fil d'or, manège) ne sont pas tirées */
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages, gardés dans ce navigateur ---------- */
 const REGL=[
   {k:'seance',nom:'Séance',ch:[['courte','Courte, 7 min'],['normale','Normale, 9 min'],['longue','Longue, 11 min']],def:'normale'},
   {k:'lecture',nom:'Temps de lecture',ch:[[1,'Normal'],[1.35,'Long'],[1.7,'Très long']],def:1},
   {k:'douceur',nom:'Illusions',ch:[[0,'Normales'],[1,'Douces']],def:0},
-  {k:'forme',nom:'Forme de l’image au sol',ch:[['ecran','Comme l’écran'],['carre','Carrée']],def:'ecran'},
+  {k:'forme',nom:MUR?'Forme de l’image':'Forme de l’image au sol',ch:[['ecran','Comme l’écran'],['carre','Carrée']],def:'ecran'},
   {k:'rappel',nom:'Rappel retourné en bas',ch:[[1,'Oui'],[0,'Non']],def:1},
   {k:'musique',nom:'Musique',ch:[[1,'Oui'],[0,'Non']],def:1},
   {k:'bruits',nom:'Bruitages',ch:[[1,'Oui'],[0,'Non']],def:1}];
@@ -65,12 +68,12 @@ const HUD={
     c.classList.toggle('court',(h.txt||'').length<=16&&!h.sous);c.classList.toggle('dense',(h.txt||'').length>36);
     serre(b);serre(sp);m.classList.remove('change');void m.offsetWidth;m.classList.add('change');c.classList.add('vu')},
   serre(){const m=$('cartel').querySelector('.mots');serre(m.children[1]);serre(m.children[2])},
-  bas(t){const r=$('rappel');if(!t||!S.rappel){r.classList.remove('vu');return}r.firstChild.textContent=typo(t);r.classList.add('vu')},
+  bas(t){const r=$('rappel');if(MUR||!t||!S.rappel){r.classList.remove('vu');return}r.firstChild.textContent=typo(t);r.classList.add('vu')},
   /* L : [{p:[x,y] dans le repère de l'image, t texte, cl classes}] ; un mot est écrit deux fois, dont une retournée */
   etqs(L){const R=$('etqs'),[ex,ey]=GLH.E;R.replaceChildren();
     for(const e of L){const d=document.createElement('div');d.className='etq '+(e.cl||'');
       const x=clamp(e.p[0],-ex+.17,ex-.17),i=document.createElement('i');i.textContent=e.t;d.append(i);
-      if(e.t.length>1){const j=document.createElement('i');j.textContent=e.t;d.append(j)}
+      if(e.t.length>1&&!MUR){const j=document.createElement('i');j.textContent=e.t;d.append(j)}
       d.style.left=(50+x/ex*50)+'%';d.style.top=(50-e.p[1]/ey*50)+'%';R.append(d)}
     void R.offsetWidth;for(const d of R.children)d.classList.add('vu')},
   marque(bons){[...$('etqs').children].forEach((d,i)=>d.classList.add(bons.includes(i)?'bon':'faux'))},
@@ -200,10 +203,10 @@ const EQUI={
     ph('puits',5,{cle:'puits',h:{etq:e,txt:'Le sol se referme. Ouf !'},in(){p.Rc=0;p.p1c=0;p.p2c=0;p.vzc=0;SON.shepard(0);SON.gronde()}})]},
   respire(e){const o=E.sol,an='Il gonfle : pointe des pieds, bras en l’air. Il se creuse : accroupis. Suivez-le sans tomber !';
     const SEQ=[[1,3.2],[-1,3.2],[1,2.6],[-1,2.6],[1,2.2],[1,2.4],[-1,2],[1,2],[-1,2],[-1,2.3],[1,1.8],[-1,1.8],[1,1.8]];
-    const P=[ph('sol',lit('Le sol respire '+an)+2,{cle:'respire',h:{etq:e,txt:'Le sol respire',sous:an},in(){razSol()},maj(k,t){o.bossec=.4*Math.sin(t*1.5);o.tau=.5}})];
+    const P=[ph('sol',lit('Le mur respire '+an)+2,{cle:'respire',h:{etq:e,txt:MUR?'Le mur respire':'Le sol respire',sous:an},in(){razSol()},maj(k,t){o.bossec=.4*Math.sin(t*1.5);o.tau=.5}})];
     SEQ.forEach(([b,d],i)=>{const meme=i&&SEQ[i-1][0]===b,tx=meme?'Ne bougez plus !':b>0?'En haut !':'En bas !';
       P.push(ph('sol',d,{cle:'respire',h:{etq:e,txt:tx},bas:tx,in(){o.bossec=b*.95;o.tau=Math.min(.42,d*.15);if(!meme)SON[b>0?'monte':'descend']();else SON.tic(1)}}))});
-    P.push(ph('sol',5,{cle:'respire',h:{etq:e,txt:'Le sol se calme. Soufflez !'},in(){o.bossec=0;o.tau=.7}}));return P},
+    P.push(ph('sol',5,{cle:'respire',h:{etq:e,txt:MUR?'Le mur se calme. Soufflez !':'Le sol se calme. Soufflez !'},in(){o.bossec=0;o.tau=.7}}));return P},
   fil(e){const o=E.sol,an='Marchez sur la barre dorée, un pied devant l’autre, pendant que le sol file sous vos yeux.';return[
     ph('sol',lit('Le fil d’or '+an)+2,{cle:'fil',h:{etq:e,txt:'Le fil d’or',sous:an},in(){razSol();o.filc=1;o.houlec=.3}}),
     ph('sol',15,{cle:'fil',h:{etq:e,txt:'Sur la barre, talon contre pointe !',sous:'Un pied à côté : somnambule, bras tendus.'},bas:'Marchez sur la barre',chrono:1,in(){o.houlec=1;o.vxc=.34;o.vyc=.1;SON.gong();SON.shepard(1)}}),
@@ -237,7 +240,7 @@ const YEUX={
     let bon=[],verdict='Égales, au millimètre !';
     if(v==='piege'){L[courte]*=1.08;bon=[courte];verdict=N[courte]+' est vraiment plus longue !'}
     if(v==='vrai'){L[longue]*=1.06;bon=[longue];verdict=N[longue]+' est plus longue : vos yeux disaient vrai !'}
-    return vote({e,cle:'baguettes',sc:'carte',question:'Quelle baguette d’or est la plus longue ?',rap:'A ou B : la plus longue ?',consigne:'Mettez-vous sur A ou sur B. Égales ? Restez au milieu.',
+    return vote({e,cle:'baguettes',sc:'carte',question:'Quelle baguette d’or est la plus longue ?',rap:'A ou B : la plus longue ?',consigne:MUR?'Allez du côté de A ou du côté de B. Égales ? Restez au milieu.':'Mettez-vous sur A ou sur B. Égales ? Restez au milieu.',
       etqs:()=>[{p:fp(-1.03,0),t:'A',cl:'lettre'},{p:fp(1.03,0),t:'B',cl:'lettre'}],bon,verdict,
       debut(){c.fig=1;c.u=[L[0],L[1],1,0,0,cote]},
       preuve(k){c.u[2]=1-liss(k*3);c.u[3]=liss((k-.2)/.45);c.u[4]=liss((k-.7)/.15)}})},
@@ -245,27 +248,27 @@ const YEUX={
     let bon=[],verdict='Égales ! Même pièce, même taille.';
     if(v==='piege'){R[petite]*=1.1;bon=[petite];verdict=N[petite]+' est vraiment plus grande !'}
     if(v==='vrai'){R[grande]*=1.08;bon=[grande];verdict=N[grande]+' est plus grande : vos yeux disaient vrai !'}
-    return vote({e,cle:'pieces',sc:'carte',question:'Quelle pièce d’or est la plus grande ?',rap:'A ou B : la plus grande ?',consigne:'Mettez-vous sur A ou sur B. Égales ? Restez au milieu.',
+    return vote({e,cle:'pieces',sc:'carte',question:'Quelle pièce d’or est la plus grande ?',rap:'A ou B : la plus grande ?',consigne:MUR?'Allez du côté de A ou du côté de B. Égales ? Restez au milieu.':'Mettez-vous sur A ou sur B. Égales ? Restez au milieu.',
       etqs:()=>[{p:fp(-.82,.8),t:'A',cl:'lettre'},{p:fp(.82,.8),t:'B',cl:'lettre'}],bon,verdict,
       debut(){c.fig=2;c.u=[R[0],R[1],1,0,cote]},
       preuve(k){c.u[2]=1-liss(k*2.6);c.u[3]=liss((k-.3)/.5)}})},
-  dalles(e){const b=E.ombre,mir=tire([1,-1]),pos=(x,y)=>{const k=omS();return[-.285*mir*k+x*mir*k,-.12+y*k]};
-    return vote({e,cle:'dalles',sc:'ombre',question:'Quelle dalle est la plus sombre : A ou B ?',rap:'A ou B : la plus sombre ?',consigne:'Mettez-vous près de A ou de B. Pareilles ? Restez entre les deux.',
+  dalles(e){const b=E.ombre,mir=MUR?1:tire([1,-1]),pos=(x,y)=>{const k=omS();return[-.285*mir*k+x*mir*k,-.12+y*k]};
+    return vote({e,cle:'dalles',sc:'ombre',question:'Quelle dalle est la plus sombre : A ou B ?',rap:'A ou B : la plus sombre ?',consigne:MUR?'À gauche de la pièce pour A, à droite pour B. Pareilles ? Restez au milieu.':'Mettez-vous près de A ou de B. Pareilles ? Restez entre les deux.',
       etqs:()=>[{p:pos(-.625,-.375),t:'A',cl:'nu'},{p:pos(.375,-.125),t:'B',cl:'nu'}],bon:[],verdict:'La même teinte, exactement !',
       debut(){Object.assign(b,{eff:0,pont:0,mir})},
       preuve(k){b.pont=liss(k/.45);b.eff=liss((k-.5)/.4)*.9}})},
   mur(e){const w=E.mur,non=Math.random()<.34,x=()=>.62*Math.min(GLH.E[0],1.5);
-    return vote({e,cle:'mur',sc:'mur',question:'Les joints gris sont-ils parallèles ?',rap:'Les joints sont-ils parallèles ?',consigne:'Mettez-vous sur OUI ou sur NON.',
+    return vote({e,cle:'mur',sc:'mur',question:'Les joints gris sont-ils parallèles ?',rap:'Les joints sont-ils parallèles ?',consigne:MUR?'Allez du côté du OUI ou du côté du NON.':'Mettez-vous sur OUI ou sur NON.',
       etqs:()=>[{p:[-x(),-.3],t:'OUI'},{p:[x(),-.3],t:'NON'}],bon:[non?1:0],verdict:non?'Non ! Cette fois, ils penchent vraiment.':'Oui : parfaitement parallèles !',
       debut(){Object.assign(w,{dec:1,pente:non?.022*tire([1,-1]):0,eff:0,regles:0})},
       preuve(k){w.dec=1-liss(k/.6);w.regles=liss((k-.6)/.25);w.eff=.3*liss((k-.6)/.3)}})},
   fils(e){const c=E.carte,non=Math.random()<.34;
-    return vote({e,cle:'fils',sc:'carte',question:'Les deux barres d’or sont-elles droites ?',rap:'Les barres sont-elles droites ?',consigne:'Mettez-vous sur OUI ou sur NON.',
+    return vote({e,cle:'fils',sc:'carte',question:'Les deux barres d’or sont-elles droites ?',rap:'Les barres sont-elles droites ?',consigne:MUR?'Allez du côté du OUI ou du côté du NON.':'Mettez-vous sur OUI ou sur NON.',
       etqs:()=>[{p:fp(-1.05,-.1),t:'OUI'},{p:fp(1.05,-.1),t:'NON'}],bon:[non?1:0],verdict:non?'Non ! Elles sont vraiment courbées.':'Oui : droites comme des i !',
       debut(){c.fig=3;c.u=[1,non?.03:0,0]},
       preuve(k){c.u[0]=1-liss(k/.5);c.u[2]=liss((k-.5)/.25)}})},
   ligne(e){const c=E.carte,rouge=Math.random()<.5,mir=tire([1,-1]);
-    return vote({e,cle:'ligne',sc:'carte',question:'Quelle ligne prolonge la noire : la rouge ou la bleue ?',rap:'La rouge ou la bleue ?',consigne:'Mettez-vous sur ROUGE ou sur BLEUE.',
+    return vote({e,cle:'ligne',sc:'carte',question:'Quelle ligne prolonge la noire : la rouge ou la bleue ?',rap:'La rouge ou la bleue ?',consigne:MUR?'Allez du côté de la ROUGE ou du côté de la BLEUE.':'Mettez-vous sur ROUGE ou sur BLEUE.',
       etqs:()=>[{p:fp(-.64*mir,-.42),t:'ROUGE',cl:'rouge'},{p:fp(.66*mir,.44),t:'BLEUE',cl:'bleue'}],bon:[rouge?0:1],verdict:rouge?'C’est la rouge !':'C’est la bleue !',
       debut(){c.fig=4;c.u=[1,mir,rouge?1:0]},
       preuve(k){c.u[0]=1-liss(k/.6)}})},
@@ -284,13 +287,13 @@ function transe(s,i,n){const sp=E.spi,sens=i%2?1:-1,an='À mon signal : '+s.t+'.
   ph('spirale',13,{cle:'acte',h:{etq:'Obéissez',txt:s.c,sous:s.s,med:s.e},bas:s.c,chrono:1,in(){sp.vc=.8*sens;SON.gong();SON.shepard(sens)}}),
   ph('spirale',4.8,{cle:'acte',h:{etq:'Clac',txt:'Statue !',sous:'Plus un geste, plus un bruit.'},bas:'Statue !',in(){sp.vc=0;sp.v=0;SON.clac();SON.shepard(0)}})]}
 
-function seance(){const s=E.spi,nb=NB[S.seance]||NB.normale,F=[],a=hasard(0,6.28);
+function seance(){const s=E.spi,nb=NB[S.seance]||NB.normale,F=[],a=MUR?(Math.random()<.5?0:Math.PI)+hasard(-.3,.3)-11:hasard(0,6.28); // au mur, le regard s'arrête vers la gauche ou vers la droite
   const acte=(etq,txt,sous,niv)=>ph('spirale',lit(txt+' '+sous)+2,{cle:'acte',h:{etq,txt,sous},in(){s.vc=.16;s.oeilc=.62;SON.gong();SON.musique(niv)}});
   F.push(ph('spirale',2.4,{cle:'acte',h:null,in(){Object.assign(s,{vc:.12,ouvc:0,ouv:0,lueur:0,lueurc:0,fais:0,faisc:0});OE.fixe=0;SON.gong();SON.musique(0)}}),
     ph('spirale',lit('L’hypnotiseur Approchez… et regardez-moi bien dans l’œil.')+1,{cle:'acte',h:{etq:'Séance d’hypnose',txt:'L’hypnotiseur',sous:'Approchez… et regardez-moi bien dans l’œil.'},in(){s.ouvc=1}}),
     ph('spirale',lit('Je tromperai votre équilibre, puis vos yeux. Qui tombe dans le piège est hypnotisé : il fait le gage affiché.')+1.5,{cle:'acte',h:{etq:'La règle du jeu',txt:'Je tromperai votre équilibre, puis vos yeux.',sous:'Qui tombe dans le piège est hypnotisé : il fait le gage affiché.'}}));
-  F.push(acte('Acte I','Le sol se dérobe','Tout le monde sur l’image. '+NOMBRE[nb[0]]+' épreuves d’équilibre : regardez le sol, pas vos pieds.',1));
-  pioche('equi',Object.keys(EQUI),nb[0],['spirale','puits','respire']).forEach((k,i)=>F.push(...EQUI[k](`Équilibre · ${i+1} sur ${nb[0]}`)));
+  F.push(MUR?acte('Acte I','L’équilibre vacille','Tout le monde face à l’écran. '+NOMBRE[nb[0]]+' épreuves d’équilibre : regardez l’image, pas vos pieds.',1):acte('Acte I','Le sol se dérobe','Tout le monde sur l’image. '+NOMBRE[nb[0]]+' épreuves d’équilibre : regardez le sol, pas vos pieds.',1));
+  pioche(MUR?'equim':'equi',MUR?['spirale','respire','serpents','anneaux']:Object.keys(EQUI),nb[0],MUR?['spirale','respire']:['spirale','puits','respire']).forEach((k,i)=>F.push(...EQUI[k](`Équilibre · ${i+1} sur ${nb[0]}`)));
   F.push(acte('Acte II','N’en croyez pas vos yeux','Regardez, puis votez avec vos pieds. La preuve s’affiche, et les trompés font le gage.',0));
   pioche('yeux',Object.keys(YEUX),nb[1],['dalles','baguettes','mur','course']).forEach((k,i)=>F.push(...YEUX[k](`Illusion · ${i+1} sur ${nb[1]}`)));
   F.push(acte('Acte III','La grande transe','Quand la spirale tourne, obéissez à l’hypnotiseur. Quand elle se fige : statue !',2));
@@ -340,7 +343,7 @@ function lance(){if(!GLH.ok)return;SON.init();SON.regle();SON.joue();try{documen
 function arret(){if(!enJeu)return;enJeu=false;if(PH&&PH.out)PH.out();PH=null;F=[];SON.tais();HUD.rien();document.body.className='fiche';
   Object.assign(E.spi,{vc:.1,ouvc:1,oeilc:.62,lueurc:0,faisc:0});OE.fixe=0}
 function fiche(){const R=$('fRegl');R.replaceChildren();
-  for(const r of REGL){const l=document.createElement('div');l.className='ligne';const n=document.createElement('span');n.textContent=r.nom;const c=document.createElement('div');c.className='choix';c.setAttribute('role','group');c.setAttribute('aria-label',r.nom);
+  for(const r of REGL){if(MUR&&r.k==='rappel')continue;const l=document.createElement('div');l.className='ligne';const n=document.createElement('span');n.textContent=r.nom;const c=document.createElement('div');c.className='choix';c.setAttribute('role','group');c.setAttribute('aria-label',r.nom);
     for(const[v,t]of r.ch){const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',S[r.k]===v);
       b.onclick=()=>{S[r.k]=v;garde();fiche();cadre();SON.regle()};c.append(b)}
     l.append(n,c);R.append(l)}

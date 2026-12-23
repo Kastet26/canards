@@ -1,8 +1,9 @@
-/* Le tombeau du pharaon : l'écran projeté au sol. Il mène la partie tout seul (personne au clavier) : accueil par QR code,
+/* Le tombeau du pharaon : l'écran projeté au sol, ou au mur et sur une télé (MUR : tout se lit dans un seul sens). Il mène la partie tout seul (personne au clavier) : accueil par QR code,
    six salles, sable qui monte, aide du Sphinx quand on bloque, trésor ou ensevelissement, puis nouvelle partie.
    Chaque téléphone reçoit seulement ses propres indices ; il renvoie ses gestes numérotés jusqu'à l'accusé de réception. */
 'use strict';
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),now=()=>performance.now()/1000,un=L=>L[Math.random()*L.length|0];
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('tb_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('tb_code',code)}
@@ -10,7 +11,7 @@ const {SALLES,possede,partage}=TOMBEAU,NMAX=12,INTRO=13,ENTREE=5,OUVRE=4.6,FIN=4
 const DIFS=[{n:'Découverte',t:20*60},{n:'Explorateur',t:15*60},{n:'Pilleur de tombes',t:11*60}];
 const AIDE1=95,AIDE2=45;/* le Sphinx aide après 95 s dans une salle, puis toutes les 45 s */
 const GAGES=[['🧟','marche comme une momie jusqu’à la prochaine partie'],['🐪','fait le chameau et transporte quelqu’un sur trois pas'],['👑','se prosterne devant chacun en disant « Ô grand pharaon »'],['🐍','se fait charmer comme un cobra, au son d’une flûte invisible'],['🗿','prend la pose du Sphinx, sans rire, pendant vingt secondes'],['💃','danse comme sur une fresque égyptienne, toujours de profil'],
-  ['🧻','se laisse enrouler dans du papier toilette, version momie'],['🏺','présente un verre vide comme un vase vieux de 4 000 ans'],['🐱','salue tout le monde en chat sacré, très hautain'],['☀️','supplie le dieu Soleil de revenir, avec les grands gestes'],['📜','invente la malédiction du tombeau et la lance à voix très grave'],['🐊','traverse la piste en crocodile du Nil']];
+  ['🧻','se laisse enrouler dans du papier toilette, version momie'],['🏺','présente un verre vide comme un vase vieux de 4 000 ans'],['🐱','salue tout le monde en chat sacré, très hautain'],['☀️','supplie le dieu Soleil de revenir, avec les grands gestes'],['📜','invente la malédiction du tombeau et la lance à voix très grave'],['🐊','traverse la pièce en crocodile du Nil']];
 
 /* ---------- état ---------- */
 const J=new Map();let ph='attente',t0=now(),departA=0,plein=false,relaisOk=-1;
@@ -68,7 +69,7 @@ function tic(dt){const T=now(),d=T-t0,L=presents();for(const[id,p]of J)if(T-p.vu
   const r=Math.ceil(P.total-P.passe);if(ph==='salle'&&r<=20&&r!==derS)SONS.tic();derS=r;SONS.tension(clamp(P.passe/P.total,0,1),ph==='salle'||ph==='entree'||ph==='ouvre')}
 setInterval(()=>{for(const p of presents())envoie(p)},500);
 
-/* ---------- textes au sol ---------- */
+/* ---------- textes ---------- */
 const hud=$('hud'),c=hud.getContext('2d'),EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"',FT='Cinzel,Georgia,serif',FN='Nunito,system-ui,'+EMO+',sans-serif',OR='#f3c25c',SAB='#f7e8c8',FOND='rgba(22,12,7,.92)',TEINTE={or:'#f3c25c',rouge:'#ff6a48',turq:'#5fd8cc'};
 let U=100,W=0,H=0;function taille(){hud.width=W=innerWidth;hud.height=H=innerHeight;U=H/10;SCENE.taille(W,H)}addEventListener('resize',taille);
 const min=()=>Math.min(W,H);
@@ -78,20 +79,20 @@ function lignes(s,z,max,f=FN){c.font='900 '+z+'px '+f;const M=s.split(' '),coupe
 /* stèle : pierre noire, double filet d'or et coins taillés */
 function stele(x,y,w,h,bord=OR){const k=min()*.02,f=(d)=>{const X=x-w/2+d,Y=y-h/2+d,a=w-2*d,b=h-2*d,q=k-d*.2;c.beginPath();c.moveTo(X+q,Y);c.lineTo(X+a-q,Y);c.lineTo(X+a,Y+q);c.lineTo(X+a,Y+b-q);c.lineTo(X+a-q,Y+b);c.lineTo(X+q,Y+b);c.lineTo(X,Y+b-q);c.lineTo(X,Y+q);c.closePath()};c.fillStyle=FOND;f(0);c.fill();c.strokeStyle=bord;c.lineWidth=Math.max(2,min()*.0042);f(0);c.stroke();c.globalAlpha=.55;c.lineWidth=Math.max(1,min()*.0016);f(min()*.008);c.stroke();c.globalAlpha=1}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-/* grand panneau du haut : titre, texte ; rappel court en bas, tourné vers ceux d'en face */
+/* grand panneau du haut : titre, texte ; rappel court en bas, tourné vers ceux d'en face (au sol seulement) */
 function panneau({titre,txt=[],rappel,temps,etape,bord=OR,ct=OR,cs=SAB}){const m=min(),w=Math.min(W*.97,m*1.5),g=m*.012,tz=temps!==undefined?m*.17:0,lw=w-tz-m*.05,z=m*.0315,L=[].concat(txt).flatMap(s=>lignes(s,z,lw)),h=Math.max(m*.105,m*.07+L.length*z*1.24+m*.012),x0=W/2-tz/2,y0=g;stele(W/2,y0+h/2,w,h,bord);ecrit(titre,x0,y0+m*.041,m*.047,ct,lw,FT);L.forEach((l,i)=>ecrit(l,x0,y0+m*.074+z*.6+i*z*1.24,z,cs,lw));
   if(temps!==undefined){const x=W/2+w/2-tz/2-m*.008,u=temps<60;c.fillStyle=u&&temps%1>.5?'#ff6a48':u?'#ff9a70':'#fff';ecrit(mmss(temps),x,y0+h*.42,m*.058,c.fillStyle,tz*.88,FT);if(etape!==undefined)for(let i=0;i<6;i++){const X=x+(i-2.5)*m*.021,Y=y0+h*.76;c.save();c.translate(X,Y);c.rotate(Math.PI/4);c.fillStyle=i<etape?OR:i===etape?'#5fd8cc':'rgba(255,240,210,.22)';const q=m*.0115;c.fillRect(-q/2,-q/2,q,q);c.restore()}}
-  if(rappel){const w2=Math.min(W*.86,m*1.1),h2=m*.068;c.save();c.translate(W/2,H-h2/2-g);c.rotate(Math.PI);stele(0,0,w2,h2,bord);const tt=temps!==undefined?m*.14:0;ecrit(rappel,-tt/2,m*.002,m*.034,SAB,w2-tt-m*.05);if(tt)ecrit(mmss(temps),w2/2-tt/2-m*.01,m*.002,m*.042,temps<60?'#ff9a70':'#fff',tt*.85,FT);c.restore()}return y0+h}
+  if(rappel&&!MUR){const w2=Math.min(W*.86,m*1.1),h2=m*.068;c.save();c.translate(W/2,H-h2/2-g);c.rotate(Math.PI);stele(0,0,w2,h2,bord);const tt=temps!==undefined?m*.14:0;ecrit(rappel,-tt/2,m*.002,m*.034,SAB,w2-tt-m*.05);if(tt)ecrit(mmss(temps),w2/2-tt/2-m*.01,m*.002,m*.042,temps<60?'#ff9a70':'#fff',tt*.85,FT);c.restore()}return y0+h}
 function plaque(s,x,y,z,o={}){c.font='900 '+z+'px '+(o.f||FN);const w=Math.min(o.max||1e9,c.measureText(s).width)+z*.9,h=z*1.5;c.fillStyle=o.fond||'rgba(22,12,7,.88)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,z*.28);c.fill();if(o.bord){c.strokeStyle=o.bord;c.lineWidth=z*.09;c.stroke()}ecrit(s,x,y+z*.04,z,o.col||SAB,o.max,o.f||FN);return w}
 const pt=(x,z,y=.35)=>SCENE.ecr(x,y,z+SCENE.ZC);
 function hiero(s,x,y,z,col){c.save();c.fillStyle=c.strokeStyle=col;let X=x;const S=[...s].filter(a=>a!==' '),e=z*.62;S.forEach((g,i)=>{SCENE.signe(c,g,X+i*e,y,z,.045)});c.restore();return S.length*e}
 
-function lien(){const b=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return b+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function lien(){const b=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return b+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 let qrUrl=null,qrCv=null;function qr(){const u=lien();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=3;qrCv=document.createElement('canvas');qrCv.width=qrCv.height=(n+2*m)*k;const x=qrCv.getContext('2d');x.fillStyle='#fdf4de';x.fillRect(0,0,qrCv.width,qrCv.width);x.fillStyle='#1c0f07';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k);return qrCv}
 function salleAttente(T){const L=presents(),n=L.length,np=L.filter(p=>p.pret).length,m=min();
   const l=relaisOk<0?'Connexion en cours…':!SONS.ac&&T%10<4?'Sur le PC : cliquez sur « Plein écran et son ».':n?(departA?'Départ dans '+Math.max(0,Math.ceil(departA-T))+' s':'Un explorateur attend du renfort, ou touche « Je suis prêt »')+' · '+np+' prêt'+(np>1?'s':'')+' sur '+n+' · '+DIFS[votes()].n+' ('+DIFS[votes()].t/60+' min)':'Scannez avec votre téléphone, sans compte ni application. De 2 à 12 explorateurs.';
   panneau({titre:'Le tombeau du pharaon',txt:l,rappel:n?(departA?'Départ dans '+Math.max(0,Math.ceil(departA-T))+' s':'Scannez pour entrer'):'Scannez pour entrer dans le tombeau'});
-  const q=qr(),t=U*2.5,X=Math.max(2.92,Math.min(3.6,W/U/2-1.95));for(const s of[-1,1]){const[x,y]=pt(s*X,-.55);c.save();c.translate(x,y);if(s>0)c.rotate(Math.PI);stele(0,U*.14,t*1.14,t*1.32);c.imageSmoothingEnabled=false;c.drawImage(q,-t/2,-t*.53,t,t);c.imageSmoothingEnabled=true;ecrit(plein?'Tombeau complet':'Code '+code,0,t*.61,U*.27,OR,t,FT);c.restore();
+  const q=qr(),t=U*2.5,X=Math.max(2.92,Math.min(3.6,W/U/2-1.95));for(const s of[-1,1]){const[x,y]=pt(s*X,-.55);c.save();c.translate(x,y);if(s>0&&!MUR)c.rotate(Math.PI);stele(0,U*.14,t*1.14,t*1.32);c.imageSmoothingEnabled=false;c.drawImage(q,-t/2,-t*.53,t,t);c.imageSmoothingEnabled=true;ecrit(plein?'Tombeau complet':'Code '+code,0,t*.61,U*.27,OR,t,FT);c.restore();
     L.filter((_,i)=>i%2===(s>0?1:0)).forEach((p,i)=>{const[a,b]=pt(s*X,1.62+i*(n>8?.375:.42));plaque((p.pret?'✓ ':'')+p.n,a,b,U*.25,{bord:COULEURS[p.c][1],col:p.pret?'#c9fff8':SAB,max:U*2.2})})}}
 function textes(T){c.clearRect(0,0,W,H);const m=min(),d=T-t0,r=P.total-P.passe;
   if(ph==='attente')return salleAttente(T);

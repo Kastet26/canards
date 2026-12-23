@@ -1,9 +1,9 @@
-/* Course de canards à secouer : l'écran projeté au sol.
+/* Course de canards à secouer : l'écran projeté au sol, ou au mur et sur une télé (ECRAN.mur : une seule bande de texte, en haut).
    Chaque invité scanne le QR code, choisit un prénom et une couleur, puis secoue son téléphone : plus il secoue,
    plus son canard en caoutchouc remonte vite la rivière. En route : « STOP ! » (celui qui bouge recule) et « TURBO ! ».
    Tout tourne seul : salle d'attente, départ automatique, classement, nouvelle course. Rendu three.js, vue de dessus. */
 {
-const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
+const MUR=!!(window.ECRAN&&ECRAN.mur),$=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,ease=k=>k<0?0:k>1?1:k*k*(3-2*k),TAU=Math.PI*2,FONT='system-ui,"Segoe UI",Roboto,sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('cn_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('cn_code',code)}
@@ -161,8 +161,8 @@ const hud=$('hud'),c=hud.getContext('2d');R.setSize(innerWidth,innerHeight,false
 const v3=new THREE.Vector3(),ecr=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x+1)/2*hud.width,(1-v3.y)/2*hud.height]};
 function texte(s,x,y,z,col,max,poids=800){c.font=`${poids} ${z}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=z*.16;c.strokeStyle='rgba(0,0,0,.45)';c.lineJoin='round';c.strokeText(s,x,y,max);c.fillStyle=col||'#fff';c.fillText(s,x,y,max)}
 function pastille(s,x,y,z,col,fond,max){c.font=`800 ${z}px ${FONT}`;const w=Math.min(max||1e9,c.measureText(s).width)+z*1.1;c.fillStyle=fond||'rgba(10,22,26,.72)';c.beginPath();c.roundRect(x-w/2,y-z*.8,w,z*1.6,z*.8);c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle=col||'#fff';c.fillText(s,x,y+z*.04,max||1e9)}
-function bandes(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*.07);for(const r of[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r)c.rotate(Math.PI);c.fillStyle='rgba(8,18,22,.72)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function bandes(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*(MUR?.085:.07));for(const r of MUR?[2]:[0,1]){c.save();c.translate(W/2,r?bh/2:L-bh/2);if(r===1)c.rotate(Math.PI);c.fillStyle='rgba(8,18,22,.72)';c.fillRect(-W/2,-bh/2,W,bh);texte(s,0,0,bh*.42,col||'#fff',W*.9,700);c.restore()}}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=new URLSearchParams(location.search).get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 function salle(T){const W=hud.width,L=hud.height,s=Math.min(W,L),q=qr(),qs=s*.36,x=W/2,y=L*.43;
   c.fillStyle='rgba(8,18,22,.78)';c.beginPath();c.roundRect(x-qs*.82,y-qs*.74,qs*1.64,qs*1.9,qs*.08);c.fill();c.imageSmoothingEnabled=false;c.drawImage(q,x-qs/2,y-qs/2-qs*.08,qs,qs);c.imageSmoothingEnabled=true;

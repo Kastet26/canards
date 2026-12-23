@@ -116,7 +116,7 @@ const SCEAUX={cle:'sceaux',nom:'Le mur des sceaux',but:'Trouvez chaque sceau dem
   action(E,p,t,v,env){if(t!=='s'||typeof v!=='string'||E.trouve.some(x=>x.g===v)||!E.I.some(s=>s.g===v))return;const d=Object.keys(E.w).find(i=>E.w[i]===v);
     if(d===undefined)return env.faute(8,'Personne ne cherche ce sceau-là !');E.trouve.push({g:v,o:p.id,d});delete E.w[d];env.bien();if(E.trouve.length>=E.total)return env.gagne();this.demande(E,env.ids)},
   tic(E,dt,env){this.demande(E,env.ids)},
-  aider(E){const g=un(Object.values(E.w));E.aide=g;return g?'Le Sphinx grave au sol un des sceaux demandés : qui l’a ?':''}};
+  aider(E){const g=un(Object.values(E.w));E.aide=g;return g?'Le Sphinx grave dans la pierre un des sceaux demandés : qui l’a ?':''}};
 
 /* ---------- salle 6 : le nom du pharaon, puis l'ouverture ---------- */
 const ALPHABET={A:0x1313F,B:0x130C0,D:0x130A7,E:0x1309D,F:0x13191,G:0x133BC,H:0x13254,I:0x131CB,K:0x133A1,L:0x130ED,M:0x13153,N:0x13216,O:0x1336F,P:0x132AA,R:0x1308B,S:0x132F4,T:0x133CF,U:0x13171,Y:0x131CC};

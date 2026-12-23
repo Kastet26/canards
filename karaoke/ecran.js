@@ -1,7 +1,8 @@
-/* Karaoké au sol : l'écran projeté. Les invités ajoutent leurs chansons YouTube avec leur téléphone ; l'écran annonce le chanteur,
+/* Karaoké : l'écran projeté au sol, ou au mur et sur une télé (MUR : plus de rappel retourné, la vidéo prend la place). Les invités ajoutent leurs chansons YouTube avec leur téléphone ; l'écran annonce le chanteur,
    lance la vidéo, recueille le vote du public et donne un gage au moins applaudi. Tout tourne seul, sans personne à l'ordinateur.
    La file, les notes et les réglages survivent à une page rechargée (localStorage). */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000;
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
@@ -108,20 +109,20 @@ const SON={ac:null,
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"',FT='Lilita,"Arial Black",system-ui,'+EMO+',sans-serif',FN='Nunito,system-ui,"Segoe UI",'+EMO+',sans-serif';
 const hud=$('hud'),c=hud.getContext('2d'),OR='#ffcb52',NUIT='#260d16',CREME='#fff3e2';let W=0,H=0,s=0,V=null,vols=[],conf=[];
 /* la vidéo occupe la plus grande place possible entre deux colonnes (réactions du public) et deux bandeaux ; jamais rien dessus */
-function place(){W=innerWidth;H=innerHeight;s=Math.min(W,H);const col=Math.max(W*.075,s*.12),haut=s*.115,bas=Math.max(s*.075,56);let w=W-2*col,h=w*9/16;const max=H-haut-bas;if(h>max){h=max;w=h*16/9}
+function place(){W=innerWidth;H=innerHeight;s=Math.min(W,H);const col=Math.max(W*.075,s*.12),haut=s*.115,bas=MUR?s*.02:Math.max(s*.075,56);let w=W-2*col,h=w*9/16;const max=H-haut-bas;if(h>max){h=max;w=h*16/9}
   V={x:(W-w)/2,y:haut+(max-h)/2,w,h};V.haut=V.y;V.bas=H-V.y-V.h;const e=$('video').style;e.left=V.x+'px';e.top=V.y+'px';e.width=w+'px';e.height=h+'px'}
 function taille(){place();hud.width=W;hud.height=H;SCENE.taille(W,H)}addEventListener('resize',taille);
 function ecrit(t,x,y,z,col,max,f=FT,al='center'){const po=f===FN?700:400;c.font=`${po} ${z}px ${f}`;if(max){const w=c.measureText(t).width;if(w>max){z*=max/w;c.font=`${po} ${z}px ${f}`}}c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(t,x,y);return z}
 /* un texte long passe sur deux lignes au plus, coupées au plus équilibré */
 function lignes(t,z,max,f){c.font=`${f===FN?700:400} ${z}px ${f}`;if(c.measureText(t).width<=max)return[t];const m=t.split(' ');let b=null,bv=1e9;for(let i=1;i<m.length;i++){const a=m.slice(0,i).join(' '),d=m.slice(i).join(' '),v=Math.max(c.measureText(a).width,c.measureText(d).width);if(v<bv){bv=v;b=[a,d]}}return b||[t]}
 function boite(x,y,w,h,r,fond,bord){c.fillStyle=fond;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,r);c.fill();if(bord){c.strokeStyle=bord;c.lineWidth=Math.max(2,s*.005);c.stroke()}}
-function retourne(t,col=OR){const w=Math.min(W*.8,s*1.25),h=s*.085;c.save();c.translate(W/2,H-h/2-s*.016);c.rotate(Math.PI);boite(0,0,w,h,s*.03,NUIT,OR);ecrit(t,0,s*.003,s*.047,col,w*.92);c.restore()}
+function retourne(t,col=OR){if(MUR)return;const w=Math.min(W*.8,s*1.25),h=s*.085;c.save();c.translate(W/2,H-h/2-s*.016);c.rotate(Math.PI);boite(0,0,w,h,s*.03,NUIT,OR);ecrit(t,0,s*.003,s*.047,col,w*.92);c.restore()}
 function annonce(tit,sous,rappel,k){const w=Math.min(W*.96,s*1.7),z1=s*.075,z2=s*.044,L=[].concat(sous||[]).filter(Boolean).flatMap(t=>lignes(t,z2,w*.93,FN)),h=s*.115+L.length*s*.055,y=h/2+s*.016;boite(W/2,y,w,h,s*.034,NUIT,OR);ecrit(tit,W/2,y-h/2+s*.062,z1,OR,w*.94);
   L.forEach((t,i)=>ecrit(t,W/2,y-h/2+s*.134+i*s*.055,z2,CREME,w*.94,FN));
   if(k!==undefined){const b=w*.9,e=s*.014;boite(W/2,y+h/2,b,e,e/2,'#12050a');c.fillStyle=OR;c.beginPath();c.roundRect(W/2-b/2,y+h/2-e/2,Math.max(e,b*clamp(k,0,1)),e,e/2);c.fill()}
   retourne(rappel||tit);return y+h/2}
 let qrU='',qrC=null;
-function qr(){const r=new URLSearchParams(location.search).get('relais'),u=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk);if(u===qrU)return qrC;qrU=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=3;
+function qr(){const r=new URLSearchParams(location.search).get('relais'),u=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk);if(u===qrU)return qrC;qrU=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=3;
   qrC=document.createElement('canvas');qrC.width=qrC.height=(n+2*m)*k;const x=qrC.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,qrC.width,qrC.width);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k);return qrC}
 const dessineQr=(x,y,z)=>{c.imageSmoothingEnabled=false;c.drawImage(qr(),x-z/2,y-z/2,z,z);c.imageSmoothingEnabled=true};
 /* les deux panneaux de côté, à gauche et à droite de la couronne */
@@ -141,9 +142,9 @@ function confettis(){conf=[...Array(140)].map(()=>({x:rnd(0,W),y:rnd(-H,0),v:rnd
 function pluie(dt){conf=conf.filter(q=>q.y<H+20);for(const q of conf){q.y+=q.v*dt;q.r+=dt*3;c.save();c.translate(q.x+Math.sin(q.r)*s*.02,q.y);c.rotate(q.r);c.scale(1,Math.cos(q.r*1.7));c.fillStyle=q.c;c.fillRect(-s*.007*q.w,-s*.012*q.w,s*.014*q.w,s*.024*q.w);c.restore()}}
 function centre(t,z,col=OR){const r=SCENE.rayon*H*.52;c.fillStyle=NUIT;c.beginPath();c.arc(W/2,H*SCENE.CY,r,0,TAU);c.fill();c.strokeStyle=OR;c.lineWidth=s*.008;c.stroke();ecrit(t,W/2,H*SCENE.CY+z*.04,z,col,r*1.7)}
 let sonne=false;
-function textes(T,dt){c.clearRect(0,0,W,H);if(ph!=='resultat')conf=[];pluie(dt);const e=T-t0,b=H-s*.125;
+function textes(T,dt){c.clearRect(0,0,W,H);if(ph!=='resultat')conf=[];pluie(dt);const e=T-t0,b=H-s*(MUR?.035:.125);
   if(ph==='attente'){const r=depart?Math.ceil(depart-T):0,y=annonce('🎤  Karaoké !',[depart?'Première chanson dans '+Math.max(0,r)+' s. Il est encore temps de s’inscrire !':'Scanne le QR code, choisis ta chanson, et la scène est à toi.',!SON.ac&&'Clique sur « Plein écran et son » pour commencer.'],'Scanne et choisis ta chanson');panneauQr(y+s*.03,b);droite(T,y+s*.03,b)}
-  else if(ph==='annonce'){const r=ANNONCE-e,y=annonce('Au micro : '+noms(ch)+' !',['« '+court(titre(ch.ti),70)+' »',pretA?'C’est parti, tout le monde applaudit !':'Mets-toi en bas de l’image, face aux paroles, puis touche « Je suis prêt » sur ton téléphone.'],noms(ch)+' au micro',e/ANNONCE);panneauQr(y+s*.03,b);liste('À suivre',aSuivre(),y+s*.03,b,'Personne après : inscris-toi !');if(r<=5)centre(String(Math.max(1,Math.ceil(r))),s*.3)}
+  else if(ph==='annonce'){const r=ANNONCE-e,y=annonce('Au micro : '+noms(ch)+' !',['« '+court(titre(ch.ti),70)+' »',pretA?'C’est parti, tout le monde applaudit !':(MUR?'Viens devant l’écran, face aux paroles, puis touche « Je suis prêt » sur ton téléphone.':'Mets-toi en bas de l’image, face aux paroles, puis touche « Je suis prêt » sur ton téléphone.')],noms(ch)+' au micro',e/ANNONCE);panneauQr(y+s*.03,b);liste('À suivre',aSuivre(),y+s*.03,b,'Personne après : inscris-toi !');if(r<=5)centre(String(Math.max(1,Math.ceil(r))),s*.3)}
   else if(ph==='chant')bandeaux(T,e);
   else if(ph==='vote'){const n=votants().length,y=annonce('Alors, '+noms(ch)+' ?','Votez sur vos téléphones ! '+votes.size+' vote'+(votes.size>1?'s':'')+' sur '+Math.max(n,votes.size)+'.','Votez pour '+noms(ch),e/VOTE);panneauQr(y+s*.03,b);liste('À suivre',aSuivre(),y+s*.03,b,'Personne après : inscris-toi !')}
   else if(ph==='resultat'){const su=note!==null&&e<SUSP,L=note===null?null:NOTES[clamp(Math.round(note/20),1,5)-1],y=annonce(su?'Le public a voté…':note===null?'👏  Bravo, '+noms(ch)+' !':L[0]+'  '+noms(ch)+' : '+note+' sur 100',su?'Roulement de tambour !':note===null?'« '+court(titre(ch.ti),70)+' »':L[1]+' ! « '+court(titre(ch.ti),60)+' »',su?'Le public a voté…':note===null?'Bravo, '+noms(ch):noms(ch)+' : '+note+' sur 100');
@@ -157,7 +158,7 @@ function bandeaux(T,e){const h=Math.min(V.haut-s*.02,s*.15),y=V.haut/2,w=W-s*.03
     const m=w-l-dr-s*.14;if(m>s*.15)ecrit(coupe(titre(ch.ti),h*.36,m),g+l+s*.035,y,h*.36,CREME,0,FN,'left')}
   /* au pied des colonnes, le QR code reste visible pour les retardataires */
   const z=Math.min(V.x*.94,s*.2);dessineQr(V.x/2,H-V.bas/2-z*.42<H-z/2?H-z/2-s*.01:H-V.bas/2-z*.42,z);
-  const lb=Math.max(s*.05,V.bas-s*.02),wl=Math.min(V.w*.8,s*1.2);c.save();c.translate(W/2,H-V.bas/2);c.rotate(Math.PI);boite(0,0,wl,lb,s*.02,NUIT,OR);ecrit(suiv?'Au micro : '+noms(ch)+'  ·  ensuite : '+noms(suiv):'Au micro : '+noms(ch),0,0,Math.min(lb*.56,s*.05),OR,wl*.93);c.restore()}
+  if(MUR)return;const lb=Math.max(s*.05,V.bas-s*.02),wl=Math.min(V.w*.8,s*1.2);c.save();c.translate(W/2,H-V.bas/2);c.rotate(Math.PI);boite(0,0,wl,lb,s*.02,NUIT,OR);ecrit(suiv?'Au micro : '+noms(ch)+'  ·  ensuite : '+noms(suiv):'Au micro : '+noms(ch),0,0,Math.min(lb*.56,s*.05),OR,wl*.93);c.restore()}
 
 /* ---------- la couronne d'ampoules ---------- */
 const NB=SCENE.N;

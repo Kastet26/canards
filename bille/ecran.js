@@ -1,9 +1,10 @@
-/* La bille géante : l'écran projeté au sol.
+/* La bille géante : l'écran projeté au sol, ou au mur et sur une télé (MUR : tout le monde regarde du même côté, on ne demande plus le bord).
    Un grand labyrinthe à bille en bois, vu de dessus. Chaque invité scanne le QR code et dit de quel côté de l'image il se tient :
    son téléphone, tenu à plat, devient une commande. Le plateau penche selon la MOYENNE de tous les téléphones, mesurés soixante fois
    par seconde et reçus en liaison directe (voir ../serveur/direct.js). La bille roule, cogne les baguettes, tombe dans les trous.
    Cinq plateaux à traverser avec une réserve de billes commune : tout le monde gagne ou perd ensemble. Personne au PC, tout s'enchaîne seul. */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),reel=()=>performance.now()/1000,
   melangeL=L=>{const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -28,7 +29,7 @@ const GAGES=['traverse la pièce en funambule, bras écartés, sur une ligne ima
   'présente ses excuses à la bille, un genou à terre, la voix tremblante.','garde un coussin en équilibre sur la tête jusqu’à la fin de la prochaine partie.','rejoue la chute de la bille au ralenti, bruitages compris.','sert à boire à toute l’équipe, sans renverser une goutte.',
   'fait dix pas en arrière les yeux fermés, en se laissant guider à la voix.','tourne cinq fois sur place, puis marche tout droit jusqu’au mur.','raconte en trente secondes sa plus belle maladresse.','donne un surnom de champion à chaque coéquipier.',
   'joue la prochaine partie en tenant son téléphone de la main la moins habile.','commente la prochaine partie comme un match de foot, pendant une minute.'];
-const GAGES_TOUS=['Tout le monde fait la ola autour de l’image, trois fois de suite.','Tous en file indienne : un tour de l’image en roulant des épaules comme des billes.','Chacun félicite son voisin de gauche pour sa plus belle maladresse.','Minute de silence pour les billes perdues… en gardant son sérieux.','Tout le monde penche à gauche, puis à droite, comme le plateau : cinq fois, en chœur.'];
+const GAGES_TOUS=[MUR?'Tout le monde fait la ola devant l’écran, trois fois de suite.':'Tout le monde fait la ola autour de l’image, trois fois de suite.',MUR?'Tous en file indienne : un tour de la pièce en roulant des épaules comme des billes.':'Tous en file indienne : un tour de l’image en roulant des épaules comme des billes.','Chacun félicite son voisin de gauche pour sa plus belle maladresse.','Minute de silence pour les billes perdues… en gardant son sérieux.','Tout le monde penche à gauche, puis à droite, comme le plateau : cinq fois, en chœur.'];
 
 /* ---------- état ---------- */
 const J=new Map();let ph='',t0=0,TJ=0,departA=0,plein=false,relaisOk=-1,rang=clamp(parseInt(ls('bi_rang')??'0')||0,0,3),lect=clamp(parseInt(ls('bi_lect')??'0')||0,0,2);
@@ -44,11 +45,11 @@ function nettoieNom(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tri
 function nouveau(id,n,k){return{id,n,k,vu:reel(),arr:reel(),s:-1,dx:0,dy:0,tEch:0,ex:0,ez:0,direct:false,pc:null,dc:null,rtt:-1,vuD:0,sigK:'',role:'',h:[],fautes:0}}
 function retire(id){const p=J.get(id);if(!p)return;fermeDirect(p);J.delete(id);if(pilote===p)pilote=null}
 /* une mesure du téléphone : numéro, pente (−1 à 1) vers sa droite et vers son haut, côté de l'image où se tient le joueur */
-function mesure(p,s,dx,dy,k){if(!isFinite(s+dx+dy))return;if(s<=p.s&&s>p.s-300)return;p.s=s;p.dx=clamp(dx,-1.5,1.5);p.dy=clamp(dy,-1.5,1.5);if(k>=0&&k<=3)p.k=k|0;p.tEch=reel()}
+function mesure(p,s,dx,dy,k){if(!isFinite(s+dx+dy))return;if(s<=p.s&&s>p.s-300)return;p.s=s;p.dx=clamp(dx,-1.5,1.5);p.dy=clamp(dy,-1.5,1.5);if(k>=0&&k<=3)p.k=MUR?0:k|0;p.tEch=reel()}
 function recoit(t,m,c){const seg=t.split('/'),genre=seg[seg.length-2];if(genre==='s')return signal(seg[seg.length-1],m,c);
   if(!m||typeof m.id!=='string'||m.id.length>12)return;let p=J.get(m.id);const T=reel();
   if(!p){if(J.size>=NMAX){plein=true;return}p=nouveau(m.id,nettoieNom(m.n),clamp(m.k|0,0,3));J.set(m.id,p);SONS.arrivee();if(ph==='attente'&&departA&&departA-TJ<10)departA=TJ+10;if(ph==='jeu'||ph==='annonce'){ordre.push(p);roles()}}
-  p.vu=T;if(typeof m.n==='string')p.n=nettoieNom(m.n);if(!p.direct)mesure(p,+m.s,+m.x,+m.y,+m.k);else if(m.k>=0&&m.k<=3)p.k=m.k|0}
+  p.vu=T;if(typeof m.n==='string')p.n=nettoieNom(m.n);if(!p.direct)mesure(p,+m.s,+m.x,+m.y,+m.k);else if(m.k>=0&&m.k<=3)p.k=MUR?0:m.k|0}
 /* liaison directe : le téléphone propose, l'écran répond, puis les mesures arrivent sans passer par Internet */
 function fermeDirect(p){p.direct=false;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}p.pc=p.dc=null}
 async function signal(id,m,c){const p=J.get(id);if(!p||!directPossible||!m||typeof m.sdp!=='string'||m.sdp.length>9000||p.sigK===m.k)return;p.sigK=m.k;fermeDirect(p);
@@ -209,7 +210,7 @@ function panneau(o){const m=u*.1,x=m,y=m,w=W-2*m,h=u*2.55,col=o.c||OR;plaque(x,y
   const tw=xd-xg,zs=u*.3,L=coupe(o.sous||'',tw,`700 ${zs}px ${F2}`).slice(0,3),ht=u*.3+u*.62+L.length*zs*1.22,y1=y+(h-ht)/2;
   texte((o.etq||'').toUpperCase(),xg,y1+u*.13,u*.2,col,tw,F2,700);texte(o.txt,xg,y1+u*.58,u*.5,'#fff',tw,F1,400);L.forEach((l,i)=>texte(l,xg,y1+u*1.1+i*zs*1.22,zs,CREME,tw))}
 /* rappel court en bas, retourné pour ceux d'en face */
-function bas(s,col){const y=yB+u*.46,h=H-y-u*.06;c.save();c.translate(W/2,y+h/2);c.rotate(Math.PI);c.fillStyle='rgba(24,14,8,.9)';c.beginPath();c.roundRect(-W/2+u*.1,-h/2,W-u*.2,h,h*.35);c.fill();texte(s,0,h*.03,h*.56,col||CREME,W-u*.8,F2,700,'center');c.restore()}
+function bas(s,col){const y=yB+u*.46,h=H-y-u*.06;c.save();c.translate(W/2,y+h/2);if(!MUR)c.rotate(Math.PI);c.fillStyle='rgba(24,14,8,.9)';c.beginPath();c.roundRect(-W/2+u*.1,-h/2,W-u*.2,h,h*.35);c.fill();texte(s,0,h*.03,h*.56,col||CREME,W-u*.8,F2,700,'center');c.restore()}
 let yH=0,yB=0,xG=0,xD=0;
 function reperesEcran(){yH=(5+geo.cz-geo.oz-geo.lev)*u;yB=(5+geo.cz+geo.oz+geo.lev)*u;xG=W/2-(geo.ox+geo.lev)*u;xD=W/2+(geo.ox+geo.lev)*u}
 /* double flèche dorée : la seule commande du joueur quand elles sont coupées en deux (de côté, ou d'avant en arrière, vu de sa place) */
@@ -231,8 +232,8 @@ function etiquettes(masqueHaut){const T=reel(),zb=u*.25,hp=u*.38;
 /* le signe de chaque bord, le même que sur le bouton du téléphone : rond, losange, triangle, étoile */
 function signe(k,x,y,r,rot){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();if(k===0)c.arc(0,0,r*.82,0,TAU);else if(k===1){c.moveTo(0,-r);c.lineTo(r,0);c.lineTo(0,r);c.lineTo(-r,0)}else if(k===2){c.moveTo(0,-r);c.lineTo(r*.95,r*.72);c.lineTo(-r*.95,r*.72)}else for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r*1.08;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}
   c.closePath();c.fillStyle='rgba(255,255,255,.95)';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=r*.5;c.fill();c.restore()}
-function signes(){const d=u*.11,r=u*.075;for(const f of[.1,.37,.63,.9]){const x=xG+(xD-xG)*f,y=yH+(yB-yH)*f;signe(0,x,yB-d,r,0);signe(2,x,yH+d,r,Math.PI);signe(1,xD-d,y,r,-Math.PI/2);signe(3,xG+d,y,r,Math.PI/2)}}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=PARAM.get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+function signes(){if(MUR)return;const d=u*.11,r=u*.075;for(const f of[.1,.37,.63,.9]){const x=xG+(xD-xG)*f,y=yH+(yB-yH)*f;signe(0,x,yB-d,r,0);signe(2,x,yH+d,r,Math.PI);signe(1,xD-d,y,r,-Math.PI/2);signe(3,xG+d,y,r,Math.PI/2)}}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=PARAM.get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const l=lienManette();if(l===qrUrl&&qrCv)return qrCv;qrUrl=l;const q=qrcode(0,'M');q.addData(l);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 /* le QR code, posé sur le tapis de feutre du plateau d'attente (ou au milieu si l'image est trop étroite) */
 function carteQR(yMin){let a,b;if(niv.x0){a=SCENE.repos(.3,.3);b=SCENE.repos(niv.x0-WM/2-.3,Rr-.3)}else{a=[W*.3,yH+u*.6];b=[W*.7,yB-u*.6]}a[1]=Math.max(a[1],yMin);const w=b[0]-a[0],h=b[1]-a[1],zt=Math.min(u*.3,w*.085),son=!SONS.actif,pied=zt*(son?4.3:3.6),qs=Math.min(w,h-pied),cx=(a[0]+b[0])/2,y=a[1]+(h-qs-pied)/2;
@@ -250,9 +251,9 @@ const txtRecord=()=>record?'Record de la maison (niveau '+RANGS[record.r].nom+')
 function dessine(dt){c.clearRect(0,0,W,H);const a=TJ-t0,n=J.size,rg=REGLES[regle],tourne=SCENE.enRetournement();if(ph==='attente'||ph==='intro'||ph==='annonce')signes();
   if(ph==='attente'){const t=departA?Math.max(0,Math.ceil(departA-TJ)):0,vide=n===0;etiquettes(vide);
     if(vide){panneau({etq:'Jeu d’équipe avec les téléphones · 1 à 12 joueurs',emo:'bille',txt:'La bille géante',sous:'Scannez le QR code : votre téléphone, tenu à plat, fait pencher le plateau. Tous ensemble, menez la bille jusqu’à la coupelle de laiton, sans tomber dans les trous !'});carteQR(u*2.85);bas('Scannez le QR code avec votre téléphone')}
-    else{fronton({emo:'bille',txt:'La bille géante · entraînez-vous !',sous:'Téléphone à plat, le haut tourné vers l’image : penchez, le plateau suit. Dites à votre téléphone de quel côté de l’image vous êtes : chaque bord a sa couleur.',prog:t/25,sec:t});carteQR(0);bas(plein?'Salle pleine : douze joueurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':''))}
+    else{fronton({emo:'bille',txt:'La bille géante · entraînez-vous !',sous:MUR?'Téléphone à plat dans la main, le haut tourné vers l’écran : penchez, le plateau suit. Penchez vers l’avant, la bille monte.':'Téléphone à plat, le haut tourné vers l’image : penchez, le plateau suit. Dites à votre téléphone de quel côté de l’image vous êtes : chaque bord a sa couleur.',prog:t/25,sec:t});carteQR(0);bas(plein?'Salle pleine : douze joueurs !':'Départ dans '+t+' s · '+n+' joueur'+(n>1?'s':''))}
     }
-  else if(ph==='intro'){const D=9*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'bille',txt:'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers l’image. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas('Téléphone à plat, le haut tourné vers l’image')}
+  else if(ph==='intro'){const D=9*[1,1.3,1.6][lect];etiquettes(true);panneau({etq:'Cinq plateaux · '+RANGS[rang].billes+' billes pour toute l’équipe · niveau '+RANGS[rang].nom,emo:'bille',txt:MUR?'Tous face à l’écran !':'Tous autour de l’image !',sous:'Téléphone à plat dans la main, le haut tourné vers '+(MUR?'l’écran':'l’image')+'. Le plateau suit la moyenne de vos téléphones : menez la bille jusqu’à la coupelle, sans tomber dans les trous.',prog:1-a/D,sec:Math.ceil(D-a)});bas(MUR?'Téléphone à plat, le haut tourné vers l’écran':'Téléphone à plat, le haut tourné vers l’image')}
   else if(ph==='annonce'){const D=dAnnonce(),r=D-a;etiquettes(r>3);
     if(r>3)panneau({etq:'Plateau '+(pl+1)+' sur '+NPL+(pl===NPL-1?' · le dernier !':''),emo:rg.e,txt:rg.t,sous:rg.s,prog:1-a/D,sec:Math.ceil(r)});
     else{fronton({etq:'Plateau '+(pl+1)+' sur '+NPL,emo:rg.e,txt:rg.t,sous:rg.c,billes:1});const[sx,sy]=[W/2,(yH+yB)/2],z=u*1.5,q=r-Math.floor(r);c.globalAlpha=.9;c.fillStyle='rgba(24,14,8,.82)';c.beginPath();c.arc(sx,sy,z*.75,0,TAU);c.fill();c.strokeStyle=OR;c.lineWidth=u*.05;c.stroke();c.globalAlpha=1;texte(String(Math.max(1,Math.ceil(r))),sx,sy+z*.05,z*(.8+.25*q),'#fff',z*1.4,F1,400,'center')}

@@ -1,9 +1,10 @@
-/* Le serveur maladroit : l'écran projeté au sol (une salle de café vue de dessus).
+/* Le serveur maladroit : l'écran projeté au sol, ou au mur et sur une télé, voir MUR (une salle de café vue de dessus).
    Chaque invité scanne le QR code : son téléphone, tenu à plat, devient son plateau, dessiné au sol à son prénom avec ses verres.
    Les verres subissent exactement ce que subit le téléphone (pente, à-coups de la marche), mesuré soixante fois par seconde et reçu
    en liaison directe : ils glissent, s'entrechoquent, basculent par-dessus bord et se brisent au sol. On marche pour livrer
    (pas comptés par le téléphone) : chaque livraison rapporte les verres encore debout. Trois services, et tout tourne seul. */
 {
+const MUR=!!(window.ECRAN&&ECRAN.mur); // au mur ou sur une télé : le rappel du bas se lit à l'endroit
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),FONT='system-ui,"Segoe UI",Roboto,sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
@@ -273,9 +274,9 @@ function haut(o){const W=hud.width,L=hud.height,hh2=L*.168,y0=L*.012,x0=W*.012,w
   texte(o.txt,tx,y0+hh2*(o.sous?.4:.56),hh2*.27,'#fff',tw,900,'left');
   if(o.sous){const z=hh2*.14,Ls=coupe(o.sous,tw,`600 ${z}px ${FONT}`).slice(0,2);Ls.forEach((l,i)=>texte(l,tx,y0+hh2*(Ls.length>1?.66:.72)+i*z*1.25,z,'rgba(255,255,255,.92)',tw,600,'left'))}
   if(pr){const cx=x0+w-hh2*.55,cy=y0+hh2*.5,r=hh2*.33;c.lineWidth=r*.24;c.strokeStyle='rgba(255,255,255,.16)';c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke();c.strokeStyle=o.c||'#ffcf50';c.lineCap='round';c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+TAU*clamp(o.prog,0,1));c.stroke();c.lineCap='butt';texte(String(o.sec),cx,cy+r*.04,r*.8,'#fff',r*1.5,900)}}
-/* rappel court en bas, retourné pour ceux d'en face */
-function bas(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*.062);c.save();c.translate(W/2,L-bh/2-L*.008);c.rotate(Math.PI);c.fillStyle='rgba(22,16,12,.85)';c.beginPath();c.roundRect(-W*.488,-bh/2,W*.976,bh,bh*.4);c.fill();texte(s,0,0,bh*.46,col||'#fff',W*.94,700);c.restore()}
-function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=PARAM.get('relais');return base+'m.html'+(r?'?relais='+encodeURIComponent(r):'')+'#'+code+'-'+Math.max(0,relaisOk)}
+/* rappel court en bas, retourné pour ceux d'en face (à l'endroit quand l'image est au mur) */
+function bas(s,col){const W=hud.width,L=hud.height,bh=Math.round(L*.062);c.save();c.translate(W/2,L-bh/2-L*.008);if(!MUR)c.rotate(Math.PI);c.fillStyle='rgba(22,16,12,.85)';c.beginPath();c.roundRect(-W*.488,-bh/2,W*.976,bh,bh*.4);c.fill();texte(s,0,0,bh*.46,col||'#fff',W*.94,700);c.restore()}
+function lienManette(){const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),r=PARAM.get('relais');return base+'m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk)}
 function qr(){const u=lienManette();if(u===qrUrl&&qrCv)return qrCv;qrUrl=u;const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8,m=4;qrCv=toile((n+2*m)*k,(n+2*m)*k,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect((i+m)*k,(j+m)*k,k,k)});return qrCv}
 function salle(T){const W=hud.width,L=hud.height,n=humains().length,seul=n===0,qs=Math.min(W*(seul?.3:.24),L*(seul?.42:.36)),x=seul?W/2:W*.185,y=L*.57,q=qr(),t=departA?Math.max(0,Math.ceil(departA-T)):0;
   c.fillStyle='rgba(22,16,12,.9)';c.beginPath();c.roundRect(x-qs*.68,y-qs*.74,qs*1.36,qs*1.6,qs*.08);c.fill();c.imageSmoothingEnabled=false;c.drawImage(q,x-qs/2,y-qs*.6,qs,qs);c.imageSmoothingEnabled=true;

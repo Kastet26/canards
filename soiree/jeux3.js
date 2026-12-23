@@ -5,7 +5,7 @@ function pastille(cx,cy,r,e,bord='#7a4a1c',k=1,gris=0){x.save();x.translate(cx,c
 const chrono=(d,T,c,px,py,r)=>anneau(px,py,r,1-d/T,c,Math.max(1,Math.ceil(T-d)));
 
 /* ================= Tableaux vivants ================= */
-jeu('tableaux',{nom:'Tableaux vivants',emo:'📸',tags:['Tout le groupe','Photo'],
+jeu('tableaux',{mur:{regles:['Une scène s’affiche en haut de l’écran : tout le monde la lit.','Le chrono démarre : le groupe se place devant l’écran pour former la scène, chacun son rôle.','3, 2, 1… clic ! Au flash, plus personne ne bouge pendant que la photo se fait.','C’est le moment de prendre une vraie photo. Le jeu enchaîne tout seul sur la scène suivante.']},nom:'Tableaux vivants',emo:'📸',tags:['Tout le groupe','Photo'],
  mot:'Le groupe a quelques secondes pour former une scène imposée, comme « le métro à l’heure de pointe ». 3, 2, 1, clic ! Le flash part et tout le monde tient la pose.',
  regles:['Une scène s’affiche en haut de l’image : tout le monde la lit.','Le chrono démarre : le groupe se place dans le cadre pour former la scène, chacun son rôle.','3, 2, 1… clic ! Au flash, plus personne ne bouge pendant que la photo se fait.','C’est le moment de prendre une vraie photo. Le jeu enchaîne tout seul sur la scène suivante.'],
  musique:1,textes:1,defaut:{ta_n:10,ta_t:15},
@@ -40,7 +40,7 @@ jeu('tableaux',{nom:'Tableaux vivants',emo:'📸',tags:['Tout le groupe','Photo'
    if(!en){const s=TABLEAUX[Math.floor(now/6)%TABLEAUX.length];this.viseur(z,.3,'#ffcf50',0);haut({etq:'TABLEAU 1 SUR '+REG.ta_n,emo:s[0],txt:s[1],sous:'Formez la scène tous ensemble',c:'#ffcf50'});bas(s[1]);return}
    this.avance();const d=now-this.t0,ph=this.ph,s=this.sc,c='#ffcf50',et='TABLEAU '+Math.min(REG.ta_n,this.n+1)+' SUR '+REG.ta_n;
    if(ph==='scene'){this.viseur(z,.3+.01*Math.sin(now*3),c,0);haut({etq:et,emo:s[0],txt:s[1],sous:'Lisez bien : le chrono démarre ensuite',c,prog:1-d/this.tl,a:d*3});bas(s[1],c)}
-   else if(ph==='place'){this.viseur(z,.3+.015*Math.sin(now*4),c,0);const r=Math.min(z.h*.15,z.w*.1);chrono(d,REG.ta_t,c,z.x+z.w-r*1.6,z.y+z.h-r*1.6,r);haut({etq:'EN PLACE !',emo:s[0],txt:s[1],sous:'Tout le monde dans le cadre, chacun son rôle',c});bas(s[1],c)}
+   else if(ph==='place'){this.viseur(z,.3+.015*Math.sin(now*4),c,0);const r=Math.min(z.h*.15,z.w*.1);chrono(d,REG.ta_t,c,z.x+z.w-r*1.6,z.y+z.h-r*1.6,r);haut({etq:'EN PLACE !',emo:s[0],txt:s[1],sous:MUR?'Tout le monde devant l’écran, chacun son rôle':'Tout le monde dans le cadre, chacun son rôle',c});bas(s[1],c)}
    else if(ph==='trois'){const n=Math.max(1,3-Math.floor(d/1.1)),fr=(d/1.1)%1;this.viseur(z,lerp(.3,.16,clamp(d/3.3)),n===1?'#7be07f':'#ff6b5e',0);
      x.save();x.font=TITRE(z.h*.42*(1+.25*Math.pow(1-fr,3)));x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=m*.03;x.fillText(n,z.cx,z.cy+z.h*.02);x.restore();
      haut({etq:'ATTENTION',emo:'📸',txt:n+'…',sous:'Souriez, tenez la pose !',c:'#ff6b5e',lignes:1});bas(String(n),'#ff6b5e')}
@@ -50,7 +50,7 @@ jeu('tableaux',{nom:'Tableaux vivants',emo:'📸',tags:['Tout le groupe','Photo'
 
 /* ================= Défilé tapis rouge ================= */
 const ALLURE=['Quelle allure !','Les photographes en redemandent !','Du très grand style !','La salle est debout !','Magnifique !'];
-jeu('defile',{nom:'Défilé tapis rouge',emo:'👠',tags:['Musique','Chacun son tour'],
+jeu('defile',{mur:{mot:'Chacun son tour traverse la pièce devant l’écran avec la démarche imposée : robot rouillé, star qui salue ses fans, funambule sur son fil… Les flashs crépitent.',regles:['Tout le monde se range d’un côté de l’écran.','Une démarche s’affiche en haut de l’écran, avec son dessin.','Chacun son tour, ou deux par deux, on traverse la pièce devant l’écran avec cette démarche. Les autres applaudissent.','À la fin du temps, une nouvelle démarche arrive : on repart dans l’autre sens.']},nom:'Défilé tapis rouge',emo:'👠',tags:['Musique','Chacun son tour'],
  mot:'Chacun son tour traverse le tapis rouge avec la démarche imposée : robot rouillé, star qui salue ses fans, funambule sur son fil… Les flashs crépitent.',
  regles:['Tout le monde se range d’un côté du tapis rouge.','Une démarche s’affiche en haut de l’image, avec son dessin.','Chacun son tour, ou deux par deux, on traverse le tapis avec cette démarche. Les autres applaudissent.','À la fin du temps, une nouvelle démarche arrive : on repart dans l’autre sens.'],
  musique:1,textes:1,defaut:{de_t:30,de_suiv:0},
@@ -80,10 +80,10 @@ jeu('defile',{nom:'Défilé tapis rouge',emo:'👠',tags:['Musique','Chacun son 
  tapis(sens,f){const {z,y0,h}=this.geo();x.save();x.globalCompositeOperation='lighter';for(const q of[0,1]){const px=z.cx+Math.sin(now*.45+q*2.6)*z.w*.36,r=h*.75,gl=x.createRadialGradient(px,y0+h/2,0,px,y0+h/2,r);gl.addColorStop(0,'rgba(255,225,190,'+.2*f+')');gl.addColorStop(1,'rgba(255,225,190,0)');x.fillStyle=gl;x.fillRect(px-r,y0,2*r,h)}x.restore();
    x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle='#f3d98c';x.lineWidth=m*.012;const n=6,pas=W/n,e=h*.16;for(let i=-1;i<=n;i++){const u=((now*.22*f+i/n)%1+1)%1,px=sens>0?u*(W+pas)-pas/2:W-(u*(W+pas)-pas/2);x.globalAlpha=.34*Math.sin(u*Math.PI)*f;x.beginPath();x.moveTo(px-sens*e*.6,y0+h/2-e);x.lineTo(px,y0+h/2);x.lineTo(px-sens*e*.6,y0+h/2+e);x.stroke()}x.restore()},
  image(en){const {z,y0,h}=this.geo();x.drawImage(this.fond,0,0,W,H);
-   if(!en){const s=DEMARCHES[Math.floor(now/6)%DEMARCHES.length];this.tapis(1,1);this.flashs(2);haut({etq:'DÉMARCHE IMPOSÉE',emo:s[0],txt:s[1],sous:'Chacun son tour traverse le tapis rouge',c:'#f3d98c'});bas(s[1],'#f3d98c');return}
+   if(!en){const s=DEMARCHES[Math.floor(now/6)%DEMARCHES.length];this.tapis(1,1);this.flashs(2);haut({etq:'DÉMARCHE IMPOSÉE',emo:s[0],txt:s[1],sous:MUR?'Chacun son tour traverse la pièce devant l’écran':'Chacun son tour traverse le tapis rouge',c:'#f3d98c'});bas(s[1],'#f3d98c');return}
    this.avance();const d=now-this.t0,ph=this.ph,s=this.dm,c='#f3d98c',sens=this.n%2?-1:1;this.tapis(sens,ph==='defile'?1:.45);this.flashs(ph==='defile'?4.5:ph==='bravo'?12:.8);
-   if(ph==='annonce'){haut({etq:'DÉFILÉ '+(this.n+1),emo:s[0],txt:s[1],sous:'Rangez-vous au bout du tapis, côté '+(sens>0?'gauche':'droit'),c,prog:1-d/this.tl,a:d*3});bas(s[1],c)}
-   else if(ph==='defile'){const r=Math.min((y0-z.y)*.42,z.w*.08);chrono(d,REG.de_t,c,z.x+z.w-r*1.5,z.y+r*1.25,r);haut({etq:'À VOUS !',emo:s[0],txt:s[1],sous:'Chacun son tour traverse le tapis rouge',c});bas(s[1],c)}
+   if(ph==='annonce'){haut({etq:'DÉFILÉ '+(this.n+1),emo:s[0],txt:s[1],sous:(MUR?'Rangez-vous sur le côté ':'Rangez-vous au bout du tapis, côté ')+(sens>0?'gauche':'droit')+(MUR?' de l’écran':''),c,prog:1-d/this.tl,a:d*3});bas(s[1],c)}
+   else if(ph==='defile'){const r=Math.min((y0-z.y)*.42,z.w*.08);chrono(d,REG.de_t,c,z.x+z.w-r*1.5,z.y+r*1.25,r);haut({etq:'À VOUS !',emo:s[0],txt:s[1],sous:MUR?'Chacun son tour traverse la pièce devant l’écran':'Chacun son tour traverse le tapis rouge',c});bas(s[1],c)}
    else{haut({etq:'BRAVO',emo:'👏',txt:ALLURE[this.n%ALLURE.length],sous:'Une nouvelle démarche arrive',c:'#7be07f'});bas('Bravo !','#7be07f')}}});
 
 /* ================= Flèches à danser ================= */
@@ -92,7 +92,7 @@ const PAS_P=[{t:'Un tour sur soi-même',e:'🔄',tour:1},{t:'On tape dans les ma
  {t:'On marche sur place, genoux hauts',e:'🚶'},{t:'On salue ses voisins',e:'🤝'},{t:'Guitare imaginaire',e:'🎸'},{t:'On nage la brasse',e:'🏊'},{t:'Twist : on descend en tournant',e:'🌀'},{t:'On envoie des bisous à tout le monde',e:'😘'},{t:'Le robot',e:'🤖'},{t:'On claque des doigts, très classe',e:'🕶️'},{t:'On fait le moulin avec les bras',e:'🌬️'},{t:'Le pingouin : petits pas, bras le long du corps',e:'🐧'},{t:'On épaule, on épaule : roulez les épaules',e:'🤷'}];
 function fleche(cx,cy,s,dir,col,k){x.save();x.translate(cx,cy);x.rotate(dir*Math.PI/2);x.translate(k*s*.16,0);x.lineJoin='round';x.beginPath();x.moveTo(-s*.5,-s*.15);x.lineTo(s*.02,-s*.15);x.lineTo(s*.02,-s*.42);x.lineTo(s*.5,0);x.lineTo(s*.02,s*.42);x.lineTo(s*.02,s*.15);x.lineTo(-s*.5,s*.15);x.closePath();
   x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=s*.09;x.shadowOffsetY=s*.03;x.strokeStyle=col;x.lineWidth=s*.12;x.stroke();x.shadowColor='transparent';const gr=x.createLinearGradient(-s*.5,-s*.3,s*.5,s*.3);gr.addColorStop(0,'#fffdf2');gr.addColorStop(1,'#f1e2bd');x.fillStyle=gr;x.fill();x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=s*.012;x.stroke();x.restore()}
-jeu('fleches',{nom:'Flèches à danser',emo:'🧭',tags:['Rythme','Tout le groupe'],
+jeu('fleches',{mur:{regles:['Tout le monde se place face à l’écran.','Quand une flèche s’affiche, on fait un pas du côté qu’elle montre, à chaque battement : vers le haut, un pas en avant ; vers le bas, un pas en arrière. Elle change de côté toutes les quatre mesures.','Quand un dessin s’affiche, on fait le mouvement écrit en haut de l’écran.','Le mouvement suivant est annoncé à l’avance sous le texte : personne n’est pris de court.']},nom:'Flèches à danser',emo:'🧭',tags:['Rythme','Tout le groupe'],
  mot:'Le jeu donne le pas sur son propre rythme : un pas du côté de la flèche, un tour sur soi, on tape dans les mains, statue ! Le mouvement suivant s’annonce en haut de l’image.',
  regles:['Tout le monde se place sur la piste, dans le sens qu’il veut.','Quand une flèche s’affiche, on fait un pas du côté qu’elle montre, à chaque battement. Elle change de côté toutes les quatre mesures.','Quand un dessin s’affiche, on fait le mouvement écrit en haut de l’image.','Le mouvement suivant est annoncé à l’avance sous le texte : personne n’est pris de court.'],
  musique:0,textes:0,defaut:{fl_bpm:100,fl_son:1},
@@ -120,7 +120,7 @@ jeu('fleches',{nom:'Flèches à danser',emo:'🧭',tags:['Rythme','Tout le group
 
 /* ================= Le juste chiffre ================= */
 const fr=v=>Number(v).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ');
-jeu('chiffre',{nom:'Le juste chiffre',emo:'📏',tags:['Ballots','Quiz'],
+jeu('chiffre',{sol:1,nom:'Le juste chiffre',emo:'📏',tags:['Ballots','Quiz'],
  mot:'Une question chiffrée s’affiche : chacun lance son ballot sur la grande règle graduée, là où il pense que se trouve la réponse. Le curseur glisse jusqu’au bon chiffre.',
  regles:['Chacun prend un ballot et se place autour de l’image.','La question s’affiche en haut. On réfléchit, puis on lance son ballot sur la règle, à l’endroit de sa réponse.','À la fin du chrono, le curseur rouge glisse le long de la règle et s’arrête sur la bonne réponse.','Le ballot le plus proche du curseur gagne le point. On ramasse, et la question suivante arrive.'],
  musique:0,textes:1,defaut:{ch_pub:2,ch_n:8,ch_t:20},

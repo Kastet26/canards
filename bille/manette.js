@@ -26,7 +26,10 @@ function montre(id){for(const e of document.querySelectorAll('.ecran'))e.classLi
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 boutons($('cotes'),async i=>{if(!code)return;moi.k=i;moi.n=($('nom').value.trim()||moi.n).slice(0,12);ls('cn_nom',moi.n);peint();await autorise();eveil();montre('jeu');connecte(pref,0);calFin=maint()+6500;calMax=.42;setTimeout(()=>{if(maint()-tO>2000&&maint()-tM>2000)modeDoigt(true)},2600)});
 boutons($('cotes2'),i=>{moi.k=i;peint();montre('jeu');vib(30);envoieRelais(true)});
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour rejoindre la partie.';$('question').style.opacity=.4;$('cotes').style.opacity=.4}
+/* l'image est au mur ou sur une télé (le lien du QR code le dit) : tout le monde regarde du même côté, celui du bas de l'image. On ne demande donc pas le bord. */
+const MUR=AU_MUR;
+if(MUR){$('question').textContent='Tiens ton téléphone à plat dans la main, le haut tourné vers l’écran.';[...$('cotes').children].forEach((b,i)=>{if(i)b.style.display='none';else{b.textContent='Jouer';b.style.gridColumn='1 / -1';b.style.background='#c9892a'}});$('change').style.display='none'}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour rejoindre la partie.';$('question').style.opacity=.4;$('cotes').style.opacity=.4}
 
 /* ---------- capteurs ---------- */
 /* une mesure brute : direction de la pente dans le plan de l'écran (x vers la droite, y vers le haut du téléphone), en sinus de l'angle */
@@ -94,8 +97,8 @@ function recoit(m){vu=maint();E=m;const j=(m.j||[]).find(q=>q[0]===moi.id),ph=m.
   const nb=enJeu?clamp(m.b|0,0,9):0,bl=$('billes');if(bl.children.length!==nb){bl.textContent='';for(let i=0;i<nb;i++)bl.appendChild(document.createElement('i'))}
   let t='',s='';const sec=Math.max(0,Math.ceil(m.t||0));
   if(!j){t='On t’ajoute…';s=m.plein?'La salle est pleine (douze joueurs) : attends qu’une place se libère.':'Patiente une seconde.'}
-  else if(ph==='attente'){t='Entraîne-toi, '+moi.n+' !';s='Téléphone à plat, le haut tourné vers l’image. Penche : le plateau suit, la bille roule. '+(m.t>0?'Départ dans '+sec+' s.':'')}
-  else if(ph==='intro'){t='Prêts ?';s='Tout le monde autour de l’image. Téléphone à plat dans la main, le haut tourné vers l’image.'}
+  else if(ph==='attente'){t='Entraîne-toi, '+moi.n+' !';s='Téléphone à plat, le haut tourné vers '+(MUR?'l’écran':'l’image')+'. Penche : le plateau suit, la bille roule. '+(m.t>0?'Départ dans '+sec+' s.':'')}
+  else if(ph==='intro'){t='Prêts ?';s=MUR?'Tout le monde face à l’écran. Téléphone à plat dans la main, le haut tourné vers l’écran.':'Tout le monde autour de l’image. Téléphone à plat dans la main, le haut tourné vers l’image.'}
   else if(ph==='annonce'){t=m.rt;s=(role?ROLE[role]:m.rs)+' Tiens ton téléphone bien à plat : départ dans '+sec+' s.'}
   else if(ph==='jeu'){if(m.rg==='tour'){t=pil?'À toi de piloter !':'Guide '+(nomPil||'le pilote')+' à la voix';s=pil?'Toi seul fais pencher le plateau. Écoute les autres !':'Ton téléphone se repose. Dis au pilote où aller !'}
     else if(role){t=role==='g'?'Gauche ↔ droite':'Avant ↕ arrière';s=ROLE[role]}else{t=m.rt;s=m.rs}}

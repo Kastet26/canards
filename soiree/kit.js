@@ -11,6 +11,8 @@ const pioche=L=>{let p=[],der;return()=>{if(!p.length){p=melange(L);if(p.length>
 
 /* ---------- réglages, gardés dans ce navigateur ---------- */
 const REG={son:'spotify',bruit:1,lect:1,deux:1};
+/* image au mur ou sur une télé : tout le monde regarde dans le même sens, donc pas de rappel retourné en bas */
+const MUR=!!(window.ECRAN&&ECRAN.mur);
 try{Object.assign(REG,JSON.parse(LS.getItem('soiree_reg')||'{}'))}catch(e){}
 const garde=()=>LS.setItem('soiree_reg',JSON.stringify(REG));
 /* temps laissé pour lire un texte : au moins 6 s, puis selon sa longueur et le réglage « Temps de lecture » */
@@ -75,7 +77,7 @@ function rr(c,px,py,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(px+r,py)
 function taille(){D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*D);cv.height=Math.round(H*D);m=Math.min(W,H);g=m*.022;
   ZH={x:g,y:g,w:W-2*g,h:Math.min(H*.26,W*.3)};CACHE.clear();for(const k in JEUX)JEUX[k].fond=null}
 /* la zone libre sous le panneau du haut (et au-dessus du rappel du bas) */
-const zone=()=>{const y=ZH.y+ZH.h+g,b=REG.deux?H*.075+2*g:g;return{x:g,y,w:W-2*g,h:H-y-b,cx:W/2,cy:y+(H-y-b)/2}};
+const zone=()=>{const y=ZH.y+ZH.h+g,b=REG.deux&&!MUR?H*.075+2*g:g;return{x:g,y,w:W-2*g,h:H-y-b,cx:W/2,cy:y+(H-y-b)/2}};
 /* un décor fixe est peint une seule fois dans une toile à part */
 function toile(f){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(D,D);f(c);return o}
 function ombreBords(c,a=.6,r0=.35){const v=c.createRadialGradient(W/2,H/2,m*r0,W/2,H/2,Math.hypot(W,H)*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(8,4,0,'+a+')');c.fillStyle=v;c.fillRect(0,0,W,H)}
@@ -114,7 +116,7 @@ function haut(o){const a=o.a==null?1:clamp(o.a);if(a<=0)return;const z=ZH,c=o.c|
   if(o.prog!=null){const bw=z.w-z.h*.6,bx=z.x+z.h*.3,by=z.y+z.h*.9,bh=Math.max(3,m*.008);x.fillStyle='rgba(255,255,255,.15)';rr(x,bx,by,bw,bh,bh/2);x.fill();x.fillStyle=c;rr(x,bx,by,Math.max(bh,bw*clamp(o.prog)),bh,bh/2);x.fill()}
   x.restore()}
 /* le rappel du bas, retourné pour ceux d'en face */
-function bas(txt,c='#ffcf50'){if(!REG.deux||!txt)return;const h=H*.075,w=Math.min(W-2*g,m*1.5);x.save();x.translate(W/2,H-g-h/2);x.rotate(Math.PI);x.fillStyle='rgba(18,13,10,.92)';rr(x,-w/2,-h/2,w,h,h/2);x.fill();
+function bas(txt,c='#ffcf50'){if(MUR||!REG.deux||!txt)return;const h=H*.075,w=Math.min(W-2*g,m*1.5);x.save();x.translate(W/2,H-g-h/2);x.rotate(Math.PI);x.fillStyle='rgba(18,13,10,.92)';rr(x,-w/2,-h/2,w,h,h/2);x.fill();
   x.strokeStyle=c;x.lineWidth=Math.max(1.5,m*.004);rr(x,-w/2+m*.006,-h/2+m*.006,w-m*.012,h-m*.012,h/2);x.stroke();ecrit(txt,0,h*.03,w-h*1.2,h*.72,'#fff8ea',TITRE,1);x.restore()}
 /* anneau de compte à rebours : f = part restante, n = secondes à écrire au centre */
 function anneau(px,py,r,f,c='#ffcf50',n){x.save();x.fillStyle='rgba(18,13,10,.86)';x.beginPath();x.arc(px,py,r*1.16,0,TAU);x.fill();x.lineCap='round';x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=r*.16;x.beginPath();x.arc(px,py,r,0,TAU);x.stroke();
@@ -159,14 +161,14 @@ function particules(){for(let i=PART.length-1;i>=0;i--){const p=PART[i];p.n+=dt;
 
 /* ---------- les jeux, l'accueil, la fiche ---------- */
 const JEUX={},ORDRE=[];let J=null,EN=false;
-function jeu(cle,o){o.cle=cle;JEUX[cle]=o;ORDRE.push(cle);for(const k in o.defaut||{})if(!(k in REG))REG[k]=o.defaut[k]}
+function jeu(cle,o){if(MUR&&o.mur)Object.assign(o,o.mur);o.cle=cle;JEUX[cle]=o;ORDRE.push(cle);for(const k in o.defaut||{})if(!(k in REG))REG[k]=o.defaut[k]}
 function majFiche(){for(const b of document.querySelectorAll('#fRegl .choix button')){const k=b.parentNode.dataset.k,L=J._regl.find(l=>l[0]===k);b.setAttribute('aria-pressed',String(L[2][+b.dataset.i][0]===REG[k]))}
   if(!J.musique)return;const e=$('spEtat');e.textContent=SPOT.texte();e.style.color=SPOT.on&&!['aucun','rien','premium','reseau'].includes(SPOT.etat)?'#7be07f':'#ffb08a';
   $('spCle').hidden=SPOT.on;$('spDeco').hidden=!SPOT.on;if(!$('cid').value)$('cid').value=SPOT.cid;$('uri').textContent=SPOT.retour;
   $('spAide').textContent=SPOT.on?'Lance ta playlist dans Spotify, puis démarre le jeu : il la coupe et la relance tout seul.':'Sans Spotify, le jeu joue sa propre musique. Tu peux aussi choisir « Silence » et mettre ta musique à côté.'}
 function fiche(cle){J=JEUX[cle];EN=false;document.body.className='fiche';$('fNom').textContent=J.nom;$('fMot').textContent=J.mot;$('fRegles').innerHTML=J.regles.map(r=>'<li>'+r+'</li>').join('');
   J._regl=(J.regl||[]).concat(J.musique?[['son','Musique',[['spotify','Spotify'],['jeu','Musique du jeu'],['silence','Silence']]]]:[],
-    J.textes?[['lect','Temps de lecture',[[1,'Normal'],[1.4,'Long'],[1.8,'Très long']]],['deux','Rappel en bas, retourné',[[1,'Oui'],[0,'Non']]]]:[],[['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]]);
+    J.textes?[['lect','Temps de lecture',[[1,'Normal'],[1.4,'Long'],[1.8,'Très long']]],['deux','Rappel en bas, retourné',[[1,'Oui'],[0,'Non']]]]:[],[['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]]).filter(l=>!(MUR&&l[0]==='deux'));
   $('fRegl').innerHTML=J._regl.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
   $('spBox').hidden=!J.musique;majFiche();history.replaceState(null,'','?jeu='+cle);J.fond=null;J.ph='demo';J.t0=now;$('fiche').scrollTop=0}
 function menu(){J=null;EN=false;document.body.className='menu';history.replaceState(null,'',location.pathname)}
@@ -184,7 +186,7 @@ function image(ms){const t=ms/1000,dr=clamp(t-vrai,0,.3)*(window.__vit||1);vrai=
   if(J){if(!J.fond&&J.peint)J.fond=toile(c=>J.peint(c));J.image(EN)}else fondMenu();particules();requestAnimationFrame(image)}
 
 function demarre(){taille();
-  $('cartes').innerHTML=ORDRE.map(k=>{const j=JEUX[k];return '<button type="button" class="carte" data-k="'+k+'"><span class="img">'+j.emo+'<img src="vignette/'+k+'.jpg" alt="" loading="lazy" onerror="this.remove()"></span><b>'+j.nom+'</b><small>'+j.mot+'</small><em>'+j.tags.map(t=>'<span>'+t+'</span>').join('')+'</em></button>'}).join('');
+  $('cartes').innerHTML=ORDRE.filter(k=>!(MUR&&JEUX[k].sol)).map(k=>{const j=JEUX[k];return '<button type="button" class="carte" data-k="'+k+'"><span class="img">'+j.emo+'<img src="vignette/'+k+'.jpg" alt="" loading="lazy" onerror="this.remove()"></span><b>'+j.nom+'</b><small>'+j.mot+'</small><em>'+j.tags.map(t=>'<span>'+t+'</span>').join('')+'</em></button>'}).join('');
   $('cartes').onclick=e=>{const b=e.target.closest('.carte');if(b)fiche(b.dataset.k)};
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;REG[k]=J._regl.find(l=>l[0]===k)[2][+b.dataset.i][0];garde();CACHE.clear();J.fond=null;majFiche()};
   $('retour').onclick=menu;$('go').onclick=lance;$('reglages').onclick=arret;

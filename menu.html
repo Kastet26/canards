@@ -52,6 +52,10 @@
   .regle button{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:12px;padding:13px 20px;background:var(--or);color:#2a1a06;cursor:pointer}
   .regle button:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
   .regle p{margin:0;flex:1 1 380px;color:var(--doux)}
+  .lieu{display:flex;flex-wrap:wrap;gap:8px}
+  .regle .lieu button{font-size:16px;padding:11px 18px;border:2px solid rgba(255,255,255,.22);border-radius:99px;background:transparent;color:var(--texte)}
+  .regle .lieu button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#2a1a06}
+  #solSeul{margin:34px 0 0;padding:16px 20px;border-radius:14px;background:var(--carte);color:var(--doux)}
   .filtres{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 -24px;padding:14px 24px;background:rgba(20,17,14,.94);backdrop-filter:blur(6px)}
   .puce{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid rgba(255,255,255,.16);border-radius:99px;padding:9px 16px;background:transparent;color:var(--texte);cursor:pointer}
   .puce small{font-weight:400;color:var(--doux);margin-left:4px}
@@ -77,15 +81,16 @@
     <img src="icones/geogame-192.png" alt="">
     <div>
       <h1>Geogame</h1>
-      <p class="intro">Tous les jeux au sol, au même endroit. Ouvre un jeu sur le PC du vidéoprojecteur, puis clique sur <b>« Plein écran et son »</b>. Tout se joue seul, sans arbitre : départ automatique, classement, puis nouvelle partie.</p>
+      <p class="intro"><span data-mur="Tous les jeux pour le mur ou la télé, au même endroit.">Tous les jeux au sol, au même endroit.</span> Ouvre un jeu sur <span data-mur="le PC relié au projecteur ou à la télé">le PC du vidéoprojecteur</span>, puis clique sur <b>« Plein écran et son »</b>. Tout se joue seul, sans arbitre : départ automatique, classement, puis nouvelle partie.</p>
     </div>
     <button type="button" class="bouton" id="installer">Installer l'application</button>
   </header>
   <section class="types" aria-label="Les trois sortes de jeux">
-    <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p>Un QR code s'affiche au sol : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
+    <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p><span data-mur="Un QR code s'affiche à l'écran">Un QR code s'affiche au sol</span> : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
     <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
-    <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche au sol.</p></div>
+    <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche <span data-mur="à l'écran">au sol</span>.</p></div>
   </section>
+  <div class="regle"><div class="lieu" role="group" aria-label="Où se trouve l'image"><button type="button" data-lieu="sol" aria-pressed="true">Image au sol</button><button type="button" data-lieu="mur" aria-pressed="false">Image au mur ou sur une télé</button></div><p id="lieuMot">Au sol, les joueurs sont tout autour de l'image et les textes sont écrits dans les deux sens. Si tu projettes sur un mur ou si tu branches une télé, choisis « Image au mur ou sur une télé » : les jeux qui s'y prêtent s'adaptent (textes dans un seul sens, en haut de l'écran) et les autres sont mis de côté.</p></div>
   <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
   <div class="filtres" role="group" aria-label="Trier les jeux">
     <button type="button" class="puce" data-f="tous" aria-pressed="true">Tous</button>
@@ -95,7 +100,7 @@
     <input type="search" id="cherche" placeholder="Chercher un jeu" aria-label="Chercher un jeu">
   </div>
   <h2 class="section">Jeux avec les téléphones</h2>
-  <p class="sous">Les invités scannent le QR code affiché au sol avec leur téléphone, sans compte ni application.</p>
+  <p class="sous">Les invités scannent le QR code affiché <span data-mur="à l'écran">au sol</span> avec leur téléphone, sans compte ni application.</p>
   <div class="grille">
     <a class="jeu" href="./">
       <img src="apercus/canards.jpg" alt="Course de canards en caoutchouc sur une rivière" loading="lazy">
@@ -785,6 +790,7 @@
   </div>
   <!-- soiree:fin -->
   <p id="vide" hidden>Aucun jeu ne correspond. Essaie un autre mot ou reviens sur « Tous ».</p>
+  <p id="solSeul" hidden></p>
   <footer>Geogame s'installe sur le PC du projecteur comme une application : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
 </main>
 <dialog id="aide">
@@ -800,7 +806,31 @@
 </dialog>
 <script>
 (()=>{
-const $=s=>document.querySelector(s),cartes=[...document.querySelectorAll('a.jeu')];
+const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
+/* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
+   Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','blindtest/','hypno/','preferes/',
+  'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
+/* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
+const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],
+  'serveur/':['','Le téléphone, tenu à plat, devient un plateau : à l’écran, les verres glissent à la moindre pente et se brisent. On marche pour livrer et gagner des pourboires.'],
+  'tombeau/':['','Un escape game sur grand écran. Chaque téléphone reçoit des indices que personne d’autre ne voit : on se parle pour ouvrir six salles avant que le sable ne recouvre tout. Au bout, le sarcophage et son trésor.'],
+  'bombe/':['','Une bombe géante à l’écran, le mode d’emploi éparpillé sur les téléphones. Fils, leviers, code, labyrinthe invisible : personne n’a tout, on se crie les consignes avant l’explosion.'],
+  'bille/':['','Un immense labyrinthe en bois à l’écran. Tous les téléphones, tenus à plat, font pencher le même plateau : il faut s’entendre pour mener la bille jusqu’à la coupelle sans tomber dans les trous. Cinq plateaux, et une surprise à chacun.'],
+  'blindtest/':['Blind test','Spotify lance un morceau de ta playlist. Quatre réponses numérotées s’affichent : chacun lève 1, 2, 3 ou 4 doigts pour le bon titre ou le bon artiste avant la fin du compte à rebours. Le jeu passe tout seul au morceau suivant.'],
+  'hypno/':['','Une séance d’hypnose pour toute la salle : la spirale, le marbre qui respire, les roues qui semblent tourner, puis de vraies illusions d’optique trompent vos yeux. On vote en allant à gauche ou à droite de la pièce, la preuve s’affiche, les trompés font le gage.'],
+  'preferes/':['','Deux choix absurdes, deux moitiés d’écran. L’image se fend, s’écarte au-dessus du vide, et chacun file dans son camp, à gauche ou à droite de la pièce, avant « Stop ». La roue décide alors du sort du plus petit camp : plaidoirie, gage, grâce… ou retournement.'],
+  'soiree/?jeu=cercle':['','Tout le monde fait face à l’écran. Le projecteur tourne, appelle un côté de la salle ou « ceux qui portent du bleu », et impose un style : twist, robot, danse des pingouins… Le mannequin montre les pas.'],
+  'soiree/?jeu=minuit':['','Une grande horloge à l’heure exacte. La dernière minute s’égrène, les dix dernières secondes s’affichent en géant, puis « Bonne année ! » et un feu d’artifice.'],
+  'soiree/?jeu=piste':['Mur de lumières de folie','Une vraie boîte de nuit sur le mur, pilotée par Spotify : boule à facettes, miroir infini, tunnel sans fond, kaléidoscope, lasers, égaliseur… Les lumières suivent la musique grâce au micro, et le titre s’affiche à chaque nouveau morceau.'],
+  'soiree/?jeu=defile':['','Chacun son tour traverse la pièce devant l’écran avec la démarche imposée : en robot rouillé, en star poursuivie par les photographes… Les flashs crépitent.'],
+  'soiree/?jeu=radeau':['','Debout face à l’écran, chacun pilote son radeau dans un couloir de la rivière. Rochers, troncs et crocodile arrivent : un pas de côté pour les éviter, et on saute par-dessus les rapides. Cinq niveaux jusqu’au lac.']};
+const total=cartes.length;
+if(MUR){for(const a of cartes){const h=a.getAttribute('href'),t=TXT_MUR[h];if(!AU_MUR.includes(h)){a.remove();continue}if(t){if(t[0])a.querySelector('h2').textContent=t[0];a.querySelector('p').textContent=t[1]}}
+  cartes=cartes.filter(a=>a.isConnected);const n=total-cartes.length;
+  $('#lieuMot').textContent='Image au mur ou sur une télé : tout le monde regarde dans le même sens, donc les textes sont dans un seul sens, en haut de l’écran. '+cartes.length+' jeux s’y prêtent et sont affichés ici. Les '+n+' autres se jouent debout sur l’image : choisis « Image au sol » pour les retrouver.';
+  $('#solSeul').hidden=false;$('#solSeul').textContent=n+' autres jeux se jouent debout sur l’image (sauter, esquiver, viser avec des ballots…) : ils ne sont proposés qu’avec l’image au sol.'}
+for(const b of document.querySelectorAll('[data-lieu]')){b.setAttribute('aria-pressed',String((b.dataset.lieu==='mur')===MUR));b.onclick=()=>{if((b.dataset.lieu==='mur')===MUR)return;ECRAN.choisit(b.dataset.lieu);const u=new URL(location.href);u.searchParams.delete('ecran');location.replace(u.href)}}
 /* de quoi chaque jeu a besoin : lu dans la page, pour que les cartes ajoutées plus tard soient classées toutes seules */
 let genre='rien';
 for(const el of $('main').children){
@@ -818,7 +848,7 @@ function trie(){const q=$('#cherche').value.trim().toLowerCase().normalize('NFD'
   for(const g of document.querySelectorAll('main>.grille')){const vide=!g.querySelector('a.jeu:not([hidden])');g.hidden=vide;let e=g.previousElementSibling;for(let i=0;i<2&&e&&e.matches('.sous,h2.section');i++){e.hidden=vide;e=e.previousElementSibling}}
   $('#vide').hidden=vus>0}
 $('.filtres').addEventListener('click',e=>{const p=e.target.closest('.puce');if(!p)return;filtre=p.dataset.f;for(const x of document.querySelectorAll('.puce'))x.setAttribute('aria-pressed',x===p);trie()});
-$('#cherche').addEventListener('input',trie);
+$('#cherche').addEventListener('input',trie);if(MUR)trie();
 /* Spotify : connecté ou non sur ce PC (le jeton est rangé par lib/spotify.js) */
 let spot=null;try{spot=JSON.parse(localStorage.getItem('st_tok')||'null')}catch{}
 $('#spotify').innerHTML=spot&&spot.refresh?'<b>Spotify est connecté sur ce PC.</b>':'Spotify n\'est pas encore connecté sur ce PC : <a href="statues/">ouvre Statues néon</a> et suis « Connecter Spotify ».';

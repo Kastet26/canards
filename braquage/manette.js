@@ -11,7 +11,7 @@ const reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.v
 $('nom').value=moi.n;
 const cs=$('couleurs');COULEURS.forEach(([n,hx],i)=>{const b=document.createElement('button');b.style.background=hx;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};cs.appendChild(b)});
 function peint(){const r=document.documentElement.style,c=COULEURS[moi.c][1];r.setProperty('--c',c);r.setProperty('--e',encre(c));[...cs.children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c))}peint();
-if(!code){$('pascode').textContent='Scanne le QR code affiché au sol pour entrer dans l’équipe.';$('go').disabled=true;$('go').style.opacity=.4}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour entrer dans l’équipe.';$('go').disabled=true;$('go').style.opacity=.4}
 let page='accueil';function montre(id){if(id===page)return;page=id;for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id);$(id).scrollTop=0;if(id==='porte')toile()}
 addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -124,7 +124,7 @@ const OUTILS={
           if(s.join('')===cd){maj();fini();maj();return}let nb=0;s.forEach((c,q)=>{if(c===cd[q]){bon[q]=true;nb++}else s[q]=''});maj();rate('code');return}
         else{const q=s.findIndex(c=>!c);if(q<0)return;s[q]=k;vib(12)}maj()};
     for(const k of['1','2','3','4','5','6','7','8','9','Effacer','0','Valider']){const b=el('button',k==='Valider'?'val':k==='Effacer'?'eff':'',k);b.type='button';b.onpointerdown=e=>{e.preventDefault();touche(k)};b.onclick=e=>{if(!e.detail)touche(k)};pv.appendChild(b)}maj();
-    return{aide:m&&m.seul?'Ton code est écrit au sol, sur ton boîtier.':'Demande tes chiffres à voix haute : ils sont sur les téléphones des autres.',pr:()=>s.filter(Boolean).length/o.n,tx:()=>s.map(c=>c?'*':'·').join(' '),reset(){s.fill('');bon.fill(false);maj()},relache(){let c=0;for(let q=o.n-1;q>=0&&c<2;q--)if(s[q]){s[q]='';bon[q]=false;c++}maj()},maj(o2){if(o2&&o2.code!==cd){cd=o2.code;s.fill('');bon.fill(false);maj()}},touche}},
+    return{aide:m&&m.seul?'Ton code est écrit sur la grande image, sur ton boîtier.':'Demande tes chiffres à voix haute : ils sont sur les téléphones des autres.',pr:()=>s.filter(Boolean).length/o.n,tx:()=>s.map(c=>c?'*':'·').join(' '),reset(){s.fill('');bon.fill(false);maj()},relache(){let c=0;for(let q=o.n-1;q>=0&&c<2;q--)if(s[q]){s[q]='';bon[q]=false;c++}maj()},maj(o2){if(o2&&o2.code!==cd){cd=o2.code;s.fill('');bon.fill(false);maj()}},touche}},
   /* L'Anguille : le téléphone à plat, la bille dans le cercle */
   acro(o){let bx=.7,by=-.5,k=0,hors=0,fx=null,fy=0,dans=false,cx=0,cy=0,app=false;const g=o.g%7;
     return{aide:'Téléphone à plat, un pouce sur l’image : penche pour garder la bille dans le cercle.',pr:()=>pret?1:k,w:()=>app,reset(){k=0;hors=0},relache(){k=Math.min(k,.5);hors=0},dbg:()=>({cx,cy,k}),
@@ -188,7 +188,7 @@ const OUTILS={
       draw(S,t){const ar=clamp(cam.ar||1,.7,2.2),rp=cam.rp||.6,Wm=S*.96,Hm=S*.7,h=Math.min(Hm,Wm/ar),w=h*ar,C=S/2,Y=S*.145+Hm/2,k=h/2,X0=C-w/2,Y0=Y-h/2,a=angle(t+(dh||0)),dm=cam.demi*PI/180;
         x.fillStyle='#061008';rr(X0,Y0,w,h,S*.025);x.fill();x.save();rr(X0,Y0,w,h,S*.025);x.clip();
         x.strokeStyle='rgba(57,226,122,.13)';x.lineWidth=1;const pas=h/6;x.beginPath();for(let q=C%pas;q<S;q+=pas){x.moveTo(q,Y0);x.lineTo(q,Y0+h)}for(let q=Y0+pas;q<Y0+h;q+=pas){x.moveTo(X0,q);x.lineTo(X0+w,q)}x.stroke();
-        /* le faisceau tourne autour de la porte, comme au sol */
+        /* le faisceau tourne autour de la porte, comme sur la grande image */
         let touche=null,bientot=null;if(a!==null){x.fillStyle=tenu?'rgba(90,184,255,.16)':'rgba(255,60,40,.42)';x.beginPath();x.moveTo(C,Y);for(let q=0;q<=12;q++){const b=a-dm+2*dm*q/12;x.lineTo(C+Math.cos(b)*k*5,Y+Math.sin(b)*k*5)}x.closePath();x.fill();if(!tenu){x.strokeStyle='#ff5a44';x.lineWidth=2;x.stroke()}
           const sg=cam.s.filter(q=>q[0]<=t+(dh||0)).pop(),vt=sg?sg[2]:0;for(const b of cam.m){const d=Math.atan2(Math.sin(a-b.a),Math.cos(a-b.a));if(Math.abs(d)<dm+.09)touche=touche||b;else if(vt&&-d*Math.sign(vt)>0&&Math.abs(d)<dm+Math.abs(vt)*2)bientot=bientot||b}}
         x.fillStyle='#061008';x.strokeStyle='#39e27a';x.lineWidth=3;x.beginPath();x.arc(C,Y,rp*k,0,TAU);x.fill();x.stroke();txt('PORTE',C,Y,Math.min(S*.05,rp*k*.42),'#39e27a');

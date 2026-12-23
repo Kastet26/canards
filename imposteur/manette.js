@@ -10,8 +10,8 @@ let S=null,vu=0,tRef=0,sec=null,entre=false,plein=false,monVote=null,monChoix=nu
 /* ---------- entrée ---------- */
 $('nom').value=moi.n;COULEURS.forEach(([n],i)=>{const b=el('button');b.type='button';b.setAttribute('aria-label','Masque '+n.toLowerCase());b.append(image(i));b.onclick=()=>{moi.c=i;coche()};$('masques').append(b)});
 const coche=()=>[...$('masques').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===moi.c)));coche();
-if(!code){$('avis').textContent='Scanne le QR code affiché au sol pour entrer.';$('go').disabled=true}
-$('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();$('avis').textContent='Écris ton prénom : il s’affichera au sol.';return}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);entre=true;$('accueil').classList.remove('on');$('jeu').classList.add('on');scrollTo(0,0);connecte(pref,0);suit();eveil()};
+if(!code){$('avis').textContent='Scanne le QR code du jeu pour entrer.';$('go').disabled=true}
+$('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();$('avis').textContent='Écris ton prénom : il s’affichera sur la grande image.';return}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);entre=true;$('accueil').classList.remove('on');$('jeu').classList.add('on');scrollTo(0,0);connecte(pref,0);suit();eveil()};
 async function eveil(){try{if('wakeLock'in navigator&&entre)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil()}else cache()});
 
@@ -37,9 +37,9 @@ const joueur=id=>S.jo.find(j=>j[0]===id),nom=id=>joueur(id)?.[1]||'?';
 let action=null;$('action').onclick=()=>{if(action){vib(25);action();suit()}};
 function suit(){if(!entre)return;const perdu=!S||now()-vu>7,je=S&&joueur(moi.id),dans=S&&S.u&&S.ids.includes(moi.id);
   let o={ti:'',tx:'',g:false,carte:false,te:false,ch:null,ra:null,ph:'',ac:null,toi:false};
-  if(plein)o={...o,ti:'Le bal est complet',tx:'Douze masques sont déjà sur la piste. Tu entreras dès qu’une place se libère.'};
-  else if(perdu)o={...o,g:true,ti:S?'L’écran ne répond plus…':'Connexion…',tx:S?'Vérifie que le jeu est toujours affiché au sol.':'On cherche la piste de bal.'};
-  else if(S.ph==='attente'){const n=S.jo.filter(j=>j[5]).length,p=je&&je[6];o={...o,g:true,ti:'Bienvenue, '+(je?je[1]:moi.n),tx:n<3?'Voici ton masque, regarde-le au sol. Il faut encore '+(3-n)+' joueur'+(3-n>1?'s':'')+'.':p?'Tu es prêt. On attend les autres.':'Tout le monde est là ? La partie commence toute seule dans un instant.',te:n>=3,ac:n>=3&&!p?['On commence !',()=>{je[6]=1;agit({t:'pret'})}]:null}}
+  if(plein)o={...o,ti:'Le bal est complet',tx:'Douze masques sont déjà au bal. Tu entreras dès qu’une place se libère.'};
+  else if(perdu)o={...o,g:true,ti:S?'L’écran ne répond plus…':'Connexion…',tx:S?'Vérifie que le jeu est toujours affiché.':'On cherche la piste de bal.'};
+  else if(S.ph==='attente'){const n=S.jo.filter(j=>j[5]).length,p=je&&je[6];o={...o,g:true,ti:'Bienvenue, '+(je?je[1]:moi.n),tx:n<3?'Voici ton masque, repère-le sur la grande image. Il faut encore '+(3-n)+' joueur'+(3-n>1?'s':'')+'.':p?'Tu es prêt. On attend les autres.':'Tout le monde est là ? La partie commence toute seule dans un instant.',te:n>=3,ac:n>=3&&!p?['On commence !',()=>{je[6]=1;agit({t:'pret'})}]:null}}
   else if(S.ph==='podium'||S.ph==='gage'){const r=S.jo.slice().sort((a,b)=>b[3]-a[3]),g=S.ga;o={...o,ti:g?(g[0]===moi.id?'Un gage pour toi !':'Un gage pour '+g[1]):r[0][0]===moi.id?'Tu gagnes la partie !':r[0][1]+' gagne la partie !',tx:g?g[1]+' '+g[3]:'',ra:g?null:r,te:!!g}}
   else if(!dans)o={...o,g:true,ti:'La manche est en cours',tx:'Regarde et profite : tu entres à la prochaine manche.'};
   else{const E=EPREUVES[S.ep],pr=S.pr.includes(moi.id);o.carte=!['chance','bilan','verdict','depouille'].includes(S.ph);
@@ -49,7 +49,7 @@ function suit(){if(!entre)return;const perdu=!S||now()-vu>7,je=S&&joueur(moi.id)
     else if(S.ph==='debat')o={...o,te:true,ti:'Qui est l’imposteur ?',tx:pr?'Tu es prêt à voter. On attend les autres.':'Débattez ! Accuse, défends-toi, pose des questions.',ac:pr?null:['Je suis prêt à voter',()=>{S.pr.push(moi.id);agit({t:'pret'})}]};
     else if(S.ph==='vote')o={...o,te:true,carte:false,ti:'Qui est l’imposteur ?',tx:monVote?'Vote envoyé. Tu peux encore changer d’avis.':'Touche le masque de celui que tu soupçonnes.',ch:'vote'};
     else if(S.ph==='depouille')o={...o,g:true,ti:'Les votes tombent…',tx:monVote?'Tu as voté contre '+nom(monVote)+'.':'Tu n’as pas voté.'};
-    else if(S.ph==='verdict'){const v=S.ver;o={...o,g:true,ti:v?(v[0]===moi.id?(v[1]?'C’était toi !':'Innocent, et vexé'):v[1]?'C’était '+nom(v[0])+' !':nom(v[0])+' disait vrai'):'Roulement de tambour…',tx:v?'':'Regarde au sol, les masques tombent.'}}
+    else if(S.ph==='verdict'){const v=S.ver;o={...o,g:true,ti:v?(v[0]===moi.id?(v[1]?'C’était toi !':'Innocent, et vexé'):v[1]?'C’était '+nom(v[0])+' !':nom(v[0])+' disait vrai'):'Roulement de tambour…',tx:v?'':(AU_MUR?'Regarde l’écran':'Regarde au sol')+', les masques tombent.'}}
     else if(S.ph==='chance'){const m=sec&&sec.ch;o={...o,te:true,ti:m?'Dernière chance !':'Dernière chance pour l’imposteur',tx:m?'Quel était le mot des autres ?':'Ne souffle rien !',ch:m?'mots':null,g:!m}}
     else if(S.ph==='bilan'){const b=S.bi;o={...o,ti:je[4]?'+'+je[4]+' points':'Rien cette fois',tx:(b.imp===moi.id?'Tu étais l’imposteur. ':'L’imposteur était '+nom(b.imp)+'. ')+'Le mot : « '+b.mot+' »'+(b.mi?', le sien : « '+b.mi+' ».':'.'),ra:S.jo.slice().sort((a,b)=>b[3]-a[3])}}}
   /* nouvelle étape : on vibre, on remet la carte face cachée */
