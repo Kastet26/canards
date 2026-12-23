@@ -146,6 +146,14 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
 
+## Le monstre qui dort
+
+`monstre/` : un monstre géant endormi, vu du dessus, qui entend vraiment la pièce par le micro du PC. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/monstre/
+
+- Déroulé (`jeu.js`) : 4, 6 ou 8 missions tirées parmi 16 (traverser sur la pointe des pieds, en chenille, à reculons…), une chaussette à sauver à chaque fois. Trop de bruit : il ouvre un œil, puis se réveille et il faut lui chanter une berceuse. Finale : tout le monde hurle, il rapetisse et s'enfuit.
+- Micro (`micro.js`) : le bruit de fond est mesuré au départ puis suivi ; le jeu ronfle pendant le calibrage pour mesurer ce que le micro reçoit de ses propres sons, et retire toujours cette part. Seule la bande 250 à 6500 Hz compte. Rien n'est enregistré. Sans micro, le monstre ouvre l'œil au hasard.
+- Image (`monstre.js`) : fourrure et herbe en mèches instanciées animées dans le shader ; les empreintes du chemin sont peintes dans un masque (`MASQUE`). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
+
 ## Jeux d'aventure
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
