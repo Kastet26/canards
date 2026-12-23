@@ -26,7 +26,8 @@ body:not(.jeu) #hud{display:none}
 #haut .points{display:flex;flex-direction:column;gap:.9vmin}
 #haut .points i{width:2.1vmin;height:2.1vmin;border-radius:50%;background:rgba(255,255,255,.2)}
 #haut .points i.on{background:var(--c)}
-#haut.long .points{display:none}
+#haut.long .points,#haut.compte .points{display:none}
+#haut.compte .picto{width:17vmin;height:17vmin}
 #bas{bottom:1.8vmin;transform:translateX(-50%) rotate(180deg);padding:.9vmin 2.6vmin .9vmin 1vmin;gap:1.6vmin;white-space:nowrap;width:max-content}
 #bas .picto{width:6.4vmin;height:6.4vmin;border-radius:1vmin;background:var(--c)}
 #bas b{font-size:4.4vmin}
