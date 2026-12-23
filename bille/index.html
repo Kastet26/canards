@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>La bille géante</title>
+<style>
+@font-face{font-family:"Alfa Slab One";src:url(polices/alfa-slab-one.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Zilla Slab";src:url(polices/zilla-slab-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Zilla Slab";src:url(polices/zilla-slab-700.woff2) format("woff2");font-weight:700;font-display:block}
+html,body{margin:0;height:100%;background:#120b07;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s;white-space:nowrap}
+#barre button{font:700 16px "Zilla Slab",Georgia,serif;padding:11px 20px;border-radius:999px;border:0;background:rgba(24,14,8,.92);color:#fff;cursor:pointer;box-shadow:0 0 0 1px rgba(232,184,90,.5)}
+#barre button.vif{background:#f2c14e;color:#1c1208}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="niveau">Niveau : Bois</button><button id="lecture">Textes : normal</button><button id="nouveau">Nouvelle salle</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-bille-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="laby.js"></script>
+<script src="scene.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
