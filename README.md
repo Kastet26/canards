@@ -29,6 +29,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
 - L'imposteur : https://kastet26.github.io/canards/imposteur/
 - Meurtre au manoir : https://kastet26.github.io/canards/manoir/
+- Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -276,3 +277,18 @@ Chaque enquête est tirée au sort et vérifiée : une seule personne correspond
 - `ecran.js` (le sol), `m.html` et `manette.js` (le téléphone), `sons.js` (pluie, tonnerre, orgue et jazz fabriqués par le jeu).
 - `img/` : le manoir éclairé et de nuit, les douze portraits et les pièces à conviction, calculés en 3D avec Blender. Les scripts qui les fabriquent sont dans `outils/`.
 - Boutons de l'écran : rythme (rapide, normal, tranquille), arrêter la partie, nouveau code, régler l'image.
+
+## Vaisseau en détresse
+
+Un jeu coopératif où tout le monde crie (`vaisseau/`), de 2 à 12 joueurs (seul, on peut s'entraîner), 5 à 10 minutes. Le sol montre un vaisseau vu de dessus qui traverse cinq secteurs : ceinture d'astéroïdes, nuage de comètes, repaire des pirates, champ de mines, étoile en colère. Chaque téléphone devient un poste du vaisseau (machines, boucliers, pilotage, radar, armement, survie, radio, cuisine, infirmerie, soute, labo, buanderie) avec ses propres commandes.
+
+Chaque joueur a toujours un ordre à faire exécuter, mais la commande est presque toujours sur le téléphone d'un autre : il faut donc le crier. Chaque ordre est une menace qui fonce sur le vaisseau, cerclée de la couleur de celui qui doit crier, avec son prénom. Exécuté à temps, une tourelle la pulvérise et l'anneau du saut se remplit ; trop tard, elle frappe la coque. Quand l'anneau est plein, tout le monde tient son levier en même temps et le vaisseau saute dans le secteur suivant (la coque est un peu réparée).
+
+Trois alertes interrompent la partie et se jouent tous ensemble, téléphone en main : pluie de météores (secouer pour charger le bouclier), patrouille pirate (ne plus bouger du tout), éruption solaire (retourner l'écran vers le sol). Coque à zéro : le vaisseau explose et l'équipage reçoit un gage.
+
+Sans personne à l'ordinateur : départ 25 secondes après le deuxième joueur ou dès que tous ont touché « Prêt », un retardataire reçoit un poste tout de suite, les commandes d'un joueur parti disparaissent, et une nouvelle mission repart seule après le bilan.
+
+- `postes.js` : les douze postes, leurs commandes et les phrases à crier, les secteurs, les gages. C'est le fichier à modifier pour changer les textes.
+- `ecran.js` (déroulé, relais, affichage), `scene.js` (le décor en 3D), `sons.js` (sons fabriqués par le jeu), `m.html` et `manette.js` (le téléphone).
+- `img/` : le vaisseau, le vaisseau pirate et les planètes, calculés en 3D avec Blender ; les scripts qui les fabriquent sont dans `outils/` (`vaisseau.py`, `pirate.py`, `planetes.py`, `nebuleuse.py`), avec les bancs de test (`cap.mjs`, `tel.mjs`, `dep.mjs`).
+- Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Vaisseau en détresse</title>
+<style>
+@font-face{font-family:Oxanium;font-weight:700;src:url(polices/oxanium-700.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#03050a;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s}
+#barre button{font:600 18px Barlow,system-ui,sans-serif;padding:10px 18px;border-radius:6px;border:1px solid #3f5d78;background:rgba(6,12,22,.95);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button.vif{background:#5cc8ff;border-color:#5cc8ff;color:#04121d}
+#barre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="niveau"></button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-vaisseau-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/bloom.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="postes.js"></script>
+<script src="sons.js"></script>
+<script src="scene.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
