@@ -32,6 +32,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Meurtre au manoir : https://kastet26.github.io/canards/manoir/
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
+- Les urgences : https://kastet26.github.io/canards/urgences/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -323,3 +324,15 @@ Une porte ne s'ouvre que si tout le monde tient son verrou au même instant pend
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone, talents redistribués à chaque casse, arrivées et départs en cours de partie. Bouton « Niveau » (facile, normal, difficile) sur l'écran.
 
 Fichiers (`braquage/`) : `commun.js` (talents, pictogrammes, réglages de chaque porte : `REGLAGE`), `scene.js` (3D : étages, portes, salle de l'or, boîtiers), `ecran.js` (déroulé, relais, textes, gages), `sons.js`, `m.html` et `manette.js` (téléphone : les sept outils dans `OUTILS`). Liaison directe WebRTC reprise de `serveur/direct.js`, relais MQTT en secours. Polices : `braquage/polices/LICENCES.txt`.
+
+## Les urgences
+
+Jeu coopératif à téléphones (`urgences/`), de 1 à 12 joueurs, 8 à 12 minutes, personne à l'ordinateur. L'image montre un patient géant passé au scanner, en radiographie, sous un moniteur cardiaque. Ses maux sont des expressions prises au pied de la lettre : un chat dans la gorge, des fourmis dans les jambes, une araignée au plafond, l'estomac dans les talons… (29 maux, 69 instruments).
+
+À chaque patient, un joueur est le chirurgien (deux à partir de 6 joueurs, trois à partir de 10) et les autres sont ses assistants, avec chacun un plateau d'instruments sur son téléphone. Le téléphone du chirurgien lui montre l'instrument qu'il lui faut : il le crie, celui qui l'a sur son plateau le touche pour le passer, puis le chirurgien fait son geste du doigt (suivre des pointillés, toucher une cible, frotter). Trois instruments par mal. Le cœur du patient faiblit à chaque seconde, et bien plus à chaque mauvais instrument tendu. Si personne ne trouve, l'écran finit par dire chez qui est l'instrument.
+
+Une garde compte quatre patients, et le chirurgien change à chaque fois. À partir du deuxième, une complication tirée au sort : patient enrhumé (à chaque éternuement les instruments changent de plateau), lunettes embuées (le chirurgien ne voit que le dessin, les assistants que les noms), ordonnance illisible (une écriture de médecin à déchiffrer), extinction de voix (le chirurgien mime). Le patient peut aussi se réveiller : il faut le bercer tous ensemble en balançant doucement les téléphones. Cœur à zéro : arrêt cardiaque, on charge le défibrillateur en secouant les téléphones, puis tout le monde touche « Choc » au même instant. Deux chocs ratés de suite, le patient est perdu et l'équipe a un gage.
+
+Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), arrivées et départs en cours de partie, nouvelle garde toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.
+
+Fichiers (`urgences/`) : `donnees.js` (instruments, maux, patients, complications, gages : le fichier des textes), `corps.js` (la radiographie du patient, dessinée par le programme), `icones.js` (pictogrammes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `USURE`, `GAIN_PAS`, `COUT_FAUX`, `TOL`…), `sons.js` (moniteur, défibrillateur, berceuse, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (`icones.mjs` refabrique les pictogrammes ; bancs de test : `cap.mjs` pour les captures de l'écran, `tel.mjs` pour une garde entière avec de vraies pages de téléphone et des robots, `dep.mjs` pour les arrivées et départs, `endurance.mjs` pour des gardes à toute vitesse). Pictogrammes de game-icons.net (Lorc, Delapouite et contributeurs, CC BY 3.0) et polices sous licence libre : voir `urgences/LICENCES.txt`.
