@@ -43,16 +43,17 @@ function complet(m){const T=now();let p=J.get(m.id);
 function suivi(p,m){if(isFinite(m.s)&&m.s<=(p.seq||0)&&m.s>(p.seq||0)-400)return;if(isFinite(m.s))p.seq=m.s;if(Array.isArray(m.v)&&isFinite(m.v[0])&&isFinite(m.v[1]))p.vise={p:clamp(+m.v[0],0,1),a:clamp(+m.v[1],CH.AMIN,CH.AMAX)};else if(m.v===0)p.vise=null;if(isFinite(m.r)&&p.arme<1)p.arme=clamp(+m.r,p.arme,1);if(m.mu&&(m.mu==='boulet'||m.mu===p.sp))p.mu=m.mu}
 function geste(p,a){if(!Array.isArray(a))return;const[k,x,y,z]=a;
   if(k==='tir')tir(p,+x,+y,z);else if(k==='arme'){if(TJ-p.der>.8)p.arme=1}else if(k==='rep'){p.cassee=0}
-  else if(k==='go'){if(ph==='attente')pret();else if(ph==='fin'&&TJ-t0>3)partie()}
+  else if(k==='go'){if(ph==='attente')pret();else if(ph==='fin')rejoue=true}
   else if(k==='eq'&&(x===0||x===1)&&x!==p.eq&&ph!=='jeu'&&ph!=='chute'&&camp(x).length<PARCAMP){p.eq=x;p.pose=0;p.vise=null;p.arr=now();range()}}
+let rejoue=false;
 function pret(){if(!J.size)return;departA=TJ+D.compte;tics=99}
 function tir(p,f,a,mu){if(ph!=='jeu'&&ph!=='attente')return;if(!isFinite(f)||!isFinite(a)||p.cassee||TJ-p.der<.9)return;const type=mu===p.sp&&p.sp?p.sp:'boulet';if(type!=='boulet')p.sp='';
   p.der=TJ;p.arme=0;p.vise=null;p.bras=.001;p.nt++;p.st.tirs++;if(type==='ruche')p.st.abeilles++;const c={x:p.x,y:p.y,z:p.z,s:p.s},d=SCENE.depart(c),L=PHYS.tire({eq:p.eq,...d,p:clamp(f,0,1),a:clamp(a,CH.AMIN,CH.AMAX),type,qui:p.id,feu:manche===2});p.trace=[];p.tTrace=TJ;p.q0=L[0];for(const q of L){q.coul=p.coul;q.p=p}
   p.volee=numero++;SCENE.fx.tir(c);SONS.tire(clamp(p.x/34,-1,1));if(p.nt%3===2&&!p.sp)p.sp=p.robot||J.size?hasard(SPECIALES):'';p.mu=p.sp||'boulet';if(!p.robot)repond(p,true)}
 /* un robot : il choisit une pierre d'en face, calcule son tir et se trompe un peu, de moins en moins */
 function robot(p){if(TJ<p.prochain||(ph!=='jeu'&&ph!=='attente'))return;const n=CAMPS[0].length;
-  if(!p.plan){const L=PHYS.chateaux[1-p.eq].filter(b=>b.fixe&&b.p.y>1.4);if(!L.length)return;const V=L.filter(b=>b.p.part==='donjon'),b=hasard(Math.random()<.5&&V.length?V:L),d=SCENE.depart({x:p.x,y:p.y,z:p.z,s:p.s}),a=(30+Math.random()*32)*PI/180,f=PHYS.solution(d.x,d.y,b.c[0],b.c[1],p.s,a);if(f===null){p.prochain=TJ+.3;return}const e=Math.max(.035,.11-.02*p.st.tirs);p.plan={p:clamp(f*(1+(Math.random()*2-1)*e),.05,1),a:a*(1+(Math.random()*2-1)*e),t:TJ}}
-  const k=doux((TJ-p.plan.t)/1.3);p.vise={p:p.plan.p*k,a:mix(.5,p.plan.a,k)};if(TJ-p.plan.t>1.7){const q=p.plan;p.plan=null;p.prochain=TJ+(J.size?4.2:3.2)+.4*n+Math.random()*2.2;tir(p,q.p,q.a,p.mu)}}
+  if(!p.plan){const L=PHYS.chateaux[1-p.eq].filter(b=>b.fixe&&b.p.y>1.4);if(!L.length)return;const V=L.filter(b=>b.p.part==='donjon'),b=hasard(Math.random()<.5&&V.length?V:L),d=SCENE.depart({x:p.x,y:p.y,z:p.z,s:p.s}),a=(30+Math.random()*32)*PI/180,f=PHYS.solution(d.x,d.y,b.c[0],b.c[1],p.s,a);if(f===null){p.prochain=TJ+.3;return}const av=J.size&&ph==='jeu'?PHYS.sante(p.eq)-PHYS.sante(1-p.eq):0,e=Math.max(.11-.015*p.st.tirs,clamp(.055+.08*av,.032,.13));/* les robots visent moins bien quand leur camp mène, mieux quand il perd */p.plan={p:clamp(f*(1+(Math.random()*2-1)*e),.05,1),a:a*(1+(Math.random()*2-1)*e),t:TJ}}
+  const k=doux((TJ-p.plan.t)/1.3);p.vise={p:p.plan.p*k,a:mix(.5,p.plan.a,k)};if(TJ-p.plan.t>1.7){const q=p.plan;p.plan=null;p.prochain=TJ+(J.size?4.4+2.5*clamp(PHYS.sante(p.eq)-PHYS.sante(1-p.eq),0,1):3.2)+.4*n+Math.random()*2.2;tir(p,q.p,q.a,p.mu)}}
 
 /* ---------- liaison directe et réponses ---------- */
 function fermeDirect(p){p.direct=false;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}p.pc=p.dc=null}
@@ -71,7 +72,7 @@ function repond(p,force){const T=now();if(p.robot||(!force&&T-(p.derR||0)<.25))r
 /* ---------- déroulé ---------- */
 function monte(k){manche=k;const n=Math.max(1,CAMPS[0].length);PHYS.monte(k,CH.resistance(n,0,k));SCENE.monte(PHYS.B,k);vent=ventC=k===0?0:mancheReelle().vent*(Math.random()<.5?-1:1)*(.5+Math.random()*.5);PHYS.vent=0;tVent=TJ;fiss=false;pops=[];lignes=[];for(const p of tous()){p.arme=1;p.bras=0;p.vise=null;p.cassee=0;p.trace=null;p.plan=null;p.prochain=TJ+D.annonce+1+Math.random()*3;p.mu=p.sp||'boulet'}}
 function salle(){scores=[0,0];phase('attente');departA=J.size?TJ+(J.size>1?D.aDeux:D.seul):0;range();monte(manche0);SCENE.vise();echB=1;ech=1;SONS.musique(1);SONS.tension(0);for(const p of tous())p.prochain=TJ+1+Math.random()*3}
-function partie(k=manche0){scores=[0,0];gage=null;titres=[];for(const p of tous()){p.st=stats();p.sp='';p.nt=p.robot?p.i:0}range();suiteM=[k,(k+1)%3,(k+2)%3];lance(k)}
+function partie(k=manche0){rejoue=false;scores=[0,0];gage=null;titres=[];for(const p of tous()){p.st=stats();p.sp='';p.nt=p.robot?p.i:0}range();suiteM=[k,(k+1)%3,(k+2)%3];lance(k)}
 function lance(k){voile=1;range();monte(k);phase('annonce');tManche=0;perdant=-1;echB=1;ech=1;SCENE.vise();SONS.cor();SONS.musique(1);SONS.tension(.15);for(const p of J.values())evt(p,'manche',k);SCENE.charge((k+1)%3)}
 function combat(){phase('jeu');tManche=0;SONS.cor(0,1.335);for(const p of J.values())evt(p,'go',1);for(const p of tous())if(p.robot)p.prochain=TJ+.6+Math.random()*3;dire('À vos catapultes !','',EQUIPES[0].encre,2)}
 /* la couronne d'un camp vient de se décrocher */
@@ -102,11 +103,11 @@ function dire(txt,sous,c,d=3){msgs=[{txt,sous,c:c||'#fff',t:TJ,d}]}
 
 /* ---------- horloge ---------- */
 function tick(dt){const T=now();
-  for(const[id,p]of J)if(T-p.vu>(ph==='attente'?12:40)){fermeDirect(p);J.delete(id);range()}
+  for(const[id,p]of J)if(T-p.vu>(ph==='attente'?12:20)){fermeDirect(p);J.delete(id);range()}
   ech+=(echB-ech)*Math.min(1,dt*7);const ds=dt*ech,n=Math.max(1,Math.ceil(ds/(1/60)-.02));
   /* le vent tourne au cours des manches 2 et 3 */
   if(manche&&(ph==='jeu'||ph==='attente')&&TJ-tVent>13){tVent=TJ;const f=mancheReelle().vent;ventC=(Math.random()<.35?-Math.sign(ventC||1):Math.sign(ventC||1))*f*(.35+Math.random()*.65)}vent+=(ventC-vent)*Math.min(1,dt*.7);PHYS.vent=vent;
-  if(ph==='jeu'){tManche+=dt;PHYS.resist=CH.resistance(CAMPS[0].length,tManche,manche);SONS.tension(clamp(.2+.8*Math.max(tManche/CH.DUREE,1-Math.min(PHYS.sante(0),PHYS.sante(1))),0,1));if(!fiss&&tManche>=CH.DUREE){fiss=true;SONS.fissure();SCENE.secoue(.5);dire('Les murs se fissurent !','Tout casse de plus en plus vite',EQUIPES[0].encre,3.5)}
+  if(ph==='jeu'){tManche+=dt;PHYS.resist=CH.resistance(CAMPS[0].length,tManche,manche);PHYS.ampleur=CH.ampleur(CAMPS[0].length,manche);SONS.tension(clamp(.2+.8*Math.max(tManche/CH.DUREE,1-Math.min(PHYS.sante(0),PHYS.sante(1))),0,1));if(!fiss&&tManche>=CH.DUREE){fiss=true;SONS.fissure();SCENE.secoue(.5);dire('Les murs se fissurent !','Tout casse de plus en plus vite',EQUIPES[0].encre,3.5)}
     if(tManche>D.max)PHYS.abat(PHYS.sante(0)<=PHYS.sante(1)?0:1)}
   for(const p of tous())if(p.robot)robot(p);
   for(const p of tous()){p.x+=(p.px-p.x)*Math.min(1,dt*3);if(p.cassee&&TJ-p.cassee>(p.robot?5:8))p.cassee=0;if(p.bras>0&&p.arme<1&&TJ-p.der<.35)p.bras=Math.min(1,p.bras+dt/.13);else{if(p.robot)p.arme=clamp((TJ-p.der-.5)/2.6,0,1);const c=1-p.arme;p.bras+=(c-p.bras)*Math.min(1,dt*12)}
@@ -115,6 +116,7 @@ function tick(dt){const T=now();
   if(ph==='attente'){if(!J.size)departA=0;else{const r=departA-TJ,s=Math.ceil(r);if(r<=D.compte&&s!==tics&&s>=0){tics=s;SONS.tic(s)}if(r<=0)partie()}
     if(!veille&&Math.min(PHYS.sante(0),PHYS.sante(1))<=0)veille=TJ+4;if(veille&&TJ>veille){veille=0;voile=1;monte(manche0);for(const p of tous())p.prochain=TJ+1+Math.random()*2}}
   else if(ph==='annonce'){const s=Math.ceil(D.annonce-(TJ-t0));if(s<=3&&s!==tics&&s>0){tics=s;SONS.tic(s)}if(TJ-t0>=D.annonce)combat()}
+  else if(ph==='fin'&&rejoue&&TJ-t0>2.5)partie();
   else if(ph==='chute'){const a=TJ-t0,b=honneur;if(a<4.2&&!b.mort)SCENE.vise(b.x*.94,Math.max(3.5,Math.min(b.y,10.5)),43,2.2);if(a>1.7&&echB<1){echB=1}if(a>=4.4&&a-dt<4.4){SCENE.vise();SCENE.fx.confettis(1-perdant);SONS.victoire()}if(a>=D.chute)apresChute()}
   else if(ph==='fin'){if((TJ-t0)%3.2<dt&&TJ-t0<10)SCENE.fx.confettis(vainqueur);if(TJ-t0>dFin()){J.size?partie():salle()}}
   if(ph!=='attente'&&!J.size&&!window.__banc){veilleVide+=dt;if(veilleVide>14){veilleVide=0;salle()}}else veilleVide=0;
@@ -173,12 +175,12 @@ function bilan(){const a=TJ-t0,k=doux(a*2),E=EQUIPES[vainqueur],P=EQUIPES[1-vain
   c.globalAlpha=1;const r=Math.ceil(dFin()-(TJ-t0));texte(J.size?'Nouvelle bataille dans '+Math.max(0,r)+' s, ou « Rejouer » sur un téléphone':'',W/2,Math.min(H-u*.9,y+h+u*.9),u*.72,'#fff',{al:'center',bord:'rgba(16,9,4,.85)'})}
 /* pendant la partie, un petit QR code au-dessus de la rivière pour les retardataires */
 function qrPetit(){if(relaisOk<0||J.size>=NMAX)return;const z=u*2.7,x=W/2-z/2,y=H-z-u*.95;c.globalAlpha=.94;c.imageSmoothingEnabled=false;c.drawImage(qr(),x,y,z,z);c.imageSmoothingEnabled=true;c.globalAlpha=1;texte('Rejoindre',W/2,H-u*.46,u*.5,'#fff',{al:'center',bord:'rgba(0,0,0,.7)'})}
-function textes(dt){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const serre=SCENE.vue.w<SCENE.base-12;if(!serre&&ph!=='fin')trajectoires();if(!serre)etiquettes();if(ph!=='fin')envols();if(ph==='attente'){salon()}else{bandeau();if(ph==='annonce'){qrPetit();annonce()}else if(ph==='jeu')qrPetit();else if(ph==='chute')chute();else if(ph==='fin')bilan()}
+function textes(dt){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const serre=SCENE.vue.w<SCENE.base-12;if(!serre&&ph!=='fin')trajectoires();if(!serre)etiquettes();if(ph!=='fin'&&ph!=='chute')envols();if(ph==='attente'){salon()}else{bandeau();if(ph==='annonce'){qrPetit();annonce()}else if(ph==='jeu')qrPetit();else if(ph==='chute')chute();else if(ph==='fin')bilan()}
   if(voile>0){voile=Math.max(0,voile-dt*2.2);c.fillStyle='rgba(8,6,4,'+doux(voile)+')';c.fillRect(0,0,W,H)}}
 
 /* ---------- boucle ---------- */
 let derT=now(),lent=0,nIm=0;
-function image(){const T=now(),brut=T-derT,dt=clamp(brut,0,.05);derT=T;TJ+=dt;tick(dt);SCENE.synchro();SCENE.poseTirs(PHYS.tirs,dt*ech);SCENE.poseCatapultes(tous().map(p=>({x:p.x,y:p.y,z:p.z,s:p.s,bras:p.bras,c:p.coul,mun:p.arme>.55&&!p.cassee?p.mu:'',cassee:p.cassee})));SCENE.image(dt*mix(1,ech,.7),vent);textes(dt);nIm++;
+function image(){const T=now(),brut=T-derT,dt=clamp(brut,0,window.__pasMax||.05);derT=T;TJ+=dt;tick(dt);SCENE.synchro();SCENE.poseTirs(PHYS.tirs,dt*ech);SCENE.poseCatapultes(tous().map(p=>({x:p.x,y:p.y,z:p.z,s:p.s,bras:p.bras,c:p.coul,mun:p.arme>.55&&!p.cassee?p.mu:'',cassee:p.cassee})));SCENE.image(dt*mix(1,ech,.7),vent);textes(dt);nIm++;
   /* ordinateur qui peine : image un peu moins fine, puis ombres plus simples */
   if(!window.__banc&&!PARAM.get('net')&&brut<.5){lent=lent*.98+(brut>.027?1:0)*.02;if(lent>.75&&SCENE.qual>.6&&nIm>120){SCENE.finesse(SCENE.qual-.18);lent=0;nIm=0}}}
 function boucle(){if(!window.__pause)image();requestAnimationFrame(boucle)}

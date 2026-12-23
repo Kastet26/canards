@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rang{display:flex;gap:9px;width:100%;max-width:470px}
 .rang button{flex:1;min-height:54px;border-radius:10px;border:2px solid #5a4424;background:var(--bois);color:#fff;font:700 23px/1 "Grenze Gotisch",serif}
 .rang button.moi{border-color:#fff}.rang button[data-eq="0"].moi{background:#a02a1e}.rang button[data-eq="1"].moi{background:#24589f}
-#go{width:100%;max-width:470px;min-height:58px;padding:10px 20px 13px}
+#debut{width:100%;max-width:470px;min-height:58px;padding:10px 20px 13px}
 /* par-dessus : abeilles, réparation, message */
 #abeilles{position:absolute;inset:0;display:none;background:rgba(255,196,30,.16);touch-action:none}
 #abeilles.on{display:block}
@@ -58,11 +58,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #repare{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(40,8,4,.88);border:0;color:#fff;font:700 21px/1.2 "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:16px;touch-action:none}
 #repare.on{display:flex}#repare b{font:700 40px/1 "Grenze Gotisch",serif;color:#ffb08a;text-wrap:balance}
 #repare u{display:block;width:min(76%,280px);height:20px;border-radius:10px;background:#1c0906;overflow:hidden;text-decoration:none;border:2px solid #ffb08a}#repare u i{display:block;height:100%;width:0;background:#ffb08a}
-#msg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:12px 22px 15px;border-radius:10px;font:700 30px/1.05 "Grenze Gotisch",serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;background:#1c120a;border:2px solid var(--or);color:#ffe3a0;z-index:5}
+#msg{position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:12px 22px 15px;border-radius:10px;font:700 30px/1.05 "Grenze Gotisch",serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;background:#1c120a;border:2px solid var(--or);color:#ffe3a0;z-index:5}
 #msg.on{opacity:1}
 #etat{position:fixed;left:0;right:0;bottom:max(1px,env(safe-area-inset-bottom));font-size:11px;color:#a08f72;text-align:center;pointer-events:none;z-index:6}
+#fin .gage b{display:block;font:700 28px/1.05 "Grenze Gotisch",serif;color:var(--or);margin-bottom:8px;text-wrap:balance}.gros:disabled{opacity:.35}
 #fin .gage{background:var(--bois);border:2px solid var(--or);border-radius:12px;padding:16px 18px;font-size:21px}
-@media (max-height:600px){.mun{min-height:50px;padding:4px 10px}.mun small{display:none}h1{font-size:36px}.rang button{min-height:44px}#go{min-height:46px;font-size:24px}}
+@media (max-height:600px){.mun{min-height:50px;padding:4px 10px}.mun small{display:none}h1{font-size:36px}.rang button{min-height:44px}#debut{min-height:46px;font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -71,7 +72,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h1>La bataille de châteaux</h1>
   <p class="petit">Deux camps, deux couronnes. Tire ta catapulte en arrière, vise, et fais s’écrouler le château d’en face.</p>
   <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
-  <button class="gros" id="entre">À ma catapulte !</button>
+  <button class="gros" id="go">À ma catapulte !</button>
   <p class="petit" id="pascode"></p>
 </section>
 <section class="ecran centre" id="attente">
@@ -81,13 +82,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section class="ecran" id="jeu">
   <div id="tete"><svg id="blason" viewBox="0 0 512 512"></svg><div><span id="t_nom"></span><span id="t_sous"></span></div><div id="t_droite"></div></div>
   <div id="zone"><canvas id="cv"></canvas><div id="abeilles"><p>Des abeilles ! Chasse-les du doigt</p></div><button id="repare" type="button"><b>Catapulte touchée !</b><span>Tape vite pour la réparer</span><u><i id="rep_j"></i></u></button></div>
-  <div id="salon"><div class="rang"><button type="button" data-eq="0">Lions</button><button type="button" data-eq="1">Loups</button></div><button class="gros" id="go" type="button">On commence !</button></div>
+  <div id="salon"><div class="rang"><button type="button" data-eq="0">Lions</button><button type="button" data-eq="1">Loups</button></div><button class="gros" id="debut" type="button">On commence !</button></div>
   <div id="bas"><button class="mun on" id="mu0" type="button"></button><button class="mun" id="mu1" type="button"></button></div>
 </section>
 <section class="ecran centre" id="fin">
   <h1 id="f_titre"></h1>
   <p id="f_texte"></p>
-  <p class="gage" id="f_gage"></p>
+  <p class="gage" id="f_gage"><b id="f_gt"></b><span id="f_gx"></span></p>
   <button class="gros" id="rejoue" type="button">Rejouer</button>
   <p class="petit" id="f_petit"></p>
 </section>

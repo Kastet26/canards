@@ -113,7 +113,7 @@ const PLANS=[
 function chateau(manche,eq){const s=EQUIPES[eq].sens;return PLANS[manche%3]().map((p,i)=>Object.assign(p,{i,eq,x:-s*XC+s*p.x,y:BASE+p.y,ry:p.f==='q'?(s>0?p.ry:PI-p.ry):p.ry*s}))}
 
 /* solidité selon le nombre de catapultes par camp, et usure : passé un moment, les murs se fissurent et tout casse plus vite */
-const DUREE=70,DUR=[1,.44,2],resistance=(n,t,k)=>(.07+.155*n)*DUR[k]*(t<DUREE?1:Math.pow(.955,t-DUREE)),tours=n=>2+.3*n;
+const DUREE=70,DUR=[1,.5,2.6],resistance=(n,t,k)=>(.07+.155*n)*DUR[k]*(t<DUREE?1:Math.pow(.955,t-DUREE)),ampleur=(n,k)=>k===2?(n<2?1.1:1):(n<2?1.3:n<3?1.15:1)*(k?1.12:1),tours=n=>2+.3*n;
 
-return{TAU,PI,DUREE,resistance,tours,clamp,lisse,EQUIPES,TIRS,MUNITIONS,SPECIALES,MANCHES,G,VMIN,VMAX,AMIN,AMAX,vitesse,relief,riviereX,place,PLACES,chateau,BASE,TERRASSE,RIVIERE,XC,ZT,H}})();
+return{TAU,PI,DUREE,resistance,ampleur,tours,clamp,lisse,EQUIPES,TIRS,MUNITIONS,SPECIALES,MANCHES,G,VMIN,VMAX,AMIN,AMAX,vitesse,relief,riviereX,place,PLACES,chateau,BASE,TERRASSE,RIVIERE,XC,ZT,H}})();
 if(typeof module!=='undefined')module.exports=CH;

@@ -4,6 +4,7 @@
    finit par lâcher à son tour : le mur s'écroule pierre par pierre. Moteur de corps rigides : Rapier (Apache 2.0). */
 const PHYS=(()=>{
 const {TAU,PI,clamp}=CH;let R=null;
+let ampleur=1;/* rayon des chocs, plus large quand on est peu nombreux */
 const ev={impact(){},pierre(){},plouf(){},eboulis(){},couronne(){},ding(){},abat(){},broie(){},explose(){},fin(){}};
 let W=null,file=null,B=[],chateaux=[[],[]],tirs=[],T=0,resist=1,vent=0,deH=new Map(),aTester=new Map(),nTir=0,couronnes=[null,null],prochainBoum=[];
 const tot=[1,1],debout=[1,1],effondre=[0,0];
@@ -69,12 +70,12 @@ function examine(b,qui){if(!b.fixe||b.mort||aTester.has(b))return;if(porteDe(b)>
   aTester.set(b,[T+(vite?.05+Math.random()*.1:b.p.f==='c'||b.p.f==='o'?.1+Math.random()*.15:v>1?.5+Math.random()*2.2:v?.2+Math.random()*.9:.05+Math.random()*.14),qui])}
 
 /* ---------- un choc : F casse au centre, rayon Ry ; dir = sens de la poussée ---------- */
-function choc(x,y,z,F,Ry,vx,vy,qui,cible){let n=0;const force=F/resist,l=Math.hypot(vx,vy)||1;
+function choc(x,y,z,F,Ry,vx,vy,qui,cible){Ry*=ampleur;let n=0;const force=F/resist,l=Math.hypot(vx,vy)||1;
   for(const b of B){if(b.mort)continue;const c=b.fixe?b.c:[b.x,b.y,b.z],d=Math.max(0,Math.hypot(c[0]-x,c[1]-y,c[2]-z)-.55);if(d>Ry)continue;const k=1-d/Ry;
     if(b.fixe){if(b.p.f==='o')continue;b.pv-=force*k*(b===cible?1.25:1);if(tenace(b))b.pv=Math.max(b.pv,.35*b.p.k);if(b.pv<=0){n++;const e=(2.2+5*k)*Math.min(1.5,F);lache(b,vx/l*e*.75+rn(1.4),Math.max(.4,vy/l*e*.35)+Math.random()*2.6*k,rn(2.6)*k,qui)}else b.fente=1-b.pv/b.p.k}
     else{const m=b.rb.mass();b.rb.applyImpulse({x:vx/l*m*3.2*k*F,y:m*1.8*k*F,z:rn(1.4)*m*k},true)}}
   return n}
-function explose(x,y,z,F,Ry,qui){let n=0;const force=F/resist;ev.explose(x,y,z,Ry,qui);
+function explose(x,y,z,F,Ry,qui){Ry*=ampleur;let n=0;const force=F/resist;ev.explose(x,y,z,Ry,qui);
   for(const b of B){if(b.mort)continue;const c=b.fixe?b.c:[b.x,b.y,b.z],dx=c[0]-x,dy=c[1]-y,dz=c[2]-z,D=Math.hypot(dx,dy,dz)||1,d=Math.max(0,D-.55);if(d>Ry)continue;const k=1-d/Ry;
     if(b.fixe){if(b.p.f==='o'){if(k>.45)ding(b,qui,2);continue}b.pv-=force*k;if(tenace(b))b.pv=Math.max(b.pv,.35*b.p.k);if(b.pv<=0){n++;const e=4+8*k;lache(b,dx/D*e,Math.abs(dy/D)*e*.6+3.5*k,dz/D*e*.7,qui)}else b.fente=1-b.pv/b.p.k}
     else{const m=b.rb.mass(),e=(5+7*k)*m*.7;b.rb.applyImpulse({x:dx/D*e,y:Math.abs(dy/D)*e+3*m*k,z:dz/D*e},true)}}
@@ -151,6 +152,6 @@ function solution(x,y,cx,cy,s,a){const dx=Math.abs(cx-x),f=v=>{const vx=v*Math.c
 
 return{ev,charge,monte,tire,pas,solution,choc,explose,ding,lache,pose3,semelle,couvre,porteDe,
   get B(){return B},get tirs(){return tirs},get T(){return T},get chateaux(){return chateaux},get couronnes(){return couronnes},get monde(){return W},
-  abat,sante,get effondre(){return effondre},get vent(){return vent},set vent(v){vent=v},get resist(){return resist},set resist(v){resist=v},
+  abat,sante,get effondre(){return effondre},get vent(){return vent},set vent(v){vent=v},get ampleur(){return ampleur},set ampleur(v){ampleur=v},get resist(){return resist},set resist(v){resist=v},
   actifs:()=>{let n=0;for(const b of B)if(!b.fixe&&!b.mort&&!b.rb.isSleeping())n++;return n}}})();
 if(typeof module!=='undefined')module.exports=PHYS;

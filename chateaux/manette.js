@@ -7,12 +7,12 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
 const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0;
 const NOMS=['Gaspard','Isabeau','Roland','Mélisande','Thibaut','Guenièvre','Arnaud','Blanche','Eudes','Clotilde','Hugues','Éléonore'];
 const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10),n:ls('cn_nom')||NOMS[Math.random()*NOMS.length|0]};ls('cn_id',moi.id);$('nom').value=moi.n;
-if(!code){$('pascode').textContent='Scanne le QR code du jeu pour rejoindre la bataille.';$('entre').disabled=true;$('entre').style.opacity=.4}
-let page='accueil';function montre(id){if(id===page)return;page=id;for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id);if(id==='jeu')toile()}
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour rejoindre la bataille.';$('go').disabled=true;$('go').style.opacity=.4}
+let page='accueil',tEntre=0;function montre(id){if(id===page)return;page=id;for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id);if(id==='jeu')toile()}
 addEventListener('contextmenu',e=>e.preventDefault());
 async function eveil(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ok){eveil();envoie(true)}else annule()});
-$('entre').onclick=()=>{moi.n=($('nom').value.trim()||moi.n).slice(0,12);ls('cn_nom',moi.n);eveil();montre('attente');connecte(pref,0)};
+$('go').onclick=()=>{moi.n=($('nom').value.trim()||moi.n).slice(0,12);ls('cn_nom',moi.n);eveil();montre('attente');tEntre=T0();connecte(pref,0)};
 
 /* ---------- liaison : relais, puis directe ---------- */
 let client=null,ok=false,der=0,derRel=0,derV=0,vu=0,na=Math.floor(Date.now()/1000)%1e8*100,file=[],seq=Math.floor(Date.now()/10)%1e9,pc=null,dc=null,direct=false,essais=0,kSig=0;const SES=Math.random().toString(36).slice(2,7);
@@ -34,7 +34,7 @@ function suit(){const t=T0();if(direct){if(t-derV<.011)return;derV=t;parDirect(J
 function geste(...a){file.push([++na,a]);if(file.length>10)file.shift();envoie(true)}
 
 /* ---------- ce que dit l'écran ---------- */
-let S=null,camp=-1,ph='',arme=1,tours=2,mu='boulet',sp='',derE=-1,tMsg=0,debut=0,tirA=-9,attenteTir=0,coul='#f0c768';
+let S=null,camp=-1,ph='',arme=1,tours=2,mu='boulet',sp='',derE=-1,tMsg=0,debut=0,finA=0,coul='#f0c768';
 function message(t,ms=1500){const e=$('msg');e.textContent=t;e.classList.add('on');clearTimeout(tMsg);tMsg=setTimeout(()=>e.classList.remove('on'),ms)}
 const IMG={};for(const k of['o-roue','o-fourche','o-boulet','o-baril','o-grappe','o-meule','o-ruche']){const i=new Image();i.src='img/'+k+'.webp';IMG[k]=i}for(const k of['midi','vent','neige']){const i=new Image();i.src='img/tel-'+k+'.jpg';IMG[k]=i}const la=i=>i&&i.complete&&i.naturalWidth;
 const svg=k=>'<svg viewBox="0 0 512 512" aria-hidden="true"><path d="'+ICONES[k]+'"/></svg>';
@@ -46,14 +46,14 @@ function recoit(m){if(!m)return;if(m.sdp){reponse(m);return}if(!m.ph)return;if(S
   if(premier){arme=m.ar;derE=Math.max(-1,...(m.ev||[]).map(e=>e[0]));munitions()}
   for(const e of m.ev||[])if(e[0]>derE){derE=e[0];evenement(e[1],e[2])}
   if(!m.ca)casseN=-1;else if(casseN<0)casseN=0;$('repare').classList.toggle('on',!!m.ca&&page==='jeu');$('rep_j').style.width=Math.max(0,casseN)/8*100+'%';
-  if(ph==='fin'){const g=m.va===camp;$('f_titre').textContent=g?'Victoire !':'Défaite…';$('f_texte').textContent=(g?'Les '+EQUIPES[camp].court+' gagnent le siège. ':'Les '+EQUIPES[1-camp].court+' ont pris ta couronne. ')+(m.pi?'Tu as descellé '+m.pi+' pierre'+(m.pi>1?'s':'')+'. ':'')+(m.ti?'Titre : '+m.ti+'.':'');$('f_gage').textContent=(g?'Gage pour les '+EQUIPES[1-camp].court+'. ':'Gage pour ton camp. ')+m.ga;$('f_petit').textContent='Nouvelle bataille dans '+Math.ceil(m.t)+' s';montre('fin')}else montre('jeu');
+  if(ph==='fin'){const g=m.va===camp;$('f_titre').textContent=g?'Victoire !':'Défaite…';$('f_texte').textContent=(g?'Les '+EQUIPES[camp].court+' gagnent le siège. ':'Les '+EQUIPES[1-camp].court+' ont pris ta couronne. ')+(m.pi?'Tu as descellé '+m.pi+' pierre'+(m.pi>1?'s':'')+'. ':'')+(m.ti?'Titre : '+m.ti+'.':'');const[gt,...gx]=m.ga.split(' : ');$('f_gt').textContent=(g?'Gage pour les '+EQUIPES[1-camp].court:'Gage pour ton camp')+'\u00a0: '+gt;$('f_gx').textContent=gx.join('\u00a0: ');if(page!=='fin'){finA=T0();$('rejoue').disabled=true}else if(T0()-finA>2.2)$('rejoue').disabled=false;$('f_petit').textContent='Nouvelle bataille dans '+Math.ceil(m.t)+' s';montre('fin')}else montre('jeu');
   $('t_nom').textContent=moi.n;$('t_sous').textContent='Camp des '+EQUIPES[camp].court;
   $('t_droite').innerHTML=ph==='attente'?'<b>'+(m.t>0?Math.ceil(m.t)+' s':'')+'</b>'+m.nj+' joueur'+(m.nj>1?'s':''):'<b>'+(camp?m.sc[1]+' à '+m.sc[0]:m.sc[0]+' à '+m.sc[1])+'</b>'+(m.pi||0)+' pierres'}
 function evenement(k,v){if(k==='touche')vib(35);else if(k==='plouf')message('Plouf ! Dans la rivière',1200);else if(k==='casse'){vib([200,60,200]);annule();casseN=0}else if(k==='abeilles'){vib([40,40,40,40,40,40,40]);annule();ruche(v)}else if(k==='manche')vib(60);else if(k==='go'){vib([90,50,220]);message('Feu !',900)}else if(k==='gagne'){vib([80,60,80,60,300]);message('Leur couronne tombe !',2600)}else if(k==='perdu'){vib(500);message('Notre couronne tombe !',2600)}else if(k==='fin')vib(v?[60,40,60,40,60,40,300]:300)}
 function munitions(){const f=(e,k,on)=>{e.innerHTML=k?'<img src="img/o-'+k+'.webp" alt=""><span>'+MUNITIONS[k].nom+'<small>'+MUNITIONS[k].quoi+'</small></span>':'<span>Munition spéciale<small>Une tous les trois tirs</small></span>';e.classList.toggle('on',on);e.style.opacity=k?1:.55};f($('mu0'),'boulet',mu==='boulet');f($('mu1'),sp,!!sp&&mu===sp)}
 $('mu0').onclick=()=>{mu='boulet';munitions();vib(15);suit()};$('mu1').onclick=()=>{if(sp){mu=sp;munitions();vib(15);suit()}};
 for(const b of document.querySelectorAll('[data-eq]'))b.onclick=()=>{const e=+b.dataset.eq;if(e!==camp){if(S&&S.n[e]>=6)message('Ce camp est complet');else geste('eq',e)}};
-$('go').onclick=()=>{geste('go');vib(30)};$('rejoue').onclick=()=>{geste('go');vib(30)};
+$('debut').onclick=()=>{geste('go');vib(30)};$('rejoue').onclick=()=>{geste('go');vib(30);$('rejoue').textContent='C’est reparti !';setTimeout(()=>$('rejoue').textContent='Rejouer',3000)};
 
 /* ---------- abeilles et réparation ---------- */
 let casseN=-1,AB=[];
@@ -73,7 +73,7 @@ cv.onpointermove=e=>{if(!doigt||e.pointerId!==doigt.id)return;const[X,Y]=pt(e);d
   else if(arme<1){const[cx,cy]=centreM(),a=Math.atan2(Y-cy,X-cx);let d=a-doigt.a;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;doigt.a=a;if(Math.hypot(X-cx,Y-cy)<rayonM()*.22)return;angM+=d;arme=Math.min(1,arme+Math.min(.09,Math.abs(d)/TAU/tours));const c=arme*tours*8|0;if(c!==cran){cran=c;vib(9)}suit();if(arme>=1){vib([30,30,70]);tOk=T0();geste('arme')}}};
 cv.onpointerup=cv.onpointercancel=e=>{if(!doigt||e.pointerId!==doigt.id)return;const d=doigt,v=vise;doigt=null;vise=null;if(d.mode!=='vise'){return}if(e.type==='pointercancel'||!v||v.p<.03){suit();return}
   if(ph==='annonce'){message('Attends le cor !');suit();return}if(ph!=='jeu'&&ph!=='attente'){suit();return}
-  dernier=v;arme=0;angM=0;cran=0;tirA=T0();vib(70);geste('tir',+v.p.toFixed(4),+v.a.toFixed(4),mu);mu='boulet';if(sp&&MUNITIONS[sp])sp='';munitions()};
+  dernier=v;arme=0;angM=0;cran=0;vib(70);geste('tir',+v.p.toFixed(4),+v.a.toFixed(4),mu);mu='boulet';if(sp&&MUNITIONS[sp])sp='';munitions()};
 
 /* ---------- dessin ---------- */
 const F1='"Grenze Gotisch",serif',F2='"Alegreya Sans",system-ui,sans-serif';
@@ -89,7 +89,7 @@ function dessine(){const t=T0();x.setTransform(dpr,0,0,dpr,0,0);const i=IMG[DECO
   for(const a of AB){const X=W*(.5+.36*Math.sin(t*a.v+a.a)*Math.cos(t*.7+a.b)),Y=H*(.52+.34*Math.sin(t*a.v*.8+a.b));a.e.style.left=X+'px';a.e.style.top=Y+'px';a.e.style.transform='scaleX('+(Math.cos(t*a.v+a.a)>0?1:-1)+')'}}
 function viseur(t){const s=sens(),[ax,ay]=ancre(),R=portee(),z=Math.min(W,H);
   /* le château d'en face, au loin, avec sa solidité */
-  const cx=s>0?W*.86:W*.14,cy=H*.205;icone('chateau',cx,cy,z*.17,'rgba(14,9,5,.72)');if(S)txt(Math.round(S.sa[1-camp]*100)+' %',cx,cy+z*.115,z*.048,'#fff');
+  const cx=s>0?W*.13:W*.87,cy=H*.80;icone('chateau',cx,cy+1.5,z*.17,'rgba(0,0,0,.55)');icone('chateau',cx,cy,z*.16,'#f1e2bf');if(S)txt(Math.round(S.sa[1-camp]*100)+' %',cx,cy+z*.115,z*.048,'#fff');
   /* éventail des angles possibles */
   x.save();x.translate(ax,ay);x.scale(s,1);x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(0,0);x.arc(0,0,R,PI-AMAX,PI-AMIN);x.closePath();x.fill();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1.5;for(const k of[.25,.5,.75,1]){x.beginPath();x.arc(0,0,R*k,PI-AMAX,PI-AMIN);x.stroke()}x.restore();
   const pos=v=>[ax-s*Math.cos(v.a)*(10+v.p*(R-10)),ay+Math.sin(v.a)*(10+v.p*(R-10))];
@@ -105,7 +105,7 @@ function viseur(t){const s=sens(),[ax,ay]=ancre(),R=portee(),z=Math.min(W,H);
   x.save();x.translate(bx+ux*rb*.45,by+uy*rb*.45);x.rotate(da);x.fillStyle='#2c190d';x.beginPath();x.ellipse(0,0,rb*.72,rb*1.22,0,0,TAU);x.fill();x.lineWidth=2;x.strokeStyle='#7a5230';x.setLineDash([4,3]);x.stroke();x.setLineDash([]);x.restore();
   objet(mu,bx,by,rb*2.15,vise&&mu!=='ruche'&&mu!=='baril'?v.p*2:0);corde(ax-ec,ay,bx+ux*rb*.9-uy*rb*.75*Math.sign(ux||1),by+uy*rb*.9+Math.abs(ux)*rb*.75,ep);
   if(vise){txt(Math.round(v.p*100)+' %',W*.5-z*.17,H*.055+z*.02,z*.1,'#fff',F1);txt(Math.round(v.a*180/PI)+'°',W*.5+z*.17,H*.055+z*.02,z*.1,'#ffe3a0',F1)}
-  else if(ph==='annonce')txt('Prépare-toi…',W/2,H*.065+4,z*.075,'#fff',F1);
+  else if(AB.length);else if(ph==='annonce')txt('Prépare-toi…',W/2,H*.065+4,z*.075,'#fff',F1);
   else{txt(t-tOk<1.2?'Armée !':'Tire en arrière, puis lâche',W/2,H*.065+4,z*.07,'#fff',F1);if(S&&M0()&&Math.abs(S.ve)>.4)txt('Le vent souffle vers la '+(S.ve>0?'droite':'gauche'),W/2,H*.065+4+z*.075,z*.05,'#cfeaff')}}
 const M0=()=>S&&S.ma>0;
 function treuil(t){const[cx,cy]=centreM(),R=rayonM(),z=Math.min(W,H);
@@ -116,7 +116,7 @@ function treuil(t){const[cx,cy]=centreM(),R=rayonM(),z=Math.min(W,H);
   txt('Tourne la manivelle !',W/2,Math.max(z*.07,cy-R*1.24-R*.4),z*.085,'#fff',F1)}
 
 /* ---------- boucle ---------- */
-function boucle(){if(page==='jeu')dessine();envoie(false);if(ok&&vu&&T0()-vu>6)etat('L’écran ne répond plus… vérifie qu’il est allumé.');requestAnimationFrame(boucle)}
+function boucle(){if(page==='jeu')dessine();else if(page==='attente'&&T0()-tEntre>11&&$('a_titre').textContent!=='Pas de réponse'){$('a_titre').textContent='Pas de réponse';$('a_texte').textContent='Vérifie que l’écran du jeu est allumé. S’il l’est, la bataille est complète à douze joueurs : ta place se libérera dès que quelqu’un s’en ira.'}envoie(false);if(ok&&vu&&T0()-vu>6)etat('L’écran ne répond plus… vérifie qu’il est allumé.');requestAnimationFrame(boucle)}
 munitions();requestAnimationFrame(boucle);
 window.__manette={moi,geste,get S(){return S},get ph(){return ph},get page(){return page},get direct(){return direct},get arme(){return arme},set arme(v){arme=v},get mu(){return mu},get camp(){return camp},get AB(){return AB},get casseN(){return casseN},get vise(){return vise},ancre,portee,centreM,rayonM,ruche,sens,get file(){return file}};
 }
