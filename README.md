@@ -26,6 +26,8 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - Le tombeau du pharaon : https://kastet26.github.io/canards/tombeau/
+- La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
+- L'imposteur : https://kastet26.github.io/canards/imposteur/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -42,6 +44,13 @@ Sans arbitre : le départ se fait quand tout le monde a touché « Je suis prêt
 
 - `enigmes.js` : les règles des six salles, sans affichage (se teste avec Node). `scene.js` : le décor three.js. `ecran.js` : le déroulé et les textes au sol. `sons.js` : musique et bruitages fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
 - Les hiéroglyphes viennent de la police Noto Sans Egyptian Hieroglyphs, réduite aux signes utilisés (`polices/hieroglyphes.woff2`). Si un nouveau signe est ajouté dans le code, il faut refaire ce fichier, sinon il s'affiche en carré vide.
+## La bombe à désamorcer
+
+Une énorme bombe en acier vue de dessus (dynamite, volets, compte à rebours lisible des deux côtés). Chaque téléphone reçoit une page du mode d'emploi ou une commande de la bombe, jamais les deux pour la même chose : il faut se parler. Neuf épreuves : les fils, le gros bouton, les symboles, les leviers, le code secret, le labyrinthe invisible, la surchauffe (tout le monde secoue), le capteur de vibrations (plus personne ne bouge) et le détonateur (tout le monde lâche en même temps). Cinq bombes de plus en plus dures, une seule explosion permise, un gage à chaque boum. Les erreurs retirent 10 ou 20 secondes.
+
+De 2 à 12 joueurs ; à partir de 7, deux panneaux s'ouvrent à la fois et l'équipe se partage. On peut arriver ou partir en cours de partie : les morceaux sont redistribués. Bouton « Temps » : facile, normal ou difficile.
+
+Fichiers (`bombe/`) : `epreuves.js` (tirage, règles et répartition), `symboles.js` (dessins et couleurs communs), `scene.js` (3D), `ecran.js` (déroulé, relais, textes), `sons.js`, `m.html` et `manette.js` (téléphone). Pour ajouter une épreuve : une classe dans `epreuves.js`, son dessin dans `D` de `scene.js`, sa commande dans `affiche()` de `manette.js`, puis le programme `PROG`. Polices : `bombe/polices/LICENCES.txt`.
 
 ## Le DJ fou
 
@@ -148,6 +157,14 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
 
+## Le monstre qui dort
+
+`monstre/` : un monstre géant endormi, vu du dessus, qui entend vraiment la pièce par le micro du PC. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/monstre/
+
+- Déroulé (`jeu.js`) : 4, 6 ou 8 missions tirées parmi 16 (traverser sur la pointe des pieds, en chenille, à reculons…), une chaussette à sauver à chaque fois. Trop de bruit : il ouvre un œil, puis se réveille et il faut lui chanter une berceuse. Finale : tout le monde hurle, il rapetisse et s'enfuit.
+- Micro (`micro.js`) : le bruit de fond est mesuré au départ puis suivi ; le jeu ronfle pendant le calibrage pour mesurer ce que le micro reçoit de ses propres sons, et retire toujours cette part. Seule la bande 250 à 6500 Hz compte. Rien n'est enregistré. Sans micro, le monstre ouvre l'œil au hasard.
+- Image (`monstre.js`) : fourrure et herbe en mèches instanciées animées dans le shader ; les empreintes du chemin sont peintes dans un masque (`MASQUE`). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
+
 ## Jeux d'aventure
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
@@ -155,6 +172,7 @@ La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spot
 - Parcours ninja : https://kastet26.github.io/canards/aventure/?jeu=ninja (remplace l'ancien `musique/?jeu=ninja`, retiré)
 - Saute-flaques : https://kastet26.github.io/canards/aventure/?jeu=flaques
 - La banquise : https://kastet26.github.io/canards/aventure/?jeu=banquise
+- Le sol fragile : https://kastet26.github.io/canards/aventure/?jeu=fragile (1 à 6 joueurs ; réglage « La cassure arrive » pour la caler sur l’atterrissage)
 - Écrase-fruits : https://kastet26.github.io/canards/aventure/?jeu=fruits
 - Tempête à bord : https://kastet26.github.io/canards/aventure/?jeu=tempete
 - Pop-corn géant : https://kastet26.github.io/canards/aventure/?jeu=popcorn
@@ -166,3 +184,13 @@ Pour ajouter un jeu : un fichier qui appelle `jeu('cle',{…})` avec ses niveaux
 `lib/image-sol.js` redresse la page entière (quatre coins, taille, largeur, hauteur, rotation, demi-tour). Le réglage est gardé dans le navigateur et vaut pour toutes les pages du site. On l'ouvre depuis le menu, avec le bouton « Régler l'image » d'un jeu, ou avec la touche I.
 
 Pour un nouveau jeu : charger `../lib/image-sol.js` dans le `<head>` et ajouter un `<button type="button" data-image-sol>Régler l'image</button>`. Rien d'autre à faire tant que le jeu se dessine selon `innerWidth` et `innerHeight`.
+
+## L'imposteur
+
+Un bal masqué vu de dessus (`imposteur/`). Chaque invité choisit un masque vénitien, posé au sol à son prénom. À chaque manche, tous les téléphones reçoivent le même mot secret, sauf celui de l'imposteur, qui n'a que le thème ou, une manche sur deux environ, un mot voisin sans le savoir. Une épreuve fait parler le mot (un seul mot, la phrase à finir, le mime, le bruitage, la démarche, la photo de groupe), puis on débat et on vote sur les téléphones : les cachets de cire tombent sur le masque accusé, qui se retourne au centre. Bon vote 2 points, imposteur en liberté 3 points, et l'imposteur démasqué qui retrouve le mot parmi six en sauve 2. Gage pour le dernier.
+
+Tout tourne seul, de 3 à 12 joueurs : départ quand tout le monde est prêt ou au bout du compte à rebours, joueur absent passé, égalité gérée, nouvelle partie automatique. Le mot et le nom de l'imposteur ne passent jamais par le message commun : chaque téléphone reçoit son secret sur son propre canal, et la carte ne se retourne que tant que le doigt appuie.
+
+- `listes.js` : les 303 mots (10 thèmes, par familles de mots proches), les épreuves, les débuts de phrase et les gages.
+- `scene.js` : le décor et les masques, modelés par le code. `masques/` : leurs portraits pour les téléphones (à refaire avec l'outil `vig.mjs` si on retouche les masques).
+- Réglages dans la page : nombre de manches, genre d'épreuves, imposteur avec ou sans mot voisin, temps, musique.

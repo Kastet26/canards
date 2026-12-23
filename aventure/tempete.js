@@ -2,7 +2,7 @@
    Mât qui roule (et qui revient), tonneaux, déferlantes par la gauche ou la droite, coups de roulis, tentacules. */
 'use strict';
 jeu('tempete',{nom:'Tempête à bord',mot:'Le bateau tangue sous l’orage : saute le mât qui roule, fuis les déferlantes, tiens bon sur un pied, et gare aux tentacules.',
-  regles:['Tout le monde est sur le pont, chacun sur son anneau, face au haut de l’image.','Le mât roule vers vous, puis revient dans l’autre sens : saute deux fois.','Déferlante : cours du côté vert avant que la vague ne balaie le côté rouge. Tentacule : quitte le couloir rouge.','Coup de roulis : tiens sur un pied jusqu’au bout. Cinq niveaux, environ quatre minutes, puis tout repart seul.'],
+  regles:['Tout le monde est sur le pont, chacun dans sa case en pointillé, face au haut de l’image.','Le mât roule vers vous, puis revient dans l’autre sens : saute deux fois.','Déferlante : cours du côté vert avant que la vague ne balaie le côté rouge. Tentacule : quitte le couloir rouge.','Coup de roulis : tiens sur un pied jusqu’au bout. Cinq niveaux, environ quatre minutes, puis tout repart seul.'],
   bpm:82,pas:0,incl:15,LVmax:3.9,fin:'Arrivés à bon port !',compteur:null,finTxt:()=>'Le bateau a tenu, l’équipage aussi. Nouvelle partie dans un instant.',
   niveaux:[
     {titre:'Saute le mât !',txt:'Il roule vers toi, puis il revient de l’autre côté : saute deux fois.',picto:'saute',n:6},
@@ -21,6 +21,8 @@ jeu('tempete',{nom:'Tempête à bord',mot:'Le bateau tangue sous l’orage : sau
     this.mer=new T.Mesh(new T.PlaneGeometry(60,40),ocean(this.temps,'#04161f','#10424d'));this.mer.rotation.x=-Math.PI/2;this.mer.position.y=-2.4;sc.add(this.mer);
     /* une lanterne chaude à chaque bord */
     this.lampes=[-1,1].map(s=>{const l=new T.PointLight(0xffa24a,14,9,2);l.position.set(s*4,1.6,-3);sc.add(l);return l});
+    /* cases des joueurs : des points de corde cousus dans le pont */
+    this.cases={relief:new T.CapsuleGeometry(.05,.3,6,14).rotateZ(Math.PI/2),matiere:this.mCorde};
     this.bateau=new T.Group();sc.add(this.bateau);
     /* zones au sol : hachures rouges, bord vert */
     this.mZone=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:this.temps,a:{value:0},x0:{value:0},s:{value:1},l:{value:4},lar:{value:2},mode:{value:0}},vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
@@ -67,7 +69,7 @@ jeu('tempete',{nom:'Tempête à bord',mot:'Le bateau tangue sous l’orage : sau
     const vit=2.1,z=B=>{const t=B-b;return t<2?V.zP+t*vit*(t<1.2?1:1):V.zP+(4-t)*vit};
     ev({b,tard:6,picto:'saute',verbe:'Saute le mât !',voies:tous('saute'),reste:12,cree(e){c.scale.y=2*J.L-.9;c.rotation.z=Math.PI/2;c.userData.propre=1;const p=new T.Group();p.add(c);for(const s of[-1,1])for(const k of[.32,.44]){const a=objet(new T.TorusGeometry(r+.02,.05,8,36),J.mCorde,s*(2*J.L-.9)*k,0,0);a.rotation.y=Math.PI/2;a.userData.propre=1;p.add(a)}p.position.y=r;g.add(p);e.o=pose(g,0,0);e.p=p},
       maj(e){if(!e.o||e.o.fini)return;const zz=z(G.beat);e.o.d=V.zP-zz+G.D;g.position.z=zz;e.p.rotation.x=zz/r;J.penche=clamp((b+2-G.beat)*.35,-1,1)*.02;if(G.beat>b+4&&zz<V.zH-2)jette(e.o)},action(){SON.saut();vent(1.2,.3,140,0,.8,'lowpass')}});
-    ev({b:b+4,picto:'saute',verbe:'Il revient, saute !',annonce:3.6,court:2,voies:tous('saute'),action(){SON.saut();vent(1.2,.3,140,0,.8,'lowpass')}})},
+    ev({b:b+4,picto:'saute',verbe:'Il revient, saute !',annonce:3.6,voies:tous('saute'),action(){SON.saut();vent(1.2,.3,140,0,.8,'lowpass')}})},
   tonneau(b,i){const g=new T.Group(),p=new T.Group();ev({b,tard:6,picto:'bouge',verbe:'Change de côté !',sous:'Tonneau !',voies:tous('ok').map((a,k)=>k===i?'bouge':a),reste:6,
       cree(e){const R=Math.min(V.LV*.3,.85),P=[];for(let k=0;k<=12;k++){const y=k/12*2-1;P.push(new T.Vector2(R*(1-.2*y*y),y*R*1.2))}const f=objet(new T.LatheGeometry(P,40),J.mTon=J.mTon||new T.MeshStandardMaterial({map:peinte(1024,256,(c,w,h)=>{for(let k=0;k<20;k++){c.fillStyle=`hsl(${24+rnd(8)},${38+rnd(12)}%,${24+rnd(13)}%)`;c.fillRect(k*w/20,0,w/20,h);c.fillStyle='rgba(10,5,2,.8)';c.fillRect(k*w/20,0,3,h)}},1),roughness:.5}));f.userData.propre=1;p.add(f);
         for(const y of[-.78,-.32,.32,.78]){const a=objet(new T.TorusGeometry(R*(1-.2*y*y)+.01,.045,8,40),J.mFer,0,y*R*1.2,0);a.rotation.x=Math.PI/2;a.scale.z=2;a.userData.propre=1;p.add(a)}for(const s of[-1,1]){const d=objet(new T.CircleGeometry(R*.8,30),J.mBois,0,s*R*1.17,0);d.rotation.x=-s*Math.PI/2;d.userData.propre=1;p.add(d)}
