@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le sol qui lit dans les pensées</title>
+<meta name="description" content="Un tour de magie à projeter au sol : chacun choisit une dalle, se promène, et le sol devine où tout le monde finit. Sans téléphone et sans arbitre.">
+<link rel="stylesheet" href="../aventure/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="gl"></canvas>
+<div id="vignettage"></div>
+<svg id="chrono" aria-hidden="true"><rect class="f"/><rect class="p" pathLength="1"/></svg>
+<div id="hud" aria-hidden="true">
+  <div id="haut" class="panneau"><div class="picto"></div><div class="mots"><small></small><b></b><span></span></div><div class="sec"></div></div>
+  <div id="bas" class="panneau"><div class="picto"></div><b></b></div>
+  <div id="etat"></div>
+  <div id="carte"><i class="dos"></i><i class="face"></i></div>
+</div>
+<div id="fiche">
+  <h1>Le sol qui lit dans les pensées</h1>
+  <p class="doux">Chacun choisit une dalle et se promène comme il veut. Le sol ne voit personne… et pourtant il fait tomber les dalles vides une à une, puis annonce où tout le monde se trouve.</p>
+  <ol>
+    <li>Lance le jeu : il s'occupe de tout, sans arbitre et sans téléphone. À partir de 2 joueurs, enfants ou adultes.</li>
+    <li>Chacun monte sur la dalle de son choix. On peut être plusieurs sur la même.</li>
+    <li>On suit les ordres. Un pas, c'est passer sur une dalle voisine : jamais en diagonale, jamais dans le vide. On a le droit de revenir sur ses pas.</li>
+    <li>Le sol retire des dalles en jurant qu'elles sont vides. Quelqu'un est dessus ? Il a mal compté : il passe sur une dalle voisine et le jeu continue.</li>
+    <li>À la fin, il ne reste qu'une dalle. Et à chaque manche le tour se corse : nombre secret, prénoms, prédiction écrite à l'avance.</li>
+  </ol>
+  <button id="go" class="vif" type="button">Plein écran et son</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <details>
+    <summary>Le secret du tour (à garder pour toi)</summary>
+    <p class="doux">Les dalles forment un damier caché. Chaque pas fait changer de couleur de damier. Au premier ordre, le nombre de pierres ou de lettres est pair sur une couleur et impair sur l'autre : tout le monde arrive donc sur la même couleur, quel que soit son choix. Ensuite tout le monde fait le même nombre de pas, ou deux fois un nombre secret, ce qui fait toujours un nombre pair. Le sol sait donc toujours quelle couleur est vide, et il n'a plus qu'à y piocher.</p>
+    <p class="doux">Chaque tour est tiré au hasard, puis vérifié sur tous les départs et tous les chemins possibles avant d'être joué. Il ne peut rater que si quelqu'un compte mal ou passe en diagonale.</p>
+  </details>
+  <p id="panne" class="doux" hidden>Ce navigateur ne peut pas afficher la 3D. Ouvre la page dans Chrome ou Edge et vérifie que l'accélération graphique est activée.</p>
+  <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ». <a href="../menu.html">Tous les jeux du site</a></p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="../lib/three.min.js"></script>
+<script src="../aventure/kit.js"></script>
+<script src="../aventure/matieres.js"></script>
+<script src="tour.js"></script>
+<script src="dalles.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

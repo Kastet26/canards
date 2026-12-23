@@ -33,6 +33,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
+- Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Le tombeau du pharaon
@@ -158,6 +159,15 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Flèches à danser : https://kastet26.github.io/canards/soiree/?jeu=fleches
 - Descente en radeau : https://kastet26.github.io/canards/soiree/?jeu=radeau
 - Le juste chiffre : https://kastet26.github.io/canards/soiree/?jeu=chiffre
+
+## Le sol qui lit dans les pensées
+
+`pensees/` : un tour de magie au sol, vu du dessus. Chacun choisit une dalle de pierre gravée d'or, se promène comme il veut, et le Sol (un œil géant sous les dalles) fait tomber les dalles vides une à une avant d'annoncer où tout le monde se trouve. Ni téléphone, ni Spotify, ni arbitre. https://kastet26.github.io/canards/pensees/
+
+- Le tour (`tour.js`) : les dalles forment un damier caché, et chaque pas change de couleur de damier. Le premier compte (pierres ou lettres de SA dalle : pair sur une couleur, impair sur l'autre) met tout le monde sur la même couleur ; ensuite on fait tous le même nombre de pas, ou deux fois un nombre secret (donc un nombre pair). Le Sol sait toujours quelle couleur est vide.
+- `TOUR.genere()` tire un tour au hasard et `TOUR.verifie()` le rejoue pour tous les départs et tous les chemins : un tour qui pourrait rater n'est jamais joué. Un joueur qui a mal compté passe sur une dalle voisine, ce qui le remet sur la bonne couleur.
+- Rien dans l'aspect d'une dalle ne doit dépendre de sa couleur de damier (pierre, teinte des joyaux, ordre d'arrivée sont tirés au hasard). Les noms des symboles (`SYMB` dans `dalles.js`) font le tour par leur nombre de lettres : huit pairs, huit impairs.
+- Manches : pierres précieuses, nombre secret, prédiction scellée sur une carte, puis deux nombres secrets. Réglages gardés dans `pensees_reg`. Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
 
 ## Le monstre qui dort
 
