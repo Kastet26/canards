@@ -4,12 +4,13 @@
    Textes : grand panneau en haut pour lire, bandeau fin pendant l'action, rappel retourné en bas. */
 'use strict';
 /* ---------- réglages ---------- */
-const CFG={duree:5,diff:'normal',sens:'auto',gage:1,lect:1,deux:1,musique:1,bruit:1};
+const CFG={duree:5,diff:'normal',sens:'auto',forme:'e',gage:1,lect:1,deux:1,musique:1,bruit:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('casse_reg')||'{}'))}catch(e){}
 const REGL=[
   ['duree','Partie',[[3,'Courte : 3 salles'],[5,'Grand casse : 5 salles']]],
   ['diff','Difficulté',[['doux','Facile'],['normal','Normale'],['corse','Corsée']]],
   ['sens','Sens de la traversée',[['auto','Automatique'],['h','De gauche à droite'],['v','De bas en haut']]],
+  ['forme','Forme de l’image au sol',[['e','Comme l’écran'],['c','Carrée']]],
   ['gage','Gage à la fin',[[1,'Oui'],[0,'Non']]],
   ['lect','Temps de lecture',[[1,'Normal'],[1.4,'Long'],[1.8,'Très long']]],
   ['deux','Rappel en bas, retourné',[[1,'Oui'],[0,'Non']]],
@@ -209,7 +210,7 @@ function pas(dt){G.clock+=dt;if(P.on)deroule(dt);else{LUM.gainPh=1;LUM.gainEv=1;
   const tr=salle().tresor;if(tr.t.userData.tourne){tr.t.userData.tourne.rotation.y+=dt*.7;tr.t.userData.etoiles.forEach((e,i)=>e.scale.setScalar(Math.max(.02,.34+.3*Math.sin(G.clock*(3+i*.7)+i*2))))}
   ambiance();for(const g of G.gerbes)majGerbe(g,dt);G.gerbes=G.gerbes.filter(g=>!g.fini);G.choc*=Math.exp(-dt*5);CAM.position.copy(V.cam);if(G.choc>.01){CAM.position.x+=Math.sin(G.clock*71)*G.choc*.12;CAM.position.z+=Math.sin(G.clock*57+1)*G.choc*.12}ZIK.tic()}
 let vuMs=0,l0=0,nb0=0;
-function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vuMs,0,.25);vuMs=t;if(!P.pret||window.__banc)return;l0+=dr;if(++nb0>=90){if(l0/nb0>.024&&ppx>.55){ppx*=.85;cadre();V.zP=0}l0=nb0=0}
+function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vuMs,0,.25);vuMs=t;if(!P.pret||window.__banc)return;l0+=dr;if(++nb0>=90){if(l0/nb0>.024&&ppx>.55){ppx*=.85;cadreM();V.zP=0}l0=nb0=0}
   /* onglet ralenti : on rattrape le temps par petits pas, pour que le jeu reste à l'heure */
   for(let r=dr;r>0;r-=.05)pas(Math.min(.05,r));texte();R.render(sc,CAM)}
 
@@ -217,11 +218,11 @@ function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vuM
 function taille(){const av=SALLE.dim;mesure();V.zP=0;if(SALLE.dim===av&&SALLE.zm)return;zones();poseJournal();if(P.pret){const D=salle(),pris=D.tresor.pris;construit(P.salle);D.g.visible=true;pin();if(pris>=1)animeTresor(D.tresor,1,0)}}
 function repos(){P.on=false;P.ph='demo';P.txt=null;P.noir=0;P.alarme=false;LUM.feu=0;LUM.rouge=0;JOURNAL.visible=false;G.ph='demo';montre(0);SALLE.dep.material.opacity=.85}
 function majFiche(){$('fRegl').innerHTML=REGL.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
-  REG.lect=CFG.lect;REG.bruit=CFG.bruit;const h=CFG.sens==='h'||(CFG.sens==='auto'&&innerWidth/innerHeight>1.25);$('cote').textContent=h?'à gauche de l’image, et le trésor est à droite':'en bas de l’image, et le trésor est en haut'}
+  REG.lect=CFG.lect;REG.bruit=CFG.bruit;const h=CFG.sens==='h'||(CFG.sens==='auto'&&CFG.forme!=='c'&&innerWidth/innerHeight>1.25);$('cote').textContent=h?'à gauche de l’image, et le trésor est à droite':'en bas de l’image, et le trésor est en haut'}
 function lance(){if(!P.pret)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;LUM.gainPh=0;lancePartie();calme()}
 function arret(){if(!P.on)return;if(ac)mus.gain.setTargetAtTime(.42,ac.currentTime,.02);document.body.className='fiche';document.body.classList.remove("calme");repos();texte();majFiche()}
 async function demarreCasse(){majFiche();
-  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('casse_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&k==='sens')taille()};
+  $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('casse_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&(k==='sens'||k==='forme'))taille()};
   $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();majFiche()}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation du musée…';
@@ -230,6 +231,6 @@ async function demarreCasse(){majFiche();
     for(let i=0;i<SALLES.length;i++){go.textContent='Préparation du musée… salle '+(i+1)+' sur '+SALLES.length;await new Promise(r=>setTimeout(r,30));construit(i);
       /* une image de chaque salle dès maintenant : pas d'à-coup pendant la partie */
       for(const D of SALLES)if(D.g)D.g.visible=D===SALLES[i];P.salle=i;pin();LUM.gain=1;surveille(.01);ambiance();R.render(sc,CAM)}
-    for(const D of SALLES)D.photo=photo(D.butin.cle);statues();cadre();V.zP=0;P.pret=true;repos();go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    for(const D of SALLES)D.photo=photo(D.butin.cle);statues();cadreM();V.zP=0;P.pret=true;repos();go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarreCasse();

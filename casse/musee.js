@@ -253,7 +253,9 @@ const SALLES=[
     D.anim.cams=[[.12,1]].map(([f,s])=>{const c=camera();c.position.set(aC()+f*Ld(),1.9,s*(SALLE.Lc/2));c.rotation.y=s*T2;c.userData.cote=s;g.add(c);return c})}}];
 
 /* ================= construction ================= */
-function mesure(){cadre();const Xe=V.WH/2,Ze=(V.zB-V.zH)/2,k=1-HM/V.cam.y,as=innerWidth/innerHeight;SALLE.h=CFG.sens==='h'||(CFG.sens==='auto'&&as>1.25);
+/* le cadrage du moteur, puis la forme de l'image au sol : si le projecteur écrase l'écran large en carré, on dessine pour un carré (ronds ronds, textes non écrasés) */
+function cadreM(){cadre();const as=innerWidth/innerHeight,c=CFG.forme==='c'&&as>1.02,h=document.documentElement;h.classList.toggle('carre',c);h.style.setProperty('--ex',as.toFixed(4));if(!c)return as;CAM.aspect=1;CAM.updateProjectionMatrix();V.WH=V.W=V.zB-V.zH;return 1}
+function mesure(){const as=cadreM(),Xe=V.WH/2,Ze=(V.zB-V.zH)/2,k=1-HM/V.cam.y;SALLE.h=CFG.sens==='h'||(CFG.sens==='auto'&&as>1.25);
   SALLE.La=2*(SALLE.h?Xe:Ze)*k;SALLE.Lc=2*(SALLE.h?Ze:Xe)*k;SALLE.zF=SALLE.h?1.7:2.1;SALLE.zE=SALLE.h?1.15:1;RACINE.rotation.y=SALLE.h?0:T2;RACINE.updateMatrixWorld(true);SALLE.dim=SALLE.La.toFixed(2)+'x'+SALLE.Lc.toFixed(2)}
 function jetteGroupe(g){g.traverse(o=>{if(o.userData.propre&&o.geometry)o.geometry.dispose();if(o.userData.tex)o.userData.tex.dispose()});g.removeFromParent()}
 function murs(g,D){const{La,Lc}=SALLE,E=7,face=len=>{const k=D.mur+len.toFixed(1),c=TEX.murs=TEX.murs||{};if(!c[k]){const t=TEX.mur[D.mur].clone();t.repeat.set(len/8.8,1);t.needsUpdate=true;c[k]=std({map:t,roughness:.9,envMapIntensity:.1,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.07})}return c[k]},h=MAT.murHaut;

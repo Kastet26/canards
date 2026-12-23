@@ -196,6 +196,7 @@ Un cambriolage de musée au sol, sans téléphone et sans arbitre (`casse/`) : h
 - Cinq salles (trois en partie courte), un trésor et une surveillance par salle : ronde du gardien dans le grand hall, projecteurs du plafond dans la galerie, œil tournant en Égypte, caméras dans la salle du trône, tout à la fois dans la chambre forte. Dans chaque salle : aller dans l'ombre, le trésor part dans le sac, retour avant que le gardien allume. Au diamant, l'alarme se déclenche et il faut fuir.
 - Des surprises : éclair d'orage (tous statues), panne de courant (on fonce), demi-tour du gardien. À la fin, le journal du matin, un gage voté par le groupe (réglable), puis une nouvelle partie démarre seule.
 - La traversée se fait dans le grand côté de l'image (de gauche à droite sur une image large, de bas en haut sur une image carrée ; réglable). Les deux cases en pointillé sont des abris.
+- Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : le musée et les textes sont dessinés pour un carré, les ronds restent ronds.
 - `musee.js` : salles, mobilier, trésors, gardien et lumières (de vrais projecteurs three.js avec ombres portées). `jeu.js` : déroulé, statues à imiter, textes, musique et bruitages fabriqués sur place. S'appuie sur `aventure/kit.js` et `aventure/matieres.js`.
 
 ## Pierre, feuille, ciseaux géant

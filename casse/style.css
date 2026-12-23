@@ -19,3 +19,12 @@
 /* passage d'une salle à l'autre */
 #noir{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
 #go:disabled{opacity:.6;cursor:default}
+/* réglage « Forme de l'image au sol : carrée » : les textes sont composés dans un carré puis étirés à la largeur de l'écran, que le projecteur écrase */
+html.carre #hud{right:auto;width:100vh;transform-origin:0 0;transform:scaleX(var(--ex,1))}
+html.carre #haut{max-width:96vh}
+html.carre #haut.long{width:96vh}
+html.carre #haut.bande .picto{width:6.4vh;height:6.4vh;font-size:4.5vh}
+html.carre #haut.bande b{font-size:4vh}
+html.carre #haut.bande small{font-size:2.1vh}
+html.carre #haut.bande .sec{font-size:6vh;min-width:6.6vh}
+html.carre #etat.serre{max-width:15vmin;font-size:2.5vmin;line-height:1.15;text-align:center;padding:.9vmin 1.2vmin;right:1.2vmin;bottom:1.2vmin}
