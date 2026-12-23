@@ -28,6 +28,6 @@ await p.evaluate(([N,NOMS])=>{const X=__ecran;for(let i=0;i<N;i++){const q=X.nou
     X.avance(T0+t-X.now());X.dessine(T0+t,.05);return S.ph}},[N,NOMS]);
 if(E.NU)await p.addStyleTag({content:'body>:not(canvas):not(script),#geogame-barre{display:none!important}'});
 for(const s of V){const[ph,op='']=s.split(':');const d=Date.now();
-  await p.evaluate(([a,b])=>{pose(a,b);const X=__ecran,T=X.now();for(let i=0;i<4;i++)X.STUDIO.dessine(T-1.2+i*.4,document.getElementById('hud'));X.image(T)},[ph,op]).catch(e=>console.log('ERREUR',ph,e.message.slice(0,500)));
+  await p.evaluate(([a,b])=>{pose(a,b);const X=__ecran,T=X.now();for(let i=0;i<4;i++)X.STUDIO.dessine(T-1.5+i*.4,document.getElementById('hud'));for(const r of[.2,.1,0]){X.dessine(T-r,.05);X.STUDIO.dessine(T-r,document.getElementById('hud'))}},[ph,op]).catch(e=>console.log('ERREUR',ph,e.message.slice(0,500)));
   const f=`${D}/${ph}${op?'-'+op.replace('/','_'):''}.jpg`;await p.screenshot({path:f,type:'jpeg',quality:88});console.log(f,Date.now()-d,'ms')}
 await b.close();
