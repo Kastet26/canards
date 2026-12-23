@@ -1,0 +1,11 @@
+Le juke-box des invités : ce qui vient d'ailleurs
+
+Police Oswald (dossier polices/), licence SIL Open Font License 1.1 : voir polices/LICENCE-oswald.txt.
+
+Icône Spotify : tracé de simple-icons (https://simpleicons.org), CC0 1.0. Spotify et son logo sont des marques de Spotify AB, affichées pour
+indiquer d'où viennent les titres et les pochettes. Ce site n'est ni affilié à Spotify ni approuvé par Spotify.
+Titres, artistes et pochettes : fournis en direct par l'API de Spotify, rien n'est enregistré dans le site.
+
+Juke-box (dossier img/) : modélisé pour ce jeu et calculé avec Blender (outils/juke.py).
+
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.

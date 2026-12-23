@@ -34,6 +34,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Ne réveillez pas le dragon : https://kastet26.github.io/canards/dragon/
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
 - Le DJ fou : https://kastet26.github.io/canards/dj/
+- Le juke-box des invités (Spotify) : https://kastet26.github.io/canards/jukebox/
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
@@ -172,10 +173,11 @@ Voir `lib/LICENCES.txt` (three.js, MQTT.js, qrcode-generator, toutes sous licenc
 
 ## Jeux pilotés par Spotify
 
-Les pages `statues/`, `blindtest/`, `musique/`, `chaises/` et `soiree/` pilotent le lecteur Spotify (pause, lecture, morceau suivant) avec l'API officielle. Il faut un compte Premium et un « Client ID » créé une fois sur developer.spotify.com, avec une seule Redirect URI : `https://kastet26.github.io/canards/statues/`. L'accord de Spotify revient toujours par cette page, qui renvoie ensuite vers le jeu d'où l'on vient. La clé et le jeton restent dans le navigateur et servent à tous les jeux (`lib/spotify.js`). Si aucun appareil n'est actif, le jeu réveille l'application Spotify ouverte (l'ordinateur d'abord).
+Les pages `statues/`, `blindtest/`, `musique/`, `chaises/`, `soiree/` et `jukebox/` pilotent le lecteur Spotify (pause, lecture, morceau suivant) avec l'API officielle. Il faut un compte Premium et un « Client ID » créé une fois sur developer.spotify.com, avec une seule Redirect URI : `https://kastet26.github.io/canards/statues/`. L'accord de Spotify revient toujours par cette page, qui renvoie ensuite vers le jeu d'où l'on vient. La clé et le jeton restent dans le navigateur et servent à tous les jeux (`lib/spotify.js`). Si aucun appareil n'est actif, le jeu réveille l'application Spotify ouverte (l'ordinateur d'abord).
 
 - **Blind test au sol** (`blindtest/`) : Spotify passe au morceau suivant, quatre réponses (titre ou artiste) s'affichent sur quatre tapis de couleur, compte à rebours, puis le bon tapis s'illumine et la pochette apparaît sur le disque. Les mauvaises réponses viennent de la file d'attente de la playlist.
 - **Sol en lave** (`musique/`) : copie du moteur de la page « Jeux au sol », où Spotify remplace la musique du jeu. Il se coupe un peu avant le « Stop ! » pour compenser le délai du réseau, et repart tout seul.
+- **Le juke-box des invités** (`jukebox/`) : voir plus bas. C'est le seul qui écrit dans Spotify : il demande en plus le droit de créer des playlists, à accorder une fois (« Autoriser la playlist »).
 
 `lib/voix.js` choisit la voix française la plus naturelle du navigateur (les voix « Natural » de Microsoft Edge sont les meilleures) ; s'il n'y a que des voix robot, les jeux se taisent.
 
@@ -462,6 +464,20 @@ La correction se fait catégorie par catégorie. Un mot connu du dictionnaire es
 Avant le départ, n'importe quel téléphone choisit le thème (Mélange, Classique, Soirée), le temps (60, 90, 120 s) et le nombre de manches, puis « On commence ». Chaque lecture se ferme dès que tous ont touché « Suivant » ; flèche droite au clavier : la suite.
 
 Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des textes), `regles.js` (comparaison des mots, points), `dico.js` (dictionnaire fabriqué, ne pas le modifier à la main), `ecran.js` et `ecran.css` (déroulé et tableau ; durées en tête), `sons.js`, `m.html` et `manette.js` (le téléphone), `outils/` : `mots.txt` (listes de mots à compléter), `dico.mjs` (refait `dico.js`), bancs `tregles.mjs`, `tbac.mjs` (partie entière avec de vraies pages de téléphone), `tdep.mjs` (imprévus), `vignette.mjs`. Licences : `LICENCES.txt`.
+
+## Le juke-box des invités
+
+Playlist faite par les invités (`jukebox/`). L'écran est un juke-box des années 50 ; chaque invité scanne le QR code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'ordinateur, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
+
+- Chacun son tour : la 2e chanson d'un invité passe après la 1re des autres. Trois chansons en attente par invité au plus (réglable).
+- Un cœur fait gagner un tour à une chanson, trois tours au plus. Proposer une chanson déjà dans la liste lui donne un cœur.
+- « On passe ? » : la chanson s'arrête dès que la majorité des téléphones présents le demande. Celui qui l'a proposée peut la passer seul.
+- La première chanson part 12 secondes après avoir été ajoutée, la touche → la lance tout de suite, puis passe à la suivante. Rien d'autre à faire à l'ordinateur ; si la musique est en pause, un invité peut la relancer.
+- La playlist reste modifiable dans Spotify : ce que l'hôte y ajoute ou en retire est repris par l'écran en moins d'une minute. Elle reste sur son compte après la soirée. Le réglage « Les invités peuvent garder la playlist » la rend visible par lien.
+- Si Spotify refuse de créer la playlist, le juke-box joue quand même les chansons une par une et le dit dans les réglages.
+- Les invités n'ajoutent des chansons que si la page du juke-box est ouverte sur l'ordinateur. Pendant un autre jeu, la liste est gardée (14 heures).
+
+Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `ecran.js` (relais et affichage), `scene.js` (le juke-box : les images de `img/` contiennent chacune un groupe de lumières, colorées en direct), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `polices/`, `outils/` (fabrication des images avec Blender et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
 ## Le détecteur de mensonges
 
