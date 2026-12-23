@@ -37,6 +37,7 @@ button.sp{background:#1ed760;color:#06210f}
 .choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:22px;background:#0e0805}
 .choix button{margin:0;background:none;color:#cbbba5;padding:8px 15px}
 .choix button[aria-pressed=true]{background:#f6eee3;color:#2a1a06}
+#fDepart small{color:#cbbba5}
 #reglages{position:fixed;right:14px;bottom:14px;transition:opacity .4s;background:rgba(28,18,11,.85)}
 body:not(.jeu) #reglages,body.calme #reglages{opacity:0;pointer-events:none}
 details summary{cursor:pointer;color:#ffcf50;margin:6px 0;font-weight:900}
@@ -90,7 +91,7 @@ details summary{cursor:pointer;color:#ffcf50;margin:6px 0;font-weight:900}
   <div id="fRegl"></div>
   <button id="go" class="vif" type="button">Plein écran et son</button>
   <button type="button" data-image-sol>Régler l'image au sol</button>
-  <p class="doux">Pour revenir ici pendant le jeu : touche Échap, ou bouge la souris et clique sur « Réglages ».</p>
+  <p class="doux">Pendant le jeu : touche → pour passer à la suite sans attendre, Échap pour revenir ici (ou bouge la souris : les mêmes boutons s’affichent).</p>
 </div>
 <button id="reglages" type="button">Réglages</button>
 <script src="../lib/spotify.js"></script>
