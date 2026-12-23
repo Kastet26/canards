@@ -35,6 +35,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
+- La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Le tombeau du pharaon
@@ -220,6 +221,18 @@ Le jeu des dilemmes absurdes, au sol, sans téléphone et sans arbitre (`prefere
 - `decor.js` : la scène three.js (plateaux, parois de roche, champs et nuages en contrebas, médaillon, textes peints sur le sol, à l'endroit en haut et retournés en bas). `jeu.js` : le déroulé, les panneaux, la roue, les réglages. `sons.js` : musique et bruitages fabriqués sur place, sans voix.
 - Réglages dans la page : public, durée, temps pour choisir, temps de lecture, dilemmes de fêtes, texte retourné pour ceux d'en face, musique, bruitages (gardés dans `preferes_reg`).
 - Pictogrammes Fluent Emoji de Microsoft (licence MIT) dans `preferes/ico/` ; polices Anton et Barlow Condensed (OFL) dans `preferes/polices/`.
+
+## La voyante
+
+Une table de tarot géante vue du dessus, sans téléphone et sans arbitre (`voyante/`) : https://kastet26.github.io/canards/voyante/
+
+- De 2 à 10 cartes sur une nappe de velours brodée d'or (réglage « Nombre de cartes » = nombre de joueurs). À chaque tirage, les cartes sont distribuées face cachée, chacun pose un pied sur la sienne, puis Madame Irma les retourne une à une : la prédiction s'affiche dans le grand panneau du haut, avec un rappel retourné en bas pour ceux d'en face.
+- Une carte rouge est une prophétie. Son médaillon reste en orbite autour de la boule de cristal, puis elle s'accomplit plus tard dans le jeu : tonnerre, la carte revient en grand, et la personne qui l'avait tirée (ou toute la table) a quelques secondes pour jouer la scène (couronne, comète, chat noir, pluie d'or, boule à facettes, montgolfière, baiser, gloire, coup de foudre, vague, éclipse, tempête).
+- Une séance fait 2, 3 ou 4 tirages (ce soir, ton secret, ton pouvoir, l'année qui vient), se termine par la carte « La Bonne Étoile » pour toute la table, puis recommence seule après une pause. Le jeu ne voit pas les joueurs : rien à valider, personne à l'ordinateur. Environ 9 minutes à six en séance normale.
+- `textes.js` : les 100 prédictions (25 par thème, une par arcane), les 12 prophéties et les mots de la fin. C'est le fichier à modifier pour changer les textes ; tout y est bienveillant.
+- `arcanes.js` : les 37 cartes, dessinées par le code (aucune image chargée). `decor.js` : nappe, bougies, boule de cristal. `effets.js` : la scène de chaque prophétie. `sons.js` : musique et bruitages fabriqués sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
+- Réglages dans la page : nombre de cartes, séance courte, normale ou longue, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `voyante_reg`). « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : la table est composée pour un carré, les cartes et les ronds gardent leurs proportions. Les prédictions déjà vues ne reviennent pas tant que la liste n'est pas épuisée.
+- Polices Cinzel, Cinzel Decorative et Lora (OFL) dans `voyante/polices/`.
 
 ## Jeux d'aventure
 
