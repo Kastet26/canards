@@ -44,6 +44,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
 - Les urgences : https://kastet26.github.io/canards/urgences/
+- La bataille de châteaux : https://kastet26.github.io/canards/chateaux/
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
@@ -372,6 +373,16 @@ Une garde compte quatre patients, et le chirurgien change à chaque fois. À par
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), arrivées et départs en cours de partie, nouvelle garde toute seule. Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers). Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.
 
 Fichiers (`urgences/`) : `donnees.js` (instruments, maux, patients, complications, gages : le fichier des textes), `corps.js` (la radiographie du patient, dessinée par le programme), `icones.js` (pictogrammes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `USURE`, `GAIN_PAS`, `COUT_FAUX`, `TOL`…), `sons.js` (moniteur, défibrillateur, berceuse, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (`icones.mjs` refabrique les pictogrammes ; bancs de test : `cap.mjs` pour les captures de l'écran, `tel.mjs` pour une garde entière avec de vraies pages de téléphone et des robots, `dep.mjs` pour les arrivées et départs, `endurance.mjs` pour des gardes à toute vitesse). Pictogrammes de game-icons.net (Lorc, Delapouite et contributeurs, CC BY 3.0) et polices sous licence libre : voir `urgences/LICENCES.txt`.
+
+## La bataille de châteaux
+
+Jeu à téléphones pour deux équipes (`chateaux/`), de 1 à 12 joueurs, 5 à 8 minutes, personne à l'ordinateur, pensé pour la télé. Les Lions à gauche, les Loups à droite, une rivière au milieu. Chaque téléphone est une catapulte : on tire en arrière n'importe où sur l'image (la distance donne la force, la direction donne l'angle), l'écran montre le début de la trajectoire, on lâche, puis on tourne la manivelle pour réarmer. Le dernier tir reste marqué, sur le téléphone comme à l'écran, pour se corriger.
+
+Les murailles sont faites de vraies pierres (274 à 365 par château) : chacune a sa solidité, se fend, puis se descelle, et ce qu'elle portait tombe avec elle. La jauge d'un camp suit la partie la plus abîmée de son donjon ; à zéro, le donjon s'effondre et la couronne tombe. Trois manches au plus : midi sans vent, soir d'automne avec un vent qui tourne, nuit d'hiver avec boulets enflammés et barils de poudre sur les remparts. Passé 70 secondes, les murs se fragilisent de plus en plus, une manche ne s'éternise donc pas. Un tir sur trois est spécial : baril de poudre, grappe de pierres, meule qui rebondit, ruche (les abeilles envahissent les téléphones d'en face, il faut les chasser du doigt). Une catapulte touchée se répare en tapant vite. Les perdants ont un gage.
+
+Tout s'enchaîne seul : on s'entraîne sur le château d'en face dès qu'on est entré, départ 25 secondes après le deuxième téléphone (40 secondes si l'on est seul) ou dès que quelqu'un touche « On commence », des robots comblent le camp le moins nombreux, arrivées et départs en cours de partie, nouvelle bataille toute seule. Boutons de l'écran : plein écran et son, manche de départ, nouveau code, régler l'image. Flèche droite : la suite ; flèche gauche : retour à l'accueil du jeu.
+
+Fichiers (`chateaux/`) : `commun.js` (règles partagées : manches, plans des châteaux, munitions, balistique, `DUREE`, `resistance`), `physique.js` (pierres, appuis, écroulement, tirs ; moteur Rapier dans `rapier/`), `scene.js` (rendu three.js : châteaux en temps réel devant un paysage calculé d'avance, même caméra), `ecran.js` (déroulé, relais, affichage), `sons.js`, `gages.js` (gages et titres), `icones.js`, `m.html` et `manette.js` (le téléphone), `outils/` (`paysage.py` et `objets.py` pour Blender, `textures.py`, `fonds_tel.py`, `icones.mjs` ; bancs : `duel.cjs` pour la solidité sans image, `cap.mjs` pour les captures, `tel.mjs` pour une bataille avec de vraies pages de téléphone et des automates). Rapier (Apache 2.0), pictogrammes de game-icons.net (CC BY 3.0) et polices libres : voir `chateaux/LICENCES.txt`.
 
 ## Le tueur de la ville
 
