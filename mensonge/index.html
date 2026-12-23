@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le détecteur de mensonges</title>
+<meta name="description" content="Jeu de bluff pour la télé, avec les téléphones : un suspect raconte une histoire, vraie ou inventée, le pouce sur le capteur. Les autres l'interrogent, votent, et l'aiguille s'affole.">
+<style>
+@font-face{font-family:"Bebas Neue";src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0b0907;overflow:hidden}
+body{color:#f2e6c8;font:600 16px/1.45 "Barlow Semi",system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+button[hidden],#panneau[hidden]{display:none}
+button{font:600 15px "Barlow Semi",system-ui,sans-serif;padding:10px 17px;border-radius:8px;border:0;background:#2c3a33;color:#f2e6c8;cursor:pointer;white-space:nowrap}
+button:hover{background:#3d5046}
+button:focus-visible{outline:3px solid #e9b04a;outline-offset:2px}
+button.vif{background:#e9b04a;color:#1c1408}button.vif:hover{background:#f6c569}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(720px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#17130e;border:2px solid #b98c42;border-radius:12px;padding:24px 30px}
+h1{margin:0 0 12px;font:400 38px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em;color:#e9b04a}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#0b0907}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#f2e6c8;color:#1c1408}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages du détecteur de mensonges" hidden>
+  <h1>Réglages</h1>
+  <div class="ligne"><span>Passages de chaque joueur</span><div class="choix" data-k="tours"><button type="button" data-v="0">Selon le nombre</button><button type="button" data-v="1">Un</button><button type="button" data-v="2">Deux</button></div></div>
+  <div class="ligne"><span>Temps pour raconter</span><div class="choix" data-k="recit"><button type="button" data-v="30">30 s</button><button type="button" data-v="45">45 s</button><button type="button" data-v="70">70 s</button></div></div>
+  <div class="ligne"><span>Questions pièges</span><div class="choix" data-k="questions"><button type="button" data-v="-1">Selon le nombre</button><button type="button" data-v="0">Aucune</button><button type="button" data-v="1">Une</button><button type="button" data-v="2">Deux</button><button type="button" data-v="3">Trois</button></div></div>
+  <div class="ligne"><span>Sujets</span><div class="choix" data-k="adultes"><button type="button" data-v="0">Tout public</button><button type="button" data-v="1">Entre adultes</button></div></div>
+  <div class="ligne"><span>Sondages de la pièce (dès 4 joueurs)</span><div class="choix" data-k="sondages"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Musique</span><div class="choix" data-k="musique"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (nouveau code)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-mensonge-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="sujets.js"></script>
+<script src="empreinte.js"></script>
+<script src="machine.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

@@ -44,11 +44,13 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
 - Les urgences : https://kastet26.github.io/canards/urgences/
+- La bataille de châteaux : https://kastet26.github.io/canards/chateaux/
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
 - Le petit bac : https://kastet26.github.io/canards/bac/
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
+- Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -373,6 +375,16 @@ Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou 
 
 Fichiers (`urgences/`) : `donnees.js` (instruments, maux, patients, complications, gages : le fichier des textes), `corps.js` (la radiographie du patient, dessinée par le programme), `icones.js` (pictogrammes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `USURE`, `GAIN_PAS`, `COUT_FAUX`, `TOL`…), `sons.js` (moniteur, défibrillateur, berceuse, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone), `outils/` (`icones.mjs` refabrique les pictogrammes ; bancs de test : `cap.mjs` pour les captures de l'écran, `tel.mjs` pour une garde entière avec de vraies pages de téléphone et des robots, `dep.mjs` pour les arrivées et départs, `endurance.mjs` pour des gardes à toute vitesse). Pictogrammes de game-icons.net (Lorc, Delapouite et contributeurs, CC BY 3.0) et polices sous licence libre : voir `urgences/LICENCES.txt`.
 
+## La bataille de châteaux
+
+Jeu à téléphones pour deux équipes (`chateaux/`), de 1 à 12 joueurs, 5 à 8 minutes, personne à l'ordinateur, pensé pour la télé. Les Lions à gauche, les Loups à droite, une rivière au milieu. Chaque téléphone est une catapulte : on tire en arrière n'importe où sur l'image (la distance donne la force, la direction donne l'angle), l'écran montre le début de la trajectoire, on lâche, puis on tourne la manivelle pour réarmer. Le dernier tir reste marqué, sur le téléphone comme à l'écran, pour se corriger.
+
+Les murailles sont faites de vraies pierres (274 à 365 par château) : chacune a sa solidité, se fend, puis se descelle, et ce qu'elle portait tombe avec elle. La jauge d'un camp suit la partie la plus abîmée de son donjon ; à zéro, le donjon s'effondre et la couronne tombe. Trois manches au plus : midi sans vent, soir d'automne avec un vent qui tourne, nuit d'hiver avec boulets enflammés et barils de poudre sur les remparts. Passé 70 secondes, les murs se fragilisent de plus en plus, une manche ne s'éternise donc pas. Un tir sur trois est spécial : baril de poudre, grappe de pierres, meule qui rebondit, ruche (les abeilles envahissent les téléphones d'en face, il faut les chasser du doigt). Une catapulte touchée se répare en tapant vite. Les perdants ont un gage.
+
+Tout s'enchaîne seul : on s'entraîne sur le château d'en face dès qu'on est entré, départ 25 secondes après le deuxième téléphone (40 secondes si l'on est seul) ou dès que quelqu'un touche « On commence », des robots comblent le camp le moins nombreux, arrivées et départs en cours de partie, nouvelle bataille toute seule. Boutons de l'écran : plein écran et son, manche de départ, nouveau code, régler l'image. Flèche droite : la suite ; flèche gauche : retour à l'accueil du jeu.
+
+Fichiers (`chateaux/`) : `commun.js` (règles partagées : manches, plans des châteaux, munitions, balistique, `DUREE`, `resistance`), `physique.js` (pierres, appuis, écroulement, tirs ; moteur Rapier dans `rapier/`), `scene.js` (rendu three.js : châteaux en temps réel devant un paysage calculé d'avance, même caméra), `ecran.js` (déroulé, relais, affichage), `sons.js`, `gages.js` (gages et titres), `icones.js`, `m.html` et `manette.js` (le téléphone), `outils/` (`paysage.py` et `objets.py` pour Blender, `textures.py`, `fonds_tel.py`, `icones.mjs` ; bancs : `duel.cjs` pour la solidité sans image, `cap.mjs` pour les captures, `tel.mjs` pour une bataille avec de vraies pages de téléphone et des automates). Rapier (Apache 2.0), pictogrammes de game-icons.net (CC BY 3.0) et polices libres : voir `chateaux/LICENCES.txt`.
+
 ## Le tueur de la ville
 
 Enquête en équipe avec les téléphones (`tueur/`), de 1 à 12 joueurs, 10 à 15 minutes, personne à l'ordinateur. L'image montre Brumont la nuit, vue du ciel : le fleuve, la gare, la cathédrale, le port, la fête foraine… et seize bâtiments abandonnés, numérotés en rouge. Le tueur que les journaux appellent « le Corbeau » téléphone au commissariat : à minuit, il frappera de nouveau. Il se cache dans l'un des seize bâtiments, et l'horloge court de 21 h à minuit.
@@ -450,3 +462,13 @@ La correction se fait catégorie par catégorie. Un mot connu du dictionnaire es
 Avant le départ, n'importe quel téléphone choisit le thème (Mélange, Classique, Soirée), le temps (60, 90, 120 s) et le nombre de manches, puis « On commence ». Chaque lecture se ferme dès que tous ont touché « Suivant » ; flèche droite au clavier : la suite.
 
 Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des textes), `regles.js` (comparaison des mots, points), `dico.js` (dictionnaire fabriqué, ne pas le modifier à la main), `ecran.js` et `ecran.css` (déroulé et tableau ; durées en tête), `sons.js`, `m.html` et `manette.js` (le téléphone), `outils/` : `mots.txt` (listes de mots à compléter), `dico.mjs` (refait `dico.js`), bancs `tregles.mjs`, `tbac.mjs` (partie entière avec de vraies pages de téléphone), `tdep.mjs` (imprévus), `vignette.mjs`. Licences : `LICENCES.txt`.
+
+## Le détecteur de mensonges
+
+Jeu de bluff à téléphones (`mensonge/`), de 2 à 12 joueurs, pensé d'abord pour la télé, personne à l'ordinateur. L'image est une vieille machine posée sur un bureau d'interrogatoire : un cadran, trois plumes sur du papier qui défile, deux gyrophares.
+
+Au début, tout le monde prépare son histoire en même temps : trois sujets au choix sur le téléphone, puis on décide en secret, vérité ou mensonge (chaque sujet a un mensonge prêt à raconter pour ceux qui n'ont pas d'idée). Ensuite les suspects s'enchaînent sans attente. Le suspect garde le pouce sur son empreinte : son téléphone envoie les vrais petits mouvements de sa main, qui dessinent la courbe rouge et agitent l'aiguille ; s'il lâche, « contact perdu ». Les autres poussent l'aiguille en direct (« J'y crois », « Mensonge ! »), posent des questions pièges, votent. La machine s'affole, hésite, puis donne la réponse. Un point par bon vote, un point par personne trompée ; le joker « sûr et certain » joue double dans les deux sens, une fois par tour ; le dernier suspect compte double. Tous les deux ou trois suspects (à partir de 4 joueurs), la machine sonde la pièce : chacun répond oui ou non en secret, puis devine combien ont avoué.
+
+La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et ce que chacun a décidé ne part jamais dans le message commun. Chaque étape se ferme dès que tout le monde a répondu. Départ 3 secondes après « On commence ! », nouvelle partie dès que quelqu'un touche « On rejoue ! ». Un retardataire reçoit un dossier et passe en dernier ; un suspect qui s'en va est remplacé par le suivant. Boutons de l'écran : plein écran et son, passer (ou flèche droite), réglages (passages, temps pour raconter, questions pièges, sujets tout public ou entre adultes, sondages, musique, nouveau code), régler l'image.
+
+Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
