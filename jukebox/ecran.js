@@ -76,7 +76,7 @@ function enseigne(T){const b=boite(P.enseigne),m=b.w*.93,ph=JUKE.ph,cu=JUKE.enco
   if(JUKE.panne&&ph!=='joue'&&ph!=='autre')[a,d]={aucun:['Ouvre Spotify sur cet ordinateur','La musique partira toute seule dès que l’application Spotify sera ouverte.'],premium:['Il faut Spotify Premium','Spotify n’accepte d’être piloté qu’avec un compte Premium.'],reseau:['Spotify ne répond pas','Vérifie la connexion Internet de cet ordinateur.'],trop:['Une petite seconde…','Spotify demande de ralentir.'],autre:['Spotify n’a pas lancé la chanson','Nouvel essai dans quelques secondes.']}[JUKE.panne]||['',''];
   else if(ph==='connexion')[a,d]=['Il reste à relier Spotify','Bouge la souris, puis clique sur « Réglages ».'];
   else if(x&&!(JUKE.depart&&T-x.t>3.5)){const r=JUKE.suite().indexOf(x.it);a=x.it.p.n+' ajoute « '+x.it.ti+' »';d=x.it.ar+(r<0?'':r===0?' · c’est la prochaine !':' · elle passe dans '+(r+1)+' chansons')}
-  else if(saute&&T-saute.t<4)[a,d]=['Allez, on passe !','La majorité a parlé.'];
+  else if(saute&&T-saute.t<4)[a,d]=['Allez, on passe !','Les invités ont tranché.'];
   else if(ph==='joue'||ph==='autre'){const e=ph==='joue'?cu:l;a=e.ti;d=e.ar+(ph==='joue'?e.p.id==='*'?'':' · proposée par '+e.p.n:n?' · ensuite, vos chansons':' · en attendant vos chansons');k=JUKE.pos()/Math.max(1,l.d)}
   else if(ph==='pause')[a,d]=['La musique est en pause','Un invité peut la relancer depuis son téléphone.'];
   else if(ph==='depart'&&n)[a,d]=JUKE.REG.joue?[JUKE.depart?'La musique démarre dans '+Math.max(1,Math.ceil(JUKE.depart-T))+' s':'La musique arrive…','Pour commencer : « '+n.ti+' », proposée par '+n.p.n]:['La playlist se remplit : '+pl(JUKE.S.items.length,'chanson'),'Elle est enregistrée au fur et à mesure dans Spotify.'];
