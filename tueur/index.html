@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le tueur de la ville</title>
+<script src="../lib/image-sol.js"></script>
+<style>
+@font-face{font-family:Bebas;src:url(polices/bebas-neue.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Elite;src:url(polices/special-elite.woff2) format("woff2");font-display:swap}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Barlow,"Segoe UI",system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+#barre{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;transition:opacity .4s;z-index:5}
+body.calme #barre{opacity:0;pointer-events:none}
+body.calme{cursor:none}
+#barre button{font:600 15px Barlow,"Segoe UI",system-ui,sans-serif;color:#f3ecd8;background:rgba(10,13,20,.9);border:1px solid rgba(255,207,90,.45);border-radius:9px;padding:9px 14px;cursor:pointer}
+#barre button:hover{background:#1a2030}
+</style>
+</head>
+<body>
+<canvas id="vue"></canvas>
+<div id="barre">
+  <button type="button" id="plein">Plein écran et son</button>
+  <button type="button" id="duree">Durée : 10 min</button>
+  <button type="button" id="arret">Arrêter l'enquête</button>
+  <button type="button" id="nouveau">Nouveau code</button>
+  <button type="button" data-image-sol>Régler l'image</button>
+</div>
+<script>window.JEU_SUJET='jeuxausol-tueur-v1/'</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="donnees.js"></script>
+<script src="ville.js"></script>
+<script src="affaire.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
