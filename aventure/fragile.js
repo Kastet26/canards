@@ -161,10 +161,10 @@ float F1(vec2 p){vec2 q=(p-aire.xy)/aire.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)re
         gl_FragColor=vec4(mix(pow(mer,vec3(1.35))*1.25+vec3(.01,.025,.05),n,a),1.);${FINGLSL}}`}));m.rotation.x=-Math.PI/2;m.position.y=-55;g.add(m);return g},
 
   /* ---------- casse : découpe du sol en morceaux ---------- */
-  aireSol(){const x=V.WH/2+1.2;return{x0:-x,z0:V.zH-1,w:2*x,h:V.H+2.2}},
+  aireSol(k){const m=k===3?2.8:0,x=V.WH/2+1.2+m;return{x0:-x,z0:V.zH-1-m,w:2*x,h:V.H+2.2+2*m}},
   /* places des joueurs sur une ovale ; q = décalage d'un demi-rang */
   places(q){const n=REG.joueurs;if(n===1)return[{x:q?1.9:-1.9,z:.9}];const rx=Math.min(V.W/2-1.35,3.9),rz=2.15,a0=n===2?0:n===4?Math.PI/4:-Math.PI/2;return Array.from({length:n},(_,i)=>{const a=a0+(i+q)*TAU/n;return{x:Math.cos(a)*rx,z:.95+Math.sin(a)*rz}})},
-  decoupe(k){const A=this.A=this.aireSol(),S=[],vide=k===3,am=[.09,.025,.13,.12][k],pas=[1.18,1.12,1.22,2.5][k],bord=(x,z)=>x>A.x0&&x<A.x0+A.w&&z>A.z0&&z<A.z0+A.h;
+  decoupe(k){const A=this.A=this.aireSol(k),S=[],vide=k===3,am=[.09,.025,.13,.12][k],pas=[1.18,1.12,1.22,2.5][k],bord=(x,z)=>x>A.x0&&x<A.x0+A.w&&z>A.z0&&z<A.z0+A.h;
     if(vide)for(const p of[...this.P[0],...this.P[1]])S.push([p.x,p.z]);
     for(let e=0;e<9000&&S.length<230;e++){const x=A.x0+rnd(A.w),z=A.z0+rnd(A.h);if(S.every(p=>Math.hypot(p[0]-x,p[1]-z)>pas*(vide&&S.length<2*REG.joueurs+1?.8:1)))S.push([x,z])}
     const aretes=new Map,cells=[];
@@ -174,7 +174,7 @@ float F1(vec2 p){vec2 q=(p-aire.xy)/aire.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)re
       const C=[];P.forEach((p,a)=>{const q=P[(a+1)%P.length],j=p[2];C.push([p[0],p[1]]);if(j<0)return;const cle=Math.min(i,j)+'_'+Math.max(i,j);let e=aretes.get(cle);
         if(!e){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.round(l/.2)),nx=-(q[1]-p[1])/(l||1),nz=(q[0]-p[0])/(l||1);let w=0;e={i,j,p:[p,q],m:[]};for(let b=1;b<n;b++){w=w*.6+rnd(1,-1);const t=b/n,d=w*am*Math.sin(Math.PI*t)**.5;e.m.push([p[0]+(q[0]-p[0])*t+nx*d,p[1]+(q[1]-p[1])*t+nz*d])}aretes.set(cle,e);C.push(...e.m)}
         else C.push(...e.m.slice().reverse())});
-      cells.push({C,x:s[0],z:s[1],i})});
+      /* archipel : les rochers coupés net par le bord sont retirés */if(!vide||i<2*REG.joueurs||P.every(p=>p[2]>=0))cells.push({C,x:s[0],z:s[1],i})});
     /* grandes plaques : chaque morceau rejoint la graine la plus proche */
     const G0=Array.from({length:11},()=>[A.x0+rnd(A.w),A.z0+rnd(A.h)]);for(const c of cells){let m=99;G0.forEach((g,q)=>{const d=Math.hypot(g[0]-c.x,g[1]-c.z);if(d<m){m=d;c.pl=q}})}
     return{cells,aretes:[...aretes.values()]}},
