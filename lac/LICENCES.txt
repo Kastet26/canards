@@ -1,0 +1,27 @@
+La disparue du lac : crédits et licences
+
+Images (img/)
+  Toutes calculées pour ce jeu avec Blender (moteur Cycles) à partir de scènes construites par programme : voir outils/lac.py et
+  outils/photos.py. Aucune photo ni modèle venu d'ailleurs. Les textes peints dans les décors (affiche, panneaux, étiquettes) utilisent
+  les polices Alfa Slab One, Anton, Caveat, Oswald, Pacifico, VT323 (SIL Open Font License 1.1), Special Elite et Permanent Marker
+  (Apache License 2.0).
+
+Polices (polices/), sous-ensembles latins des polices de Google Fonts
+  Oswald        © The Oswald Project Authors          SIL Open Font License 1.1
+  Caveat        © The Caveat Project Authors          SIL Open Font License 1.1
+  VT323         © The VT323 Project Authors           SIL Open Font License 1.1
+  Pacifico      © The Pacifico Project Authors        SIL Open Font License 1.1
+  Special Elite © Astigmatic (AOETI)                  Apache License 2.0
+  Textes des licences : https://openfontlicense.org et https://www.apache.org/licenses/LICENSE-2.0
+
+Cassettes (son/)
+  Voix de synthèse fabriquées avec Piper (https://github.com/OHF-Voice/piper1-gpl) puis passées par un effet de bande magnétique
+  (outils/cassettes.py). Aucun comédien : ce sont des voix d'ordinateur.
+  - Voix « siwis » (l'animatrice de Radio Brumeval, le répondeur) : entraînée sur la base SIWIS French Speech Synthesis Database,
+    Université d'Édimbourg et Idiap, licence CC BY 4.0. https://datashare.is.ed.ac.uk/handle/10283/2353
+  - Voix « upmc » (Solène, Yann, le chef de gare) : entraînée sur les données UPMC « Jessica » et « Pierre » du projet MaryTTS,
+    licence CC BY-SA 4.0. https://github.com/marytts/upmc-pierre-data
+  Les enregistrements du dossier son/ peuvent être repris aux conditions de la licence CC BY-SA 4.0.
+
+Sons de l'écran (sons.js)
+  Fabriqués par le navigateur pendant le jeu, sans aucun fichier.

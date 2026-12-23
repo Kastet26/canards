@@ -1,0 +1,7 @@
+Polices du jeu « La scène de crime », hébergées ici pour que le jeu marche sans autre site.
+
+- Saira Stencil One (saira-stencil.woff2) : © The Saira Project Authors (Omnibus-Type), SIL Open Font License 1.1.
+- Barlow Semi Condensed (barlow-semi-500.woff2, barlow-semi-700.woff2) : © The Barlow Project Authors (Jeremy Tribby), SIL Open Font License 1.1.
+- Special Elite (special-elite.woff2) : © Astigmatic (Brian J. Bonislawsky), Apache License 2.0.
+
+Textes des licences : https://openfontlicense.org et https://www.apache.org/licenses/LICENSE-2.0

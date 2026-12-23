@@ -1,0 +1,13 @@
+Polices du Tueur de la ville
+
+Sous licence SIL Open Font License 1.1 (https://openfontlicense.org) :
+- Bebas Neue (bebas-neue.woff2), © 2010 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+- Barlow Semi Condensed 600 (barlow-semi-600.woff2) et Barlow Condensed 700 (barlow-condensed-700.woff2),
+  © 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Sous licence Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0) :
+- Special Elite (special-elite.woff2), © 2010 Astigmatic (AOETI), Brian J. Bonislawsky
+
+Fichiers repris des paquets @fontsource (sous-ensemble latin).
+Tout le reste du jeu (la carte de la ville, les images des caméras, les sons) est dessiné ou calculé par le programme.
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.

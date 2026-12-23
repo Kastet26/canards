@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1522">
+<link rel="icon" href="data:,">
+<title>La disparue du lac : mes pièces</title>
+<style>
+@font-face{font-family:Oswald;font-weight:500;src:url(polices/oswald-500.woff2) format("woff2")}
+@font-face{font-family:Oswald;font-weight:700;src:url(polices/oswald-700.woff2) format("woff2")}
+@font-face{font-family:Elite;src:url(polices/special-elite.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:700;src:url(polices/caveat-700.woff2) format("woff2")}
+@font-face{font-family:VT323;src:url(polices/vt323.woff2) format("woff2")}
+@font-face{font-family:Pacifico;src:url(polices/pacifico.woff2) format("woff2")}
+:root{--nuit:#0b1522;--carte:#13233a;--bord:#2b4264;--creme:#efe6cf;--ambre:#f0b445;--rouge:#c8322b;--encre:#1d2430;--vert:#3fa457;--pied:calc(76px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--nuit)}
+body{color:var(--creme);font:500 18px/1.38 Oswald,"Arial Narrow","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;padding:max(12px,env(safe-area-inset-top)) 14px calc(var(--pied) + 18px);max-width:560px;margin:0 auto}
+h1,h2,h3,h4{margin:0;line-height:1.15;text-wrap:balance}
+h1{font:400 32px/1.1 Elite,"Courier New",monospace;letter-spacing:.02em}
+h2{font-size:23px;font-weight:700}h3{font-size:19px;font-weight:700}
+p{margin:0}[hidden]{display:none!important}
+button{font:700 18px/1.2 Oswald,"Arial Narrow",sans-serif;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gros{display:block;width:100%;padding:16px 18px;border:0;border-radius:8px;background:var(--ambre);color:#1b1404;font-size:20px}
+.gros:active{transform:translateY(1px)}.gros:disabled{opacity:.45}
+.doux{display:block;width:100%;padding:13px 14px;border-radius:8px;border:1px solid rgba(239,230,207,.5);background:transparent;color:var(--creme)}
+.petit{font-size:16px;opacity:.82}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:16px 15px;margin-top:13px}
+.pile{display:grid;gap:11px;margin-top:13px}
+
+/* ----- accueil ----- */
+#accueil{text-align:center;display:grid;gap:17px;padding-top:3vh}
+#accueil .pola{width:min(72vw,300px);margin:0 auto;background:#f3efe3;padding:10px 10px 6px;transform:rotate(-2.5deg);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#accueil .pola img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#10151c}
+#accueil .pola span{display:block;font:700 25px/1.5 Caveat,cursive;color:var(--encre)}
+input{font:700 22px Oswald,sans-serif;width:100%;padding:14px;border-radius:8px;border:2px solid var(--ambre);text-align:center;color:#0b1522;background:#fffaf0}
+
+/* ----- en jeu ----- */
+#tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 15px Elite,monospace;color:#b9c4d4;letter-spacing:.03em}
+#action{border:2px solid var(--ambre);background:#182c48}
+#action.alerte{border-color:#ff8d82;background:#3a1a1c}
+#action .chrono{float:right;font-weight:700;font-variant-numeric:tabular-nums;margin-left:10px;font-size:22px;color:var(--ambre)}
+#action .chrono.presse{color:#ff8d82}
+#a_sur{font:400 14px Elite,monospace;color:var(--ambre);letter-spacing:.04em;margin-bottom:5px}
+#a_texte{margin-top:8px}#a_statut{margin-top:12px;font-size:16px;color:#cfd6df}#a_statut.vif{color:var(--ambre)}#a_statut.rate{color:#ff9d93}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:8px;border:2px solid transparent;background:var(--creme);color:var(--encre);font-size:19px;line-height:1.2;position:relative}
+.opt b{flex:none;width:36px;height:36px;border-radius:6px;background:var(--encre);color:var(--creme);display:grid;place-items:center;font-size:21px}
+.opt.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--ambre);background:#ffe9b0}
+.opt.barre{opacity:.4;text-decoration:line-through;text-decoration-color:var(--rouge);text-decoration-thickness:3px}
+.opt.bon{background:#1f5a33;color:var(--creme)}.opt.bon b{background:var(--creme);color:#1f5a33}
+.opt:disabled{cursor:default}.opt.attend{opacity:.6}
+.etoiles{font-size:30px;letter-spacing:6px;color:var(--ambre);margin-top:6px}.etoiles i{font-style:normal;opacity:.25}
+.accuses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.sus{padding:0;border:2px solid var(--bord);background:#f3efe3;color:var(--encre);border-radius:4px;overflow:hidden;position:relative;text-align:center;line-height:1.15}
+.sus img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#10151c}
+.sus span{display:block;font:700 23px/1.1 Caveat,cursive;padding:6px 4px 0}
+.sus small{display:block;font:500 13.5px/1.2 Oswald,sans-serif;padding:2px 6px 8px;color:#4b4a45}
+.sus.choisi{border-color:#fff;box-shadow:0 0 0 4px var(--rouge)}
+.sus.choisi::after{content:"ACCUSÉ";position:absolute;left:8%;right:8%;top:30%;font:400 19px Elite,monospace;color:#fff;background:rgba(200,50,43,.92);padding:6px 0 3px;transform:rotate(-8deg)}
+.sus[data-avis="1"] img{filter:grayscale(1) brightness(.5)}
+.sus[data-avis="1"]::after,.sus[data-avis="2"]::after,.sus[data-avis="3"]::after{position:absolute;left:8%;right:8%;top:30%;font:400 17px Elite,monospace;color:#fff;padding:6px 0 3px;transform:rotate(-8deg)}
+.sus[data-avis="1"]::after{content:"HORS DE CAUSE";background:rgba(31,90,51,.94)}
+.sus[data-avis="2"]::after{content:"LOUCHE";background:rgba(200,50,43,.92)}
+.sus[data-avis="3"]::after{content:"DÉMASQUÉ";background:rgba(200,50,43,.92)}
+.fiche{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start}
+.fiche .sus small{display:none}.fiche p{font-size:16px}.fiche q{display:block;font:400 15px/1.35 Elite,monospace;color:#d8dfe9;margin-top:6px;quotes:none}
+
+/* ----- la liste des pièces ----- */
+.piece{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:9px;border-radius:9px;border:1px solid var(--bord);background:var(--carte);color:var(--creme);position:relative;font-weight:500}
+.piece .vig{width:74px;height:74px;border-radius:5px;background:#f3efe3;display:grid;place-items:center;overflow:hidden;color:var(--encre)}
+.piece .vig img{width:100%;height:100%;object-fit:cover}
+.piece .vig svg{width:46px;height:46px}
+.piece b{display:block;font-size:19px;line-height:1.15}.piece small{display:block;font-size:14.5px;color:#aebbd0;margin-top:3px;line-height:1.25}
+.piece .type{font:400 12.5px Elite,monospace;letter-spacing:.06em;color:var(--ambre);text-transform:uppercase}
+.piece.neuf{border-color:var(--ambre)}
+.piece.neuf::after{content:"à voir";position:absolute;right:8px;top:8px;background:var(--rouge);color:#fff;font:700 12px Oswald;padding:2px 7px;border-radius:9px}
+.rien{text-align:center;padding:22px 10px;color:#aebbd0}
+.fait{border-left:4px solid var(--ambre);padding:2px 0 2px 11px;margin-top:9px;font-size:16.5px}
+.fait.perdu{border-color:#5b6b83;color:#aebbd0}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#060d17;border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{padding:18px 4px 15px;border:0;background:none;color:#aebbd0;border-top:4px solid transparent;position:relative}
+nav button[aria-current=true]{color:var(--ambre);border-top-color:var(--ambre)}
+nav button i{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--rouge);color:#fff;font-size:13px;margin-left:6px;vertical-align:2px}
+#etat{font-size:14px;opacity:.65;text-align:center;margin-top:18px}
+
+/* ----- la visionneuse ----- */
+#visio{position:fixed;inset:0;z-index:20;background:#070d16;display:flex;flex-direction:column}
+#v_tete{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:#0b1522;border-bottom:1px solid var(--bord)}
+#v_tete div{flex:1;min-width:0}#v_tete b{display:block;font-size:19px;line-height:1.15}#v_tete small{display:block;font:400 12.5px/1.3 Elite,monospace;color:#aebbd0;margin-top:2px}
+#v_ferme{flex:none;padding:11px 15px;border-radius:8px;border:0;background:var(--ambre);color:#1b1404}
+#v_corps{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0,#3b2a1b,#1d140d 70%)}
+#v_pied{font-size:15px;text-align:center;color:#c9b99b;margin-top:16px}
+.photo{background:#f3efe3;padding:9px 9px 30px;box-shadow:0 10px 30px rgba(0,0,0,.6);transform:rotate(-.6deg);transform-origin:50% 0}
+.photo .cadre{overflow:auto;background:#10151c;aspect-ratio:4/3}
+.photo img{display:block;width:100%;aspect-ratio:4/3}
+.photo.zoom{transform:none}.photo.zoom img{width:260%}
+
+/* les papiers */
+.papier{color:#22201c;box-shadow:0 10px 28px rgba(0,0,0,.6);margin:6px auto 0;max-width:470px;position:relative}
+.papier p{margin:0 0 .75em}.papier p:last-child{margin-bottom:0}.papier h4{font-size:19px}
+.papier table{border-collapse:collapse;width:100%}
+.p-mot{background:#f7f3e6 linear-gradient(transparent 31px,#b9d3ea 32px) 0 6px/100% 32px;padding:28px 20px 30px 30px;font:700 27px/32px Caveat,cursive;letter-spacing:.07em;border-left:3px double #e2a3a3;transform:rotate(-1.2deg);clip-path:polygon(0 1%,6% 0,13% 1.4%,22% .2%,34% 1.2%,45% 0,58% 1.1%,70% .1%,83% 1.3%,93% .2%,100% 1%,100% 100%,0 100%)}
+.p-mot p{margin:0 0 32px}
+.p-pv{background:#f4f0e2;padding:22px 18px 26px;font:400 16.5px/1.5 Elite,"Courier New",monospace}
+.p-pv .tete{text-align:center;font-size:17px;letter-spacing:.06em;border-bottom:2px solid #22201c;padding-bottom:9px}
+.p-pv .num{text-decoration:underline;font-size:15px}
+.p-pv .tampon{display:block;width:max-content;margin:14px 4px 0 auto;border:3px solid var(--rouge);color:var(--rouge);padding:6px 12px 3px;transform:rotate(-7deg);text-align:center;font-size:16px;line-height:1.25;opacity:.85;border-radius:3px}
+.p-tri{background:#f2f5e9;padding:0 0 16px;font:500 16.5px/1.35 Oswald,sans-serif}
+.p-tri h4{background:#2f7a43;color:#fff;padding:13px 14px 11px;letter-spacing:.05em}
+.p-tri .sous{background:#dfe9cf;padding:7px 14px;font-size:15px;margin:0 0 6px}
+.p-tri td{padding:9px 14px;border-bottom:1px solid #c5d3b2;vertical-align:top}.p-tri td:first-child{font-weight:700;width:48%}
+.p-tri .slogan{text-align:center;color:#2f7a43;font-weight:700;margin-top:13px;font-style:italic}
+.p-menace{background:#d9cfb7;padding:24px 14px 26px;text-align:center;transform:rotate(.8deg)}
+.p-menace p{margin:0 0 13px;line-height:1.5}
+.p-menace span{display:inline-block;padding:3px 8px 2px;margin:0 2px;font-size:25px;line-height:1.15;box-shadow:1px 2px 3px rgba(0,0,0,.35)}
+.p-menace .d0{background:#16161a;color:#fff;font:700 26px Georgia,serif;transform:rotate(-3deg)}
+.p-menace .d1{background:#f1d23c;color:#111;font:700 27px Oswald,Impact,sans-serif;transform:rotate(2deg)}
+.p-menace .d2{background:#fff;color:#b3221c;font:italic 700 25px Georgia,serif;transform:rotate(-1.5deg)}
+.p-menace .d3{background:#c9c5ba;color:#111;font:400 25px Elite,monospace;transform:rotate(3deg)}
+.p-menace .d4{background:#234a8a;color:#fff;font:700 24px Arial,Helvetica,sans-serif;transform:rotate(-2deg);letter-spacing:.05em}
+.p-menace .d5{background:#fff;color:#111;font:700 26px Oswald,Impact,sans-serif;border:2px solid #111;transform:rotate(1.5deg)}
+.p-bon{background:#fbe3e6;padding:18px 16px 20px;font:400 16px/1.5 Elite,monospace;border-top:8px solid #2a5ca8}
+.p-bon h4{font:400 27px Pacifico,cursive;color:#2a5ca8}.p-bon .sous{font-size:14px;border-bottom:1px dashed #2a5ca8;padding-bottom:8px}
+.papier .main{font:700 24px/1.2 Caveat,cursive;color:#1b3f9a;transform:rotate(-2deg);margin-top:14px}
+.p-carte{background:#e3f1f6 repeating-linear-gradient(175deg,transparent 0 17px,rgba(60,140,180,.14) 17px 19px);padding:18px 16px;border-radius:14px;border:2px solid #3c8cb4;font:500 16.5px/1.4 Oswald,sans-serif}
+.p-carte h4{color:#1e5f80;letter-spacing:.04em}.p-carte .sous{font-size:14.5px;color:#3a5a68}.p-carte b{font-size:21px}
+.p-poeme{background:#f6efd9;padding:26px 22px 22px;font:700 24px/1.4 Caveat,cursive;color:#23284d;transform:rotate(-.8deg)}
+.p-poeme .sig{text-align:right;margin-top:14px}.p-poeme small{font-size:18px;opacity:.75}
+.p-livret{background:#f3f1e7;padding:0 0 14px;font:400 15px/1.35 Elite,monospace}
+.p-livret h4{background:#1f4f8f;color:#fff;padding:12px 14px 10px;font:700 18px Oswald,sans-serif;letter-spacing:.05em}
+.p-livret .sous{padding:9px 14px 4px;font-size:14.5px;margin:0}
+.p-livret th,.p-livret td{padding:8px 8px;border-bottom:1px solid #c9c5b4;text-align:left;font-weight:400;vertical-align:top}.p-livret th{font-size:13px;color:#555}
+.p-livret td:last-child,.p-livret th:last-child{text-align:right;white-space:nowrap}
+.p-livret .fort td{color:#a3211b;font-weight:700;background:#fbe9e4}
+.p-lettre{background:#fbf8f0;padding:22px 20px 26px;font:400 17px/1.5 Georgia,"Times New Roman",serif}
+.p-lettre h4{font:400 26px Pacifico,cursive;color:#c2437a;text-align:center;border-bottom:1px solid #c2437a;padding-bottom:6px}
+.p-lettre .sous{text-align:right;font-style:italic;margin-top:10px}
+.p-labo{background:#f8f6ee linear-gradient(transparent 31px,#c9d9ea 32px) 0 2px/100% 32px;padding:20px 20px 28px 26px;font:700 23px/32px Caveat,cursive;color:#1b3f9a}
+.p-labo p{margin:0 0 32px}.p-labo .date,.p-labo .sig{text-align:right}
+.p-cahier{background-color:#fbfaf2;background-image:linear-gradient(#cfdcea 1px,transparent 1px),linear-gradient(90deg,#cfdcea 1px,transparent 1px);background-size:22px 22px;padding:16px 12px 20px;font:700 21px/1.2 Caveat,cursive;color:#23284d;border-left:14px solid #7a1f1f}
+.p-cahier h4{font:700 25px Caveat,cursive;text-decoration:underline;margin-bottom:8px}
+.p-cahier td{padding:7px 5px;vertical-align:top;border-bottom:1px solid rgba(35,40,77,.25)}.p-cahier td:first-child{white-space:nowrap}
+.p-cahier i{color:#a3211b;font-style:normal}
+.p-ticket{background:#fbfbf6;max-width:290px;padding:18px 16px 26px;font:400 22px/1.25 VT323,"Courier New",monospace;color:#2c2a44;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.p-ticket h4{font:400 30px VT323,monospace;text-align:center}.p-ticket .sous{text-align:center;font-size:19px;margin:4px 0 10px}
+.p-ticket p{display:flex;gap:10px;margin:0 0 3px}.p-ticket p span:nth-child(2){flex:1}.p-ticket p.sous,.p-ticket p.pause{display:block}
+.p-ticket .pause{text-align:center;margin:8px 0;color:#111}
+.p-ronde{background:#e9dcb8;padding:16px 16px 18px;font:500 16.5px/1.3 Oswald,sans-serif;border-radius:6px;border:1px solid #b39f6c}
+.p-ronde h4{letter-spacing:.06em}.p-ronde .sous{font-size:14.5px;color:#55492c;border-bottom:2px solid #55492c;padding-bottom:8px}
+.p-ronde ul{list-style:none;margin:0;padding:0}.p-ronde li{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px dashed #9a8656}
+.p-ronde li span{font:400 27px VT323,monospace;color:#5a2a86;transform:rotate(-3deg);border:2px solid #5a2a86;padding:0 9px;border-radius:3px}
+.p-ronde li:nth-child(2n) span{transform:rotate(2deg)}
+.p-ronde li.vide span{color:#8c7f5c;border:2px dashed #8c7f5c;font:500 15px Oswald,sans-serif;padding:5px 9px;transform:none}
+
+/* la cassette */
+.k7{max-width:430px;margin:8px auto 0}
+.k7 .boite{background:linear-gradient(#2b2b30,#17171a);border-radius:12px;padding:14px 14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15);position:relative}
+.k7 .etiq{background:#f1ead2 linear-gradient(transparent 62%,#d8554a 62%,#d8554a 70%,transparent 70%,transparent 76%,#e6a23c 76%,#e6a23c 84%,transparent 84%);border-radius:5px;padding:9px 12px 54px;font:700 25px/1.1 Caveat,cursive;color:#23284d;min-height:128px}
+.k7 .etiq small{display:block;font:400 11px Elite,monospace;color:#6b6250;letter-spacing:.08em;margin-bottom:3px}
+.k7 .fenetre{position:absolute;left:23%;right:23%;bottom:30px;height:50px;background:#0d0d10;border-radius:25px;display:flex;justify-content:space-between;align-items:center;padding:0 7px;border:2px solid #3a3a40}
+.k7 .bobine{width:36px;height:36px;border-radius:50%;background:conic-gradient(#e9e4d2 0 8%,#3a3a40 8% 33%,#e9e4d2 33% 41%,#3a3a40 41% 66%,#e9e4d2 66% 74%,#3a3a40 74%);border:3px solid #e9e4d2;animation:tourne 2.2s linear infinite paused}
+.k7.joue .bobine{animation-play-state:running}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.k7 .vis{position:absolute;bottom:7px;width:8px;height:8px;border-radius:50%;background:#55555c}.k7 .vis.g{left:9px}.k7 .vis.d{right:9px}
+.k7 .barre{height:8px;border-radius:4px;background:rgba(239,230,207,.2);margin:16px 2px 0;overflow:hidden}.k7 .barre i{display:block;height:100%;width:0;background:var(--ambre)}
+.k7 .texte{background:#f4f0e2;color:#22201c;font:400 16.5px/1.5 Elite,monospace;padding:16px 15px;margin-top:13px;white-space:pre-line;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.k7 .conseil{text-align:center;font-size:15px;color:#c9b99b;margin-top:11px}
+
+/* l'appel */
+#appel{position:fixed;inset:0;z-index:40;background:linear-gradient(#10241b,#06100b);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(34px,env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom))}
+#appel .qui{font-size:19px;color:#a9c9b4}#appel h2{font-size:36px;margin-top:8px}#appel .lieu{font:400 16px Elite,monospace;color:#a9c9b4;margin-top:8px}
+#appel .rond{width:150px;height:150px;border-radius:50%;background:#1d3a2b;display:grid;place-items:center;font:700 64px Caveat,cursive;color:#cfe6d6;position:relative}
+#appel .rond::before,#appel .rond::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--vert);animation:onde 1.6s ease-out infinite}
+#appel .rond::after{animation-delay:.8s}
+#appel.enligne .rond::before,#appel.enligne .rond::after{display:none}
+@keyframes onde{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+#decroche{width:96px;height:96px;border-radius:50%;border:0;background:var(--vert);display:grid;place-items:center;animation:pouls 1s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(63,164,87,.6)}
+#decroche svg{width:46px;height:46px}
+@keyframes pouls{to{transform:scale(1.1) rotate(-6deg);box-shadow:0 0 0 18px rgba(63,164,87,0)}}
+#ap_lignes{font:700 25px/1.25 Caveat,cursive;display:grid;gap:8px;min-height:38vh;align-content:center}
+#ap_lignes p{opacity:.6}#ap_lignes p:last-child{opacity:1;font-size:29px}
+@media(max-width:350px){body{font-size:17px}.opt{font-size:17.5px}}
+@media(prefers-reduced-motion:reduce){#decroche,#appel .rond::before,#appel .rond::after{animation:none}}
+</style>
+</head>
+<body>
+<section id="accueil">
+  <div class="pola"><img src="img/solene.webp" alt="Une photo de vacances de 1996 : une jeune femme en ciré jaune, de dos, sur un ponton"><span>Solène, 15 août 1996</span></div>
+  <h1>La disparue du lac</h1>
+  <p>Une affaire classée depuis trente ans. Tu vas recevoir des photos, des lettres et des cassettes que <b>les autres n’ont pas</b>.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <button class="gros" id="go">Ouvrir le dossier</button>
+  <p class="petit" id="pascode">Monte le son du téléphone : certaines pièces s’écoutent.</p>
+</section>
+<main id="jeu" hidden>
+  <div id="tete"><span>DOSSIER N° 96/0409</span><span id="moi_nom"></span></div>
+  <div class="carte" id="action" aria-live="polite"><span class="chrono" id="chrono"></span><p id="a_sur"></p><h2 id="a_titre">Connexion…</h2><p id="a_texte">On cherche la partie.</p><div id="a_plus"></div><p id="a_statut" hidden></p></div>
+  <section id="o_pieces"></section>
+  <section id="o_dossier" hidden></section>
+  <section id="o_suspects" hidden></section>
+  <p id="etat"></p>
+  <nav id="nav"><button data-o="pieces" aria-current="true">Mes pièces<i id="n_neuf" hidden></i></button><button data-o="dossier">Dossier</button><button data-o="suspects">Suspects</button></nav>
+</main>
+<div id="visio" hidden role="dialog" aria-modal="true" aria-labelledby="v_nom">
+  <div id="v_tete"><div><b id="v_nom"></b><small id="v_src"></small></div><button id="v_ferme">Fermer</button></div>
+  <div id="v_corps"></div>
+</div>
+<div id="appel" hidden role="dialog" aria-modal="true" aria-labelledby="ap_nom">
+  <div><p class="qui" id="ap_qui">Appel entrant</p><h2 id="ap_nom">Numéro inconnu</h2><p class="lieu" id="ap_lieu">Île de Sein · Bretagne</p></div>
+  <div class="rond" id="ap_rond">?</div>
+  <div id="ap_lignes" hidden></div>
+  <button id="decroche" aria-label="Décrocher"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg></button>
+</div>
+<script>window.JEU_SUJET="jeuxausol-lac-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="affaire.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
