@@ -25,11 +25,20 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
+- La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
+
+## La bombe à désamorcer
+
+Une énorme bombe en acier vue de dessus (dynamite, volets, compte à rebours lisible des deux côtés). Chaque téléphone reçoit une page du mode d'emploi ou une commande de la bombe, jamais les deux pour la même chose : il faut se parler. Neuf épreuves : les fils, le gros bouton, les symboles, les leviers, le code secret, le labyrinthe invisible, la surchauffe (tout le monde secoue), le capteur de vibrations (plus personne ne bouge) et le détonateur (tout le monde lâche en même temps). Cinq bombes de plus en plus dures, une seule explosion permise, un gage à chaque boum. Les erreurs retirent 10 ou 20 secondes.
+
+De 2 à 12 joueurs ; à partir de 7, deux panneaux s'ouvrent à la fois et l'équipe se partage. On peut arriver ou partir en cours de partie : les morceaux sont redistribués. Bouton « Temps » : facile, normal ou difficile.
+
+Fichiers (`bombe/`) : `epreuves.js` (tirage, règles et répartition), `symboles.js` (dessins et couleurs communs), `scene.js` (3D), `ecran.js` (déroulé, relais, textes), `sons.js`, `m.html` et `manette.js` (téléphone). Pour ajouter une épreuve : une classe dans `epreuves.js`, son dessin dans `D` de `scene.js`, sa commande dans `affiche()` de `manette.js`, puis le programme `PROG`. Polices : `bombe/polices/LICENCES.txt`.
 
 ## Le DJ fou
 
