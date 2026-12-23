@@ -27,7 +27,7 @@ const S={};
 const garde=()=>{try{localStorage.setItem('hypno_reg',JSON.stringify(S))}catch(e){}};
 const NB={courte:[2,3,3],normale:[3,4,4],longue:[4,5,6]},MINUTES={courte:7,normale:9,longue:11};
 /* durée d'affichage d'un texte : au moins 6 s, environ 0,55 s par mot, fois le réglage */
-const lit=t=>Math.max(6,t.trim().split(/\s+/).length*.55)*S.lecture;
+const court=t=>GEOGAME.annonce(t,S.lecture||1),lit=t=>Math.max(6,t.trim().split(/\s+/).length*.55)*S.lecture;
 
 /* ---------- état des scènes (lu par remplit, qui écrit les réglages du shader) ---------- */
 const E={
@@ -288,10 +288,10 @@ function transe(s,i,n){const sp=E.spi,sens=i%2?1:-1,an='À mon signal : '+s.t+'.
   ph('spirale',4.8,{cle:'acte',h:{etq:'Clac',txt:'Statue !',sous:'Plus un geste, plus un bruit.'},bas:'Statue !',in(){sp.vc=0;sp.v=0;SON.clac();SON.shepard(0)}})]}
 
 function seance(){const s=E.spi,nb=NB[S.seance]||NB.normale,F=[],a=MUR?(Math.random()<.5?0:Math.PI)+hasard(-.3,.3)-11:hasard(0,6.28); // au mur, le regard s'arrête vers la gauche ou vers la droite
-  const acte=(etq,txt,sous,niv)=>ph('spirale',lit(txt+' '+sous)+2,{cle:'acte',h:{etq,txt,sous},in(){s.vc=.16;s.oeilc=.62;SON.gong();SON.musique(niv)}});
+  const acte=(etq,txt,sous,niv)=>ph('spirale',court(txt+' '+sous),{cle:'acte',h:{etq,txt,sous},in(){s.vc=.16;s.oeilc=.62;SON.gong();SON.musique(niv)}});
   F.push(ph('spirale',2.4,{cle:'acte',h:null,in(){Object.assign(s,{vc:.12,ouvc:0,ouv:0,lueur:0,lueurc:0,fais:0,faisc:0});OE.fixe=0;SON.gong();SON.musique(0)}}),
-    ph('spirale',lit('L’hypnotiseur Approchez… et regardez-moi bien dans l’œil.')+1,{cle:'acte',h:{etq:'Séance d’hypnose',txt:'L’hypnotiseur',sous:'Approchez… et regardez-moi bien dans l’œil.'},in(){s.ouvc=1}}),
-    ph('spirale',lit('Je tromperai votre équilibre, puis vos yeux. Qui tombe dans le piège est hypnotisé : il fait le gage affiché.')+1.5,{cle:'acte',h:{etq:'La règle du jeu',txt:'Je tromperai votre équilibre, puis vos yeux.',sous:'Qui tombe dans le piège est hypnotisé : il fait le gage affiché.'}}));
+    ph('spirale',court('L’hypnotiseur Approchez… et regardez-moi bien dans l’œil.'),{cle:'acte',h:{etq:'Séance d’hypnose',txt:'L’hypnotiseur',sous:'Approchez… et regardez-moi bien dans l’œil.'},in(){s.ouvc=1}}),
+    ph('spirale',court('Je tromperai votre équilibre, puis vos yeux. Qui tombe dans le piège est hypnotisé : il fait le gage affiché.'),{cle:'acte',h:{etq:'La règle du jeu',txt:'Je tromperai votre équilibre, puis vos yeux.',sous:'Qui tombe dans le piège est hypnotisé : il fait le gage affiché.'}}));
   F.push(MUR?acte('Acte I','L’équilibre vacille','Tout le monde face à l’écran. '+NOMBRE[nb[0]]+' épreuves d’équilibre : regardez l’image, pas vos pieds.',1):acte('Acte I','Le sol se dérobe','Tout le monde sur l’image. '+NOMBRE[nb[0]]+' épreuves d’équilibre : regardez le sol, pas vos pieds.',1));
   pioche(MUR?'equim':'equi',MUR?['spirale','respire','serpents','anneaux']:Object.keys(EQUI),nb[0],MUR?['spirale','respire']:['spirale','puits','respire']).forEach((k,i)=>F.push(...EQUI[k](`Équilibre · ${i+1} sur ${nb[0]}`)));
   F.push(acte('Acte II','N’en croyez pas vos yeux','Regardez, puis votez avec vos pieds. La preuve s’affiche, et les trompés font le gage.',0));
@@ -305,7 +305,7 @@ function seance(){const s=E.spi,nb=NB[S.seance]||NB.normale,F=[],a=MUR?(Math.ran
     ph('spirale',lit('Vous, dans mon regard ! '+fin2)+3,{cle:'acte',h:{etq:'L’élu',txt:'Vous, dans mon regard !',sous:fin2,med:'🌟'},in(){s.vc=.12;SON.tada()}}),
     ph('spirale',7,{cle:'acte',h:{etq:'Le réveil',txt:'À trois, vous vous réveillez.',sous:'Un… deux…'},in(){s.faisc=0;OE.fixe=0;s.lueurc=.5;SON.musique(0)}}),
     ph('spirale',lit('Trois ! Réveillez-vous. Vous ne vous souviendrez de rien… ou presque.')+2,{cle:'acte',h:{etq:'Le réveil',txt:'Trois ! Réveillez-vous.',sous:'Vous ne vous souviendrez de rien… ou presque.'},in(){s.lueurc=1;SON.ding();SON.clac()},maj(k){if(k>.3)s.lueurc=0}}),
-    ph('spirale',22,{cle:'acte',h:{etq:'Fin de la séance',txt:'L’hypnotiseur vous salue.',sous:'La prochaine séance commence dans un instant, avec d’autres tours.'},chrono:1,in(){s.lueurc=0}}));
+    ph('spirale',12,{cle:'acte',h:{etq:'Fin de la séance',txt:'L’hypnotiseur vous salue.',sous:'La prochaine séance commence dans un instant, avec d’autres tours.'},chrono:1,in(){s.lueurc=0}}));
   return F}
 
 /* ---------- le déroulé ---------- */
@@ -313,6 +313,10 @@ let F=[],PH=null,tp=0,T=0,cleVue='spirale/acte',scVue='spirale',fondu=1,attend=n
 function suivant(){if(PH&&PH.out)PH.out();if(!F.length)F=seance();PH=F.shift();tp=0;secVue=-1;
   if('h'in PH)HUD.dit(PH.h);HUD.bas(PH.bas||'');
   if(PH.sc+'/'+(PH.cle||'')!==cleVue)attend=PH;else{PH.in&&PH.in();PH.pret=true}}
+/* → : l'étape en cours se termine tout de suite */
+function saute(){if(!enJeu||!PH)return;if(!PH.pret){PH.in&&PH.in();PH.pret=true;attend=null}tp=PH.d}
+/* départ à l'acte II ou III : on garde l'ouverture de l'œil, puis on va droit à l'acte */
+function ouverture(){const L=seance(),n=GEOGAME.dep.n;if(n<2)return L;const i=L.findIndex(p=>p.h&&p.h.etq===(n===2?'Acte II':'Acte III'));return i<0?L:[L[0],L[1],...L.slice(i)]}
 function anime(dt){const d=S.douceur?.6:1,s=E.spi,o=E.sol,p=E.puits;
   s.v=vers(s.v,s.vc*d,dt,.7);s.ph+=s.v*dt;
   if(!OE.fixe){OE.t-=dt;if(OE.t<=0){const a=hasard(0,6.283),r=Math.sqrt(Math.random())*.9;s.rxc=Math.cos(a)*r;s.ryc=Math.sin(a)*r;OE.t=hasard(1.2,3.6)}}
@@ -339,7 +343,7 @@ function cadre(){const f=S.forme==='carre'?1:innerWidth/innerHeight;GLH.cadre(f)
 let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(tc);tc=setTimeout(()=>{if(enJeu)document.body.classList.add('calme')},3000)}
 function lance(){if(!GLH.ok)return;SON.init();SON.regle();SON.joue();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
-  document.body.className='jeu';F=[];PH=null;enJeu=true;cadre();calme();if(BANC)document.body.classList.add('calme')}
+  document.body.className='jeu';F=ouverture();PH=null;enJeu=true;cadre();calme();if(BANC)document.body.classList.add('calme')}
 function arret(){if(!enJeu)return;enJeu=false;if(PH&&PH.out)PH.out();PH=null;F=[];SON.tais();HUD.rien();document.body.className='fiche';
   Object.assign(E.spi,{vc:.1,ouvc:1,oeilc:.62,lueurc:0,faisc:0});OE.fixe=0}
 function fiche(){const R=$('fRegl');R.replaceChildren();
@@ -347,7 +351,7 @@ function fiche(){const R=$('fRegl');R.replaceChildren();
     for(const[v,t]of r.ch){const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',S[r.k]===v);
       b.onclick=()=>{S[r.k]=v;garde();fiche();cadre();SON.regle()};c.append(b)}
     l.append(n,c);R.append(l)}
-  $('fDuree').textContent=MINUTES[S.seance]}
+  GEOGAME.depart([MUR?'Acte I : l’équilibre vacille':'Acte I : le sol se dérobe','Acte II : n’en croyez pas vos yeux','Acte III : la grande transe'],$('fRegl'));$('fDuree').textContent=MINUTES[S.seance]}
 let vrai=0,lent=0,nbI=0;
 function image(ms){requestAnimationFrame(image);const t=ms/1000,dr=clamp(t-vrai,0,.1);vrai=t;if(BANC)return;
   lent+=dr;if(++nbI>=90){if(lent/nbI>.024&&GLH.ppx>.5){GLH.ppx*=.85;cadre()}lent=nbI=0}
@@ -356,7 +360,7 @@ function image(ms){requestAnimationFrame(image);const t=ms/1000,dr=clamp(t-vrai,
   try{Promise.all(['400 20px Limelight','400 20px "Abril Fatface"','900 20px Nunito'].map(f=>document.fonts.load(f,'Éé'))).then(()=>HUD.serre())}catch(e){}
   if(!GLH.init($('gl'))){$('panne').hidden=false;$('go').disabled=true;return}
   cadre();addEventListener('resize',cadre);$('go').onclick=lance;$('reglages').onclick=arret;
-  addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);
+  addEventListener('keydown',e=>{if(e.key==='Escape')arret()});GEOGAME.commandes({actif:()=>enJeu,suite:saute,nom:()=>'Passer'});addEventListener('mousemove',calme);
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!BANC)arret()});
   if(BANC)window.__h={SON,avance,lance,file:f=>{F=f;PH=null},etat:()=>({ph:PH&&PH.h,tp,sc:scVue,reste:F.length}),E,S,EQUI,YEUX,TRANSES,transe,seance,cadre,HUD};
   requestAnimationFrame(image)})();

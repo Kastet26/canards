@@ -132,7 +132,7 @@ const nom=(n,m)=>n+' '+m.places[n>1?1:0];
 function annonce(R,dejaPose){if(!dejaPose)prepare(R);const q=SURPRISES[R.s],m=P.monde,x=q.x(P.extra),j=CFG.mode==='elim'?R.p+1:CFG.n;
   const etq=(R.s==='trone'||R.s==='derniere'?'Dernier tour':'Tour '+(R.i+1)+' sur '+R.T)+' · '+(CFG.mode==='serres'?'':j+' joueurs, ')+(R.s==='trone'?'1 trône':nom(R.p,m));
   dit({long:1,p:q.e,c:m.c,s:R.s==='repechage'?'Tour '+(R.i+1)+' sur '+R.T+' · '+nom(R.p,m)+' pour tout le monde':etq,b:q.t,t:x,bas:q.t});
-  P.etat='Tour '+(R.i+1)+' / '+R.T;ZIK.air=m.cle;ZIK.bpm=Math.min(156,AIRS[m.cle].bpm*(1+.028*R.i));MUSIQUE.joue(true);SON.gong();va('annonce',lecture(q.t+' '+x)+.5)}
+  P.etat='Tour '+(R.i+1)+' / '+R.T;ZIK.air=m.cle;ZIK.bpm=Math.min(156,AIRS[m.cle].bpm*(1+.028*R.i));MUSIQUE.joue(true);SON.gong();va('annonce',bref(q.t+' '+x))}
 function danse(){const R=P.R,D=DIFF[CFG.diff];if(R.s==='surgit')for(const s of P.S)s.ec=0;const L=P.sacD=P.sacD&&P.sacD.length?P.sacD:melange(DANSES),d=L.pop();P.danse=d;
   dit({p:d[0],c:P.monde.c,s:'La musique peut se couper à tout moment',b:d[1],t:'',bas:d[1]});const dur=rnd(D.max,D.min);P.faux=[];
   if(CFG.faux&&R.i>=D.des){const f=R.s==='trone'?1+ent(3):Math.random()<(CFG.diff==='infernal'?.7:.42)?1:0;for(let i=0;i<f;i++)P.faux.push(3.5+(dur-4)*(i+rnd(.8,.3))/f)}va('danse',dur+P.faux.length*2)}
@@ -150,19 +150,21 @@ function verdict(){const R=P.R,D=dureeVerdict;SON.gong();
   if(CFG.mode==='elim'){const t=R.s==='repechage'?'Tous ceux qui ont une place sont de nouveau dans le jeu.':un(SORTIE);D({p:'👋',c:'#ff9b4a',s:'Une personne par place',b:R.s==='repechage'?'Qui est debout sort !':'Qui est debout ? Tu sors !',t,bas:'Qui est debout ?'})}
   else if(CFG.mode==='gages')D({p:'👀',c:'#ff9b4a',s:'Une personne par place',b:'Qui est resté debout ?',t:'Avance au bord : un gage t’attend…',bas:'Qui est debout ?'});
   else D({p:'🤗',c:'#7be07f',s:'Personne n’est éliminé',b:'Tout le monde tient ?',t:'Un pied sur une place, on se tient, on ne lâche rien !',bas:'On tient !'})}
-const dureeVerdict=o=>{dit({long:1,...o});va('verdict',lecture(o.b+' '+o.t))};
+const dureeVerdict=o=>{dit({long:1,...o});va('verdict',bref(o.b+' '+o.t))};
 function gage(){const L=P.sacG=P.sacG&&P.sacG.length?P.sacG:melange((CFG.gages==='adultes'?GAGES.concat(GAGES_ADULTES):GAGES).filter(g=>!/patate/.test(g[1]))),g=P.gage=L.pop();dit({long:1,gage:1,p:g[0],c:'#ffb12e',s:'Le gage',b:g[1],t:'Lis bien : le chrono démarre ensuite.',bas:'Le gage !'});SON.gong();va('gage',lecture(g[1])+1)}
 function retrait(){const L=P.S.filter(s=>!s.part&&!s.interdit&&!s.piege),s=P.vole=un(L),m=P.monde,R=P.R,suiv=P.plan[R.i+1];s.part=1;s.h.visible=false;s.ur=0;
-  const n=suiv?suiv.p:0;dit({long:1,p:m.emo==='🏊'?'🦈':m.cle==='gouter'?'🍴':m.cle==='lune'?'🛸':'🕳️',c:m.c,s:CFG.mode==='gages'?'Une autre la remplacera':suiv.s==='trone'?'Il ne restera que le trône':'Il ne reste que '+nom(n,m),b:m.retrait[0],t:m.retrait[1],bas:CFG.mode==='gages'||suiv.s==='trone'?m.retrait[0]:'Reste '+nom(n,m)});va('retrait',6.4)}
+  const n=suiv?suiv.p:0;dit({long:1,p:m.emo==='🏊'?'🦈':m.cle==='gouter'?'🍴':m.cle==='lune'?'🛸':'🕳️',c:m.c,s:CFG.mode==='gages'?'Une autre la remplacera':suiv.s==='trone'?'Il ne restera que le trône':'Il ne reste que '+nom(n,m),b:m.retrait[0],t:m.retrait[1],bas:CFG.mode==='gages'||suiv.s==='trone'?m.retrait[0]:'Reste '+nom(n,m)});va('retrait',4.6)}
 function cede(s,i=0){s.part=2;s.uc=0;s.ic=i;s.h.visible=false}
-function fin(){MUSIQUE.joue(false);const e=CFG.mode==='elim';dit({long:1,p:e?'👑':'🎉',c:'#ffcf50',s:'Fin de la partie',b:e?'Vive la reine ou le roi du bal !':CFG.mode==='serres'?'Bravo, tout le monde tient !':'Bravo à tous !',t:e?'Le trône est à toi : fais un discours, tout le monde applaudit !':CFG.mode==='serres'?'On reste serrés pour la photo de famille !':'Celui qui a le moins de gages a gagné.',bas:'Bravo !'});SON.bravo();P.fete=0;va('fin',20)}
+function fin(){MUSIQUE.joue(false);const e=CFG.mode==='elim';dit({long:1,p:e?'👑':'🎉',c:'#ffcf50',s:'Fin de la partie',b:e?'Vive la reine ou le roi du bal !':CFG.mode==='serres'?'Bravo, tout le monde tient !':'Bravo à tous !',t:e?'Le trône est à toi : fais un discours, tout le monde applaudit !':CFG.mode==='serres'?'On reste serrés pour la photo de famille !':'Celui qui a le moins de gages a gagné.',bas:'Bravo !'});SON.bravo();P.fete=0;va('fin',12)}
 function suite(){const L=P.plan,R=L[P.R.i+1];if(!R){fin();return}if(R.m!==P.monde.cle){P.vers=R;P.txt=null;va('iris',2.4)}else annonce(R)}
-function lancePartie(){oteTout();P.plan=SEQ();P.nuit=0;P.iris=1;P.dernier='';P.sacD=null;choisit(P.plan[0].m);const n=CFG.n,m=P.monde,t={elim:'On danse autour des places. Musique coupée : une place chacun ! Celui qui reste debout sort.',serres:'On danse autour des places. Musique coupée : tous sur une place, à plusieurs si on veut !',gages:'On danse autour des places. Musique coupée : une place chacun ! Celui qui reste debout a un gage.'}[CFG.mode];
-  P.R={i:-1,s:'',p:0};prepare({...P.plan[0]});P.R={i:-1,s:'',p:0};ZIK.air=m.cle;ZIK.bpm=AIRS[m.cle].bpm;ZIK.p=0;MUSIQUE.etat=null;MUSIQUE.joue(true);P.etat=n+' joueurs';dit({long:1,p:'🪑',c:m.c,s:n+' joueurs, '+nom(P.plan[0].p,m),b:'Les chaises musicales',t,bas:'Les chaises musicales'});va('entree',lecture(t)+1)}
+/* → : l'étape en cours se termine tout de suite (pendant la danse, la musique se coupe) */
+function saute(){if(P.on&&P.ph!=='iris'&&!(P.relance>0)){P.t=P.dur;if(P.ph==='danse')P.faux=[]}}
+function lancePartie(){oteTout();P.plan=SEQ();const p0=P.plan[P.dep=clamp(GEOGAME.dep.n,1,P.plan.length)-1];P.nuit=0;P.iris=1;P.dernier='';P.sacD=null;choisit(p0.m);const n=CFG.n,m=P.monde,t={elim:'On danse autour des places. Musique coupée : une place chacun ! Celui qui reste debout sort.',serres:'On danse autour des places. Musique coupée : tous sur une place, à plusieurs si on veut !',gages:'On danse autour des places. Musique coupée : une place chacun ! Celui qui reste debout a un gage.'}[CFG.mode];
+  P.R={i:-1,s:'',p:0};prepare({...p0});P.R={i:-1,s:'',p:0};ZIK.air=m.cle;ZIK.bpm=AIRS[m.cle].bpm;ZIK.p=0;MUSIQUE.etat=null;MUSIQUE.joue(true);P.etat=n+' joueurs';dit({long:1,p:'🪑',c:m.c,s:n+' joueurs, '+nom(p0.p,m),b:'Les chaises musicales',t,bas:'Les chaises musicales'});va('entree',bref(t))}
 
 function deroule(dt){P.t+=dt;const u=P.t/P.dur,R=P.R,fini=P.t>=P.dur;
   switch(P.ph){
-    case'entree':if(fini)annonce(P.plan[0]);break;
+    case'entree':if(fini)annonce(P.plan[P.dep]);break;
     case'annonce':if(P.el)tourneManege(dt);if(fini)danse();break;
     case'danse':{if(P.el)tourneManege(dt);const f=P.faux.find(f=>f>0&&P.t>=f);
       if(f&&P.dur-P.t>2.5){P.faux[P.faux.indexOf(f)]=0;MUSIQUE.joue(false);P.relance=1.15;dit({p:'🤫',c:'#ff6b52',s:'',b:'Stop…',t:'',bas:'Stop…'})}
@@ -180,9 +182,9 @@ function deroule(dt){P.t+=dt;const u=P.t/P.dur,R=P.R,fini=P.t>=P.dur;
     case'verdict':if(fini){if(CFG.mode==='gages')gage();else if(P.plan[R.i+1])retrait();else fin()}break;
     case'gage':if(fini){dit({long:1,gage:1,p:P.gage[0],c:'#ffb12e',s:'À toi de jouer !',b:P.gage[1],t:'',bas:'À toi !',k:1});va('action',20)}break;
     case'action':if(fini){SON.bravo();if(P.plan[R.i+1])retrait();else fin()}break;
-    case'retrait':{const s=P.vole,k=clamp((P.t-.7)/4.9);if(k>0)P.monde.enleve(s,k,dt);if(fini)suite();break}
+    case'retrait':{const s=P.vole,k=clamp((P.t-.4)/3.8);if(k>0)P.monde.enleve(s,k,dt);if(fini)suite();break}
     case'iris':{P.iris=P.t<1?1-lisse(P.t/.95):lisse((P.t-1.4)/.95);if(P.vers&&P.t>=1){const R2=P.vers;P.vers=null;oteTout();choisit(R2.m);P.dernier='';P.txt=null;P.suivant=R2;prepare(R2)}if(fini){P.iris=1;annonce(P.suivant,true)}break}
-    case'fin':if((P.fete-=dt)<=0&&P.t<15){P.fete=.55;const x=rnd(V.W*.4,-V.W*.4),z=rnd(3,-2);eclats(x,z,{geo:G_PAPIER,mat:mConf(),cols:['#e0342c','#1f62c9','#f0b90b','#19934a','#ef7fae','#7a35c0','#ffffff'],n:44,ray:.3,v:[.5,3.4],vy:[6,10],t:[.09,.17],g:6,frein:.9,plane:1,vie:4.5,plat:1});SON.pop(.5)}if(fini)lancePartie();break}
+    case'fin':if((P.fete-=dt)<=0&&P.t<9){P.fete=.55;const x=rnd(V.W*.4,-V.W*.4),z=rnd(3,-2);eclats(x,z,{geo:G_PAPIER,mat:mConf(),cols:['#e0342c','#1f62c9','#f0b90b','#19934a','#ef7fae','#7a35c0','#ffffff'],n:44,ray:.3,v:[.5,3.4],vy:[6,10],t:[.09,.17],g:6,frein:.9,plane:1,vie:4.5,plat:1});SON.pop(.5)}if(fini)lancePartie();break}
   const n=P.R&&P.R.s==='nuit'&&(P.ph==='stop')?1:0;P.nuit+=(n-P.nuit)*Math.min(1,dt*(n?14:3));
   for(const s of P.S)if(s.part===2&&s.uc<1){s.uc=Math.min(1,s.uc+dt/1.5);P.monde.casse(s,s.uc,s.ic);if(s.uc>=1)s.g.visible=false}}
 let _conf;const mConf=()=>_conf||(_conf=new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.6}));
@@ -213,7 +215,7 @@ function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vu,
 
 /* ---------- fiche et réglages ---------- */
 function vitrine(){oteTout();G.gerbes=G.gerbes||[];P.on=false;P.ph='demo';P.nuit=0;P.iris=1;P.txt=null;choisit(CFG.decor==='voyage'?'bal':CFG.decor);const n=Math.min(8,CFG.n-1);prepare({s:'simple',p:n,i:0,T:n})}
-function majFiche(){$('fRegl').innerHTML=REGL.filter(l=>l[0]!=='gages'||CFG.mode==='gages').map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>'+(k==='mode'?'<p class="doux">'+FORMULES[CFG.mode]+'</p>':'')).join('');
+function majFiche(){GEOGAME.depart(SEQ().map((R,i)=>'Tour '+(i+1)+' : '+(R.s==='trone'?'le trône':R.p+' place'+(R.p>1?'s':''))),$('fRegl'));$('fRegl').innerHTML=REGL.filter(l=>l[0]!=='gages'||CFG.mode==='gages').map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>'+(k==='mode'?'<p class="doux">'+FORMULES[CFG.mode]+'</p>':'')).join('');
   $('spBloc').hidden=CFG.son!=='spotify';$('spEtat').textContent=SPOT.texte();$('spCle').hidden=SPOT.on;$('spDeco').hidden=!SPOT.on;if(!$('cid').value)$('cid').value=SPOT.cid;$('uri').textContent=SPOT.retour;
   $('spAide').textContent=SPOT.on?'Lance ta playlist dans Spotify, puis démarre le jeu : il la coupe et la relance tout seul.':'Tant que Spotify n’est pas connecté, le jeu joue sa propre musique.';REG.lect=CFG.lect;REG.bruit=CFG.bruit}
 function lance(){if(!P.pret)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;lancePartie();calme()}
@@ -221,7 +223,7 @@ function arret(){if(!P.on)return;MUSIQUE.libre();document.body.className='fiche'
 async function demarreChaises(){majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('chaises_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&['n','decor','diff'].includes(k))vitrine()};
   $('spBtn').onclick=async()=>{if(!await SPOT.connecte($('cid').value,'chaises'))$('spEtat').textContent='Le Client ID doit faire 32 caractères (chiffres et lettres de a à f).'};$('spDeco').onclick=()=>{SPOT.deco();majFiche()};
-  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(!P.pret)return;taille();if(P.S.length&&P.R&&P.R.s){const L=dispose(P.S.map(s=>s.r));P.S.forEach((s,i)=>poseA(s,L[i]));if(P.el)P.el=ellipse(P.S[0].r)}});
+  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});GEOGAME.commandes({actif:()=>P.on,suite:saute,nom:()=>P.ph==='fin'?'Rejouer':P.ph==='danse'?'Couper la musique':'Passer'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(!P.pret)return;taille();if(P.S.length&&P.R&&P.R.s){const L=dispose(P.S.map(s=>s.r));P.S.forEach((s,i)=>poseA(s,L[i]));if(P.el)P.el=ellipse(P.S[0].r)}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});if(SPOT.on)SPOT.morceau().then(majFiche);
   const go=$('go');go.disabled=true;go.textContent='Préparation des décors…';try{if(!rendu())throw new Error('WebGL');G.gerbes=[];const L=Object.keys(MONDES);
     for(let i=0;i<L.length;i++){go.textContent='Préparation des décors… '+(i+1)+' sur '+L.length;await new Promise(r=>setTimeout(r,30));monte(L[i]);P.monde=J;/* une image de chaque monde dès maintenant : pas d'à-coup pendant la partie */

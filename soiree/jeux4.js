@@ -51,10 +51,10 @@ jeu('radeau',{mur:{mot:'Chacun pilote son radeau dans un couloir de la rivière,
  va(p){this.ph=p;this.t0=now},
  init(L){this.ob=[];this.choc=[0,0,0,0];this.gen=0;this.chemin=rnd(REG.ra_n)|0;this.dsaut=0;this.dy=this.dy||0;this.niv=L},
  niveaux:NIV_R.map(n=>n.n),nomSuite:'Niveau suivant',
- debut(){radPrep();this.init(DEPART);MUS.style='latin';MUS.bpm=108;MUS.joue(true);this.intro()},
+ debut(){radPrep();this.init(DEP());MUS.style='latin';MUS.bpm=108;MUS.joue(true);this.intro()},
  /* l'annonce d'un niveau ne fait pas attendre : 4 s (plus selon « Temps de lecture »), et les premiers obstacles partent déjà du haut de la rivière */
  intro(){this.tl=4*REG.lect;this.gen=0;this.va('intro'+this.niv);SON.cloche()},
- suite(){if(this.ph==='lac'){this.init(DEPART);return this.intro()}if(this.niv>=5){this.ob=[];this.va('lac');SON.bravo();return}this.init(this.niv+1);this.intro()},
+ suite(){if(this.ph==='lac'){this.init(DEP());return this.intro()}if(this.niv>=5){this.ob=[];this.va('lac');SON.bravo();return}this.init(this.niv+1);this.intro()},
  retour(){this.init(Math.max(1,this.niv-(this.ph==='lac'?0:1)));this.intro()},
  T(){return 4.7*REG.ra_v*(1-.055*(this.niv-1))},
  /* une vague : un chemin sûr qui se décale d'un couloir au plus, et des couloirs barrés autour */
@@ -89,4 +89,4 @@ jeu('radeau',{mur:{mot:'Chacun pilote son radeau dans un couloir de la rivière,
    else if(desc){const r=Math.max(0,Math.ceil(REG.ra_d-d));if(al==='Sautez !'){this.bandeau('SAUTEZ !','#ffd53a',1);bas('Sautez !','#ffd53a')}else{this.bandeau(al||('Niveau '+L+' · '+n.n+(r>0?' · '+r+' s':'')),al?'#ff6b5e':c,0);bas(al||n.n,al?'#ff6b5e':c)}
      /* niveau suivant annoncé pendant que les derniers obstacles finissent de descendre */
      if(d>REG.ra_d+(L>=5?this.T()+1.2:Math.max(0,this.T()-2.5))){if(L>=5){this.va('lac');SON.bravo();confettis(W/2,H/2,150)}else{this.niv++;this.intro()}}}
-   else{haut({etq:'ARRIVÉE',emo:'🏞️',txt:'Vous voilà au lac !',sous:'Tout l’équipage salue… et on remonte en haut de la rivière',c:'#7be07f'});bas('Bravo !','#7be07f');if(d>12){this.init(DEPART);this.intro()}}}});
+   else{haut({etq:'ARRIVÉE',emo:'🏞️',txt:'Vous voilà au lac !',sous:'Tout l’équipage salue… et on remonte en haut de la rivière',c:'#7be07f'});bas('Bravo !','#7be07f');if(d>12){this.init(DEP());this.intro()}}}});

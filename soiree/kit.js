@@ -162,12 +162,9 @@ function particules(){for(let i=PART.length-1;i>=0;i--){const p=PART[i];p.n+=dt;
 /* ---------- les jeux, l'accueil, la fiche ---------- */
 const JEUX={},ORDRE=[];let J=null,EN=false;
 /* Rythme commun à Geogame : on ne fait pas attendre. Un jeu à niveaux les nomme dans « niveaux » : la fiche montre alors
-   « Niveau de départ » en tête des réglages (DEPART, remis à 1 à chaque ouverture). Pendant la partie, la touche → passe
+   « Niveau de départ » en tête des réglages (DEP(), remis à 1 à chaque ouverture). Pendant la partie, la touche → passe
    à la suite (J.suite() s'il existe, sinon l'étape en cours se termine tout de suite) et la touche ← appelle J.retour(). */
-let DEPART=1;
-function majDepart(){let e=$('fDepart');if(!e){e=document.createElement('div');e.id='fDepart';$('fRegl').before(e)}const L=J&&J.niveaux;if(!L){e.innerHTML='';return}DEPART=clamp(DEPART,1,L.length);
-  e.innerHTML='<div class="ligne"><span>Niveau de départ</span><div class="choix">'+L.map((_,i)=>'<button type="button" data-d="'+(i+1)+'" aria-pressed="'+(DEPART===i+1)+'">'+(i+1)+'</button>').join('')+'</div><small>'+L[DEPART-1]+'</small></div>';
-  e.onclick=ev=>{const b=ev.target.closest('button[data-d]');if(b){DEPART=+b.dataset.d;majDepart()}}}
+const bref=t=>GEOGAME.annonce(t,REG.lect),DEP=()=>GEOGAME.dep.n;
 const passable=j=>!!j&&!j.sansSuite&&(!!j.suite||(typeof j.va==='function'&&'t0'in j));
 function suite(){if(!EN||!passable(J))return;if(J.suite)J.suite();else J.t0=now-1e4}
 function jeu(cle,o){if(MUR&&o.mur)Object.assign(o,o.mur);o.cle=cle;JEUX[cle]=o;ORDRE.push(cle);for(const k in o.defaut||{})if(!(k in REG))REG[k]=o.defaut[k]}
@@ -179,7 +176,7 @@ function fiche(cle){J=JEUX[cle];EN=false;document.body.className='fiche';$('fNom
   J._regl=(J.regl||[]).concat(J.musique?[['son','Musique',[['spotify','Spotify'],['jeu','Musique du jeu'],['silence','Silence']]]]:[],
     J.textes?[['lect','Temps de lecture',[[1,'Normal'],[1.4,'Long'],[1.8,'Très long']]],['deux','Rappel en bas, retourné',[[1,'Oui'],[0,'Non']]]]:[],[['bruit','Bruitages',[[1,'Oui'],[0,'Non']]]]).filter(l=>!(MUR&&l[0]==='deux'));
   $('fRegl').innerHTML=J._regl.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
-  $('spBox').hidden=!J.musique;DEPART=1;majDepart();majFiche();history.replaceState(null,'','?jeu='+cle);J.fond=null;J.ph='demo';J.t0=now;$('fiche').scrollTop=0}
+  $('spBox').hidden=!J.musique;GEOGAME.depart(J.niveaux,$('fRegl'),1);majFiche();history.replaceState(null,'','?jeu='+cle);J.fond=null;J.ph='demo';J.t0=now;$('fiche').scrollTop=0}
 function menu(){J=null;EN=false;document.body.className='menu';history.replaceState(null,'',location.pathname)}
 function lance(){audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   document.body.className='jeu';EN=true;MUS.etat=null;PART.length=0;eclair=0;J.debut();calme()}

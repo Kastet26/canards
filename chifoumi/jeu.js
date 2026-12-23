@@ -208,7 +208,7 @@ function manche(R){P.R=R;const k=R.k;P.etat=R.boss?'Boss · coup '+(R.i+1)+' / '
   P.dit=k==='bluff'?(Math.random()<.5?P.f[0]:(P.f[0]+1+ent(2))%3):null;
   for(const C of COL){const z=C.signe;let o=0,f=P.f[0];for(const q of P.f){const r=cmp(z,q);if(r<0){o=-1;f=q;break}if(r>0){o=1;f=q}}C.d={z,f,o,aff:k==='envers'?-o:k==='pitie'?(o>0?1:-1):o}}
   if(k==='classique'||R.boss&&!(k==='double'&&!P.vuDouble)){choix();return}if(k==='double')P.vuDouble=1;
-  const[e,t,x]=ANNONCES[k],tx=x();dit({long:1,p:e,c:R.boss?ROUGE:OR,s:titre(R),b:t,t:tx,bas:t});SON.gong();ZIK.vol(.42);va('annonce',lecture(t+' '+tx)+.5)}
+  const[e,t,x]=ANNONCES[k],tx=x();dit({long:1,p:e,c:R.boss?ROUGE:OR,s:titre(R),b:t,t:tx,bas:t});SON.gong();ZIK.vol(.42);va('annonce',bref(t+' '+tx))}
 function choix(){const R=P.R,k=R.k,o={p:'👣',c:R.boss?ROUGE:OR,s:titre(R),b:'Choisis ton tapis !',bas:'Choisis ton tapis !',k:1};
   if(k==='bluff'){const S=SIGNES[P.dit];Object.assign(o,{p:ICO[P.dit],c:S.c,s:'Le sol annonce… vrai ou bluff ?',b:'« Je joue '+S.le+' ! »',bas:'Vrai ou bluff ?'})}
   else if(k==='envers')Object.assign(o,{p:'🙃',s:'Monde à l’envers : il faut perdre'});else if(k==='pitie')Object.assign(o,{p:'💀',s:'Sans pitié : il faut battre le sol'});
@@ -226,19 +226,21 @@ function verdict(){const R=P.R,k=R.k,b=R.boss,g=gages(),per=COL.filter(C=>C.d.af
     t:b?(R.i?'Baisse un doigt.':'Baisse un doigt. Plus de doigt levé ? Tu sors.'):g?'Les autres sont tranquilles… pour cette fois.':(k==='envers'?'Il fallait perdre ou faire égalité.':'')+retour,bas:b?S.nom+' : une vie en moins':g?S.nom+' : un gage !':S.nom+' : tu sors !'}}
   else{const S=res[0];o={p:ICO[SIGNES.indexOf(S)],c:S.c,b:S.seul+(b?(S.pl?' sont saufs !':' est sauve !'):g?(S.pl?' évitent le gage !':' évite le gage !'):(S.pl?' restent en jeu !':' reste en jeu !')),
     t:b?'Tous les autres : baissez un doigt.':g?'Tous les autres ont un gage.':'Tous les autres sortent.'+retour,bas:S.seul+(S.pl?' restent !':' reste !')}}
-  o.long=1;o.t=net(o.t);o.s=(k==='envers'?'Monde à l’envers · ':b?titre(R)+' · ':'')+joue;dit(o);ZIK.vol(.3);va('verdict',lecture(o.b+' '+o.t)+(b?0:.5))}
+  o.long=1;o.t=net(o.t);o.s=(k==='envers'?'Monde à l’envers · ':b?titre(R)+' · ':'')+joue;dit(o);ZIK.vol(.3);va('verdict',bref(o.b+' '+o.t))}
 function gage(){const Q=P.sacG=P.sacG&&P.sacG.length?P.sacG:melange((CFG.gages==='adultes'?GAGES.concat(GAGES_ADULTES):GAGES).filter(g=>!/patate/.test(g[1]))),g=P.gage=Q.pop();
   dit({long:1,gage:1,p:g[0],c:'#ffb12e',s:'Le gage des perdants, tous ensemble',b:g[1],t:'Lisez bien : le chrono démarre ensuite.',bas:'Le gage !'});SON.gong();va('gage',lecture(g[1])+1)}
 function fin(){ZIK.joue('bureau');const t='Tu as battu le boss : monte sur le tapis du milieu, tout le monde t’acclame ! Plus personne debout ? Le boss a gagné… revanche !';
   dit({long:1,p:'🏆',c:OR,s:'Fin du combat',b:'Encore un doigt levé ? Champion !',t,bas:'Bravo !'});P.etat='';P.boss=0;P.duel=0;P.fete=0;SON.bravo();
-  COL.forEach((C,i)=>{C.vLueur=1;C.lueur.material.color.set('#ffd23c');if(P.slot[i]===1){C.tamp.material.map=TAMP.champion;C.tamp.position.z=0;C.tamp.rotation.y=-.07;C.tamp.scale.set(3.9*L.so,1,1.42*L.so);C.tamp.material.opacity=1;C.cache=1}});va('fin',Math.max(22,lecture(t)+4))}
+  COL.forEach((C,i)=>{C.vLueur=1;C.lueur.material.color.set('#ffd23c');if(P.slot[i]===1){C.tamp.material.map=TAMP.champion;C.tamp.position.z=0;C.tamp.rotation.y=-.07;C.tamp.scale.set(3.9*L.so,1,1.42*L.so);C.tamp.material.opacity=1;C.cache=1}});va('fin',Math.max(12,lecture(t)+2))}
 function suivant(){const R=P.plan[++P.i];if(!R){fin();return}
   if(R.boss&&!P.boss){P.boss=1;P.etat='Le boss';ZIK.joue('boss');SON.tonnerre();G.choc=.5;const t=gages()?'Tout le monde l’affronte en même temps !':'Tous ceux qui sont encore en jeu l’affrontent. Les autres, encouragez-les !';
-    dit({long:1,p:'😈',c:ROUGE,s:'La finale',b:'Voici le boss du bureau !',t,bas:'Le boss arrive !'});va('boss0',lecture(t)+2);return}
+    dit({long:1,p:'😈',c:ROUGE,s:'La finale',b:'Voici le boss du bureau !',t,bas:'Le boss arrive !'});va('boss0',bref(t));return}
   manche(R)}
-function lancePartie(){for(const C of COL)range(C);P.plan=programme();P.i=-1;P.boss=0;P.duel=0;P.vuDouble=0;P.hist=[];P.sacG=null;P.slot=[0,1,2];place();ZIK.joue('bureau');P.etat='';
+function lancePartie(){for(const C of COL)range(C);P.plan=programme();P.i=clamp(GEOGAME.dep.n,1,CFG.n+3)-2;P.boss=0;P.duel=0;P.vuDouble=0;P.hist=[];P.sacG=null;P.slot=[0,1,2];place();ZIK.joue('bureau');P.etat='';
   const t='Choisis ton tapis, puis le sol dévoile son jeu. Battu ? '+(gages()?'Un gage ! Sinon, tranquille. À la fin, tout le monde affronte le boss.':'Tu sors. Égalité ou victoire : tu restes, jusqu’au duel contre le boss !');
-  dit({long:1,p:'✌️',c:OR,s:'Sans arbitre : le sol joue contre tout le monde',b:'Pierre, feuille, ciseaux géant',t,bas:'Pierre, feuille, ciseaux'});va('entree',lecture(t)+1.5)}
+  dit({long:1,p:'✌️',c:OR,s:'Sans arbitre : le sol joue contre tout le monde',b:'Pierre, feuille, ciseaux géant',t,bas:'Pierre, feuille, ciseaux'});va('entree',bref(t))}
+/* → : l'étape en cours se termine tout de suite */
+function saute(){if(P.on)P.t=P.dur}
 function range(C){if(C.d){const F=C.F[C.d.f];F.g.visible=false;raz(F)}raz(C.E);C.E.g.scale.setScalar((L.so||1)*GR);C.d=null;C.net=0;C.cache=0;C.vSombre=0;C.vLueur=0;C.tamp.material.opacity=0;C.saut=0}
 
 function deroule(dt){P.t+=dt;const fini=P.t>=P.dur,R=P.R;
@@ -253,7 +255,7 @@ function deroule(dt){P.t+=dt;const fini=P.t>=P.dur,R=P.R;
     case'gage':if(fini){dit({long:1,gage:1,p:P.gage[0],c:'#ffb12e',s:'C’est parti, les perdants !',b:P.gage[1],t:'',bas:'C’est parti !',k:1});va('action',18)}break;
     case'action':if(fini){SON.bravo();P.duel=0;va('range',1.5)}break;
     case'range':if(fini){for(const C of COL)range(C);suivant()}break;
-    case'boss0':if(fini){const t='Le boss frappe '+COUPS.length+' fois. Battu ? Baisse un doigt. Plus de doigt levé ? Tu sors !';dit({long:1,p:'❤️',c:ROUGE,s:'Tu as '+VIES+' vies',b:'Lève trois doigts !',t,bas:'Lève trois doigts !'});SON.gong();va('boss1',lecture(t)+1.5)}break;
+    case'boss0':if(fini){const t='Le boss frappe '+COUPS.length+' fois. Battu ? Baisse un doigt. Plus de doigt levé ? Tu sors !';dit({long:1,p:'❤️',c:ROUGE,s:'Tu as '+VIES+' vies',b:'Lève trois doigts !',t,bas:'Lève trois doigts !'});SON.gong();va('boss1',bref(t)+1)}break;
     case'boss1':if(fini)manche(P.plan[P.i]);break;
     case'fin':if((P.fete-=dt)<=0&&P.t<P.dur-4){P.fete=.5;eclats(rnd(V.W*.4,-V.W*.4),L.zc+rnd(2.5,-2.5),{geo:G_PAPIER,mat:mBout,cols:['#e0342c','#1f62c9','#f0b90b','#19934a','#ffd23c','#ffffff'],n:40,ray:.3,v:[.5,3.4],vy:[6,10],t:[.09,.17],g:6,frein:.9,plane:1,plat:1,vie:4.5});SON.pop(.5);COL[ent(3)].saut=1}if(fini)lancePartie();break}
   if(P.duel)P.u+=dt}
@@ -303,12 +305,12 @@ function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vu,
 
 /* ---------- fiche et réglages ---------- */
 function vitrine(){for(const g of G.gerbes){sc.remove(g.im);g.im.dispose()}G.gerbes=[];P.on=false;P.ph='demo';G.ph='demo';P.boss=0;P.duel=0;P.txt=null;P.slot=[0,1,2];for(const C of COL)range(C);place()}
-function majFiche(){$('fRegl').innerHTML=REGL.filter(l=>l[0]!=='gages'||gages()).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>'+(k==='mode'?'<p class="doux">'+FORMULES[CFG.mode]+'</p>':k==='n'?'<p class="doux">'+(CFG.n+2)+' manches, puis les '+COUPS.length+' coups du boss : environ '+Math.round(4.4+CFG.n*.7+(gages()?(CFG.n+2)*.45:0))+' minutes.</p>':'')).join('');REG.lect=CFG.lect;REG.bruit=CFG.bruit}
+function majFiche(){GEOGAME.depart([...Array.from({length:CFG.n+2},(_,i)=>'Manche '+(i+1)),'Le boss du bureau'],$('fRegl'));$('fRegl').innerHTML=REGL.filter(l=>l[0]!=='gages'||gages()).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>'+(k==='mode'?'<p class="doux">'+FORMULES[CFG.mode]+'</p>':k==='n'?'<p class="doux">'+(CFG.n+2)+' manches, puis les '+COUPS.length+' coups du boss : environ '+Math.round(4.4+CFG.n*.7+(gages()?(CFG.n+2)*.45:0))+' minutes.</p>':'')).join('');REG.lect=CFG.lect;REG.bruit=CFG.bruit}
 function lance(){if(!P.pret)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;lancePartie();calme()}
 function arret(){if(!P.on)return;ZIK.coupe();document.body.className='fiche';vitrine();ambiance(9);texte();majFiche()}
 async function demarre(){majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('chifoumi_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus()};
-  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret)place()});
+  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});GEOGAME.commandes({actif:()=>P.on,suite:saute,nom:()=>P.ph==='fin'?'Rejouer':'Passer'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret)place()});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation du bureau…';
   try{await Promise.race([document.fonts.load('400 80px "Lilita One"'),new Promise(r=>setTimeout(r,2500))]);await new Promise(r=>setTimeout(r,30));if(!rendu())throw new Error('WebGL');

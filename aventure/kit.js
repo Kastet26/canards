@@ -144,8 +144,7 @@ function majCases(dt){if(!G.cas)return;const{im,L}=G.cas,C=J.cases;L.forEach((t,
    lesquels le premier obstacle arrive déjà, et l'écran de fin relance la partie au bout de 12 secondes.
    « Temps de lecture » long ou très long : 12 ou 16 temps. Le niveau de départ se choisit sur la fiche ; pendant la partie,
    la touche → passe au niveau suivant et la touche ← revient au précédent (lib/app.js). */
-const ANNONCE=()=>Math.ceil(8*REG.lect/4)*4,T_FIN=12;
-let DEPART=1;
+const ANNONCE=()=>Math.ceil(8*REG.lect/4)*4,T_FIN=12,bref=t=>GEOGAME.annonce(t,REG.lect);
 const jouables=()=>J.niveaux.map((_,k)=>k).filter(k=>jouable(k+1));
 
 /* ---------- partition : niveaux, annonces, motifs ----------
@@ -168,7 +167,7 @@ const tempo=()=>J.bpm*{doux:.85,normal:1,rapide:1.15}[REG.vitesse]/60;
 function partie(ph,niv){vide();G.ph=ph;Object.assign(G,{beat:0,D:0,bps:tempo(),ev:[],gels:[],intros:[],nx:ph==='demo'?3:1,lvP:0,num:0,lv:1,dep:0,reste:0,finB:0,der:null,choc:0,p16:-1,dec:-V.zB+V.zP-2,t0:G.clock,cle:'',tFin:0});
   G.pas=J.pas==null?1.7:J.pas;cadre();
   /* niveau de départ (compté parmi les niveaux jouables avec ce nombre de couloirs) : G.dep est sa place dans J.niveaux */
-  if(ph==='jeu'){const L=jouables(),k=clamp(niv||DEPART,1,L.length)-1;G.dep=G.lvP=L[k]||0;G.num=k;G.lv=k+1}
+  if(ph==='jeu'){const L=jouables(),k=clamp(niv||GEOGAME.dep.n,1,L.length)-1;G.dep=G.lvP=L[k]||0;G.num=k;G.lv=k+1}
   if(J.debut)J.debut();cases();decor()}
 /* → : niveau suivant (ou nouvelle partie tout de suite sur l'écran de fin) ; ← : niveau précédent */
 function saut(k){if(!J||(G.ph!=='jeu'&&G.ph!=='fin'))return;if(G.ph==='fin')return partie('jeu');const n=jouables().length,v=clamp(G.lv,1,n)+k;
@@ -219,12 +218,10 @@ function image(ms){requestAnimationFrame(image);const t=ms/1000,dr=clamp(t-vrai,
 function monte(cle){J=JEUX[cle];if(!J.scene){sc=J.scene=new T.Scene();J.monte()}sc=J.scene;partie('demo')}
 function fiche(cle){J=null;const j=JEUX[cle];document.body.className='fiche';$('fNom').textContent=j.nom;$('fMot').textContent=j.mot;$('fRegles').innerHTML=j.regles.map(r=>'<li>'+r+'</li>').join('');
   $('fRegl').innerHTML=regDe(j).filter(l=>!(j.sansReg||[]).includes(l[0])).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(REG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
-  DEPART=1;majDepart(j);history.replaceState(null,'','?jeu='+cle);const go=$('go');go.disabled=true;go.textContent='Préparation du décor…';
+  majDepart(j,1);history.replaceState(null,'','?jeu='+cle);const go=$('go');go.disabled=true;go.textContent='Préparation du décor…';
   setTimeout(()=>{try{if(!rendu())throw 0;monte(cle);avance(.01);R.render(J.scene,CAM);go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);J=null;$('panne').hidden=false;go.textContent='3D indisponible'}},60)}
-/* la ligne « Niveau de départ », en tête des réglages : un bouton par niveau, et le nom du niveau choisi */
-function majDepart(j){let e=$('fDepart');if(!e){e=document.createElement('div');e.id='fDepart';$('fRegl').before(e)}const L=j.niveaux.map((_,k)=>k).filter(k=>j.motifs.some(m=>m.niv===k+1&&(!m.min||REG.couloirs>=m.min||(j.sansReg||[]).includes('couloirs'))));DEPART=clamp(DEPART,1,L.length);
-  e.innerHTML='<div class="ligne"><span>Niveau de départ</span><div class="choix">'+L.map((_,i)=>'<button type="button" data-d="'+(i+1)+'" aria-pressed="'+(DEPART===i+1)+'">'+(i+1)+'</button>').join('')+'</div><small class="doux">'+j.niveaux[L[DEPART-1]].titre+'</small></div>';
-  e.onclick=ev=>{const b=ev.target.closest('button[data-d]');if(b){DEPART=+b.dataset.d;majDepart(j)}}}
+/* la ligne « Niveau de départ », en tête des réglages (commune à tout Geogame) : un bouton par niveau jouable, et le nom du niveau choisi */
+function majDepart(j,raz){const L=j.niveaux.filter((_,k)=>j.motifs.some(m=>m.niv===k+1&&(!m.min||REG.couloirs>=m.min||(j.sansReg||[]).includes('couloirs'))));GEOGAME.depart(L.map(N=>N.titre),$('fRegl'),raz)}
 function menu(){J=null;G.ph='menu';document.body.className='menu';history.replaceState(null,'',location.pathname)}
 function lance(){if(!J)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}document.body.className='jeu';partie('jeu');calme()}
 function arret(){if(G.ph!=='jeu'&&G.ph!=='fin')return;document.body.className='fiche';partie('demo')}

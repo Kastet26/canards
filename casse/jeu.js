@@ -121,26 +121,29 @@ function va(ph,dur){P.ph=ph;P.t=0;P.dur=dur}
 function pin(){const x=salle().tresor.x;LUM.pin.position.set(x-1.6,6.5,0);LUM.pin.target.position.set(x,.8,0);LUM.lune.shadow.needsUpdate=true}
 function montre(i){for(const D of SALLES)if(D.g)D.g.visible=false;const D=SALLES[i];if(!D.g||D.dim!==SALLE.dim)construit(i);D.g.visible=true;P.salle=i;remetTresor(D.tresor);pin();
   Object.assign(Y,{t:0,th:rnd(TAU),sens:1,volte:rnd(9,6),inv:rnd(9,6),ph:rnd(TAU),ret:0});GARDE.u=.5;GARDE.sens=1;GARDE.cap=-T2;GARDE.bulle=0;P.alarme=false;P.ev=null}
-function lancePartie(){P.plan=CFG.duree>=5?[0,1,2,3,4]:[0,un([1,2,3]),4];P.k=-1;P.butin=0;P.sacP=melange(POSES.filter(p=>p.n!=='L’Égyptien'));P.noir=1;P.sur=null;LUM.feu=0;LUM.rouge=0;JOURNAL.visible=false;montre(P.plan[0]);P.etat=P.plan.length+' salles';
+function lancePartie(){P.plan=CFG.duree>=5?[0,1,2,3,4]:[0,un([1,2,3]),4];P.k=-1;P.butin=0;P.sacP=melange(POSES.filter(p=>p.n!=='L’Égyptien'));P.noir=1;P.sur=null;LUM.feu=0;LUM.rouge=0;JOURNAL.visible=false;P.dep=clamp(GEOGAME.dep.n,1,P.plan.length)-1;montre(P.plan[P.dep]);P.etat=P.plan.length+' salles';
   dit({long:1,p:'🕶️',c:'#ffcf50',s:'Mission de cette nuit',b:'Le casse du siècle',t:'Dans l’ombre, on avance. Dans la lumière, on fait la statue ! Tu bouges dans la lumière ? Repéré : retourne au mur d’où tu viens.',bas:'Le casse du siècle'});
-  ZIK.on=true;ZIK.niv=0;ZIK.p=0;ZIK.bpm=104;va('titre',lecture(P.txt.b+' '+P.txt.t)+1)}
+  ZIK.on=true;ZIK.niv=0;ZIK.p=0;ZIK.bpm=104;va('titre',bref(P.txt.b+' '+P.txt.t)*.75)}
 function entre(k){P.k=k;const D=salle(),po=P.pose=D.cle==='egypte'?POSES.find(p=>p.n==='L’Égyptien'):P.sacP.pop(),n=P.plan.length;P.etat='Salle '+(k+1)+'/'+n+' · Butin '+P.butin;
   dit({long:1,pose:1,p:img(po.img),c:D.c,s:'Salle '+(k+1)+' sur '+n+' · '+D.nom+' · à voler : '+D.butin.le,b:'Statue : '+po.n,t:po.x+' Dans l’ombre, avance '+D.allure+'.',bas:D.nom});
-  ZIK.on=true;ZIK.niv=0;ZIK.bpm=104;if(k)SON.gong();va('salle',lecture(P.txt.b+' '+P.txt.t)+1.5)}
+  ZIK.on=true;ZIK.niv=0;ZIK.bpm=104;if(k)SON.gong();va('salle',bref(P.txt.b+' '+P.txt.t)*.75)}
+/* → : l'étape en cours se termine, ou salle suivante pendant l'action ; ← : salle précédente */
+function saute(k){if(!P.on||P.ph==='fondu')return;if(k>0&&!['aller','retour'].includes(P.ph)){P.t=P.dur;return}
+  const v=k>0?P.k+1:Math.max(P.dep||0,P.k-1);P.alarme=false;P.ev=null;ZIK.on=false;if(v>=P.plan.length)return final();if(['journal','gage','fin'].includes(P.ph)||P.k<0)return;JOURNAL.visible=false;LUM.feu=0;LUM.rouge=0;montre(P.plan[v]);entre(v)}
 function jambe(ret){const D=salle(),po=P.pose,d=DIFF[CFG.diff],al=P.alarme=!!ret&&P.k===P.plan.length-1,dur=d.t-(ret?2:0)-(al?2:0);Y.ret=ret;
   const b=al?'Alarme ! Fuyez vers la porte !':ret?'Rapporte '+D.butin.le+' à la porte !':'Va chercher '+D.butin.le+' !';
   dit({bande:1,p:img(po.img),c:al?'#ff5a48':D.c,s:'Lumière : statue '+po.de+' · Ombre : '+(al?'on file !':D.allure),b,bas:b,k:1});
   ZIK.on=true;ZIK.niv=al?3:ret?2:1;ZIK.bpm=al?138:ret?112:104;P.ev=null;P.bips=-1;if(!al&&(P.k>0||ret)&&Math.random()<(ret?.85:.5))P.ev={t:rnd(dur-9,5),type:un(['eclair','panne'])};
   if(al)G.choc=1;sonDepart();va(ret?'retour':'aller',dur)}
 function prise(){const D=salle();ZIK.on=false;sonPrise();P.butin++;P.etat='Salle '+(P.k+1)+'/'+P.plan.length+' · Butin '+P.butin;P.eclats=0;
-  dit({bande:1,p:img(D.photo),c:'#ffcf50',s:D.butin.nom[0].toUpperCase()+D.butin.nom.slice(1)+' : dans le sac !',b:'Demi-tour, on rentre !',bas:'Demi-tour, on rentre !'});va('prise',5.4)}
+  dit({bande:1,p:img(D.photo),c:'#ffcf50',s:D.butin.nom[0].toUpperCase()+D.butin.nom.slice(1)+' : dans le sac !',b:'Demi-tour, on rentre !',bas:'Demi-tour, on rentre !'});va('prise',4.6)}
 function feu(){const der=P.k===P.plan.length-1;ZIK.on=false;sonClac();P.alarme=false;
   if(der)dit({long:1,p:'🚨',c:'#ff5a48',s:'Les grilles du musée se ferment',b:'Tout le monde est dehors ?',t:'Celui qui est encore dans la salle passe la nuit au musée !',bas:'Tout le monde est dehors ?'});
-  else dit({long:1,p:'💡',c:'#ffe2a8',s:'Le gardien allume la salle',b:'Tout le monde est sorti ?',t:'Encore dans la salle ? Pris la main dans le sac ! On s’en souviendra à la fin…',bas:'Tout le monde est sorti ?'});va('feu',lecture(P.txt.b+' '+P.txt.t))}
+  else dit({long:1,p:'💡',c:'#ffe2a8',s:'Le gardien allume la salle',b:'Tout le monde est sorti ?',t:'Encore dans la salle ? Pris la main dans le sac ! On s’en souviendra à la fin…',bas:'Tout le monde est sorti ?'});va('feu',bref(P.txt.b+' '+P.txt.t))}
 function final(){JOURNAL.visible=true;P.tj=0;P.fete=0;SON.bravo();P.etat='Butin : '+P.butin+' trésors';
-  dit({long:1,p:'📰',c:'#ffcf50',s:'Fin de la partie',b:'Le casse du siècle est réussi !',t:CFG.gage?'À trois, montrez du doigt celui qui s’est fait repérer le plus souvent… Un, deux, trois !':'Tout le butin est dans le sac : bravo à toute la bande !',bas:'Bravo !'});va('journal',lecture(P.txt.b+' '+P.txt.t)+4)}
+  dit({long:1,p:'📰',c:'#ffcf50',s:'Fin de la partie',b:'Le casse du siècle est réussi !',t:CFG.gage?'À trois, montrez du doigt celui qui s’est fait repérer le plus souvent… Un, deux, trois !':'Tout le butin est dans le sac : bravo à toute la bande !',bas:'Bravo !'});va('journal',lecture(P.txt.b+' '+P.txt.t)+1)}
 function gage(){const L=P.sacG=P.sacG&&P.sacG.length?P.sacG:melange(GAGES_CASSE),g=L.pop();dit({long:1,gage:1,p:g[0],c:'#ffb12e',s:'Le gage du cambrioleur le plus repéré',b:g[1],t:'',bas:'Le gage !'});SON.gong();va('gage',lecture(g[1])+14)}
-function rejoue(){dit({long:1,p:'🔁',c:'#ffcf50',s:'On remet ça',b:'Nouveau casse dans un instant',t:'Tout le monde à la porte, dans la case DÉPART.',bas:'Nouveau casse'});va('fin',lecture(P.txt.b+' '+P.txt.t)+2)}
+function rejoue(){dit({long:1,p:'🔁',c:'#ffcf50',s:'On remet ça',b:'Nouveau casse dans un instant',t:'Tout le monde à la porte, dans la case DÉPART.',bas:'Nouveau casse'});va('fin',bref(P.txt.b+' '+P.txt.t))}
 
 function evenement(dt){const E=P.ev;if(E&&!E.fait&&enJeu()&&P.t>=E.t){E.fait=1;E.t0=G.clock;
     if(E.type==='eclair'){SON.tonnerre();surTexte({p:'⚡',c:'#bcd4ff',s:'Orage sur le musée',b:'Éclair ! Tous statues !'},3.6)}else{sonPanne();surTexte({p:'🔌',c:'#9be89b',s:'Plus une lumière',b:'Panne de courant : foncez !'},4.3)}}
@@ -148,7 +151,7 @@ function evenement(dt){const E=P.ev;if(E&&!E.fait&&enJeu()&&P.t>=E.t){E.fait=1;E
   LUM.eclair+=(e-LUM.eclair)*Math.min(1,dt*30);LUM.gainEv=g}
 function deroule(dt){P.t+=dt;const fini=P.t>=P.dur,D=salle(),tr=D.tresor;
   switch(P.ph){
-    case'titre':if(fini)entre(0);break;
+    case'titre':if(fini)entre(P.dep);break;
     case'salle':if(fini){dit({bande:1,p:img(P.pose.img),c:D.c,s:'Tous à la porte, dans la case DÉPART',b:'Prêts ?',bas:'Prêts ?'});P.bips=-1;va('pret',2.7)}break;
     case'pret':{const n=Math.floor(P.t/.8);if(n!==P.bips&&n<3){P.bips=n;son(660,.09,.14,'triangle')}if(fini)jambe(0);break}
     case'aller':case'retour':{const r=Math.ceil(P.dur-P.t);if(r!==P.bips){P.bips=r;if(r<=3&&r>0)son(r===1?880:660,.12,.2,'triangle')}
@@ -218,12 +221,12 @@ function boucle(ms){requestAnimationFrame(boucle);const t=ms/1000,dr=clamp(t-vuM
 function taille(){const av=SALLE.dim;mesure();V.zP=0;if(SALLE.dim===av&&SALLE.zm)return;zones();poseJournal();if(P.pret){const D=salle(),pris=D.tresor.pris;construit(P.salle);D.g.visible=true;pin();if(pris>=1)animeTresor(D.tresor,1,0)}}
 function repos(){P.on=false;P.ph='demo';P.txt=null;P.noir=0;P.alarme=false;LUM.feu=0;LUM.rouge=0;JOURNAL.visible=false;G.ph='demo';montre(0);SALLE.dep.material.opacity=.85}
 function majFiche(){$('fRegl').innerHTML=REGL.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
-  REG.lect=CFG.lect;REG.bruit=CFG.bruit;const h=CFG.sens==='h'||(CFG.sens==='auto'&&CFG.forme!=='c'&&innerWidth/innerHeight>1.25);$('cote').textContent=h?'à gauche de l’image, et le trésor est à droite':'en bas de l’image, et le trésor est en haut'}
+  GEOGAME.depart(Array.from({length:CFG.duree>=5?5:3},(_,i,)=>CFG.duree>=5?SALLES[i].nom:['Première salle','Salle surprise','Dernière salle'][i]),$('fRegl'));REG.lect=CFG.lect;REG.bruit=CFG.bruit;const h=CFG.sens==='h'||(CFG.sens==='auto'&&CFG.forme!=='c'&&innerWidth/innerHeight>1.25);$('cote').textContent=h?'à gauche de l’image, et le trésor est à droite':'en bas de l’image, et le trésor est en haut'}
 function lance(){if(!P.pret)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;LUM.gainPh=0;lancePartie();calme()}
 function arret(){if(!P.on)return;if(ac)mus.gain.setTargetAtTime(.42,ac.currentTime,.02);document.body.className='fiche';document.body.classList.remove("calme");repos();texte();majFiche()}
 async function demarreCasse(){majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('casse_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&(k==='sens'||k==='forme'))taille()};
-  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();majFiche()}});
+  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});GEOGAME.commandes({actif:()=>P.on,suite:()=>saute(1),retour:()=>saute(-1),nom:()=>['aller','retour'].includes(P.ph)?'Salle suivante':'Passer',nomRetour:()=>'Salle précédente'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();majFiche()}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation du musée…';
   try{if(!rendu())throw new Error('WebGL');G.gerbes=[];J=MUSEE;sc=MUSEE.scene=new T.Scene();sc.background=new T.Color(0x05060a);sc.add(RACINE);try{await document.fonts.load('400 96px "Lilita One"')}catch(e){}
