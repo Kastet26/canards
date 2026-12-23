@@ -38,7 +38,7 @@ function tick(dt){const T=now();
   else if(ph==='course'){const a=T-t0;for(const p of jeu)conduit(p,dt,T);contacts(dt);touche(T);
     const live=[...jeu].sort((x,y)=>(y.fini-x.fini)||(x.fini?x.temps-y.temps:y.s-x.s));live.forEach((p,i)=>p.rl=i+1);
     const hs=jeu.filter(p=>!p.bot);if((hs.length&&hs.every(p=>p.fini))||(premier&&T-premier>15)||a>DMAX)phase('fin')}
-  else if(ph==='fin'){for(const p of jeu)conduit(p,dt,T);if(T-t0>16){departA=humains().length?T+12:0;phase('attente')}}
+  else if(ph==='fin'){for(const p of jeu)conduit(p,dt,T);if(T-t0>12){departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 
 /* une voiture : elle accélère seule, le volant donne la position dans la largeur de la piste */
@@ -69,7 +69,7 @@ function atterrit(p){const P=pose(p.s,p.lat);for(let i=0;i<8;i++)emet(fumee,P.x+
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;
   const list=ph==='attente'?humains().sort((a,b)=>a.arr-b.arr):jeu,
-    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?6.3-(T-t0):ph==='course'?(premier?15-(T-premier):0):16-(T-t0),
+    t=ph==='attente'?(departA?departA-T:0):ph==='intro'?6.3-(T-t0):ph==='course'?(premier?15-(T-premier):0):12-(T-t0),
     m={ph,t:+t.toFixed(1),n:humains().length,plein,NT,f:feux,j:list.map(p=>[p.id,p.n,p.c,ph==='fin'?p.rang:p.rl,Math.min(p.tour,NT),p.fini,p.evt[0],p.evt[1],+p.temps.toFixed(1)])};
   const s=JSON.stringify(m);for(const c of clients)if(c.connected)c.publish(SUJET+code+'/e',s,{qos:0})}
 
@@ -333,7 +333,7 @@ function boucle(){const T=now(),dt=Math.min(.05,T-tp);tp=T;tick(dt);musique(T);
     if(premier)bandes(lead.n+' a gagné ! Fin dans '+Math.max(0,Math.ceil(15-(T-premier)))+' s','#ffcf50');else if(tr===NT)bandes('Dernier tour ! · En tête : '+(lead?lead.n:''),'#ffcf50');else bandes('Tour '+tr+' / '+NT+' · En tête : '+(lead?lead.n:''))}
   else if(ph==='fin'){noms(T,dt,list);const g=[...jeu].sort((x,y)=>x.rang-y.rang)[0];
     for(const q of conf){q.y+=q.v/60;q.r+=.12;c.save();c.translate(q.x+Math.sin(q.r)*8,q.y%(L+30));c.rotate(q.r);c.scale(Math.abs(Math.cos(q.r))*q.w+.1,q.w);c.fillStyle=q.c;c.fillRect(-s*.007,-s*.004,s*.014,s*.008);c.restore()}
-    tableau(T,g?'Champion de la course : '+g.n+' !':'Bravo !');bandes('Bravo à tous ! Nouvelle course dans '+Math.max(0,Math.ceil(16-(T-t0)))+' s')}
+    tableau(T,g?'Champion de la course : '+g.n+' !':'Bravo !');bandes('Bravo à tous ! Nouvelle course dans '+Math.max(0,Math.ceil(12-(T-t0)))+' s')}
   requestAnimationFrame(boucle)}
 requestAnimationFrame(boucle);
 
@@ -341,5 +341,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('vo_code',code);for(const id of[...J.keys()])retire(id);jeu=[];phase('attente');departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,TR,partie,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},phase,get jeu(){return jeu},PG,pose,get S0(){return S0},get SR(){return SR},avance(s){t0-=s;if(departA)departA-=s;if(premier)premier-=s},distPiste};
 }

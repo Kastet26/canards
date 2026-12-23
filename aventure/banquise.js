@@ -2,7 +2,7 @@
    Crevasses à sauter, trous de phoque à éviter, glace fendue à casser du talon, ombre de l'orque : plus personne ne bouge. */
 'use strict';
 jeu('banquise',{nom:'La banquise',mot:'La glace défile et se casse : saute les crevasses, brise la glace fendue à coups de talon, et plus un geste quand l’orque passe dessous.',
-  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Crevasse : saute par-dessus. Glace fendue : tape du talon pour la casser. Trou d’eau : change de côté.','Quand l’ombre de l’orque glisse sous la glace, le décor s’arrête : ne bouge plus du tout.','Cinq niveaux, environ quatre minutes, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place dans sa case en pointillé, face au haut de l’image.','Crevasse : saute par-dessus. Glace fendue : tape du talon pour la casser. Trou d’eau : change de côté.','Quand l’ombre de l’orque glisse sous la glace, le décor s’arrête : ne bouge plus du tout.','Cinq niveaux, environ trois minutes, puis une nouvelle partie repart toute seule.'],
   bpm:80,pas:1.75,fin:'Terre ferme !',compteur:metres,finTxt:()=>'Vous avez traversé '+metres()+' de banquise. Nouvelle partie dans un instant.',
   niveaux:[
     {titre:'Saute les crevasses !',txt:'La glace s’ouvre sur l’eau : quand la crevasse arrive dans ta case, saute de l’autre côté.',picto:'saute',n:7},

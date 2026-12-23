@@ -112,7 +112,8 @@ function maj(d){
   SC.orb.forEach((o,i)=>{if(o.libre)return;const n=SC.orb.filter(q=>!q.libre).length,j=SC.orb.filter((q,m)=>!q.libre&&m<i).length,a=Math.PI+(j-(n-1)/2)*.52+Math.sin(SC.t*.8+o.ph)*.05,hx=B.x+Math.cos(a)*B.r*1.72,hy=B.y+Math.sin(a)*B.r*1.72,v=Math.min(1,d*3.5);o.x+=(hx-o.x)*v;o.y+=(hy-o.y)*v;o.ech+=(1-o.ech)*v});
   if(SC.effet){SC.effet.t+=d;SC.effet.maj(d)}}
 let der=0;
-function trame(maintenant){const dt=Math.min(.05,(maintenant-der)/1000||0);der=maintenant;if(pret){const d=dt*VIT;SC.t+=d;maj(d);dessine()}requestAnimationFrame(trame)}
+function trame(maintenant){const dt=Math.min(.05,(maintenant-der)/1000||0);der=maintenant;if(pret){if(SC.passe&&SC.passe!==SC.etape)SC.passe=null;
+  for(let i=SC.passe?14:1;i>0;i--){const d=dt*VIT;SC.t+=d;maj(d)}dessine()}requestAnimationFrame(trame)}
 
 /* ---------- la séance ---------- */
 function carteNeuve(d,i,x,y){const L=SC.L;return{i,z:i,d,pl:null,x,y,rot:alea(-.05,.05),ech:1,haut:0,tour:0,a:0,lum:0,sombre:0,w:L.carte.w,h:L.carte.h,dos:SC.dos,face:d?face(d.a,d.proph,L.carte.w,L.carte.h):SC.dos}}
@@ -123,7 +124,7 @@ async function intro(){
   SC.etape='intro';for(const b of SC.bougies){b.feu=0;b.feuC=0}SC.boule.eC=.1;SC.boule.pal='calme';SC.cartes=[];SC.orb=[];SC.attente=[];SC.grande=null;
   const txt=auHasard(ACCUEILS);haut({centre:true,sous:'Voyante extralucide',titre:'Madame Irma',texte:txt});bas('La voyante','approchez de la table');
   await att(.8);for(const b of SC.bougies){b.feuC=1;SON.allume();gerbe(b.x,b.y,8,[255,200,110],6);await att(.55)}
-  SC.boule.eC=.45;SON.mystere();await att(Math.max(4,lecture(txt)-3))}
+  SC.boule.eC=.45;SON.mystere();await att(Math.max(3,lecture(txt)-5))}
 
 async function donne(t,T,th,liste){
   SC.etape='donne';const L=SC.L,Z=L.zone,N=liste.length,u=L.u,an=THEMES[th].annonce;
@@ -197,7 +198,7 @@ async function finale(){
   haut({sous:'Pour toute la table',titre:a.nom,texte:txt,med:fabMedaillon(a,256,false)});bas(a.nom,'pour toute la table');
   await att(lecture(txt)+4*CFG.lecture);
   SC.effet.fin();SC.effet=null;anime(G,{a:0,ech:.8,lum:0},.6).then(()=>{if(SC.grande===G)SC.grande=null});
-  SC.etape='pause';SC.boule.eC=.2;SC.boule.pal='calme';const d=20;haut({centre:true,sous:'Merci d’être venus',titre:'Madame Irma se repose',texte:'Les cartes reviennent sur la table dans quelques instants. Reprenez vos places !',sec:d});bas('Nouvelle séance','dans quelques instants');
+  SC.etape='pause';SC.boule.eC=.2;SC.boule.pal='calme';const d=12;haut({centre:true,sous:'Merci d’être venus',titre:'Madame Irma se repose',texte:'Les cartes reviennent sur la table dans quelques instants. Reprenez vos places !',sec:d});bas('Nouvelle séance','dans quelques instants');
   for(let s=d;s>0;s--){HT.sec.textContent=s;await att(1)}HT.sec.textContent=''}
 
 function compose(th,N,props){ // les cartes d'un tirage : les prophéties, puis des prédictions aux arcanes tous différents
@@ -235,7 +236,9 @@ function majFiche(){$('fDuree').textContent=`Une séance dure environ ${estime()
 async function demarre(){
   majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];try{localStorage.setItem('voyante_reg',JSON.stringify(CFG))}catch(x){}majFiche();$('fRegl').querySelector(`[data-k="${k}"] [aria-pressed=true]`).focus();if(k==='n'||k==='rappel'||k==='forme'){monte();vitrine()}};
-  $('go').onclick=()=>lance();$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);
+  $('go').onclick=()=>lance();$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});
+  /* → : l'étape en cours défile en accéléré jusqu'à la suivante */
+  GEOGAME.commandes({actif:()=>SC.enJeu,suite(){SC.passe=SC.etape},nom:()=>'Passer'});addEventListener('mousemove',calme);
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(!pret)return;monte();if(!SC.enJeu)vitrine()},150)});
   try{await Promise.race([Promise.all(['900 40px Cinzel','700 40px Cinzel','600 40px Lora','italic 600 40px Lora','700 40px "Cinzel Decorative"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}

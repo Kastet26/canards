@@ -10,7 +10,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"',FT='Lilita,"Arial Black",system-ui,'+EMO+',sans-serif',FN='Nunito,system-ui,"Segoe UI",'+EMO+',sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('so_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('so_code',code)}
-const NMAX=12,BOTS=['Tonton','Mamie','Le clown'],DUREE=170,INTRO=13,FIN=18,
+const NMAX=12,BOTS=['Tonton','Mamie','Le clown'],DUREE=170,INTRO=9,FIN=12,
   RH=.6,EF=1.24,RL=2.32,   /* cœur du tournesol, taille de la fleur, arrivée des coccinelles */
   VB=1/24,                 /* un chemin complet en 24 s de danse à fond */
   GRACE=1,SEUIL=.3;        /* délai pour se figer, puis mouvement toléré */
@@ -64,7 +64,7 @@ function tick(dt){const T=now();
       else if(a>GRACE&&a<S.dur-.25&&p.prog>.01&&(p.bot?p.gaffe&&T>p.gaffe:p.r===S.r&&p.b>SEUIL))attrape(p,T)}
     const dernier=Math.max(...jeu.map(p=>p.fini||0));
     if(jeu.every(p=>p.fini)?T-dernier>2.5:S.e==='danse'&&(premier?T-premier>32:T-t0>DUREE))phase('fin')}
-  else if(ph==='fin'){if(T-t0>FIN){departA=humains().length?T+12:0;phase('attente')}}
+  else if(ph==='fin'){if(T-t0>FIN){departA=humains().length?T+8:0;phase('attente')}}
   diffuse(false)}
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<.2)return;derDiff=T;if(ph==='jeu')classe();
@@ -322,5 +322,6 @@ requestAnimationFrame(boucle);
 let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.classList.remove('calme')});setInterval(()=>{if(now()-bouge>4)document.body.classList.add('calme')},500);
 $('plein').onclick=()=>{audio();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('so_code',code);for(const id of[...J.keys()])retire(id);jeu=[];phase('attente');departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>humains().length,passe:'intro fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,S,attrape,recoit,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},phase,etape,get jeu(){return jeu},avance(s){t0-=s;S.t-=s;if(departA)departA-=s}};
 }

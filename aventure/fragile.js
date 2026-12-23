@@ -27,7 +27,7 @@ const ASPECT=[
    else diffuseColor.rgb=mix(vec3(.36,.27,.2),vec3(.17,.12,.1),clamp(-vY*.6,0.,1.))*(.6+.8*B(vec2(vMo.x+vMo.z,vY*2.6)*2.));`,
   `{float c=F1(vR);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.54,.84),c*.72);}`];
 jeu('fragile',{nom:'Le sol fragile',mot:'3, 2, 1, sautez ! La glace se fend sous vos pieds, puis le verre, le béton… et enfin le vide.',
-  regles:['Chacun se place sur une paire d’empreintes, face au haut de l’image, et retient sa couleur.','3, 2, 1 : sautez tous ensemble. Le sol se brise au moment où vous retombez.','Une zone rouge va s’effondrer : suis tes empreintes jusqu’à leur nouvelle place.','Attention au piège : si « Statue ! » s’affiche à la place de « Sautez ! », celui qui saute a un gage.','Quatre sols, trois minutes et demie, puis une nouvelle partie repart toute seule.'],
+  regles:['Chacun se place sur une paire d’empreintes, face au haut de l’image, et retient sa couleur.','3, 2, 1 : sautez tous ensemble. Le sol se brise au moment où vous retombez.','Une zone rouge va s’effondrer : suis tes empreintes jusqu’à leur nouvelle place.','Attention au piège : si « Statue ! » s’affiche à la place de « Sautez ! », celui qui saute a un gage.','Quatre sols, trois minutes, puis une nouvelle partie repart toute seule.'],
   sansReg:['couloirs'],
   regl:[['joueurs','Joueurs',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]],['casse','La cassure arrive',[[.34,'Plus tôt'],[.46,'Normal'],[.6,'Plus tard']]]],
   bpm:84,pas:0,incl:7,sansVoyants:1,fin:'Sauvés par la poudreuse !',compteur:()=>SOLS[J.k],finTxt:()=>'Quatre sols détruits. Celui qui a le moins de gages a gagné. Nouvelle partie dans un instant.',
@@ -219,7 +219,7 @@ float F1(vec2 p){vec2 q=(p-aire.xy)/aire.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)re
   lache(L,ret=0){this.morceaux();for(const c of L){c.etat=2;c.ret=ret+(c.del||0);c.v=0;c.m.material=this.mats[this.k][0];c.w=[rnd(2.2,-2.2),rnd(1,-1),rnd(2.2,-2.2)]}},
 
   /* ---------- image par image ---------- */
-  debut(){CAM.far=190;CAM.updateProjectionMatrix();$('etat').classList.add('serre');this.chute=0;this.nap=0;this.att=[];this.fr=this.fr2=null;for(const b of this.bouffees)this.monde.remove(b.m);this.bouffees=[];this.saut=null;this.voile=G.ph==='demo'?0:1;this.etage(0);this.pas=null;this.pieds=1;this.nappeC(4)},
+  debut(){CAM.far=190;CAM.updateProjectionMatrix();$('etat').classList.add('serre');this.chute=0;this.nap=0;this.att=[];this.fr=this.fr2=null;for(const b of this.bouffees)this.monde.remove(b.m);this.bouffees=[];this.saut=null;this.voile=G.ph==='demo'?0:1;this.etage(G.dep||0);this.pas=null;this.pieds=1;this.nappeC(4)},
   taille(){CAM.far=190;CAM.updateProjectionMatrix();const l=this.lieu;this.etage(this.k);this.vise(l)},
   nappeC(k){const L=this.lum[k].nappe,U=this.nappe.material.uniforms;U.c0.value.set(L[0]);U.c1.value.set(L[1])},
   bouffee(x,z,n,k=this.k,v=1){if(this.bouffees.length>90)return;for(let i=0;i<n;i++){const a=rnd(TAU),m=new T.Mesh(this.gPous,this.mPous[k].clone());m.position.set(x+Math.cos(a)*.3,.12+rnd(.3),z+Math.sin(a)*.3);m.renderOrder=6;this.monde.add(m);this.bouffees.push({m,vx:Math.cos(a)*rnd(3.4,1.3)*v,vz:Math.sin(a)*rnd(3.4,1.3)*v,t:0,d:rnd(1.5,.8),s:rnd(1.5,.7)})}},
@@ -250,7 +250,7 @@ float F1(vec2 p){vec2 q=(p-aire.xy)/aire.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)re
   motifs:[1,2,3,4].map(niv=>({niv,f:b=>J.partition(b,niv)})),
   /* tout se joue ici : la suite des gestes d'un étage */
   partition(b,niv){const k=niv-1;let t=b;
-    this.evSaut(t+=5,'Prêts ?',1,()=>{this.pousse('x',2,.22)});
+    this.evSaut(t+=4,'Prêts ?',1,()=>{this.pousse('x',2,.22)});
     const milieu=melange(niv===1?['tape']:niv===2?['piege']:niv===3?['tape','piege']:['piege']);
     for(const m of milieu)if(m==='tape'){t+=6;this.evTape(t);t+=2}else{t+=7;this.evPiege(t)}
     if(k<3){this.evSaut(t+=7,'Plus haut !',1.25,()=>{this.pousse('x',9,.5);this.pousse2('y',99,.55);this.tasse(.45,1)});}
@@ -258,7 +258,7 @@ float F1(vec2 p){vec2 q=(p-aire.xy)/aire.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)re
     this.evSaut(t+=6,'Plus fort !',1.6,()=>{this.vise(this.lieu);this.pousse2('z',99,.5);if(k<3)this.tasse(1);else for(const c of this.cells)if(!c.etat){const d=this.pres(c,1);if(d>1.3&&Math.random()<.75){c.del=rnd(.6);this.lache([c])}}});
     if(niv!==1){this.evCalme(t+3);t+=6}
     this.evSaut(t+=7,'Énorme saut !',2.2,()=>this.effondre(),'SAUTEZ !');
-    const l=niv===4?11:7.5;this.evChute(t+1.6,l,k+1);return Math.ceil(t+1.6+l+(niv===4?0:2)-b)},
+    const l=niv===4?11:7.5;this.evChute(t+1.6,l,k+1);return Math.ceil(t+1.6+l+(niv===4?0:1)-b)},
   pres(c,q){return Math.min(...this.P[q].map(p=>Math.hypot(p.x-c.ox,p.z-c.oz)))},
   pousse2(can,r,dur){this.fr2={can,de:this.u.front.value[can],a:r,t:G.clock,dur}},
   evSaut(b,avant,force,fait,cri='SAUTEZ !'){ev({b,compte:avant,annonce:5,tient:1.3,reste:3,picto:'saute',verbe:cri,maj(e,k){if(k<3.6&&k>-2&&J.saut!==e.s)J.saut=e.s=e.s||{genre:'saut',b,t:1e9};if(e.s&&!e.s.ti)for(const n of[3,2,1])if(!e['c'+n]&&k<=n&&k>0){e['c'+n]=1;SONF.top(n)}

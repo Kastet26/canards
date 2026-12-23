@@ -1,0 +1,33 @@
+/* compléments à ../aventure/style.css */
+#vignettage{background:radial-gradient(ellipse at center,transparent 66%,rgba(0,0,0,.3) 100%)}
+#haut .picto,#bas .picto{display:grid;place-items:center;font-size:9.4vmin;line-height:1;overflow:hidden}
+#haut .picto svg{width:88%;height:88%}
+#haut.long .picto{font-size:13.5vmin}
+#bas .picto{font-size:4.2vmin;width:5vmin;height:5vmin}
+#bas b{font-size:3.9vmin}
+#bas{bottom:.7vmin;padding:.5vmin 2.2vmin .5vmin .7vmin}
+#haut.long{width:min(96vw,132vmin)}
+#haut.gage b{font-size:6.4vmin}
+#haut.fourni b{font-size:5.4vmin}
+#haut.fourni .picto{width:16vmin;height:16vmin;font-size:11vmin}
+/* pendant l'action : un bandeau posé sur le fronton de la table, au-dessus de la zone de jeu */
+#haut.bande{top:1.3vmin;padding:.8vmin 2.8vmin .8vmin .9vmin;gap:2vmin}
+#haut.bande .picto{width:min(10.4vmin,9vw);height:min(10.4vmin,9vw);border-radius:1.2vmin;font-size:min(7vmin,6vw)}
+#haut.bande b{font-size:min(6.6vmin,4.9vw)}
+#haut.bande small{font-size:min(2.9vmin,2.5vw)}
+/* compteur à rouleaux, dans l'angle du tablier */
+#compteur{position:absolute;left:1.4vmin;bottom:1vmin;display:flex;align-items:center;gap:1.2vmin;background:#160d0a;border-radius:1vmin;box-shadow:0 0 0 .35vmin #d9a441,0 .6vmin 1.6vmin rgba(0,0,0,.5);padding:.6vmin .9vmin;font:400 3.3vmin/1.2 "Lilita One",system-ui,sans-serif;color:#ffcf50;white-space:nowrap}
+#rx{display:flex;gap:.25vmin}
+#rx i{display:block;height:1.2em;overflow:hidden;background:linear-gradient(#8d8371,#fbf3df 30%,#fff9ea 55%,#8d8371);color:#1b1310;border-radius:.35vmin;font-style:normal;width:.82em;text-align:center}
+#rx u{display:block;text-decoration:none}
+#rx s{display:block;height:1.2em;text-decoration:none}
+@media (max-aspect-ratio:13/10){#compteur{flex-direction:column;align-items:flex-start;gap:.3vmin;font-size:2.4vmin;padding:.5vmin .7vmin}}
+#go:disabled{opacity:.6;cursor:default}
+/* réglage « Forme de l'image au sol : carrée » : les textes sont composés dans un carré puis étirés à la largeur de l'écran, que le projecteur écrase */
+html.carre #hud{right:auto;width:100vh;transform-origin:0 0;transform:scaleX(var(--ex,1))}
+html.carre #haut{max-width:96vh}
+html.carre #haut.long{width:96vh}
+html.carre #haut.bande .picto{width:9vh;height:9vh;font-size:6vh}
+html.carre #haut.bande b{font-size:4.9vh}
+html.carre #haut.bande small{font-size:2.5vh}
+html.carre #compteur{flex-direction:column;align-items:flex-start;gap:.3vmin;font-size:2.4vmin;padding:.5vmin .7vmin}

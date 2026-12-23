@@ -218,6 +218,7 @@ jeu('piste',{nom:'Piste de danse de folie',emo:'🕺',tags:['Spotify','Lumières
  debut(){this.ph='danse';this.bl=0;this.k=0;this.sa=this.autre(-1);this.sb=this.sa;this.mix=0;this.va=rnd(60)|0;this.vb=0;this.ip=rnd(PALS.length)|0;this.col=null;this.id=null;this.tit=null;this.sonde=0;this.tr=0;this.muet=null;
    MUS.style='disco';MUS.bpm=REG.pi_bpm;MUS.joue(true);if(REG.pf_mic&&MUS.mode()!=='jeu')MICRO.ouvre()},
  fin(){MICRO.ferme()},
+ nomSuite:'Autre ambiance',suite(){this.change(true)},
  change(pal){if(this.mix>0)return;const n=this.autre(this.sa);if(n!==this.sa||REG.pf_sc==='tout'){this.sb=n;this.vb=rnd(60)|0;this.mix=.001}if(pal)this.ip=(this.ip+1+(rnd(PALS.length-1)|0))%PALS.length},
  /* le morceau en cours chez Spotify : à chaque changement, le titre s'affiche et les couleurs tournent */
  spotify(tr){if(MUS.mode()!=='spotify'||tr<this.sonde)return;this.sonde=tr+5;SPOT.morceau().then(p=>{if(!EN||J!==this)return;this.muet=!p&&['aucun','rien','premium','reseau','perdu'].includes(SPOT.etat)?SPOT.etat:null;if(!p||p.id===this.id)return;const premier=this.id===null;this.id=p.id;

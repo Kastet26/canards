@@ -11,7 +11,7 @@ const now=()=>performance.now()/1000,V=VAISSEAU,PO=V.POSTES,SE=V.SECTEURS,NS=V.N
 const OX='Oxanium,"Arial Black",Impact,sans-serif',BA='Barlow,"Arial Narrow",system-ui,sans-serif',EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('vs_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('vs_code',code)}
-const NMAX=12,BRIEF1=18,BRIEF=11,HYPER=6.4,BOUM=22,FIN=30,ORDRES=[6,7,8,9,10];
+const NMAX=12,BRIEF1=14,BRIEF=8,HYPER=6.4,BOUM=22,FIN=18,ORDRES=[6,7,8,9,10];
 const REGL=[['Tranquille',1.3],['Normal',1],['Infernal',.8]];let regl=clamp(+(ls('vs_regl')??1)|0,0,2);
 /* les alertes : [annonce, action, résultat] en secondes */
 const DUR={meteores:[3.5,9,4],pirates:[5,7,4],eruption:[7.5,2.6,4]};
@@ -106,7 +106,7 @@ function hyper(){G.passe=false;SCENE.cadre('jeu');SCENE.saut(now());SONS.saut();
 function detruit(){videOrdres();G.al=null;SCENE.oteTout();SCENE.detruit(now());SONS.boum();const L=actifs().filter(p=>p.rate+p.lent>0).sort((a,b)=>(b.rate+b.lent)-(a.rate+a.lent)||Math.random()-.5);G.victime=L[0]||hasard(actifs())||null;
   let g;do g=hasard(V.GAGES);while(V.GAGES.length>1&&g===G.gage);G.gage=g;if(G.sect>G.record){G.record=G.sect;ls('vs_record',G.record);G.nouveauRecord=G.sect>0}phase('boum')}
 function victoire(){G.gagne=true;G.nouveauRecord=G.record<NS;G.record=NS;ls('vs_record',NS);SONS.victoire();confettis();phase('fin')}
-function accueil(){SCENE.neuf();SCENE.cadre('attente');SCENE.secteur(0);G.ctl.clear();videOrdres();G.al=null;for(const p of J.values()){p.pan=[];p.poste=-1;p.pret=false;p.o=null}departA=J.size?now()+25:0;phase('attente')}
+function accueil(){SCENE.neuf();SCENE.cadre('attente');SCENE.secteur(0);G.ctl.clear();videOrdres();G.al=null;for(const p of J.values()){p.pan=[];p.poste=-1;p.pret=false;p.o=null}departA=J.size?now()+8:0;phase('attente')}
 let derTic=-1;
 function tick(dt){const T=now();for(const p of actifs()){p.av+=((T-p.vu<1.3?p.amp:0)-p.av)*Math.min(1,dt*12);p.tapeV=Math.max(0,p.tapeV-dt*1.1);if(T-p.tChauffe>2.5&&p.chauffe>0){p.chauffe--;p.tChauffe=T}if(T-p.vu>8)depart(p)}complet=J.size>=NMAX;
   if(!J.size&&ph!=='attente'&&!window.__banc){if(!G.vide)G.vide=T;if(T-G.vide>15){G.vide=0;accueil()}}else G.vide=0;
@@ -199,7 +199,7 @@ function textes(T,dt){const W=hud.width,H=hud.height;c.clearRect(0,0,W,H);
   else if(ph==='fin'){if(G.gagne)dessineConf(dt);const L=actifs(),voix=[...L].sort((a,b)=>b.ok-a.ok)[0],main=[...L].sort((a,b)=>b.fait-a.fait)[0],lune=[...L].sort((a,b)=>(b.rate+b.lent)-(a.rate+a.lent))[0],tot=G.reussis+G.rates;
     panneau(G.gagne?'SAUVÉS !':'FIN DE LA MISSION',[G.gagne?'Les cinq secteurs traversés : l’équipage rentre à la maison.'+(G.nouveauRecord?' Première fois !':''):'Secteur atteint : '+(G.sect+1)+' sur '+NS+'. '+(G.nouveauRecord?'Nouveau record de la maison !':'Record de la maison : '+(G.record>=NS?'mission réussie':'secteur '+(G.record+1))+'.'),
       tot?plur(G.reussis,'ordre')+' exécuté'+(G.reussis>1?'s':'')+' sur '+tot+'.':'',[voix&&voix.ok?'Voix qui porte : '+voix.n:'',main&&main.fait?'Mains d’éclair : '+main.n:'',lune&&lune.rate+lune.lent&&L.length>1?'Dans la lune : '+lune.n:''].filter(Boolean).join('   ·   '),
-      'Nouvelle mission dans '+Math.max(0,Math.ceil(FIN+25-(T-t0)))+' s. On peut encore scanner et embarquer.'],G.gagne?'Sauvés !':'Secteur '+(G.sect+1)+' sur '+NS,{col:G.gagne?'#48e08a':'#5cc8ff',zt:.074})}}
+      'Nouvelle mission dans '+Math.max(0,Math.ceil(FIN+8-(T-t0)))+' s. On peut encore scanner et embarquer.'],G.gagne?'Sauvés !':'Secteur '+(G.sect+1)+' sur '+NS,{col:G.gagne?'#48e08a':'#5cc8ff',zt:.074})}}
 
 /* ---------- boucle ---------- */
 let derT=now(),nImg=0,fin3D=1,lent=0;
@@ -219,5 +219,6 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 const majN=()=>$('niveau').textContent='Rythme : '+REGL[regl][0].toLowerCase();majN();$('niveau').onclick=()=>{regl=(regl+1)%3;ls('vs_regl',regl);majN()};
 $('nouveau').onclick=()=>{code=gen();ls('vs_code',code);J.clear();accueil();departA=0;relais()};
+GEOGAME.salon({ph:()=>ph,n:()=>J.size,passe:'brief hyper boum fin',lance(){departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,G,recoit,mission,brief,demarre,detruit,victoire,hyper,pretSaut,lanceAlerte,accueil,phase,image,tick,nouveau,donne,nouvelOrdre,action,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg},avance(s){t0-=s;if(departA)departA-=s}};
 }

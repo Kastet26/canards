@@ -7,7 +7,7 @@ const MUR=!!(window.ECRAN&&ECRAN.mur);
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),now=()=>performance.now()/1000,un=L=>L[Math.random()*L.length|0];
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('tb_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('tb_code',code)}
-const {SALLES,possede,partage}=TOMBEAU,NMAX=12,INTRO=13,ENTREE=5,OUVRE=4.6,FIN=45;
+const {SALLES,possede,partage}=TOMBEAU,NMAX=12,INTRO=9,ENTREE=5,OUVRE=4.6,FIN=30;
 const DIFS=[{n:'Découverte',t:20*60},{n:'Explorateur',t:15*60},{n:'Pilleur de tombes',t:11*60}];
 const AIDE1=95,AIDE2=45;/* le Sphinx aide après 95 s dans une salle, puis toutes les 45 s */
 const GAGES=[['🧟','marche comme une momie jusqu’à la prochaine partie'],['🐪','fait le chameau et transporte quelqu’un sur trois pas'],['👑','se prosterne devant chacun en disant « Ô grand pharaon »'],['🐍','se fait charmer comme un cobra, au son d’une flûte invisible'],['🗿','prend la pose du Sphinx, sans rire, pendant vingt secondes'],['💃','danse comme sur une fresque égyptienne, toujours de profil'],
@@ -130,5 +130,6 @@ let bouge=now();addEventListener('mousemove',()=>{bouge=now();document.body.clas
 $('plein').onclick=()=>{SONS.ouvre();const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen().catch(()=>{});$('plein').classList.remove('vif')};
 $('nouveau').onclick=()=>{code=gen();ls('tb_code',code);J.clear();qrUrl=null;relais();accueil()};
 Promise.all(['900 20px Cinzel','900 20px Nunito','20px Hiero'].map(f=>document.fonts.load(f,f.includes('Hiero')?'\u{13080}':'A'))).catch(()=>{}).then(()=>{taille();relais();accueil();requestAnimationFrame(boucle)});
+GEOGAME.salon({ph:()=>ph,n:()=>presents().length,passe:'intro entree fin perdu',lance(){for(const p of presents())p.pret=true;departA=now()},saute(){t0-=999}}); // touches communes : → lance la partie ou passe l'attente en cours
 window.__ecran={J,P,recoit,partie,entre,phase,fini,accueil,avis,env,presents,get ph(){return ph},get code(){return code},get relaisOk(){return relaisOk},get nImg(){return nImg}};
 }

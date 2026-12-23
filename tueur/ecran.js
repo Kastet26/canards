@@ -36,7 +36,7 @@ function lance(){A=nouvelleAffaire(G.asp,avant);avant={h:A.h};const T=now();
   S={g:num+1,min:0,der:T,ch:0,appel:null,ant:[],labo:[],bruits:[],sons:[],pins:[],raids:RAIDS,rates:[],prop:null,gel:0,assaut:null,msgs:[],msg:null,dits:[],ver:1,rateDu:null,saut:0};
   for(const p of J.values()){p.veut=undefined;p.sn=[];p.pin=[]}
   P={k:'intro',n:++num,t0:T,dur:31,d:{}};mesure();diffuse(true);prives(true)}
-function salle(){A=null;S=null;for(const[id,p]of J)if(!vivant(p))J.delete(id);departA=J.size?now()+40:0;P={k:'attente',n:++num,t0:now(),dur:0,d:{}};mesure();diffuse(true)}
+function salle(){A=null;S=null;for(const[id,p]of J)if(!vivant(p))J.delete(id);departA=J.size?now()+20:0;P={k:'attente',n:++num,t0:now(),dur:0,d:{}};mesure();diffuse(true)}
 function appel(k){const T=now(),L=actifs(),prenom=k==='rate'?S.rateDu.nom:L.length?hasard(L).n:'',lignes=texteAppel(A,k,prenom),vrai=typeof k==='number',sonne=vrai?3.4:1.8,durs=lignes.map(l=>Math.max(3.6,mots(l)*.44+1.9));
   let t=sonne;const debuts=durs.map(d=>{const x=t;t+=d;return x});S.appel={k,t0:T,lignes,debuts,durs,sonne,dur:t+2.4,trace:0,dite:-1,vrai};
   if(vrai){S.ch=k+1;S.ver++;S.dits.push([k,lignes])}S.rateDu=null;SONS.sonnerie(vrai?2:1);if(k==='minuit')SONS.minuit()}
@@ -266,5 +266,6 @@ $('nouveau').onclick=()=>{code=gen();ls('tu_code',code);J.clear();A=null;S=null;
 addEventListener('pointerdown',()=>SONS.ouvre());addEventListener('keydown',()=>SONS.ouvre());
 let cal=0;const reveille=()=>{document.body.classList.remove('calme');clearTimeout(cal);cal=setTimeout(()=>document.body.classList.add('calme'),4000)};addEventListener('mousemove',reveille);reveille();
 mesure();requestAnimationFrame(image);
+GEOGAME.commandes({actif:()=>P.k==='attente'?J.size>0:P.k==='intro'||P.k==='fin',suite(){if(P.k==='attente')departA=now();else P.t0=now()-P.dur},nom:()=>P.k==='attente'?'Commencer l’enquête':'Passer'}); // touches communes
 window.__ecran={get code(){return code},get relaisOk(){return relaisOk},get P(){return P},get A(){return A},get S(){return S},J,get G(){return G},avance(s){decal+=s},tick,recoit,appel,restants:ch=>restants(A,ch),lance,salle,fin};
 }

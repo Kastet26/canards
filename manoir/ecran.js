@@ -244,5 +244,6 @@ $('nouveau').onclick=()=>{code=gen();ls('ma_code',code);J.clear();file=[];A=null
 let cal=0;const reveille=()=>{document.body.classList.remove('calme');clearTimeout(cal);cal=setTimeout(()=>document.body.classList.add('calme'),4000)};addEventListener('mousemove',reveille);reveille();
 (async()=>{try{await navigator.wakeLock?.request('screen')}catch(e){}})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})});
 requestAnimationFrame(image);
+GEOGAME.commandes({actif:()=>P.k==='attente'?humains().length>0:!['choix','vote','alibi','suspense'].includes(P.k),suite(){if(P.k==='attente')departA=now();else P.t0=now()-P.dur},nom:()=>P.k==='attente'?'Commencer l’enquête':'Passer'}); // touches communes
 window.__ecran={get code(){return code},get relaisOk(){return relaisOk},get P(){return P},get A(){return A},get jeu(){return jeu},J,get file(){return file},avance(s){P.t0-=s;if(departA)departA-=s},suite,salle};
 }
