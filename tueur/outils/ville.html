@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Brumont, la carte seule</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="v"></canvas>
+<script src="../donnees.js"></script><script src="../ville.js"></script>
+<script>/* outil : la ville seule, pour juger le dessin. ?t=12 fige l'instant, ?n=1 montre les numéros */
+const cv=document.getElementById('v'),c=cv.getContext('2d'),q=new URLSearchParams(location.search);let G=null;
+function mesure(){cv.width=innerWidth;cv.height=innerHeight;const asp=VILLE.forme(innerWidth,innerHeight);const h=Math.min(innerHeight,innerWidth/asp);const t0=performance.now();G=VILLE.peint(h*asp,h,asp);window.__ms=performance.now()-t0}
+mesure();addEventListener('resize',mesure);let der=0;
+function image(t){const T=q.has('t')?+q.get('t'):t/1000,dt=Math.min(.1,T-der);der=T;c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);const x=(cv.width-G.cv.width)/2,y=(cv.height-G.cv.height)/2;c.drawImage(G.cv,x,y);c.setTransform(G.s,0,0,G.s,x,y);VILLE.vie(c,G,T,dt);
+  if(q.has('n')){c.font='700 2.6px sans-serif';c.textAlign='center';c.textBaseline='middle';G.bats.forEach((b,i)=>{c.fillStyle='#c0252e';c.beginPath();c.arc(b[0],b[1]-3.6,2,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,b[0],b[1]-3.5)});G.cams.forEach((b,i)=>{c.fillStyle='#fff';c.fillText('C'+(i+1),b[0],b[1])})}
+  window.__pret=1;if(!q.has('t'))requestAnimationFrame(image)}
+requestAnimationFrame(image);</script></body></html>
