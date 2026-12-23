@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17100a">
+<link rel="icon" href="data:,">
+<title>La bataille de châteaux : ma catapulte</title>
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:700;src:url(polices/grenze-gotisch-700.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(polices/alegreya-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(polices/alegreya-sans-700.woff2) format("woff2")}
+:root{--camp:#8a6b34;--clair:#f0c768;--or:#f0c768;--fond:#17100a;--bois:#2b1d12;--texte:#fbf1dc;--gris:#c9b99c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--fond) url(img/tel-midi.jpg) center/cover;color:var(--texte);font:500 19px/1.32 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}
+#accueil,#attente,#fin{background:linear-gradient(rgba(16,10,5,.72),rgba(16,10,5,.9))}#jeu{background:var(--fond)}
+.centre{justify-content:safe center;text-align:center}
+h1{margin:0;font:700 46px/1 "Grenze Gotisch",serif;color:var(--or);text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.petit{font-size:17px;color:var(--gris)}
+input{font:700 24px "Alegreya Sans",system-ui,sans-serif;width:min(84vw,340px);padding:13px 16px;border-radius:9px;border:2px solid #7a5f33;text-align:center;color:#fff;background:#0c0805}
+input:focus{outline:3px solid var(--or);outline-offset:1px}
+.gros{font:700 30px/1 "Grenze Gotisch",serif;padding:16px 30px 18px;border-radius:10px;border:0;background:var(--or);color:#241703;min-width:230px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 #7a5716}
+.gros:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #7a5716}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* le jeu */
+#jeu{padding:0;gap:0;overflow:hidden;touch-action:none}
+#tete{flex:none;width:100%;display:flex;align-items:center;gap:11px;padding:max(9px,env(safe-area-inset-top)) 14px 9px;background:linear-gradient(var(--camp),color-mix(in srgb,var(--camp) 55%,#000));border-bottom:3px solid var(--or)}
+#blason{flex:none;width:42px;height:42px}
+#tete div{min-width:0;flex:1;line-height:1.05}
+#t_nom{display:block;font:700 27px/1 "Grenze Gotisch",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t_sous{font-size:16px;font-weight:700;opacity:.92}
+#t_droite{flex:none!important;text-align:right;font-weight:700;font-size:16px}
+#t_droite b{display:block;font:700 27px/1 "Grenze Gotisch",serif;color:#ffe3a0}
+#zone{flex:1;min-height:0;width:100%;position:relative;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bas{flex:none;width:100%;display:flex;gap:10px;justify-content:center;align-items:stretch;padding:9px 12px max(12px,env(safe-area-inset-bottom));background:#0f0a06;border-top:2px solid #5a4424}
+.mun{flex:1;max-width:230px;display:flex;align-items:center;gap:9px;min-height:64px;padding:7px 11px;border-radius:10px;border:2px solid #5a4424;background:var(--bois);color:var(--gris);font:700 18px/1.05 "Alegreya Sans",system-ui,sans-serif;text-align:left}
+.mun img{flex:none;width:42px;height:42px;margin:-2px 0 -2px -3px}
+.mun small{display:block;font-weight:500;font-size:14px;line-height:1.1;margin-top:3px;color:var(--gris)}
+.mun.on{border-color:var(--or);background:#4a3216;color:#ffe3a0}.mun.on small{color:#eadfc4}
+.mun.neuf{animation:neuf .5s 3 alternate}@keyframes neuf{to{box-shadow:0 0 0 6px rgba(240,199,104,.55)}}
+#salon{flex:none;width:100%;display:none;flex-direction:column;align-items:center;gap:9px;padding:10px 12px;background:#0f0a06}
+#salon.on{display:flex}
+.rang{display:flex;gap:9px;width:100%;max-width:470px}
+.rang button{flex:1;min-height:54px;border-radius:10px;border:2px solid #5a4424;background:var(--bois);color:#fff;font:700 23px/1 "Grenze Gotisch",serif}
+.rang button.moi{border-color:#fff}.rang button[data-eq="0"].moi{background:#a02a1e}.rang button[data-eq="1"].moi{background:#24589f}
+#go{width:100%;max-width:470px;min-height:58px;padding:10px 20px 13px}
+/* par-dessus : abeilles, réparation, message */
+#abeilles{position:absolute;inset:0;display:none;background:rgba(255,196,30,.16);touch-action:none}
+#abeilles.on{display:block}
+#abeilles p{position:absolute;left:0;right:0;top:10px;margin:auto;text-align:center;font:700 28px/1.05 "Grenze Gotisch",serif;color:#ffd23a;text-shadow:0 2px 4px #000,0 0 10px #000;pointer-events:none}
+#abeilles button{position:absolute;width:88px;height:88px;margin:-44px;border:0;background:none;padding:12px;touch-action:none}
+#abeilles svg{width:64px;height:64px;fill:#ffc21a;stroke:#1c1200;stroke-width:14;paint-order:stroke;filter:drop-shadow(0 3px 3px #000)}
+#repare{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(40,8,4,.88);border:0;color:#fff;font:700 21px/1.2 "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:16px;touch-action:none}
+#repare.on{display:flex}#repare b{font:700 40px/1 "Grenze Gotisch",serif;color:#ffb08a;text-wrap:balance}
+#repare u{display:block;width:min(76%,280px);height:20px;border-radius:10px;background:#1c0906;overflow:hidden;text-decoration:none;border:2px solid #ffb08a}#repare u i{display:block;height:100%;width:0;background:#ffb08a}
+#msg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:12px 22px 15px;border-radius:10px;font:700 30px/1.05 "Grenze Gotisch",serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;background:#1c120a;border:2px solid var(--or);color:#ffe3a0;z-index:5}
+#msg.on{opacity:1}
+#etat{position:fixed;left:0;right:0;bottom:max(1px,env(safe-area-inset-bottom));font-size:11px;color:#a08f72;text-align:center;pointer-events:none;z-index:6}
+#fin .gage{background:var(--bois);border:2px solid var(--or);border-radius:12px;padding:16px 18px;font-size:21px}
+@media (max-height:600px){.mun{min-height:50px;padding:4px 10px}.mun small{display:none}h1{font-size:36px}.rang button{min-height:44px}#go{min-height:46px;font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="ecran centre on" id="accueil">
+  <h1>La bataille de châteaux</h1>
+  <p class="petit">Deux camps, deux couronnes. Tire ta catapulte en arrière, vise, et fais s’écrouler le château d’en face.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <button class="gros" id="entre">À ma catapulte !</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran centre" id="attente">
+  <h1 id="a_titre">Connexion…</h1>
+  <p id="a_texte">On cherche le champ de bataille.</p>
+</section>
+<section class="ecran" id="jeu">
+  <div id="tete"><svg id="blason" viewBox="0 0 512 512"></svg><div><span id="t_nom"></span><span id="t_sous"></span></div><div id="t_droite"></div></div>
+  <div id="zone"><canvas id="cv"></canvas><div id="abeilles"><p>Des abeilles ! Chasse-les du doigt</p></div><button id="repare" type="button"><b>Catapulte touchée !</b><span>Tape vite pour la réparer</span><u><i id="rep_j"></i></u></button></div>
+  <div id="salon"><div class="rang"><button type="button" data-eq="0">Lions</button><button type="button" data-eq="1">Loups</button></div><button class="gros" id="go" type="button">On commence !</button></div>
+  <div id="bas"><button class="mun on" id="mu0" type="button"></button><button class="mun" id="mu1" type="button"></button></div>
+</section>
+<section class="ecran centre" id="fin">
+  <h1 id="f_titre"></h1>
+  <p id="f_texte"></p>
+  <p class="gage" id="f_gage"></p>
+  <button class="gros" id="rejoue" type="button">Rejouer</button>
+  <p class="petit" id="f_petit"></p>
+</section>
+<div id="msg" role="status"></div>
+<div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-chateaux-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="commun.js"></script>
+<script src="icones.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

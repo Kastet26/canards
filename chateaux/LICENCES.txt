@@ -1,0 +1,21 @@
+La bataille de châteaux : ce qui vient d'ailleurs
+
+Moteur physique (dossier rapier/)
+  Rapier 3D (@dimforge/rapier3d-compat 0.21), © Dimforge et contributeurs, https://rapier.rs
+  Licence Apache 2.0 : voir rapier/LICENSE. Fichier repris tel quel, seulement renommé en rapier.mjs.
+
+Pictogrammes (icones.js : lion, loup, château, couronne, abeille, munitions…)
+  game-icons.net, par Lorc, Delapouite et les autres contributeurs du projet.
+  Licence Creative Commons Attribution 3.0 (CC BY 3.0) : https://creativecommons.org/licenses/by/3.0/
+  Les tracés sont repris tels quels ; le jeu les colore et les met à l'échelle.
+  outils/icones.mjs refabrique icones.js à partir du paquet npm @iconify-json/game-icons.
+
+Polices (dossier polices/), sous licence SIL Open Font License 1.1 (https://openfontlicense.org) :
+- Grenze Gotisch (700), © 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
+- Alegreya Sans (500 et 700), © 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+Sous-ensembles latins distribués par Fontsource.
+
+Images (dossier img/) : fabriquées pour ce jeu. Paysages et objets calculés avec Blender (outils/paysage.py, outils/objets.py),
+matières, ciels et fumée calculés par outils/textures.py. Aucune photo.
+
+Bibliothèques communes du site (three.js, MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.
