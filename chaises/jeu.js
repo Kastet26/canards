@@ -228,6 +228,6 @@ async function demarreChaises(){majFiche();
   const go=$('go');go.disabled=true;go.textContent='Préparation des décors…';try{if(!rendu())throw new Error('WebGL');G.gerbes=[];const L=Object.keys(MONDES);
     for(let i=0;i<L.length;i++){go.textContent='Préparation des décors… '+(i+1)+' sur '+L.length;await new Promise(r=>setTimeout(r,30));monte(L[i]);P.monde=J;/* une image de chaque monde dès maintenant : pas d'à-coup pendant la partie */
       const e=[0,1,2,3].map(k=>J.siege(TEINTES[k],k));if(J.trone)e.push(J.trone());sc.add(...e);J.scene.traverse(o=>{o.userData.v0=o.visible;o.visible=true});taille();R.render(J.scene,CAM);J.scene.traverse(o=>{o.visible=o.userData.v0});sc.remove(...e)}
-    P.pret=true;vitrine();go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    P.pret=true;vitrine();go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarreChaises();

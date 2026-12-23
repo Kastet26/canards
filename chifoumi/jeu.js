@@ -317,7 +317,7 @@ async function demarre(){majFiche();
     J={incl:9};sc=J.scene=new T.Scene();G.gerbes=[];matieres();monteDecor();place();
     /* une image avec toutes les matières dès maintenant : pas d'à-coup au premier duel */
     for(const sk of['boss','sol']){for(const C of COL)for(const o of C.F){habille(o,sk);o.g.visible=true}R.render(sc,CAM)}for(const C of COL)for(const o of C.F)o.g.visible=false;
-    P.pret=true;vitrine();go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    P.pret=true;vitrine();go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 window.PFC={P,CFG,COL,L,pas,texte,lancePartie,manche,suivant,vitrine,programme};
 demarre();

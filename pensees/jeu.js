@@ -254,6 +254,6 @@ async function demarrePensees(){majFiche();
   const go=$('go');go.disabled=true;go.textContent='Préparation des pierres…';G.ph='demo';G.gerbes=[];
   try{if(!rendu())throw new Error('WebGL');try{await document.fonts.load('900 40px Cinzel')}catch(e){}monteScene();taille();const L=Object.keys(PIERRES);
     for(let i=0;i<L.length;i++){go.textContent='Préparation des pierres… '+(i+1)+' sur '+L.length;await new Promise(r=>setTimeout(r,30));champ(L[i])}
-    vitrine();while(P.chant.length)majDalles(0);P.pret=true;pas(.016);R.render(sc,CAM);go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    vitrine();while(P.chant.length)majDalles(0);P.pret=true;pas(.016);R.render(sc,CAM);go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarrePensees();

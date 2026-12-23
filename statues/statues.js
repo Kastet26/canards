@@ -122,7 +122,7 @@ function cadre(){const w=Math.max(16,Math.round(innerWidth*q)),h=Math.max(16,Mat
 
 /* ---------- déroulé de la partie (en secondes) ---------- */
 const J={vrai:false,t:0,B:0,lv:1,nr:0,sc:0,vs:0,R:null,prochaine:0,dk:'disco',vol:[],trans:null,fin:null,flash:0,fx:1,stats:{statues:0,vert:0},rec:+(LS.getItem('st_rec')||0)};
-function partie(vrai){J.vrai=vrai;J.t=0;J.lv=1;J.nr=0;J.sc=0;J.vs=0;J.R=null;J.trans=null;J.fin=null;J.vol=[];J.stats={statues:0,vert:0};J.debut=vrai?7:0;J.prochaine=J.debut+(vrai?1:3);
+function partie(vrai){J.vrai=vrai;J.t=0;J.lv=1;J.nr=vrai?(GEOGAME.dep.n-1)*PAR_NIV:0;J.sc=0;J.vs=0;J.R=null;J.trans=null;J.fin=null;J.vol=[];J.stats={statues:0,vert:0};J.debut=vrai?4.5:0;J.prochaine=J.debut+(vrai?1:3);
   J.dk='disco';decor('disco');for(const t of dalles){t.etat='danse';t.zap=0;t.zz=0}if(vrai){say('Tous sur la piste !');SP.joue()}}
 function decor(k){J.dk=k;plM.color.setHex(DEC[k].fond);spots.forEach((m,i)=>m.material.color.setHex(DEC[k].pal[i]).multiplyScalar(.5))}
 function nouvelle(t){J.nr++;const demo=!J.vrai;
@@ -150,7 +150,7 @@ function bravo(Rd){Rd.ph='bravo';const v=(Rd.zones?150:100)*(J.vrai?J.lv:1);if(J
 function finPartie(t){J.R=null;const rec=J.sc>J.rec;if(rec){J.rec=J.sc;LS.setItem('st_rec',J.sc)}J.fin={t,rec};say('Fin de la partie ! Bravo à tous les danseurs. Nouvelle partie dans quelques secondes !');
   if(sonOn()){const a=ac.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>tone('triangle',f,a+i*.09,.5,.16))}}
 function avance(dt){const t=J.t+=dt;J.B+=dt*2;
-  if(J.fin){if(t-J.fin.t>16){partie(true);return}if(Math.random()<dt*7){const x=rnd(-Ww/2+1,Ww/2-1),z=rnd(-Lw/2+1,Lw/2-1);eclat(x,z,pick(['or','rose','glace','vert']),40,4)}return}
+  if(J.fin){if(t-J.fin.t>12){partie(true);return}if(Math.random()<dt*7){const x=rnd(-Ww/2+1,Ww/2-1),z=rnd(-Lw/2+1,Lw/2-1);eclat(x,z,pick(['or','rose','glace','vert']),40,4)}return}
   if(!J.R&&t>=J.prochaine)nouvelle(t);const Rd=J.R;if(!Rd)return;
   if(Rd.ph==='danse'){if(Rd.mv&&!Rd.mv.dit&&t>=Rd.mv.t){Rd.mv.dit=1;say(Rd.mv.s)}if(J.vrai&&!Rd.pz&&t>=Rd.stop-.25){Rd.pz=1;SP.pause()}if(t>=Rd.stop)coupe(Rd)}
   else if(Rd.ph==='stop'){if(Rd.zones&&J.vrai&&sonOn()){const k=Math.ceil(Rd.fige-t);if(k!==Rd.bip&&k>0){Rd.bip=k;tone('square',k===1?1760:1320,ac.currentTime,.06,.06)}}if(t>=Rd.fige)fige(Rd)}
@@ -202,7 +202,7 @@ function hud(){const W=hc.width,L=hc.height,z0=Math.min(L,W)*.075,t=J.t,Rd=J.R;h
   if(!$('panneau').classList.contains('cache')&&!J.vrai)return;
   if(J.fin){const a=t-J.fin.t;titre('Fin de la partie !',W/2,L*.3,z0*1.3,W*.9,'rose');titre(mille(J.sc)+' points',W/2,L*.45,z0*1.1,W*.8,'or');
     petit(J.stats.statues+' statues tenues  ·  '+J.stats.vert+' sur le vert',W/2,L*.56,z0*.42,'#e9dcff');if(J.fin.rec)titre('Nouveau record !',W/2,L*.66,z0*.75,W*.8,'vert');
-    petit('Nouvelle partie dans '+Math.max(0,Math.ceil(16-a))+' s',W/2,L*.8,z0*.38,'#bfb2d6');return}
+    petit('Nouvelle partie dans '+Math.max(0,Math.ceil(12-a))+' s',W/2,L*.8,z0*.38,'#bfb2d6');return}
   const tr=J.trans&&t>J.trans.t-.4&&t<J.trans.t+3;
   if(J.vrai&&t<J.debut){const k=Math.floor(t);titre(k<4?'Tous sur la piste !':String(Math.max(1,J.debut-k)),W/2,L*.5,z0*(k<4?1.1:2.6)*(1.2-.2*Math.min(1,(t%1)*4)),W*.9,'glace')}
   else if(J.vrai&&t<J.debut+1.6)titre('Dansez !',W/2,L*.48,z0*1.6,W*.8,'or');
@@ -244,5 +244,10 @@ addEventListener('resize',()=>{cle=''});
 
 grille();partie(false);majPanneau();SP.retour().then(majPanneau);if(SP.on&&!new URLSearchParams(location.search).get('code'))SP.morceau().then(majPanneau);
 requestAnimationFrame(boucle);
+GEOGAME.depart(Array.from({length:NBNIV},(_,i)=>i?NIVS[i+1].replace(/ !$/,''):'Dansez, puis statue'),$('go'),1);
+/* touches communes : → coupe la musique tout de suite, ou relance une partie depuis l'écran de fin */
+GEOGAME.commandes({actif:()=>J.vrai&&(!!J.fin||!J.R||J.R.ph==='danse'),nom:()=>J.fin?'Rejouer':J.R?'Statue !':'Passer',
+  suite(){if(J.fin)return partie(true);const R=J.R;J.vol=[];if(!R){J.prochaine=J.t;return}const d=R.stop-J.t-.3;if(d>0)for(const k of['stop','fige','s0','s1','fin'])R[k]-=d}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('reglages').click()});
 window.__st={J,SP,MIC,partie,dalles:()=>dalles};
 }

@@ -219,7 +219,7 @@ function monte(cle){J=JEUX[cle];if(!J.scene){sc=J.scene=new T.Scene();J.monte()}
 function fiche(cle){J=null;const j=JEUX[cle];document.body.className='fiche';$('fNom').textContent=j.nom;$('fMot').textContent=j.mot;$('fRegles').innerHTML=j.regles.map(r=>'<li>'+r+'</li>').join('');
   $('fRegl').innerHTML=regDe(j).filter(l=>!(j.sansReg||[]).includes(l[0])).map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(REG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');
   majDepart(j,1);history.replaceState(null,'','?jeu='+cle);const go=$('go');go.disabled=true;go.textContent='Préparation du décor…';
-  setTimeout(()=>{try{if(!rendu())throw 0;monte(cle);avance(.01);R.render(J.scene,CAM);go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);J=null;$('panne').hidden=false;go.textContent='3D indisponible'}},60)}
+  setTimeout(()=>{try{if(!rendu())throw 0;monte(cle);avance(.01);R.render(J.scene,CAM);go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);J=null;$('panne').hidden=false;go.textContent='3D indisponible'}},60)}
 /* la ligne « Niveau de départ », en tête des réglages (commune à tout Geogame) : un bouton par niveau jouable, et le nom du niveau choisi */
 function majDepart(j,raz){const L=j.niveaux.filter((_,k)=>j.motifs.some(m=>m.niv===k+1&&(!m.min||REG.couloirs>=m.min||(j.sansReg||[]).includes('couloirs'))));GEOGAME.depart(L.map(N=>N.titre),$('fRegl'),raz)}
 function menu(){J=null;G.ph='menu';document.body.className='menu';history.replaceState(null,'',location.pathname)}

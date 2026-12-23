@@ -234,6 +234,6 @@ async function demarreCasse(){majFiche();
     for(let i=0;i<SALLES.length;i++){go.textContent='Préparation du musée… salle '+(i+1)+' sur '+SALLES.length;await new Promise(r=>setTimeout(r,30));construit(i);
       /* une image de chaque salle dès maintenant : pas d'à-coup pendant la partie */
       for(const D of SALLES)if(D.g)D.g.visible=D===SALLES[i];P.salle=i;pin();LUM.gain=1;surveille(.01);ambiance();R.render(sc,CAM)}
-    for(const D of SALLES)D.photo=photo(D.butin.cle);statues();cadreM();V.zP=0;P.pret=true;repos();go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    for(const D of SALLES)D.photo=photo(D.butin.cle);statues();cadreM();V.zP=0;P.pret=true;repos();go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarreCasse();

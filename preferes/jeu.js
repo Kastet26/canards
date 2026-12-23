@@ -162,7 +162,7 @@ function reglages(){$('fRegl').innerHTML=LISTE_REG.map(([k,t,C])=>'<div class="l
     for(const c of b.parentNode.children)c.setAttribute('aria-pressed',String(c===b));if(k==='deux'&&R){V.deux=REG.deux;cadre()}}}
 function demarre(){reglages();const go=$('go'),polices=Promise.race([Promise.all(['400 40px Anton','700 40px "Barlow Condensed"','600 40px "Barlow Condensed"'].map(f=>document.fonts.load(f,'Tu préfères ?'))),new Promise(r=>setTimeout(r,3000))]);
   polices.then(()=>new Promise(r=>setTimeout(r,60))).then(()=>{V.deux=REG.deux;if(!monte()){$('panne').hidden=false;go.textContent='3D indisponible';return}
-    face('logo');pret(Object.values(SORTS).map(s=>s.ic)).then(()=>{if(MED.mode==='roue')face('roue')});G.ph='demo';G.fil=demo();avance(.01);rend();go.disabled=false;go.textContent='Plein écran et son'});
+    face('logo');pret(Object.values(SORTS).map(s=>s.ic)).then(()=>{if(MED.mode==='roue')face('roue')});G.ph='demo';G.fil=demo();avance(.01);rend();go.disabled=false;go.textContent='Lancer la partie'});
   go.onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});
   /* → : l'étape en cours se termine tout de suite */
   GEOGAME.commandes({actif:()=>G.ph==='jeu',suite(){G.ch=null;secondes('');G.att=0},nom:()=>'Passer'});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(R)cadre()});
