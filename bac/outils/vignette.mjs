@@ -1,0 +1,5 @@
+/* Vignette de l'accueil (4:3) : node vignette.mjs sortie.jpg. Site sur 8800. */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const pw=require('playwright');
+const b=await pw.chromium.launch({args:['--no-sandbox']}),p=await b.newPage({viewport:{width:800,height:600}});await p.goto('http://127.0.0.1:8800/bac/index.html?ecran=mur&relais=ws://127.0.0.1:8899');await p.addStyleTag({content:'#barre,#gg-retour,a[href*="menu.html"]{display:none!important}*{animation:none!important}'});
+await p.evaluate(()=>{const Q=__ecran,G=Q.G,t=SUJET+'x',N=[['Léa',4,6],['Tom',6,4],['Jules',0,5],['Inès',2,3]];N.forEach(([n,c,k],i)=>Q.recoit(SUJET+Q.code+'/j/v'+i,{id:'v'+i,n,c},{connected:false,publish(){}}));Q.partie();G.lettre='B';G.cats=['Animal','Métier','Fromage','Ville','Un super-pouvoir inutile','Une insulte de pirate'].map(n=>({n}));[...Q.J.values()].forEach((p,i)=>p.rep=Array(N[i][2]).fill('bio'));Q.phase('ecrit',42)});
+await p.waitForTimeout(900);await p.screenshot({path:process.argv[2],type:'jpeg',quality:86});await b.close();

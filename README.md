@@ -47,6 +47,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
 - La scène de crime : https://kastet26.github.io/canards/crime/
+- Le petit bac : https://kastet26.github.io/canards/bac/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -395,3 +396,13 @@ Chaque analyse livre un fait sur le coupable (semelle, empreinte, groupe sanguin
 Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), outils et fichiers redistribués quand quelqu'un arrive ou s'en va, coups de pouce du légiste quand plus rien n'avance, nouvelle affaire toute seule (l'affaire est tirée au sort à chaque fois). Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers ; au sol, chaque téléphone peut tourner sa vue pour qu'elle corresponde à ce qu'il voit de sa place). Boutons de l'écran : plein écran et son, durée (6, 9 ou 12 minutes), nouveau code, régler l'image.
 
 Fichiers (`crime/`) : `commun.js` (suspects, outils, lieux de la pièce, sortes de pistes, fausses alertes, tirage d'une affaire, dessins des empreintes et des semelles : le fichier à retoucher pour les textes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `AIDE1`, `AIDE2`, `GAGES`), `sons.js` (contrebasse et bruitages, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone : la vue, les trois gestes du labo, les fichiers, le vote), `img/` (la pièce et les six portraits, calculés avec Blender), `outils/` (scripts des images et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js`, relais MQTT en secours. Polices sous licence libre : `crime/polices/LICENCES.txt`.
+
+## Le petit bac
+
+Jeu à téléphones (`bac/`), de 1 à 12 joueurs, 3, 5 ou 8 manches, personne à l'ordinateur. L'image est un tableau noir d'école, le téléphone une copie à grands carreaux. Une lettre est tirée, chacun remplit six catégories, et le premier dont la copie est pleine touche STOP.
+
+La correction se fait catégorie par catégorie. Un mot connu du dictionnaire est accepté d'office (petites fautes de frappe pardonnées, articles et accents ignorés). Un mot inconnu est soumis aux autres joueurs : il est refusé si plus de la moitié le refusent. Points : 10 pour un mot unique, 5 pour un mot en double, 15 pour qui est seul à avoir trouvé (dès 3 joueurs), 5 de plus pour la réponse la plus drôle des catégories pour rire, et tout compte double à la dernière manche. Le dernier a un gage.
+
+Avant le départ, n'importe quel téléphone choisit le thème (Mélange, Classique, Soirée), le temps (60, 90, 120 s) et le nombre de manches, puis « On commence ». Chaque lecture se ferme dès que tous ont touché « Suivant » ; flèche droite au clavier : la suite.
+
+Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des textes), `regles.js` (comparaison des mots, points), `dico.js` (dictionnaire fabriqué, ne pas le modifier à la main), `ecran.js` et `ecran.css` (déroulé et tableau ; durées en tête), `sons.js`, `m.html` et `manette.js` (le téléphone), `outils/` : `mots.txt` (listes de mots à compléter), `dico.mjs` (refait `dico.js`), bancs `tregles.mjs`, `tbac.mjs` (partie entière avec de vraies pages de téléphone), `tdep.mjs` (imprévus), `vignette.mjs`. Licences : `LICENCES.txt`.
