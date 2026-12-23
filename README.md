@@ -25,6 +25,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
+- Le tombeau du pharaon : https://kastet26.github.io/canards/tombeau/
 - La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
 - L'imposteur : https://kastet26.github.io/canards/imposteur/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
@@ -32,6 +33,17 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
+
+## Le tombeau du pharaon
+
+Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
+
+Six salles, tirées au sort à chaque partie (`enigmes.js`) : la porte aux signes (retrouver un ordre à partir d'indices répartis), le couloir des pièges (chacun ne voit que quelques pièges et n'a que certaines flèches), la balance d'Anubis (les poids sont connus de ceux qui ne peuvent pas poser l'amulette), les miroirs de Râ (renvoyer le rayon sur le seul joyau qui n'est pas maudit), le mur des sceaux (décrire un hiéroglyphe pour qu'un autre le retrouve), le nom du pharaon (déchiffrer le cartouche lettre par lettre), puis tout le monde lâche son écran en même temps pour ouvrir le sarcophage.
+
+Sans arbitre : le départ se fait quand tout le monde a touché « Je suis prêt » (ou au bout du compte à rebours), le Sphinx donne un coup de pouce quand une salle dure trop, les indices d'un joueur qui s'en va passent aux autres et un retardataire en reçoit. Trésor ou ensevelissement, puis une nouvelle partie se prépare toute seule.
+
+- `enigmes.js` : les règles des six salles, sans affichage (se teste avec Node). `scene.js` : le décor three.js. `ecran.js` : le déroulé et les textes au sol. `sons.js` : musique et bruitages fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
+- Les hiéroglyphes viennent de la police Noto Sans Egyptian Hieroglyphs, réduite aux signes utilisés (`polices/hieroglyphes.woff2`). Si un nouveau signe est ajouté dans le code, il faut refaire ce fichier, sinon il s'affiche en carré vide.
 
 ## La bombe à désamorcer
 
