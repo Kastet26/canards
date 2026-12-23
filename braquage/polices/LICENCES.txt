@@ -1,0 +1,7 @@
+Polices du Grand braquage, toutes sous licence SIL Open Font License 1.1 (https://openfontlicense.org) :
+
+- Bebas Neue (bebas-neue.woff2), © 2010 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+- Archivo Narrow 600 (archivo-narrow-600.woff2), © 2012 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow)
+- Share Tech Mono (share-tech-mono.woff2), © 2012 Carrois Type Design, Ralph du Carrois (https://fonts.google.com/specimen/Share+Tech+Mono)
+
+Fichiers repris des paquets @fontsource (sous-ensemble latin).

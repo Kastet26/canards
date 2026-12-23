@@ -30,6 +30,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - L'imposteur : https://kastet26.github.io/canards/imposteur/
 - Meurtre au manoir : https://kastet26.github.io/canards/manoir/
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
+- Le grand braquage : https://kastet26.github.io/canards/braquage/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -292,3 +293,21 @@ Sans personne à l'ordinateur : départ 25 secondes après le deuxième joueur o
 - `ecran.js` (déroulé, relais, affichage), `scene.js` (le décor en 3D), `sons.js` (sons fabriqués par le jeu), `m.html` et `manette.js` (le téléphone).
 - `img/` : le vaisseau, le vaisseau pirate et les planètes, calculés en 3D avec Blender ; les scripts qui les fabriquent sont dans `outils/` (`vaisseau.py`, `pirate.py`, `planetes.py`, `nebuleuse.py`), avec les bancs de test (`cap.mjs`, `tel.mjs`, `dep.mjs`).
 - Boutons de l'écran : plein écran et son, rythme (tranquille, normal, infernal), nouveau code, régler l'image.
+
+## Le grand braquage
+
+Jeu coopératif à téléphones (1 à 12 joueurs, 6 à 8 minutes, personne à l'ordinateur). Une chambre forte vue de dessus, enterrée sous quatre portes blindées. Chaque téléphone reçoit un talent tiré au sort et son outil :
+
+- Doigts de fée crochète (toucher quand la goupille passe dans le trait doré) ;
+- le Pirate tape un code dont les chiffres sont éparpillés sur les téléphones des autres ;
+- l'Anguille descend entre les lasers (téléphone à plat, garder la bille dans le cercle) ;
+- Gros Bras pompe le vérin (secouer, garder l'aiguille dans le vert) ;
+- la Perceuse perce le blindage (appuyer, relâcher avant la surchauffe) ;
+- l'Oreille cherche la combinaison (molette, les indices sont chez les autres) ;
+- l'Œil, le guetteur (à partir de trois joueurs, deux à partir de huit), est le seul à voir la caméra de surveillance et tient le brouilleur.
+
+Une porte ne s'ouvre que si tout le monde tient son verrou au même instant pendant une seconde. Toucher à son verrou sous le faisceau de la caméra : repéré, 8 secondes de moins. Outil raté : 5 secondes de moins. Un verrou prêt se resserre au bout d'un moment à partir de la deuxième porte. Au bout, la salle de l'or : on tapote pour remplir son sac (liasses, puis lingots, puis diamants), et il faut repartir tous ensemble (« On file ! ») avant la police, que seul le guetteur voit approcher. Si la police arrive, tout est perdu et les fautifs ont un gage.
+
+Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone, talents redistribués à chaque casse, arrivées et départs en cours de partie. Bouton « Niveau » (facile, normal, difficile) sur l'écran.
+
+Fichiers (`braquage/`) : `commun.js` (talents, pictogrammes, réglages de chaque porte : `REGLAGE`), `scene.js` (3D : étages, portes, salle de l'or, boîtiers), `ecran.js` (déroulé, relais, textes, gages), `sons.js`, `m.html` et `manette.js` (téléphone : les sept outils dans `OUTILS`). Liaison directe WebRTC reprise de `serveur/direct.js`, relais MQTT en secours. Polices : `braquage/polices/LICENCES.txt`.

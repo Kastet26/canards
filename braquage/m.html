@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0f13">
+<link rel="icon" href="data:,">
+<title>Le grand braquage : mon talent</title>
+<style>
+@font-face{font-family:Titre;src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:Texte;font-weight:600;src:url(polices/archivo-narrow-600.woff2) format("woff2")}
+@font-face{font-family:Mono;src:url(polices/share-tech-mono.woff2) format("woff2")}
+:root{--c:#f3c552;--e:#14161a;--or:#f3c552;--fond:#0c0f13;--carte:#171c22;--texte:#f4f1e8;--gris:#a7b0b8;--vert:#39e27a;--rouge:#ff4a36}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--fond);color:var(--texte);font:600 19px/1.32 Texte,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) 16px max(30px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}
+.centre{justify-content:safe center;text-align:center}
+h1{margin:0;font:400 44px/1 Titre,system-ui,sans-serif;color:var(--or);letter-spacing:.01em;text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.petit{font-size:17px;color:var(--gris)}
+.filet{flex:none;height:3px;width:min(70%,260px);background:var(--or)}
+input{font:600 24px Texte,system-ui,sans-serif;width:min(84vw,340px);padding:13px 16px;border-radius:8px;border:2px solid #4a525a;text-align:center;color:#fff;background:#07090b}
+input:focus{outline:3px solid var(--or);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #333a41;padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 5px #fff}
+.gros{font:400 28px Titre,system-ui,sans-serif;letter-spacing:.02em;padding:15px 34px 12px;border-radius:8px;border:0;background:var(--or);color:#1a1404;min-width:230px}
+.gros:active{transform:translateY(2px)}
+/* la fiche du talent */
+#role{gap:12px}
+#fiche{flex:none;width:100%;max-width:460px;background:var(--carte);border:2px solid var(--c);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+#f_ico{width:112px;height:112px;border-radius:50%;background:var(--c);color:var(--e);display:grid;place-items:center}#f_ico svg{width:70px;height:70px}
+#fiche small{font:600 16px Texte;color:var(--gris);letter-spacing:.14em}
+#f_nom{font:400 54px/.95 Titre;color:#fff}
+#f_metier{font:400 22px/1 Titre;letter-spacing:.12em;color:var(--or)}
+#f_quoi{font-size:21px;color:#fff}
+#fiche ul{margin:0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
+#fiche li{padding-left:22px;position:relative;font-size:18px}
+#fiche li::before{content:"";position:absolute;left:2px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--or)}
+#f_tic{font-size:17px;color:var(--gris);border-top:1px solid #333a41;padding-top:10px;width:100%}
+#f_fin{font-size:18px;color:var(--or)}
+/* pendant une porte */
+#porte,#pillage{gap:10px;padding-left:12px;padding-right:12px}
+.tete{flex:none;width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
+.tete>i{width:40px;height:40px;border-radius:50%;background:var(--c);color:var(--e);flex:none;display:grid;place-items:center}.tete>i svg{width:26px;height:26px}
+.tete>div{display:flex;flex-direction:column;line-height:1.1;min-width:0}.tete b{font:400 24px/1 Titre;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tete span{font-size:15px;color:var(--gris)}
+.tete .ch{margin-left:auto;align-items:flex-end}.tete .ch b{font:400 34px/1 Titre;font-variant-numeric:tabular-nums}.tete .ch.rouge b{color:var(--rouge)}
+#zone{flex:none;position:relative;width:100%;display:grid;place-items:center}
+#cv{display:block;touch-action:none;border-radius:14px;background:var(--carte)}
+#dom{width:100%;max-width:400px;display:none;flex-direction:column;align-items:center;gap:12px}
+#aide{flex:none;text-align:center;font-size:18px;line-height:1.3;height:2.7em;overflow:hidden;display:grid;place-items:center}
+#aide.pret{color:var(--vert);font:400 30px/1.05 Titre}
+#notes{flex:none;width:100%;max-width:520px;display:flex;flex-direction:column;gap:7px}
+#notes:empty{display:none}
+.note{background:#f4e9a4;color:#221c08;border-radius:3px;padding:6px 12px 5px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.note:nth-child(2n){transform:rotate(.5deg)}
+.note div{flex:1;line-height:1.12;font-size:18px}.note small{display:block;font-size:13px;letter-spacing:.06em;color:#6b5a16}.note b{font:400 32px/1 Mono;white-space:nowrap}.note b.long{font-size:22px}
+#p_guet{text-align:center;min-height:1.3em}
+#equipe,#p_equipe{flex:none;text-align:center;font-size:17px;color:var(--gris);min-height:1.4em}
+#equipe.go,#p_equipe.go{color:var(--vert)}
+.tenir{flex:none;position:sticky;bottom:0;z-index:2;width:100%;max-width:520px;min-height:92px;margin-top:auto;border:0;border-radius:14px;font:400 36px/1 Titre;letter-spacing:.02em;color:#1a1404;background:var(--or);overflow:hidden;touch-action:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 0 #6b5310}
+.tenir span{position:relative;z-index:1}
+.tenir i{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgba(0,0,0,.22);transform-origin:100% 0;transform:scaleX(0)}
+.tenir.off{background:#2a3037;color:#7a848d;box-shadow:inset 0 2px 0 rgba(255,255,255,.05),0 6px 0 #101316}
+.tenir.bas{background:var(--vert);color:#04210e;transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 #0c5a2b}
+.tenir:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* le pirate */
+#code{display:flex;gap:8px;justify-content:center}
+#code b{width:46px;height:60px;border-radius:8px;background:#05080a;border:2px solid #2c3a34;font:400 40px/56px Mono;text-align:center;color:#39e27a}
+#code b.bon{border-color:var(--vert);background:#0c2a18}#code b.ici{border-color:var(--or)}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,330px)}
+.pave button{font:400 30px/1 Mono;padding:min(13px,1.6vh) 0;color:#d8ffe6;border:0;border-radius:9px;background:#1c2a24;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 4px 0 #050807;touch-action:none}
+.pave button:active{transform:translateY(3px);box-shadow:0 1px 0 #050807}
+.pave .eff{background:#3a2420;color:#ffd0c8;font:600 19px Texte}.pave .val{background:#1f8a47;color:#fff;font:600 19px Texte}
+/* la salle de l'or */
+#sac{font:400 58px/1 Titre;color:var(--or);font-variant-numeric:tabular-nums}
+#attrape{flex:none;width:min(72vw,40vh,300px);aspect-ratio:1;border-radius:50%;border:0;touch-action:none;font:400 40px/1 Titre;color:#2a1c00;background:radial-gradient(circle at 38% 30%,#fff3bf,#f3c552 55%,#b9861c);box-shadow:0 0 0 10px #2a2412,0 12px 0 10px #0a0906;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#attrape small{font:600 18px Texte}
+#attrape:active{transform:translateY(7px);box-shadow:0 0 0 10px #2a2412,0 5px 0 10px #0a0906;filter:brightness(1.15)}
+#attrape.off{filter:grayscale(1) brightness(.6)}
+#police{flex:none;width:100%;max-width:520px;background:var(--carte);border-radius:12px;padding:10px 14px;display:none;flex-direction:column;gap:7px}
+#police.on{display:flex}#police.pres{background:#3a0f0a}
+#police div{display:flex;justify-content:space-between;align-items:baseline}#police b{font:400 34px/1 Titre;color:#fff;font-variant-numeric:tabular-nums}
+#police u{display:block;height:14px;border-radius:7px;background:#07090b;overflow:hidden;text-decoration:none}#police u i{display:block;height:100%;width:100%;transform-origin:0 0;background:linear-gradient(90deg,#3a6bff,#ff3b2c)}
+#msg{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:14px 22px 11px;border-radius:10px;font:400 30px/1.05 Titre;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;background:var(--rouge);color:#fff;z-index:5}
+#msg.on{opacity:1}#msg.bien{background:#1f8a47}
+#etat{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));font-size:12px;color:#7a848d;text-align:center;pointer-events:none}
+body.alerte{animation:alerte .25s 4 alternate}@keyframes alerte{to{background:#5a0f08}}
+@media (max-height:640px){.tenir{min-height:74px;font-size:30px}h1{font-size:36px}#f_nom{font-size:44px}#f_ico{width:84px;height:84px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="ecran centre on" id="accueil">
+  <h1>Le grand braquage</h1>
+  <div class="filet"></div>
+  <p class="petit">Chaque téléphone reçoit un talent. Pour ouvrir une porte, il faudra agir tous au même instant.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">J’entre dans l’équipe</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran centre" id="attente">
+  <h1 id="a_titre">Connexion…</h1>
+  <div class="filet"></div>
+  <p id="a_texte">On cherche la banque.</p>
+  <p class="petit" id="a_petit">Installez-vous autour de l’image. Chacun garde son téléphone pour lui.</p>
+</section>
+<section class="ecran" id="role">
+  <p class="petit" id="r_haut"></p>
+  <div id="fiche">
+    <small>TON TALENT</small>
+    <div id="f_ico"></div>
+    <div id="f_nom"></div>
+    <div id="f_metier"></div>
+    <p id="f_quoi"></p>
+    <ul id="f_comment"></ul>
+    <p id="f_fin"></p>
+    <p id="f_tic"></p>
+  </div>
+</section>
+<section class="ecran" id="porte">
+  <div class="tete"><i id="t_ico"></i><div><b id="t_nom"></b><span id="t_ta"></span></div><div class="ch" id="t_ch"><span>Police dans</span><b id="t_chrono">-:--</b></div></div>
+  <div id="zone"><canvas id="cv"></canvas><div id="dom"></div></div>
+  <p id="aide"></p>
+  <div id="notes"></div>
+  <div id="equipe"></div>
+  <button class="tenir off" id="tenir" type="button"><i></i><span>Prépare ton verrou</span></button>
+</section>
+<section class="ecran" id="pillage">
+  <div class="tete"><i id="p_ico"></i><div><b id="p_nom"></b><span>Ton sac</span></div><div class="ch"><b id="sac">0 €</b></div></div>
+  <button id="attrape" type="button"><span id="p_quoi">ATTRAPE !</span><small id="p_val"></small></button>
+  <div id="police"><div><span id="pol_tx">Police à</span><b id="pol_m"></b></div><u><i id="pol_j"></i></u></div>
+  <p class="petit" id="p_guet"></p>
+  <div id="p_equipe"></div>
+  <button class="tenir" id="file" type="button"><i></i><span>On file !</span></button>
+</section>
+<div id="msg" role="status"></div>
+<div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-braquage-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="commun.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
