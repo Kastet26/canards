@@ -34,6 +34,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
 - Sol en lave avec Spotify : https://kastet26.github.io/canards/musique/?jeu=lave
 - Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
+- Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Le tombeau du pharaon
@@ -187,6 +188,18 @@ Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : http
 - Rien ne clignote : chaque mouvement reste sous 1,5 alternance par seconde en un point, les fondus sont lents, et le réglage « Illusions : douces » baisse le contraste et la vitesse.
 - Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
 - Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
+
+## Tu préfères ?
+
+Le jeu des dilemmes absurdes, au sol, sans téléphone et sans arbitre (`preferes/`) : https://kastet26.github.io/canards/preferes/
+
+- L'image est un sol peint en deux moitiés, corail et bleue, vu du dessus. À chaque dilemme, tout le monde se met sur la ligne du milieu, lit les deux côtés, puis le sol se fend et s'écarte d'un cran par seconde au-dessus du vide : chacun file dans son camp avant « Stop ».
+- Le jeu ne voit pas les joueurs : on se compte soi-même. La roue du médaillon décide du sort du plus petit camp (plaidoirie, gage, grâce, retournement, gage général) ; en cas d'égalité, sa flèche montre un côté.
+- Cinq sortes de manches : classique, « pour de vrai » (chaque camp fait ce qu'il a choisi), choix mystère (un côté caché), rafale (cinq dilemmes de 5 secondes) et dilemme final, où le plus petit camp gagne. Une partie fait 8, 12 ou 16 dilemmes, puis une autre démarre seule avec des dilemmes neufs.
+- `listes.js` : les 142 dilemmes (dont 32 « entre adultes » et 14 de fêtes de fin d'année), les défis « pour de vrai », les choix mystère, les rafales, les 48 gages et les plaidoiries. C'est le fichier à modifier pour changer les textes ; chaque texte porte le nom de son pictogramme (dossier `ico/`).
+- `decor.js` : la scène three.js (plateaux, parois de roche, champs et nuages en contrebas, médaillon, textes peints sur le sol, à l'endroit en haut et retournés en bas). `jeu.js` : le déroulé, les panneaux, la roue, les réglages. `sons.js` : musique et bruitages fabriqués sur place, sans voix.
+- Réglages dans la page : public, durée, temps pour choisir, temps de lecture, dilemmes de fêtes, texte retourné pour ceux d'en face, musique, bruitages (gardés dans `preferes_reg`).
+- Pictogrammes Fluent Emoji de Microsoft (licence MIT) dans `preferes/ico/` ; polices Anton et Barlow Condensed (OFL) dans `preferes/polices/`.
 
 ## Jeux d'aventure
 
