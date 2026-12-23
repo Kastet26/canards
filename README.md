@@ -14,6 +14,17 @@ Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application 
 - Une carte ajoutée à `menu.html` est classée toute seule : « Téléphones » si elle est sous un titre qui parle de téléphones, « Spotify » si ses étiquettes (`.infos`) contiennent le mot Spotify (« Spotify possible » = facultatif), « Décors » sous le titre Décors, sinon « Sans rien ».
 - Les jeux du moteur « Jeux au sol » s'ouvrent par `musique/?jeu=<clé>` (leurs images sont dans `musique/carte`, `photo`, `jeu`, `toit`). Leurs cartes sont entre `<!-- sol:debut -->` et `<!-- sol:fin -->`.
 
+## Le même rythme dans tous les jeux
+
+On ne fait pas attendre les joueurs, et tous les jeux se commandent de la même façon :
+
+- premier geste au plus tard quelques secondes après le lancement, 4 à 7 secondes pour une annonce qui ne demande rien (titre, règle, niveau), nouvelle partie 12 secondes après la fin ;
+- un texte à lire en entier pour jouer (gage, question, indice, prophétie) garde tout son temps de lecture ;
+- « Niveau de départ » : première ligne des réglages de chaque jeu à niveaux ;
+- pendant le jeu : → la suite (passe l'attente, le niveau, ou relance depuis l'écran de fin ; dans un jeu à téléphones, lance la partie sans attendre le décompte), ← niveau précédent, Échap retour à la fiche. Les mêmes boutons s'affichent en haut à gauche quand la souris bouge.
+
+Pour un nouveau jeu, tout est dans `lib/image-sol.js` : `GEOGAME.commandes({actif, suite, retour, nom})`, `GEOGAME.salon({ph, n, passe, lance, saute})` pour un jeu à téléphones, `GEOGAME.annonce(texte, k)` (durée d'une annonce) et `GEOGAME.depart(noms, avant, raz)` (la ligne « Niveau de départ »). `lib/app.js` branche les touches et les boutons. Dans le moteur « Jeux au sol » (`musique/`), c'est l'objet `Rythme`.
+
 ## Jeux avec les téléphones des invités
 
 Les invités jouent avec leur téléphone, sans compte ni application : ils scannent le QR code affiché au sol.
@@ -124,7 +135,7 @@ Jeu de groupe pour vidéoprojecteur au sol. L'écran montre une rivière avec de
 ## Lancer une partie
 
 1. Sur le PC relié au projecteur, ouvrir https://kastet26.github.io/canards/ dans Chrome ou Edge.
-2. Cliquer sur « Plein écran et son ».
+2. Cliquer sur « Plein écran et son ». La touche → lance la partie dès que tout le monde est là.
 3. Les invités scannent le QR code affiché au sol (ou ouvrent le lien avec le code de la course).
 4. Le départ part tout seul 20 secondes après l'arrivée du 2e joueur. Personne n'a besoin de rester à l'ordinateur.
 
