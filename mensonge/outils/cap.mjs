@@ -3,7 +3,7 @@
 import{createRequire}from'module';const require=createRequire(import.meta.url);const{chromium}=require('playwright');import fs from'fs';
 const E=process.env,N=+(E.N||6),VW=+(E.VW||1920),VH=+(E.VH||1080),V=+(E.V??0),DOS=E.DOS||'/tmp/cap',L=(E.S||'attente,dossier,appel,recit,reponse,vote,folie,verdict,bilan,sond2,sond3,podium').split(',');fs.mkdirSync(DOS,{recursive:true});
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:VW,height:VH}});p.on('pageerror',e=>console.log('ERREUR',e.message));p.on('console',m=>m.type()==='error'&&!/ERR_|WebSocket/.test(m.text())&&console.log('console',m.text()));
-await p.goto(`http://127.0.0.1:8800/mensonge/?ecran=${E.ECRAN||'mur'}&relais=ws://127.0.0.1:8899`);await p.waitForFunction(()=>MACHINE.pret);await p.waitForTimeout(900);await p.evaluate(()=>{document.body.classList.add('calme');__ecran.manuel(true);document.getElementById('barre').style.display='none'});
+await p.goto(`http://127.0.0.1:8800/mensonge/?ecran=${E.ECRAN||'mur'}&relais=ws://127.0.0.1:8899`);await p.waitForFunction(()=>MACHINE.pret);await p.waitForTimeout(900);await p.evaluate(()=>{document.body.classList.add('calme');__ecran.manuel(true);document.getElementById('barre').style.display='none';document.getElementById('geogame-barre')?.remove()});
 const NOMS=['Marie','Paul','Zoé','Karim','Léa','Bastien','Mamie Jo','Hugo','Inès','Théo','Clémence','Oncle Bob'];
 const vit=()=>p.evaluate(([N,NOMS])=>{for(let i=0;i<N;i++)__ecran.recoit('x/j/x',{id:'faux'+i,n:NOMS[i],c:i,s:__ecran.J.get('faux'+i)?.du||''})},[N,NOMS]);
 const act=(i,m)=>p.evaluate(([i,m])=>__ecran.recoit('x/a/x',{id:'faux'+i,n:__ecran.J.get('faux'+i).brut,c:i,s:__ecran.J.get('faux'+i).du,k:Math.random().toString(36).slice(2),...m}),[i,m]);

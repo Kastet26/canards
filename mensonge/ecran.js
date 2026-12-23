@@ -68,7 +68,7 @@ async function signal(p,m){if(typeof directPossible==='undefined'||!directPossib
 
 /* ---------- la partie ---------- */
 let ph='attente',t0=now(),fin=0,depart=0,ordre=[],ma=null,so=null,tour=1,tours=1,faits=0,derSond=0,classe=[],gage=null,titres=[],partie=0,bulles=[];
-function phase(n,d=0){ph=n;t0=now();fin=d;for(const p of J.values())p.ok=false;$('suite').hidden=n==='attente';if(REG.musique&&['attente','dossier','bilan','podium','sond1','sond2'].includes(n))SONS.musique(true);else SONS.musique(false);diffuse(true)}
+function phase(n,d=0){ph=n;t0=now();fin=d;for(const p of J.values())p.ok=false;$('suite').hidden=n==='attente'||!!window.GEOGAME;/* sinon le bouton commun, en haut à gauche */if(REG.musique&&['attente','dossier','bilan','podium','sond1','sond2'].includes(n))SONS.musique(true);else SONS.musique(false);diffuse(true)}
 function lance(){partie++;tour=1;faits=0;derSond=0;gage=null;ma=so=null;depart=0;const n=presents().length;if(n<MIN)return accueil();tours=REG.tours||(n<=MAIN_LARGE?2:1);for(const p of J.values())Object.assign(p,{pts:0,gain:0,passes:0,bons:0,trompes:0,credule:0});SONS.ouvre();SONS.marche();dossiers()}
 function accueil(){ma=so=null;depart=0;phase('attente')}
 function dossiers(){for(const p of J.values()){p.joker=true;p.gain=0;donne(p)}ordre=[];MACHINE.vide();phase('dossier',DOSSIER)}
