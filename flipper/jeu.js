@@ -286,15 +286,15 @@ function monteTable(){mesure();construit();FW=Math.ceil(TB.X*2/CASE);FH=Math.cei
 function majFiche(){$('fRegl').innerHTML=REGL.map(([k,t,C])=>'<div class="ligne"><span>'+t+'</span><div class="choix" data-k="'+k+'">'+C.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(CFG[k]===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>').join('');REG.lect=CFG.lect;REG.bruit=CFG.bruit}
 function refait(){const k=P.k,ph=P.ph;purge();ZV.clear();monteTable();FROID.fill(SIM.T-20);if(P.on){if(ph==='annonce'||ph==='jeu')annonce(k)}else demo()}
 function lance(){if(!P.pret||P.on)return;audio();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}G.ph='jeu';document.body.className='jeu';P.on=true;lancePartie();calme()}
-function arret(){if(!P.on)return;document.body.className='fiche';ZIK.on=false;demo();texte();majFiche()}
+function arret(){if(!P.on)return;document.body.className='fiche';ZIK.on=false;demo();texte();majFiche();if(window.GEOGAME&&GEOGAME.maj)GEOGAME.maj()}
 async function demarreFlip(){majFiche();$('rx').innerHTML='<i><u>'+[...'01234567890'].map(c=>'<s>'+c+'</s>').join('')+'</u></i>'.repeat(1);$('rx').innerHTML=Array(6).fill('<i><u>'+[...'01234567890'].map(c=>'<s>'+c+'</s>').join('')+'</u></i>').join('');ROUX=[...document.querySelectorAll('#rx u')];
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];localStorage.setItem('flipper_reg',JSON.stringify(CFG));majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&k==='forme')refait();else if(P.pret&&k==='vitesse')demo()};
   $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('mousemove',calme);let tr=0;addEventListener('resize',()=>{if(!P.pret)return;clearTimeout(tr);cadreF();tr=setTimeout(refait,180)});
   addEventListener('keydown',e=>{if(e.key==='Escape')arret();else if(!window.GEOGAME&&P.on&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();e.key==='ArrowRight'?suite():retour()}});
-  if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>P.on||document.body.className==='fiche'&&P.pret,suite,retour,nom:()=>!P.on?'Lancer la partie':P.ph==='annonce'?'Lancer la bille':P.ph==='jeu'?'Bille suivante':P.ph==='bravo'&&CFG.gage?'Le gage':'Rejouer'});
+  if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>P.on,suite,retour,nomRetour:()=>'Bille précédente',nom:()=>P.ph==='annonce'?'Lancer la bille':P.ph==='jeu'?'Bille suivante':P.ph==='bravo'&&CFG.gage?'Le gage':'Rejouer'});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation du flipper…';
   try{if(!rendu())throw new Error('WebGL');G.gerbes=[];J=FLIP;sc=FLIP.scene=new T.Scene();sc.background=new T.Color(0x120a08);sc.add(RACINE);try{await document.fonts.load('400 96px "Lilita One"')}catch(e){}
-    await new Promise(r=>setTimeout(r,30));matieresTable();images3D();lumieresTable();monteTable();demo();for(let i=0;i<4;i++)pas(1/60);R.render(sc,CAM);P.pret=true;go.disabled=false;go.textContent='Plein écran et son'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
+    await new Promise(r=>setTimeout(r,30));matieresTable();images3D();lumieresTable();monteTable();demo();for(let i=0;i<4;i++)pas(1/60);R.render(sc,CAM);P.pret=true;go.disabled=false;go.textContent='Lancer la partie'}catch(e){console.error(e);$('panne').hidden=false;go.textContent='3D indisponible'}
   requestAnimationFrame(boucle)}
 demarreFlip();
