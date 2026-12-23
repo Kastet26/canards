@@ -44,6 +44,7 @@ Sans arbitre : le départ se fait quand tout le monde a touché « Je suis prêt
 
 - `enigmes.js` : les règles des six salles, sans affichage (se teste avec Node). `scene.js` : le décor three.js. `ecran.js` : le déroulé et les textes au sol. `sons.js` : musique et bruitages fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
 - Les hiéroglyphes viennent de la police Noto Sans Egyptian Hieroglyphs, réduite aux signes utilisés (`polices/hieroglyphes.woff2`). Si un nouveau signe est ajouté dans le code, il faut refaire ce fichier, sinon il s'affiche en carré vide.
+
 ## La bombe à désamorcer
 
 Une énorme bombe en acier vue de dessus (dynamite, volets, compte à rebours lisible des deux côtés). Chaque téléphone reçoit une page du mode d'emploi ou une commande de la bombe, jamais les deux pour la même chose : il faut se parler. Neuf épreuves : les fils, le gros bouton, les symboles, les leviers, le code secret, le labyrinthe invisible, la surchauffe (tout le monde secoue), le capteur de vibrations (plus personne ne bouge) et le détonateur (tout le monde lâche en même temps). Cinq bombes de plus en plus dures, une seule explosion permise, un gage à chaque boum. Les erreurs retirent 10 ou 20 secondes.
