@@ -8,7 +8,7 @@
 const CFG={manches:3,dalles:'auto',allure:1.5,lect:1,deux:1,musique:1,bruit:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('pensees_reg')||'{}'))}catch(e){}
 const REGL=[
-  ['manches','Durée de la partie',[[2,'2 manches'],[3,'3 manches'],[4,'4 manches']]],
+  ['manches','Durée de la partie',[[2,'2 manches (8 min)'],[3,'3 manches (12 min)'],[4,'4 manches (18 min)']]],
   ['dalles','Dalles',[['auto','De plus en plus nombreuses'],['grandes','Toujours grandes']]],
   ['allure','Rythme des pas',[[2,'Tranquille'],[1.5,'Normal'],[1.15,'Vif']]],
   ['lect','Temps de lecture',[[1,'Normal'],[1.4,'Long'],[1.8,'Très long']]],
@@ -87,17 +87,17 @@ function monteScene(){J={incl:0};sc=J.scene=new T.Scene();sc.fog=new T.Fog(0x040
   P.follet=plat(1.7,1.7,lueurRonde(),{color:0x7dfff0});P.follet.position.y=.5;P.follet.visible=false;sc.add(P.follet);
   P.matPoussiere=new T.MeshBasicMaterial({color:0xcfc6f0,fog:false});P.flancs={};for(const k in PIERRES){const q=PIERRES[k];P.flancs[k]=new T.MeshStandardMaterial({color:new T.Color().setRGB((q.a[0]+q.b[0])/510,(q.a[1]+q.b[1])/510,(q.a[2]+q.b[2])/510,'srgb'),roughness:.55,metalness:0,envMapIntensity:.6})}P.matOr=new T.MeshBasicMaterial({color:0xffd070,toneMapped:false,fog:false})}
 /* la zone des dalles : sous le panneau du haut, au-dessus du rappel du bas */
-function zone(){const W=V.WH,H=V.zB-V.zH,as=W/H,haut=H*(as>1.25?.25:.3),bas=H*(CFG.deux?.1:.035),mg=Math.min(W,H)*.02;return{x0:-W/2+mg,x1:W/2-mg,z0:V.zH+haut,z1:V.zB-bas}}
-function grille(g){const z=zone(),a=(z.x1-z.x0)/(z.z1-z.z0);if(CFG.dalles==='grandes')g=0;const f=a=>{const c=clamp(Math.round(a*3/1.7),3,4);return g===0?[c,3]:g===1||a>=1.7?[c+1,3]:[c+1,4]};
+function zone(){const W=V.WH,H=V.zB-V.zH,as=W/H,haut=H*(as>1.3?.25:.32),bas=H*(CFG.deux?.1:.035),mg=Math.min(W,H)*.02;return{x0:-W/2+mg,x1:W/2-mg,z0:V.zH+haut,z1:V.zB-bas}}
+function grille(g){const z=zone(),a=(z.x1-z.x0)/(z.z1-z.z0);if(CFG.dalles==='grandes')g=0;const f=a=>{const c=clamp(Math.round(a*3/1.7),3,4);return a>=1.7?[g<2?c:c+1,3]:g===0?[c,3]:g===1?[c+1,3]:[c+1,4]};
   if(a>=1)return f(a);const[c,l]=f(1/a);return[l,c]}
 function trace(C,L){const z=zone(),cx=(z.x0+z.x1)/2,cz=(z.z0+z.z1)/2;let px=(z.x1-z.x0)/C,pz=(z.z1-z.z0)/L;px=Math.min(px,pz*2.3);pz=Math.min(pz,px*1.3);const jeu=clamp(Math.min(px,pz)*.1,.2,.34);
   return{C,L,px,pz,w:px-jeu,h:pz-jeu,cx,cz,x0:cx-px*(C-1)/2,z0:cz-pz*(L-1)/2}}
 function taille(){if(!R||!J)return;cadre();V.zP=0;const d=V.cam.y;sc.fog.near=d+3.5;sc.fog.far=d+PROF-3;ABIME.u.ech.value=d/(d+PROF);
-  if(P.lay){const n=trace(P.lay.C,P.lay.L),l=P.lay;l.ex=n.w/l.w;l.ez=n.h/l.h;for(const d of P.D){const x=d.i%l.C,y=(d.i-x)/l.C;d.x=n.x0+x*n.px;d.z=n.z0+y*n.pz;d.g.position.x=d.x;d.g.position.z=d.z;d.g.scale.set(l.ex,1,l.ez)}l.cx=n.cx;l.cz=n.cz;l.lw=n.px*l.C;l.lh=n.pz*l.L}
+  if(P.lay){const n=trace(P.lay.C,P.lay.L),l=P.lay;l.ex=n.w/l.w;l.ez=n.h/l.h;Object.assign(l,{x0:n.x0,z0:n.z0,px:n.px,pz:n.pz});for(const d of P.D){if(!d)continue;const x=d.i%l.C,y=(d.i-x)/l.C;d.x=n.x0+x*n.px;d.z=n.z0+y*n.pz;d.g.position.x=d.x;d.g.position.z=d.z;d.g.scale.set(l.ex,1,l.ez)}l.cx=n.cx;l.cz=n.cz;l.lw=n.px*l.C;l.lh=n.pz*l.L}
   const z=zone();ABIME.u.centre.value.set((z.x0+z.x1)/2,(z.z0+z.z1)/2);ABIME.u.demi.value=Math.min((z.x1-z.x0)*.5,(z.z1-z.z0)*1.05)}
 
 /* ---------- dalles ---------- */
-function oteDalles(){for(const d of P.D){sc.remove(d.g);d.mat.dispose();d.tx.map.dispose();d.tx.normalMap.dispose();d.tx.orm.dispose();for(const m of[d.aura,d.voile,d.fis])if(m){m.material.dispose();if(m===d.fis){m.material.map.dispose();m.geometry.dispose()}}}
+function oteDalles(){for(const d of P.D){if(!d)continue;sc.remove(d.g);d.mat.dispose();d.tx.map.dispose();d.tx.normalMap.dispose();d.tx.orm.dispose();for(const m of[d.aura,d.voile,d.fis])if(m){m.material.dispose();if(m===d.fis){m.material.map.dispose();m.geometry.dispose()}}}
   for(const e of P.ecl){sc.remove(e.m);e.m.geometry.dispose()}for(const f of P.fx){sc.remove(f.m);f.m.geometry.dispose();f.m.material.dispose()}P.ecl=[];P.fx=[];P.D=[];P.chant=[];
   const l=P.lay;if(l){l.geo.dispose();l.tAura.dispose();l.tVoile.dispose();l.gAura.dispose();l.gVoile.dispose()}P.lay=null}
 /* prépare le chantier d'une manche : les dalles sont fabriquées une par image, puis montent du gouffre */
@@ -107,7 +107,7 @@ function chantier(def,plan,syms,vite){oteDalles();const l=P.lay=trace(plan.C,pla
   P.chant=ordre.map((i,k)=>()=>{const x=i%l.C,y=(i-x)/l.C,d={i,val:plan.val[i],sym:syms&&syms[i],teinte:un(JOYAUX),x:l.x0+x*l.px,z:l.z0+y*l.pz,la:true,lum:.3,lumV:.3,pouls:0,auraV:0,voileV:0,tremble:0,arr:vite?9:0,ret:.25+k*.1,rot:[rnd(.5,-.5),rnd(.7,-.7),rnd(.5,-.5)]};
     d.tx=faceDalle(d,l.Wp,l.Hp,def.pierre);d.mat=matDalle(d.tx);d.corps=new T.Mesh(l.geo,d.mat);
     const lum=(g,t,y)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,opacity:0,color:OR}));m.rotation.x=-T2;m.position.y=y;m.renderOrder=3;m.visible=false;return m};
-    d.aura=lum(l.gAura,l.tAura,.02);d.voile=lum(l.gVoile,l.tVoile,.015);d.flanc=[d.mat,P.flancs[def.pierre]];d.g=new T.Group;d.g.add(d.corps,d.aura,d.voile);d.g.position.set(d.x,vite?0:-PROF,d.z);d.g.visible=!!vite;if(vite)d.pose=1;sc.add(d.g);P.D[i]=d});
+    d.aura=lum(l.gAura,l.tAura,.02);d.voile=lum(l.gVoile,l.tVoile,.015);d.flanc=[d.mat,P.flancs[def.pierre]];d.g=new T.Group;d.g.add(d.corps,d.aura,d.voile);d.g.position.set(d.x,vite?0:-PROF,d.z);d.g.scale.set(l.ex,1,l.ez);d.g.visible=!!vite;if(vite)d.pose=1;sc.add(d.g);P.D[i]=d});
   P.D=[]}
 const presentes=()=>P.D.filter(d=>d&&d.la&&d.pose);
 function majDalles(dt){if(P.chant.length)P.chant.shift()();const t=G.clock;
@@ -157,12 +157,15 @@ const CARTE={
     x.strokeStyle='#ffcf50';x.lineWidth=7;x.strokeRect(13,13,W-26,H-26);x.lineWidth=2;x.strokeRect(25,25,W-50,H-50);x.fillStyle='#ffcf50';for(let i=0;i<26;i++){branches(x,rnd(W-70,35)+0,rnd(H-70,35),rnd(7,3),1.6,4);x.globalAlpha=rnd(.8,.25);x.fill()}x.globalAlpha=1;
     x.save();x.translate(W/2,H/2);x.lineWidth=7;x.beginPath();x.moveTo(-92,0);x.quadraticCurveTo(0,-84,92,0);x.quadraticCurveTo(0,84,-92,0);x.closePath();x.fillStyle='#12072a';x.fill();x.stroke();rond(x,0,0,30);x.fillStyle='#ffcf50';x.fill();rond(x,0,0,13);x.fillStyle='#12072a';x.fill();x.restore();
     /* sceau de cire */x.save();x.translate(W*.8,H*.74);for(let i=0;i<14;i++){rond(x,Math.cos(i*TAU/14)*30,Math.sin(i*TAU/14)*30,9);x.fillStyle='#b0121e';x.fill()}rond(x,0,0,32);x.fillStyle='#d21d2b';x.fill();rond(x,0,0,22);x.strokeStyle='#8a0c16';x.lineWidth=3;x.stroke();x.fillStyle='#8a0c16';x.font='900 30px '+POLICE;x.textAlign='center';x.textBaseline='middle';x.fillText('S',0,2);x.restore();return c.toDataURL('image/jpeg',.9)},
-  place(grand){const e=$('carte'),a=this.a,vm=Math.min(innerWidth,innerHeight)/100,h=(grand?30:8.4)*vm,w=h*a,l=P.lay,g=P.D[P.plan.g];let x=2.2*vm,y=innerHeight-h-1.8*vm;
-    if(grand){const z=zone(),W=V.WH,H=V.zB-V.zH,cote=g.x<l.cx?.74:.26;x=clamp(innerWidth*cote-w/2,2*vm,innerWidth-w-2*vm);y=((z.z0+z.z1)/2-V.zH)/H*innerHeight-h/2}
-    e.style.cssText+=`;left:${x}px;top:${y}px;width:${w}px;height:${h}px`},
-  scelle(){const e=$('carte'),l=P.lay;this.a=clamp(l.w/l.h,.8,2.4);e.querySelector('.dos').style.backgroundImage='url('+this.dos(this.a)+')';e.querySelector('.face').style.backgroundImage='url('+P.D[P.plan.g].tx.image.toDataURL('image/jpeg',.9)+')';e.className='grande';this.place(1);e.classList.add('vue')},
-  range(){$('carte').classList.remove('grande');this.place(0)},
-  sort(){$('carte').classList.add('grande');this.place(1)},
+  /* petite et rangée dans un coin, grande au centre (au moment de la sceller), ou grande à côté de la dernière dalle */
+  place(mode){const e=$('carte'),a=this.a,vm=Math.min(innerWidth,innerHeight)/100,z=zone(),W=V.WH,H=V.zB-V.zH,l=P.lay,g=P.D[P.plan.g];let h=(mode?30:8.4)*vm,w=h*a,x=2.2*vm,y=innerHeight-h-1.8*vm;
+    if(mode){const cy=((z.z0+z.z1)/2-V.zH)/H*innerHeight;let cx=innerWidth/2;
+      if(mode===2&&g){const g0=(g.x-l.w*l.ex/2+W/2)/W*innerWidth,g1=(g.x+l.w*l.ex/2+W/2)/W*innerWidth,gauche=g0>innerWidth-g1,libre=(gauche?g0:innerWidth-g1)-7*vm;if(w>libre){w=libre;h=w/a}cx=gauche?g0/2:(g1+innerWidth)/2}
+      x=cx-w/2;y=cy-h/2}
+    Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})},
+  scelle(){const e=$('carte'),l=P.lay;this.a=clamp(l.w/l.h,.8,2.4);e.querySelector('.dos').style.backgroundImage='url('+this.dos(this.a)+')';e.querySelector('.face').style.backgroundImage='url('+P.D[P.plan.g].tx.image.toDataURL('image/jpeg',.9)+')';e.className='grande';this.mode=1;this.place(1);e.classList.add('vue')},
+  range(){$('carte').classList.remove('grande');this.mode=0;this.place(0)},
+  sort(){$('carte').classList.add('grande');this.mode=2;this.place(2)},
   tourne(){$('carte').classList.add('retournee')},
   ote(){$('carte').className=''}};
 
@@ -171,7 +174,7 @@ function deroule(dt){if(!P.cur){P.cur=P.file.shift();if(!P.cur)return;P.t=0;P.ie
   while(c.ev&&P.ie<c.ev.length&&P.t>=c.ev[P.ie][0])c.ev[P.ie++][1]();if(c.maj)c.maj(P.t,dt);if(P.t>=c.d){if(c.fin)c.fin();P.cur=null}}
 const parle=(o,plus=0,min)=>({d:lire(o.b+' '+(o.t||''),min)+plus,deb(){dit(o)}});
 /* le compte des pas : un chiffre et un coup de tambour par pas */
-function compteur(n,o){const pas=n>=9?Math.min(CFG.allure,1.3):CFG.allure;return{d:1+n*pas+1.2,deb(){dit(o);P.compte=0;ferme()},maj(t){const i=Math.min(n,Math.floor((t-1)/pas)+1);if(t>=1&&i>P.compte){P.compte=i;BRUIT.tic(i,n);for(const d of presentes())d.pouls=Math.max(d.pouls,.55)}},fin(){P.compte=0}}}
+function compteur(n,o){const pas=n>=9?Math.min(CFG.allure,1.3):CFG.allure;return{d:1+n*pas+1.2,deb(){if(P.txt!==o)dit(o);P.compte=0;ferme()},maj(t){const i=Math.min(n,Math.floor((t-1)/pas)+1);if(t>=1&&i>P.compte){P.compte=i;BRUIT.tic(i,n);for(const d of presentes())d.pouls=Math.max(d.pouls,.55)}},fin(){P.compte=0}}}
 /* le Sol cherche, puis fait tomber des dalles vides */
 function retrait(cases,nr){const n=cases.length>1?1:0,v=un(VIDE)[n],t=(nr<2?RATTRAPE:un(ADIEU)[n]),D=()=>cases.map(i=>P.D[i]);let dernier=0,pasT=.36;
   return[{d:2.9,deb(){ouvre(1,.3);P.suspense=1;dernier=0;pasT=.36;dit({ic:'oeil',c:OR,b:un(CONCENTRE),t:'',bas:'Le Sol cherche…'})},maj(t){if(t-dernier>pasT){dernier=t;pasT=Math.max(.12,pasT*.86);const d=un(presentes());if(d){d.pouls=1.5;regarde(d);BRUIT.cherche()}}}},
@@ -212,7 +215,7 @@ function tire(def){const[C,L]=grille(def.g),N=C*L,tours=N<=9?3:N<=12?def.tours:4
   const valeurs=def.mode==='mots'?Q=>{const a=melange(S_PAIRS),b=melange(S_IMPAIRS);syms=Q.map(q=>q?a.pop():b.pop());return syms.map(k=>lettres(SYMB[k].nom))}:null;
   const plan=TOUR.genere({C,L,tours,doubles:def.doubles.length,valeurs});let k=0;for(const e of plan.etapes)if(e.t==='double'){e.th=def.doubles[k++];e.max=SECRETS[e.th].max}
   TOUR.verifie(plan);return{plan,syms}}
-function manche(k){P.km=k;const def=P.def=P.ordre[k],{plan,syms}=tire(def);P.plan=plan;P.syms=syms;P.tete='Manche '+(k+1)+' sur '+P.ordre.length+' · '+def.titre;P.etat='Manche '+(k+1)+' / '+P.ordre.length;chantier(def,plan,syms);P.file.push(...sequence(def,plan),{d:2.5,deb(){P.oeil.forceV=1}},{d:0,deb(){suite()}})}
+function manche(k){P.km=k;const def=P.def=P.ordre[k],{plan,syms}=tire(def);P.plan=plan;P.syms=syms;P.tete='Manche '+(k+1)+' sur '+P.ordre.length+' · '+def.titre;chantier(def,plan,syms);P.file.push(...sequence(def,plan),{d:2.5,deb(){P.oeil.forceV=1}},{d:0,deb(){suite()}})}
 function suite(){const k=P.km+1;if(k<P.ordre.length){P.file.push({d:2.6,deb(){dit(null);P.D.forEach(quitte);ouvre(1)},fin(){manche(k)}});return}
   P.file.push({d:16*CFG.lect,deb(){ouvre(1,.3);P.tete='Fin de la partie';dit({ic:'bravo',c:OR,b:'Le Sol vous salue',t:'Une nouvelle partie commence dans quelques instants, avec d’autres dalles et d’autres surprises.',bas:'Le Sol vous salue'})},ev:[[9,()=>P.D.forEach(quitte)]],fin(){partie(P.partie+1)}})}
 function partie(n){P.partie=n;const L=CFG.manches===2?[0,2]:CFG.manches===3?[0,1,2]:[0,1,2,3];P.ordre=L.map(i=>({...MANCHES[i]}));
@@ -243,7 +246,7 @@ function lance(){if(!P.pret)return;audio();try{document.documentElement.requestF
 function arret(){if(!P.on)return;ZIK.on=false;G.ph='demo';document.body.className='fiche';document.body.classList.remove('calme');vitrine();texte()}
 async function demarrePensees(){majFiche();
   $('fRegl').onclick=e=>{const b=e.target.closest('.choix button');if(!b)return;const k=b.parentNode.dataset.k;CFG[k]=REGL.find(l=>l[0]===k)[2][+b.dataset.i][0];try{localStorage.setItem('pensees_reg',JSON.stringify(CFG))}catch(e){}majFiche();$('fRegl').querySelector('[data-k='+k+'] [data-i="'+b.dataset.i+'"]').focus();if(P.pret&&['dalles','deux'].includes(k)){taille();vitrine()}};
-  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();if($('carte').classList.contains('vue'))CARTE.place($('carte').classList.contains('grande'))}});
+  $('go').onclick=lance;$('reglages').onclick=arret;addEventListener('keydown',e=>{if(e.key==='Escape')arret()});addEventListener('mousemove',calme);addEventListener('resize',()=>{if(P.pret){taille();if($('carte').classList.contains('vue'))CARTE.place(CARTE.mode)}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!window.__banc)arret()});
   const go=$('go');go.disabled=true;go.textContent='Préparation des pierres…';G.ph='demo';G.gerbes=[];
   try{if(!rendu())throw new Error('WebGL');try{await document.fonts.load('900 40px Cinzel')}catch(e){}monteScene();taille();const L=Object.keys(PIERRES);

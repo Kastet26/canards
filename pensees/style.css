@@ -27,6 +27,9 @@ html,body{background:#04020a}
 #etat{right:2vmin;bottom:2vmin;font:900 2.6vmin/1 Nunito,sans-serif;letter-spacing:.08em;color:#e9e0fa;background:rgba(9,5,22,.8);padding:1.1vmin 1.7vmin;border-radius:1.2vmin}
 #etat:empty{display:none}
 
+/* image presque carrée : le panneau est moins large, on serre un peu les textes */
+@media (max-aspect-ratio:13/10){#haut{min-height:0;gap:2vmin;padding:1.4vmin 2.4vmin 1.4vmin 1.8vmin}#haut .picto{width:12vmin;height:12vmin}#haut b{font-size:5vmin}#haut.serre b{font-size:4.3vmin}#haut span{font-size:3.1vmin}#haut .sec{font-size:11vmin;min-width:9vmin}#bas b{font-size:3.1vmin}}
+
 /* le temps qui reste pour choisir sa dalle : un trait qui fait le tour de l'image */
 #chrono{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .3s}
 #chrono.vu{opacity:1}

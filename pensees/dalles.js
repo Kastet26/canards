@@ -42,6 +42,7 @@ const SYMB={
     creux(c,()=>{rond(c,0,.36,.45);c.fill();c.fillRect(-.085,-.64,.17,.66)});c.save();rond(c,0,.36,.45);c.clip();c.fillRect(-.6,.3,1.2,.7);c.restore();creux(c,()=>{for(const[x,y,r]of[[-.14,.5,.06],[.12,.62,.045],[.2,.44,.035]]){rond(c,x,y,r);c.fill()}})}}};
 const lettres=s=>[...s].length;
 const S_PAIRS=Object.keys(SYMB).filter(k=>lettres(SYMB[k].nom)%2===0),S_IMPAIRS=Object.keys(SYMB).filter(k=>lettres(SYMB[k].nom)%2===1);
+if(S_PAIRS.length<8||S_IMPAIRS.length<8)console.error('Il faut huit symboles au nom pair et huit au nom impair.');
 const _sym={};
 function symbole(k,S=256){const id=k+S;if(_sym[id])return _sym[id];const cv=document.createElement('canvas');cv.width=cv.height=S;const c=cv.getContext('2d');c.fillStyle=c.strokeStyle='#fff';c.translate(S/2,S/2);c.scale(S*.46,S*.46);SYMB[k].f(c);return _sym[id]=cv}
 
