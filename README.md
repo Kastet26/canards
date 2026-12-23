@@ -177,6 +177,17 @@ La page `soiree/` regroupe des jeux sans téléphone et sans arbitre (toile 2D, 
 - Micro (`micro.js`) : le bruit de fond est mesuré au départ puis suivi ; le jeu ronfle pendant le calibrage pour mesurer ce que le micro reçoit de ses propres sons, et retire toujours cette part. Seule la bande 250 à 6500 Hz compte. Rien n'est enregistré. Sans micro, le monstre ouvre l'œil au hasard.
 - Image (`monstre.js`) : fourrure et herbe en mèches instanciées animées dans le shader ; les empreintes du chemin sont peintes dans un masque (`MASQUE`). Le moteur vient de `aventure/kit.js` et `aventure/matieres.js`.
 
+## L'hypnotiseur
+
+Une séance d'hypnose au sol, sans téléphone et sans arbitre (`hypno/`) : https://kastet26.github.io/canards/hypno/
+
+- Trois actes qui s'enchaînent seuls, puis une nouvelle séance avec d'autres tours (7, 9 ou 11 minutes). Acte I, l'équilibre : spirale, puits sans fond, sol qui respire, fil d'or, manège, roues immobiles, anneaux vivants. Acte II, les yeux : sept illusions d'optique classiques ; on vote avec ses pieds, la preuve s'anime, les trompés font un gage. Acte III, la grande transe : quand la spirale tourne on obéit, quand elle se fige, statue.
+- Le jeu ne voit pas les joueurs : chacun se juge. La réponse des illusions change d'une fois à l'autre (égales, ou vraiment différentes), pour qu'on ne puisse pas répondre « pareil » à tous les coups.
+- `gl.js` : une scène = un shader WebGL 2 plein cadre (marbre, puits, spirale et œil, carte d'ivoire). `jeu.js` : la file des phases, les textes, la montre du cartel, le son (gamme de Shepard, boîte à musique), tout fabriqué sur place.
+- Rien ne clignote : chaque mouvement reste sous 1,5 alternance par seconde en un point, les fondus sont lents, et le réglage « Illusions : douces » baisse le contraste et la vitesse.
+- Réglage « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : les ronds restent ronds et les textes ne sont pas écrasés.
+- Polices Limelight et Abril Fatface (OFL) dans `hypno/polices/`.
+
 ## Jeux d'aventure
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.
