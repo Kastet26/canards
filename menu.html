@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Geogame · tous les jeux au sol</title>
-<meta name="description" content="Geogame : tous les jeux à projeter au sol, avec les téléphones (QR code), avec Spotify ou sans rien.">
+<title>Geogame · tous les jeux au sol, au mur ou sur la télé</title>
+<meta name="description" content="Geogame : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
 <meta name="theme-color" content="#14110e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Geogame">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/geogame-192.png">
 <link rel="apple-touch-icon" href="icones/geogame-192.png">
@@ -70,6 +74,11 @@
   dialog li{margin:6px 0}
   dialog p,dialog ol{color:var(--doux)}
   dialog b{color:var(--texte)}
+  dialog details{margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05)}
+  dialog summary{cursor:pointer;font-weight:700;color:var(--texte)}
+  dialog details[open] summary{color:var(--or)}
+  dialog details ol{margin:8px 0 2px;padding-left:22px}
+  #telMot{flex:1 1 100%}
   footer{margin-top:40px;color:var(--doux);font-size:14px}
   @media (prefers-reduced-motion:reduce){.jeu{transition:none}}
 </style>
@@ -90,7 +99,7 @@
     <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
     <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche <span data-mur="à l'écran">au sol</span>.</p></div>
   </section>
-  <div class="regle"><div class="lieu" role="group" aria-label="Où se trouve l'image"><button type="button" data-lieu="sol" aria-pressed="true">Image au sol</button><button type="button" data-lieu="mur" aria-pressed="false">Image au mur ou sur une télé</button></div><p id="lieuMot">Au sol, les joueurs sont tout autour de l'image et les textes sont écrits dans les deux sens. Si tu projettes sur un mur ou si tu branches une télé, choisis « Image au mur ou sur une télé » : les jeux qui s'y prêtent s'adaptent (textes dans un seul sens, en haut de l'écran) et les autres sont mis de côté.</p></div>
+  <div class="regle"><div class="lieu" role="group" aria-label="Où se trouve l'image"><button type="button" data-lieu="sol" aria-pressed="true">Image au sol</button><button type="button" data-lieu="mur" aria-pressed="false">Image au mur ou sur une télé</button></div><p id="lieuMot">Au sol, les joueurs sont tout autour de l'image et les textes sont écrits dans les deux sens. Si tu projettes sur un mur ou si tu branches une télé, choisis « Image au mur ou sur une télé » : les jeux qui s'y prêtent s'adaptent (textes dans un seul sens, en haut de l'écran) et les autres sont mis de côté.</p><p id="telMot" hidden>Sur ce téléphone ou cette tablette : pour jouer sur une télé, envoie l'écran sur la télé (Chromecast, AirPlay ou câble HDMI), choisis « Image au mur ou sur une télé », puis tourne l'appareil à l'horizontale une fois le jeu ouvert.</p></div>
   <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
   <div class="filtres" role="group" aria-label="Trier les jeux">
     <button type="button" class="puce" data-f="tous" aria-pressed="true">Tous</button>
@@ -791,17 +800,31 @@
   <!-- soiree:fin -->
   <p id="vide" hidden>Aucun jeu ne correspond. Essaie un autre mot ou reviens sur « Tous ».</p>
   <p id="solSeul" hidden></p>
-  <footer>Geogame s'installe sur le PC du projecteur comme une application : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
+  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
 </main>
 <dialog id="aide">
-  <h2>Installer Geogame sur ce PC</h2>
-  <p>Avec <b>Chrome</b> ou <b>Edge</b>, sur le PC du vidéoprojecteur :</p>
+  <h2>Installer Geogame</h2>
+  <p>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette. Elle se met ensuite à jour toute seule.</p>
+  <details id="aPC"><summary>Sur un PC, avec Chrome ou Edge</summary>
   <ol>
     <li>Regarde à droite de la barre d'adresse : clique sur l'icône d'installation (un écran avec une flèche).</li>
     <li>Si elle n'y est pas, ouvre le menu du navigateur (les trois points en haut à droite) et choisis la ligne qui propose d'installer Geogame ou d'installer cette page comme application.</li>
     <li>Valide avec « Installer ». Geogame apparaît alors sur le bureau et dans le menu Démarrer, dans sa propre fenêtre.</li>
-  </ol>
+  </ol></details>
+  <details id="aAnd"><summary>Sur un téléphone ou une tablette Android, avec Chrome</summary>
+  <ol>
+    <li>Touche les trois points, en haut à droite de Chrome.</li>
+    <li>Choisis « Ajouter à l'écran d'accueil » (ou « Installer l'application », selon la version).</li>
+    <li>Valide avec « Installer ». L'icône Geogame apparaît avec tes autres applications.</li>
+  </ol></details>
+  <details id="aIOS"><summary>Sur un iPhone ou un iPad, avec Safari</summary>
+  <ol>
+    <li>Ouvre cette page dans Safari, puis touche le bouton Partager (un carré avec une flèche vers le haut). Sur les versions récentes, il se trouve derrière le bouton « … ».</li>
+    <li>Choisis « Sur l'écran d'accueil ».</li>
+    <li>Valide avec « Ajouter ». L'icône Geogame apparaît sur l'écran d'accueil.</li>
+  </ol></details>
   <p id="deja" hidden><b>Geogame est déjà installé sur ce PC</b> : cherche « Geogame » dans le menu Démarrer.</p>
+  <p>Pour jouer sur une télé depuis un téléphone ou une tablette : envoie son écran sur la télé (Chromecast, AirPlay ou câble HDMI), choisis « Image au mur ou sur une télé », puis tourne l'appareil à l'horizontale.</p>
   <form method="dialog"><button class="bouton">Compris</button></form>
 </dialog>
 <script>
@@ -851,7 +874,10 @@ $('.filtres').addEventListener('click',e=>{const p=e.target.closest('.puce');if(
 $('#cherche').addEventListener('input',trie);if(MUR)trie();
 /* Spotify : connecté ou non sur ce PC (le jeton est rangé par lib/spotify.js) */
 let spot=null;try{spot=JSON.parse(localStorage.getItem('st_tok')||'null')}catch{}
-$('#spotify').innerHTML=spot&&spot.refresh?'<b>Spotify est connecté sur ce PC.</b>':'Spotify n\'est pas encore connecté sur ce PC : <a href="statues/">ouvre Statues néon</a> et suis « Connecter Spotify ».';
+$('#spotify').innerHTML=spot&&spot.refresh?'<b>Spotify est connecté sur cet appareil.</b>':'Spotify n\'est pas encore connecté sur cet appareil : <a href="statues/">ouvre Statues néon</a> et suis « Connecter Spotify ».';
+/* téléphone ou tablette : l'aide d'installation s'ouvre sur le bon appareil, et un mot explique comment jouer sur une télé */
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+$(ios?'#aIOS':android?'#aAnd':'#aPC').open=true;if(ios||android)$('#telMot').hidden=false;
 /* installation */
 let invite=null;const seule=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
 if(seule)$('#installer').hidden=true;
