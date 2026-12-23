@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a11">
+<link rel="icon" href="data:,">
+<title>Le tueur de la ville : ma piste</title>
+<style>
+@font-face{font-family:Bebas;src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:Elite;src:url(polices/special-elite.woff2) format("woff2")}
+:root{--or:#ffcf5a;--creme:#f3ecd8;--nuit:#070a11;--carte:#101622;--trait:rgba(255,207,90,.32);--gris:#aeb8c8;--rouge:#d6303a;--k:#ffcf5a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--nuit)}
+body{color:var(--creme);font:600 17px/1.38 Barlow,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;padding:max(12px,env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:Bebas,"Arial Narrow",Impact,sans-serif;font-weight:400;margin:0;color:var(--or);line-height:1.05;letter-spacing:.02em;text-wrap:balance}
+h1{font-size:46px}h2{font-size:27px}h3{font-size:21px;color:var(--creme)}p{margin:0}
+[hidden]{display:none!important}
+button{font:600 17px/1.2 Barlow,"Segoe UI",system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gros{display:block;width:100%;padding:16px 16px;border:0;border-radius:10px;background:linear-gradient(#ffdc7a,#f0b62e);color:#171204;font-size:20px;font-weight:700}
+.gros:active{transform:translateY(1px)}.gros:disabled{opacity:.4}
+.gros.rouge{background:linear-gradient(#f0505a,#b81e2a);color:#fff}
+.doux{display:block;width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--trait);background:#0b101a;color:var(--creme)}
+.doux:disabled{opacity:.4}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:15px 14px;margin-top:12px}
+.carte>h2+p,.carte>h3+p{margin-top:6px}
+.petit{font-size:15px;color:var(--gris)}
+.pile{display:grid;gap:10px;margin-top:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mach{font-family:Elite,"Courier New",monospace;font-weight:400;line-height:1.45}
+/* accueil */
+#accueil{text-align:center;display:grid;gap:16px;padding-top:3vh}
+#accueil svg{width:min(42vw,170px);margin:0 auto;display:block}
+input[type=text]{font:700 22px Barlow,sans-serif;width:100%;padding:14px;border-radius:10px;border:2px solid var(--or);text-align:center;color:#0b0e14;background:#fffaf0}
+/* en-tête */
+#tete{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:4px 2px 10px;border-bottom:3px solid transparent;border-image:repeating-linear-gradient(-55deg,#f2c230 0 9px,#15171c 9px 18px) 3}
+#h_heure{font:400 40px/1 Bebas,Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#h_heure.urgent{color:#ff7a6a}
+#h_nom{font-size:15px;line-height:1.2;color:var(--gris);min-width:0}
+#h_nom b{display:block;color:var(--creme);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h_raids>div{display:flex;gap:5px}
+#h_raids i{width:22px;height:12px;border-radius:3px;background:linear-gradient(90deg,#e8ecf2 0 34%,#2a61d6 34% 66%,#e8ecf2 66%);display:block}
+#h_raids i.non{background:#333944}
+.pastille{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--k);margin-right:7px;vertical-align:.02em}
+/* bandeau d'alerte : appel, vote, assaut */
+#alerte{position:sticky;top:6px;z-index:6;border:2px solid var(--or);background:#16203a;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#alerte.appel{background:#2a1016;border-color:#ff6a5a;animation:sonne 1s infinite}
+#alerte.vote{background:#102a1c;border-color:#74e39a}
+@keyframes sonne{50%{box-shadow:0 0 0 5px rgba(255,106,90,.3),0 8px 24px rgba(0,0,0,.6)}}
+/* écoute */
+#b_trace{position:relative;display:grid;place-items:center;margin:14px auto 4px;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 38%,#1f3154,#0b1220 70%);color:var(--creme);font:400 26px/1.05 Bebas,Impact,sans-serif;letter-spacing:.03em;touch-action:none}
+#b_trace svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#b_trace circle{fill:none;stroke-width:7}
+#b_trace .fond{stroke:rgba(255,255,255,.12)}#b_trace .arc{stroke:var(--or);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+#b_trace.tenu{background:radial-gradient(circle at 50% 38%,#2c4a80,#0f1a30 70%);transform:scale(.97)}
+#b_trace.fini{background:radial-gradient(circle at 50% 38%,#1f5a3a,#0b2016 70%)}#b_trace.fini .arc{stroke:#74e39a}
+#b_trace span{position:relative;padding:0 22px;text-align:center}
+.appel-t{border-left:3px solid var(--trait);padding:2px 0 2px 11px;margin-top:10px}
+.appel-t b{display:block;font:400 18px Bebas,sans-serif;color:var(--or);letter-spacing:.03em}
+.res{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.res i{flex:none;width:16px;height:16px;border-radius:50%;margin-top:3px;border:3px solid var(--k)}
+.res.halo i{border-style:dotted;border-color:#ffd66e}
+canvas.onde{display:block;width:100%;height:96px;border-radius:8px;background:#05080e;border:1px solid var(--trait);margin-top:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#28324a}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#28324a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--or);border:3px solid #171204;margin-top:-13px}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--or);border:3px solid #171204}
+/* témoins */
+.temoin{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
+.temoin .tete{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:400 28px Bebas,sans-serif;color:#171204;background:var(--k)}
+.temoin small{display:block;color:var(--gris);font-size:15px}
+.neuf{font:700 12px Barlow,sans-serif;background:var(--rouge);color:#fff;border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:.25em;letter-spacing:.04em}
+.bulle{background:#f3ecd8;color:#15171c;border-radius:4px 14px 14px 14px;padding:11px 13px;margin-top:10px}
+.bulle.q{background:#1c2740;color:var(--creme);border-radius:14px 4px 14px 14px;margin-left:18%;font-size:16px;text-align:right}
+ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+li{padding-left:16px;position:relative}
+li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;background:var(--or);transform:rotate(45deg)}
+/* caméras */
+.puces{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-top:10px;scrollbar-width:none}
+.puces::-webkit-scrollbar{display:none}
+.puces button{flex:none;padding:9px 13px;border-radius:999px;border:1px solid var(--trait);background:#0b101a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.puces button[aria-pressed=true]{background:var(--or);color:#171204;border-color:var(--or);font-weight:700}
+.puces button.pin::after{content:" ●";color:#ffd23a}
+.puces button.pin[aria-pressed=true]::after{color:#b8141f}
+#c_ecran{display:block;width:100%;aspect-ratio:16/10;border-radius:8px;background:#05080e;border:2px solid #2a3340;margin-top:8px}
+#c_legende{margin-top:10px;font-size:18px}
+.nav3{display:grid;grid-template-columns:58px 1fr 58px;gap:8px;margin-top:10px}
+.nav3 .doux{padding:13px 4px;text-align:center}
+.epingle{border-color:#ffd23a;color:#ffd23a}.epingle.mis{background:#ffd23a;color:#171204;font-weight:700}
+/* archives */
+.fiche{background:#efe6cd;color:#1b1a16;border-radius:3px;padding:10px 12px 8px;margin-top:9px;box-shadow:0 2px 0 #b9ad8c;position:relative;display:block;width:100%;text-align:left;border:0;font:400 16px/1.4 Elite,"Courier New",monospace}
+.fiche b{font:400 22px/1 Bebas,sans-serif;letter-spacing:.03em;margin-right:8px;color:#8f1620}
+.fiche.raye{opacity:.42;text-decoration:line-through}
+.doc{background:#efe6cd;color:#1b1a16;border-radius:3px;padding:13px 13px 10px;margin-top:10px;box-shadow:0 2px 0 #b9ad8c;font:400 16px/1.45 Elite,"Courier New",monospace}
+.doc h3{color:#8f1620;font-size:20px;margin-bottom:6px}
+.doc .tampon{float:right;border:2px solid #b8141f;color:#b8141f;font:400 15px Bebas,sans-serif;padding:2px 7px 0;transform:rotate(7deg);margin:0 0 4px 8px;letter-spacing:.06em}
+/* assaut */
+.seize{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.seize button{aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:var(--rouge);color:#fff;font:700 24px Barlow,sans-serif;padding:0;position:relative}
+.seize button[data-a="1"]{background:#232a36;border-color:#4a5364;color:#7d8798;text-decoration:line-through}
+.seize button[data-a="2"]{box-shadow:0 0 0 4px var(--or)}
+.seize button.rate{background:#232a36;border-color:#ff5a5a;color:#ff8a8a}
+.seize button.choisi{box-shadow:0 0 0 5px #fff}
+.seize button:disabled{opacity:.55}
+.equipe{display:grid;gap:6px;margin-top:8px}
+.equipe div{display:flex;justify-content:space-between;gap:10px}
+.equipe span:last-child{color:var(--gris);text-align:right}
+/* onglets */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#04060b;border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav>div{display:flex;flex:1;min-width:0}
+nav button{flex:1;min-width:0;padding:15px 2px 13px;border:0;background:none;color:#8f99ab;border-top:4px solid transparent;font-size:15px;position:relative;white-space:nowrap}
+nav button[aria-current=true]{color:var(--k);border-top-color:var(--k)}
+nav button.point::after{content:"";position:absolute;top:7px;right:10%;width:10px;height:10px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px #04060b}
+#etat{font-size:14px;color:#7d8798;text-align:center;margin-top:16px}
+#bulle{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;background:#f3ecd8;color:#15171c;border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.6);text-align:center;transition:opacity .4s,transform .4s;max-width:532px;margin:0 auto}
+#bulle.parti{opacity:0;transform:translateY(12px);pointer-events:none}
+</style>
+</head>
+<body>
+<section id="accueil">
+  <svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><circle r="1" fill="#e9dfc4"/><circle r=".9" fill="none" stroke="#15171c" stroke-width=".05"/><g fill="#111318"><ellipse cx=".08" cy=".12" rx=".46" ry=".27" transform="rotate(-18)"/><circle cx="-.3" cy="-.22" r=".2"/><path d="M-.44-.32-.82-.14-.42-.12z"/><path d="M.3.02.78.5.62.56.12.3z"/><path d="M-.02.36-.04.64M.14.36V.64M-.16.66H.26" stroke="#111318" stroke-width=".06" fill="none"/></g><circle cx="-.34" cy="-.26" r=".045" fill="#e9dfc4"/></svg>
+  <h1>Le tueur de la ville</h1>
+  <p>Le Corbeau frappera à minuit. Chacun suit une piste sur son téléphone, et on croise tout sur la grande carte pour trouver sa cachette.</p>
+  <input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code à 4 lettres" aria-label="Code de la partie, 4 lettres" hidden>
+  <input type="text" id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <button class="gros" id="go">Entrer au commissariat</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<main id="jeu" hidden>
+  <header id="tete"><div id="h_heure">21 h 00</div><div id="h_nom"><b></b><span></span></div><div id="h_raids" aria-label="Équipes d’assaut restantes"></div></header>
+  <div class="carte" id="alerte" aria-live="assertive" hidden></div>
+  <section id="o_salle"></section>
+  <section id="o_E" hidden></section>
+  <section id="o_T" hidden></section>
+  <section id="o_C" hidden></section>
+  <section id="o_A" hidden></section>
+  <section id="o_X" hidden></section>
+  <p id="etat">Connexion…</p>
+  <div id="bulle" class="parti" role="status"></div>
+  <nav id="nav" hidden></nav>
+</main>
+<script>window.JEU_SUJET="jeuxausol-tueur-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="donnees.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
