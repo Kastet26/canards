@@ -1,5 +1,5 @@
 /* Captures de l'écran du grand plateau, phase par phase, sans téléphone : les candidats sont inventés, l'horloge est avancée à la main.
-   node cap.mjs dossier  (S=phase:instant,phase…  VW VH  ECRAN=mur|sol  N=candidats  DPR  GL=1 pour la pleine finesse du décor)
+   node cap.mjs dossier  (S=phase:instant,phase…  VW VH  ECRAN=mur|sol  N=candidats  DPR  GL=1 pour la pleine finesse du décor  NU=1 sans les boutons)
    Site servi sur 8800, relais aedes sur 8899. */
 import {createRequire} from'module';const require=createRequire(import.meta.url);const{chromium}=require('playwright');
 const D=process.argv[2]||'.',E=process.env,VW=+(E.VW||1600),VH=+(E.VH||900),N=+(E.N??5),V=(E.S||'attente').split(',');
@@ -9,7 +9,7 @@ await p.addInitScript(g=>{window.__pause=true;if(!g)window.__banc=1},E.GL?1:0);a
 await p.goto('http://127.0.0.1:8800/plateau/?relais=ws://127.0.0.1:8899&ecran='+(E.ECRAN||'mur'));
 await p.waitForFunction(()=>window.__ecran&&__ecran.STUDIO.charges().length>=3,null,{timeout:40000}).catch(()=>console.log('images non chargées'));
 await p.waitForFunction(()=>__ecran.relaisOk>=0,null,{timeout:5000}).catch(()=>console.log('pas de relais'));
-const NOMS=['Geoffrey','Léa','Marco','Inès','Papi Jo','Sarah','Tom','Zoé','Karim','Lucie','Hugo','Mamie'];
+const NOMS=['Camille','Léa','Marco','Inès','Papi Jo','Sarah','Tom','Zoé','Karim','Lucie','Hugo','Mamie'];
 await p.evaluate(([N,NOMS])=>{const X=__ecran;for(let i=0;i<N;i++){const q=X.nouveau('t'+i,NOMS[i]);q.c=[0,5,2,3,8,1,4,6,7,9,10,11][i];q.arr=i;X.J.set(q.id,q)}
   window.pose=(ph,op)=>{const{S,J,G}=X,L=[...J.values()];X.accueil();L.forEach((q,i)=>{q.vu=1e9;q.sc=q.va=[820,640,590,410,300,760,150,90,350,480,520,40][i];q.st.bon=6-i%4;q.st.buzz=i%3;q.st.clap=i*7;q.st.vf=9+i;q.st.vit=3+i});
     const Q=k=>X.QCM[k],fz=(s,b)=>L.forEach((q,i)=>{q.rep=i%4===3?(b+1)%4:b;q.tr=3+i*.7;q.gain=q.rep===b?85-i*5:0});
@@ -26,6 +26,7 @@ await p.evaluate(([N,NOMS])=>{const X=__ecran;for(let i=0;i<N;i++){const q=X.nou
     else if(['finannonce','duel','duelrep','boum','victoire','fin'].includes(ph)){al({ph:'finannonce',m:5});t=t||3;if(ph!=='finannonce'){G.fin.P=ph==='boum'?[78,104]:[46,71];X.STUDIO.cuves(G.fin.P[0]/100,G.fin.P[1]/100);G.fin.nq=3;al({ph:'duel',m:5});if(ph==='duelrep'){G.fin.J.forEach((q,i)=>{q.rep=i?S.d.b:(S.d.b+1)%4;q.tr=3+i});L.forEach((q,i)=>{if(!G.fin.J.includes(q)){q.rep=i%2?S.d.b:0;q.tr=4}});al({...S.d,ph:'duelrep'})}else if(ph!=='duel'){al({ph:'boum',m:5});if(ph!=='boum'){al({ph:'victoire',m:5});if(ph==='fin')al({ph:'fin',m:5})}}}if(ph==='boum'&&!+op)t=1}
     const T0=S.t0;if(ph==='generique'&&false)0;for(let x=.05;x<t;x+=.05){const k=S.k;X.tick(T0+x,.05);if(S.k!==k){console.warn('phase changée en route '+ph+' → '+S.ph+' à '+x.toFixed(2));break}X.STUDIO.etat&&0}
     X.avance(T0+t-X.now());X.dessine(T0+t,.05);return S.ph}},[N,NOMS]);
+if(E.NU)await p.addStyleTag({content:'body>:not(canvas):not(script),#geogame-barre{display:none!important}'});
 for(const s of V){const[ph,op='']=s.split(':');const d=Date.now();
   await p.evaluate(([a,b])=>{pose(a,b);const X=__ecran,T=X.now();for(let i=0;i<4;i++)X.STUDIO.dessine(T-1.2+i*.4,document.getElementById('hud'));X.image(T)},[ph,op]).catch(e=>console.log('ERREUR',ph,e.message.slice(0,500)));
   const f=`${D}/${ph}${op?'-'+op.replace('/','_'):''}.jpg`;await p.screenshot({path:f,type:'jpeg',quality:88});console.log(f,Date.now()-d,'ms')}

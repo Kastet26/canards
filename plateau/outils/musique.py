@@ -341,6 +341,9 @@ if __name__=='__main__':
     for nom,f in B.items():
         nom=nom.rstrip('_')
         if V and nom not in V:continue
-        m=f();n=round(m.temps*60/m.bpm*SR);a=m.rend(3,1);a=norme(a,.86,.13);M=int(.12*SR);ecrit('b_'+nom,a[n-M:2*n+M]);print('   boucle',nom,n/SR)
+        m=f();n=round(m.temps*60/m.bpm*SR);a=m.rend(3,1);a=norme(a,.86,.13);M=int(.12*SR);F=int(.04*SR)
+        # la fin du tour glisse vers ce qui précède son début : la reprise est exactement continue
+        a=a[n-M:2*n+M].copy();w=np.linspace(0,1,F)[:,None];a[M+n-F:M+n]=a[M+n-F:M+n]*(1-w)+a[M-F:M]*w;a[M+n:]=a[M:2*M]
+        ecrit('b_'+nom,a);print('   boucle',nom,n/SR)
     if not V or 'public' in V:
         a=public();M=int(.12*SR);ecrit('b_public',np.concatenate([a[-M:],a,a[:M]]))

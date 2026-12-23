@@ -60,8 +60,8 @@ void main(){vec2 s=vec2(q.x,1.-q.y),u=(s-vue.xy)/vue.zw;vec2 bo=smoothstep(vec2(
   if(fin>.5){float m=1.-texture(ms,t).r;c+=liquide(t,cu0,niv.x,niA.x,vec3(1.,.10,.035))*m+liquide(t,cu1,niv.y,niA.y,vec3(.05,.28,1.))*m;}
   /* les faisceaux */
   vec2 a=u*vec2(1.,.75);float fu=.55+.75*fb(vec2(a.x*5.-tps*.05,a.y*6.+tps*.03));vec3 F=vec3(0);
-  for(int i=0;i<14;i++){if(i>=nf)break;vec2 d=a-fx[i].xy,k=vec2(sin(fx[i].z),cos(fx[i].z));float al=dot(d,k),pe=abs(dot(d,vec2(k.y,-k.x)));if(al<0.){F+=fc[i].rgb*fc[i].a*exp(-dot(d,d)*9e3)*2.;continue;}
-    float w=.004+al*fx[i].w;float v=exp(-pow(pe/w,2.)*1.6)*(.004/w*.75+.10)*exp(-al*1.9);F+=fc[i].rgb*fc[i].a*(v*fu*2.1+exp(-dot(d,d)*9e3)*2.+exp(-length(d)*46.)*.35);}
+  for(int i=0;i<14;i++){if(i>=nf)break;vec2 d=a-fx[i].xy,k=vec2(sin(fx[i].z),cos(fx[i].z));float al=dot(d,k),pe=abs(dot(d,vec2(k.y,-k.x)));vec3 fi=fc[i].rgb*fc[i].a;F+=fi*(exp(-dot(d,d)*1.5e4)*2.2+exp(-length(d)*52.)*.26);if(al<=0.)continue;
+    float w=.004+al*fx[i].w;float v=exp(-pow(pe/w,2.)*1.6)*(.004/w*.75+.10)*exp(-al*1.9);F+=fi*v*fu*2.1*smoothstep(0.,.006,al);}
   c+=F*(1.-dm*.94)*(t.y>sol.x?exp(-(t.y-sol.x)*7.):1.);
   c+=eclC*ecl*(.05+gm*.0+L(g3,t)*.8+L(g0,t)*.5);
   c*=bord;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));
