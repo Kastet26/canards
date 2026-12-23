@@ -27,6 +27,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
 - La bombe à désamorcer : https://kastet26.github.io/canards/bombe/
 - L'imposteur : https://kastet26.github.io/canards/imposteur/
+- Meurtre au manoir : https://kastet26.github.io/canards/manoir/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -183,3 +184,16 @@ Tout tourne seul, de 3 à 12 joueurs : départ quand tout le monde est prêt ou 
 - `listes.js` : les 303 mots (10 thèmes, par familles de mots proches), les épreuves, les débuts de phrase et les gages.
 - `scene.js` : le décor et les masques, modelés par le code. `masques/` : leurs portraits pour les téléphones (à refaire avec l'outil `vig.mjs` si on retouche les masques).
 - Réglages dans la page : nombre de manches, genre d'épreuves, imposteur avec ou sans mot voisin, temps, musique.
+
+## Meurtre au manoir
+
+Une enquête à jouer debout autour de l'image (`manoir/`), de 4 à 12 joueurs, environ un quart d'heure. Le sol montre un manoir vu de dessus, la nuit, pendant l'orage. Chaque téléphone reçoit un des douze suspects, avec sa soirée (où il était, sa main, son odeur, ses chaussures, sa boisson), un petit secret honteux et des souvenirs sur les autres. L'un d'eux est l'assassin : lui seul a le droit de mentir.
+
+Déroulé, sans personne à l'ordinateur : le meurtre, la lecture des fiches, puis quatre indices qui s'allument un à un dans les pièces. Entre deux indices : chacun annonce où il était (acte 1), tête-à-tête à deux dans une pièce du plan (acte 2), un suspect choisi par vote passe sous la lampe au centre du hall (acte 3), grand débat (acte 4), vote secret, révélation, mobile, secrets de chacun et peine. Chaque moment a sa durée, et les joueurs peuvent passer à la suite depuis leur téléphone. À moins de 4, des suspects muets joués par le manoir complètent la table et leurs dépositions arrivent dans le carnet. Ceux qui arrivent en cours de partie votent comme inspecteurs.
+
+Chaque enquête est tirée au sort et vérifiée : une seule personne correspond aux quatre indices, et de vrais témoins savent quelque chose sur l'assassin. L'assassin est donc démasqué par déduction (il nie un souvenir vrai, ou donne un alibi dans une pièce où quelqu'un se trouvait), pas au hasard.
+
+- `affaire.js` : les suspects, leurs mobiles et secrets, les indices, les victimes, les armes, les peines, et la fabrique d'enquêtes. C'est le fichier à modifier pour changer les textes.
+- `ecran.js` (le sol), `m.html` et `manette.js` (le téléphone), `sons.js` (pluie, tonnerre, orgue et jazz fabriqués par le jeu).
+- `img/` : le manoir éclairé et de nuit, les douze portraits et les pièces à conviction, calculés en 3D avec Blender. Les scripts qui les fabriquent sont dans `outils/`.
+- Boutons de l'écran : rythme (rapide, normal, tranquille), arrêter la partie, nouveau code, régler l'image.
