@@ -35,6 +35,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Les urgences : https://kastet26.github.io/canards/urgences/
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
 - La disparue du lac : https://kastet26.github.io/canards/lac/
+- La scène de crime : https://kastet26.github.io/canards/crime/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -371,3 +372,15 @@ Le principe : à chaque chapitre, les pièces du dossier sont réparties entre l
 Boutons de l'écran : temps par chapitre (3, 4 ou 6 minutes), « Cassettes : avec les voix » ou « texte seulement » (les téléphones affichent alors la transcription), arrêter la partie, nouveau code, régler l'image. Sur chaque cassette, un bouton « Lire la transcription » reste disponible.
 
 Fichiers (`lac/`) : `affaire.js` (les suspects, les chapitres, toutes les pièces, les gages, l'appel de la fin : c'est le fichier des textes, lu par l'écran et par les téléphones), `ecran.js` (déroulé, relais, dessin du tableau), `sons.js` (grillons, feu d'artifice, sonnerie, fabriqués par le navigateur), `m.html` et `manette.js` (le téléphone : pièces, visionneuse, cassettes, appel), `img/` (le lac de nuit et vidé, les photos du dossier, calculés en 3D avec Blender), `son/` (les onze cassettes, en voix de synthèse passées par un effet de bande), `polices/`, `outils/` (scripts des images et des cassettes, banc `tlac.mjs` qui joue une enquête entière avec de faux téléphones : voir `outils/LISEZMOI.md`). Crédits des voix et des polices : `lac/LICENCES.txt`.
+
+## La scène de crime
+
+Jeu coopératif à téléphones (`crime/`), de 1 à 12 joueurs, 6 à 12 minutes, personne à l'ordinateur. L'image est la pièce du crime vue de dessus : le bureau d'Hector Magot, antiquaire, retrouvé mort à minuit passé. Six suspects, six pistes cachées dans la pièce.
+
+Chaque téléphone est un outil de la police scientifique, et sa vue est une fenêtre sur la pièce : on la fait glisser du doigt comme une carte, l'outil reste au centre, et on le voit se promener sur la grande image. Trois outils TROUVENT : la lampe UV (traces de pas, traces de main et sang essuyés), le détecteur de métaux (il sonne de plus en plus vite), la caméra thermique (ce qui est encore chaud). Trois outils ANALYSENT ce que les premiers ont trouvé : la loupe (mise au point), la poudre à empreintes (on frotte l'écran), le kit ADN (on prélève, puis on agite le téléphone). Une piste a donc toujours besoin de deux joueurs. Les outils trouvent aussi des fausses alertes (le radiateur, le chat, le tonic…), et deux pistes ne mènent qu'à la victime.
+
+Chaque analyse livre un fait sur le coupable (semelle, empreinte, groupe sanguin, bijou perdu, mobile, homme ou femme). Les cinq fichiers sur les suspects sont répartis entre les téléphones : il faut se les lire à voix haute. Chaque fait laisse trois suspects possibles, jamais les mêmes : il en faut au moins trois pour être sûr. Quand le temps est écoulé, ou quand six joueurs sur dix le demandent, on vote ; la pièce rejoue alors le crime, puis désigne le coupable. Affaire résolue : médaille et grade. Erreur judiciaire : contravention, avec un gage pour toute l'équipe.
+
+Tout s'enchaîne seul : départ 25 secondes après le deuxième téléphone (ou dès que tous ont touché « Prêt »), outils et fichiers redistribués quand quelqu'un arrive ou s'en va, coups de pouce du légiste quand plus rien n'avance, nouvelle affaire toute seule (l'affaire est tirée au sort à chaque fois). Le jeu se joue image au sol comme au mur ou sur une télé (rien n'est alors écrit à l'envers ; au sol, chaque téléphone peut tourner sa vue pour qu'elle corresponde à ce qu'il voit de sa place). Boutons de l'écran : plein écran et son, durée (6, 9 ou 12 minutes), nouveau code, régler l'image.
+
+Fichiers (`crime/`) : `commun.js` (suspects, outils, lieux de la pièce, sortes de pistes, fausses alertes, tirage d'une affaire, dessins des empreintes et des semelles : le fichier à retoucher pour les textes), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `AIDE1`, `AIDE2`, `GAGES`), `sons.js` (contrebasse et bruitages, fabriqués par le jeu), `m.html` et `manette.js` (le téléphone : la vue, les trois gestes du labo, les fichiers, le vote), `img/` (la pièce et les six portraits, calculés avec Blender), `outils/` (scripts des images et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js`, relais MQTT en secours. Polices sous licence libre : `crime/polices/LICENCES.txt`.

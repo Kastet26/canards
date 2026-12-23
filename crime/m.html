@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:,">
+<title>La scène de crime : mon outil</title>
+<style>
+@font-face{font-family:"Saira Stencil One";src:url(polices/saira-stencil.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(polices/barlow-semi-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+:root{--c:#f5c400;--o:#f5c400;--jaune:#f5c400;--clair:#f3efe2;--doux:#a9b0bd;--vert:#5fe08a;--rouge:#ff5340;--ambre:#ffb53d;--fond:#0b0d12;--carte:#141821;--bord:#2a303c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--fond);color:var(--clair);font:500 18px/1.3 "Barlow Semi Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;touch-action:manipulation}
+b,strong{font-weight:700}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}
+.centre{justify-content:safe center;text-align:center}
+h1{margin:0;font:400 36px/1.02 "Saira Stencil One","Arial Black",sans-serif;color:var(--clair);text-transform:uppercase;text-wrap:balance}
+h2{margin:0;font:400 21px/1.05 "Saira Stencil One","Arial Black",sans-serif;color:var(--jaune);text-transform:uppercase;letter-spacing:.02em}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.petit{font-size:16px;color:var(--doux)}
+.ruban{flex:none;align-self:stretch;margin:0 -16px;height:34px;background:var(--jaune);color:#14110a;font:400 17px/34px "Saira Stencil One","Arial Black",sans-serif;white-space:nowrap;overflow:hidden;border-top:3px solid #14110a;border-bottom:3px solid #14110a;box-sizing:content-box;text-align:center}
+input{font:700 24px "Barlow Semi Condensed",system-ui,sans-serif;width:min(84vw,340px);padding:12px 16px;border-radius:8px;border:2px solid var(--bord);text-align:center;color:#fff;background:#07090d}
+input:focus{outline:3px solid var(--jaune);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #232833;padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 5px #fff}
+.gros{flex:none;font:700 24px "Barlow Semi Condensed",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;padding:14px 28px;border-radius:10px;border:0;background:var(--jaune);color:#14110a;min-width:230px}
+.gros:active{transform:translateY(2px)}
+.gros[disabled]{opacity:.45}
+.gros.vert{background:var(--vert);color:#04210f}
+.gros.rouge{background:var(--rouge);color:#fff}
+.gros.creux{background:none;border:2px solid var(--bord);color:var(--clair)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carte{flex:none;align-self:stretch;border-radius:12px;border:1.5px solid var(--bord);background:var(--carte);padding:12px 14px}
+/* la fiche de l'outil, pendant l'annonce */
+.outil{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:center;border-color:var(--o)}
+.outil svg{grid-row:1/3;width:58px;height:58px;color:var(--o)}
+.outil .nom{font:400 25px/1 "Saira Stencil One","Arial Black",sans-serif;text-transform:uppercase;color:#fff}
+.outil .role{font:700 15px/1.1 "Barlow Semi Condensed";letter-spacing:.1em;text-transform:uppercase;color:var(--o)}
+.outil p{grid-column:1/-1;font-size:17px;margin-top:4px}
+.outil .avec{grid-column:1/-1;font-size:15.5px;color:var(--doux)}
+/* le jeu */
+#jeu{gap:0;padding:0;overflow:hidden;align-items:stretch}
+#tete{flex:none;display:flex;align-items:center;gap:9px;padding:max(8px,env(safe-area-inset-top)) 12px 7px;background:#07090d;border-bottom:2px solid var(--jaune)}
+#t_ico{flex:none;width:32px;height:32px;color:var(--o)}
+#t_nom{font:400 19px/1 "Saira Stencil One","Arial Black",sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t_role{font-size:13.5px;line-height:1.15;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tete>div{min-width:0;flex:1}
+#chrono{flex:none;font:400 27px/1 "Saira Stencil One","Arial Black",sans-serif;color:var(--jaune);font-variant-numeric:tabular-nums}
+#chrono.fin{color:var(--rouge);animation:cli .8s steps(2) infinite}@keyframes cli{50%{opacity:.5}}
+.page{flex:1;min-height:0;display:none;flex-direction:column}
+#jeu[data-p=outil] #p_outil,#jeu[data-p=fichier] #p_fichier,#jeu[data-p=indices] #p_indices{display:flex}
+#vue{position:relative;flex:1;min-height:0;background:#000;touch-action:none;overflow:hidden}
+#v{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#mini{position:absolute;right:8px;top:8px;border-radius:6px;border:1.5px solid rgba(243,239,226,.6);background:#000;box-shadow:0 2px 10px rgba(0,0,0,.6);touch-action:none}
+#tourne{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(243,239,226,.5);background:rgba(9,11,16,.82);padding:9px;display:grid;place-items:center}
+#tourne svg{width:100%;height:100%}
+#tourne_txt{position:absolute;left:58px;top:14px;max-width:44%;padding:6px 10px;border-radius:8px;background:rgba(9,11,16,.88);border:1.5px solid rgba(243,239,226,.4);font-size:14.5px;line-height:1.15;pointer-events:none}
+#tourne_txt::before{content:"";position:absolute;left:-7px;top:10px;border:6px solid transparent;border-left:0;border-right-color:rgba(243,239,226,.5)}
+#lecture{position:absolute;left:8px;bottom:8px;right:8px;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+#jauge{flex:none;width:18px;height:118px;border-radius:9px;border:1.5px solid rgba(243,239,226,.55);background:rgba(9,11,16,.8);overflow:hidden;display:none;position:relative}
+#jauge i{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:0 100%;background:linear-gradient(0deg,#5fe08a,#f5c400 55%,#ff5340);transform:scaleY(0)}
+#mesure{font:400 30px/1 "Saira Stencil One","Arial Black",sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;display:none}
+#jeu[data-o=det] #jauge{display:block}#jeu[data-o=th] #mesure{display:block}
+#bulle{position:absolute;left:50%;top:62px;transform:translateX(-50%);max-width:88%;padding:7px 13px;border-radius:10px;background:rgba(9,11,16,.9);border:1.5px solid var(--o);font-weight:700;font-size:16.5px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#bulle.on{opacity:1}
+#panneau{flex:none;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:9px 12px;background:var(--carte);border-top:1.5px solid var(--bord)}
+#conseil{font-size:16.5px;line-height:1.25;text-align:center;text-wrap:pretty}
+#conseil b{color:var(--o)}
+#cibles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cibles:empty{display:none}
+.pastille{font:700 17px "Barlow Semi Condensed";padding:9px 15px;border-radius:22px;border:0;background:var(--jaune);color:#14110a}
+.pastille.forte{background:var(--vert);color:#04210f;font-size:20px;padding:12px 22px;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(95,224,138,.25)}}
+#outils{flex:none;display:flex;gap:6px;justify-content:center;padding:6px 8px;background:#07090d}
+#outils:empty{display:none}
+#outils button{flex:1;max-width:76px;height:46px;border-radius:10px;border:1.5px solid var(--bord);background:var(--carte);padding:5px;color:var(--o);position:relative}
+#outils button svg{width:100%;height:100%}
+#outils button.choisi{border-color:var(--o);background:#232a36;box-shadow:inset 0 0 0 1.5px var(--o)}
+#outils button i{position:absolute;right:-3px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--vert);color:#04210f;font:700 13px/19px "Barlow Semi Condensed";font-style:normal;text-align:center;padding:0 4px}
+#onglets{flex:none;display:flex;background:#07090d;border-top:1.5px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
+#onglets button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 8px;border:0;background:none;color:var(--doux);font:700 14px "Barlow Semi Condensed";letter-spacing:.06em;text-transform:uppercase;position:relative}
+#onglets button svg{width:25px;height:25px}
+#onglets button.choisi{color:var(--jaune)}
+#onglets button.choisi::before{content:"";position:absolute;top:-1.5px;left:18%;right:18%;height:3px;background:var(--jaune);border-radius:0 0 3px 3px}
+#onglets button i{position:absolute;top:4px;left:calc(50% + 9px);min-width:19px;height:19px;border-radius:10px;background:var(--rouge);color:#fff;font:700 13px/19px "Barlow Semi Condensed";font-style:normal;padding:0 5px;display:none}
+#onglets button.neuf i{display:block}
+.defile{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:11px;padding:12px;-webkit-overflow-scrolling:touch}
+/* un fichier sur les suspects */
+.fichier h2{display:flex;align-items:center;gap:8px}
+.fichier h2 svg{width:24px;height:24px;flex:none}
+.fichier .sous{font-size:15px;color:var(--doux);margin:3px 0 8px}
+.fichier .rang{display:grid;grid-template-columns:40px 1fr auto 46px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--bord)}
+.fichier .rang img{width:40px;height:48px;border-radius:4px;object-fit:cover;object-position:50% 30%;background:#1b1f27}
+.fichier .rang .qui{font:400 16.5px/1.1 "Special Elite","Courier New",monospace;min-width:0}
+.fichier .rang .val{font-weight:700;font-size:16.5px;text-align:right}
+.fichier .rang canvas{width:46px;height:46px}
+.fichier .rang.oui{background:rgba(95,224,138,.12)}.fichier .rang.oui .val{color:var(--vert)}
+.fichier .rang.non{opacity:.38}.fichier .rang.non .qui{text-decoration:line-through}
+.fichier .verdict{margin-top:8px;font-weight:700;color:var(--vert);font-size:16.5px}
+/* la liste des indices */
+.indice{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center}
+.indice .num{width:38px;height:38px;border-radius:50%;background:var(--jaune);color:#14110a;font:400 21px/38px "Saira Stencil One","Arial Black",sans-serif;text-align:center}
+.indice .t{font:700 13.5px/1.1 "Barlow Semi Condensed";letter-spacing:.09em;text-transform:uppercase;color:var(--doux)}
+.indice .v{font-weight:700;font-size:19px;line-height:1.15}
+.indice.fait{border-color:rgba(95,224,138,.5)}.indice.fait .v{color:var(--vert)}
+.indice.dud .v{color:var(--doux);text-decoration:line-through}
+.indice.att{border-color:rgba(255,181,61,.6)}.indice.att .v{color:var(--ambre);font-size:17px}
+.indice.vide{border-style:dashed;opacity:.5;grid-template-columns:1fr;text-align:center;color:var(--doux)}
+#accuse_txt{text-align:center;font-size:16px;color:var(--doux)}
+/* le labo : la mise au point, le pinceau, le tube */
+#labo{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));background:rgba(5,7,11,.97)}
+#labo.on{display:flex}
+#l_tete{align-self:stretch;display:flex;align-items:center;gap:10px}
+#l_tete svg{width:34px;height:34px;color:var(--o);flex:none}
+#l_tete h2{flex:1;color:#fff}
+#l_ferme{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--bord);background:var(--carte);padding:10px}
+#l_ferme svg{width:100%;height:100%;color:var(--clair)}
+#l_cadre{position:relative;flex:1;min-height:0;align-self:stretch;border-radius:14px;border:2px solid var(--o);background:#05070b;overflow:hidden;touch-action:none}
+#lab{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#l_txt{font-size:18px;text-align:center;min-height:2.6em;text-wrap:pretty}
+#l_txt b{color:var(--o)}
+#l_bas{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:66px;justify-content:center}
+#net{-webkit-appearance:none;appearance:none;width:100%;height:54px;background:none;border:0;padding:0;margin:0;display:none}
+#net:focus{outline:none}
+#net::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,#2a303c 0 2px,#141821 2px 12px);border:1.5px solid var(--bord)}
+#net::-moz-range-track{height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,#2a303c 0 2px,#141821 2px 12px);border:1.5px solid var(--bord)}
+#net::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:54px;border-radius:50%;margin-top:-21px;background:radial-gradient(circle at 35% 30%,#fff8d8,#ffe7a8 45%,#a8883a);border:3px solid #14110a;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+#net::-moz-range-thumb{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d8,#ffe7a8 45%,#a8883a);border:3px solid #14110a}
+#l_prog{align-self:stretch;height:10px;border-radius:5px;background:#1b1f27;overflow:hidden}
+#l_prog i{display:block;height:100%;background:var(--o);transform-origin:0 0;transform:scaleX(0)}
+#labo[data-m=loupe] #net{display:block}
+#l_tenir{display:none;touch-action:none}
+#labo[data-m=adn1] #l_tenir,#labo[data-m=adn2] #l_tenir{display:block}
+#l_ok{display:none}
+#labo[data-m=fini] #l_ok{display:block}#labo[data-m=fini] #l_prog{visibility:hidden}
+/* le vote */
+#suspects{align-self:stretch;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#suspects button{border-radius:10px;border:2px solid var(--bord);background:var(--carte);padding:5px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#suspects img{width:100%;aspect-ratio:5/5.2;object-fit:cover;object-position:50% 22%;border-radius:6px;background:#1b1f27}
+#suspects span{font:400 14.5px/1.05 "Special Elite","Courier New",monospace;text-align:center}
+#suspects small{font-size:12.5px;line-height:1.1;color:var(--doux);text-align:center}
+#suspects button.choisi{border-color:var(--rouge);background:#3a1612;box-shadow:0 0 0 2px var(--rouge)}
+#toast{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translate(-50%,-16px);z-index:9;max-width:90vw;padding:10px 16px;border-radius:10px;background:var(--vert);color:#04210f;font-weight:700;font-size:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{box-shadow:0 4px 18px rgba(0,0,0,.6);min-width:min(70vw,300px)}
+#toast.info{background:var(--ambre);color:#211400}#toast.rate{background:var(--rouge);color:#fff}
+#etat{position:fixed;left:0;right:0;bottom:2px;z-index:8;text-align:center;font-size:12.5px;color:var(--doux);pointer-events:none}
+</style>
+</head>
+<body>
+<!-- l'accueil -->
+<section id="accueil" class="ecran centre on">
+  <div class="ruban">SCÈNE DE CRIME &nbsp;●&nbsp; NE PAS FRANCHIR &nbsp;●&nbsp; SCÈNE DE CRIME</div>
+  <h1>La scène de crime</h1>
+  <p>Ton téléphone va devenir un outil de la police scientifique. Ton nom d’enquêteur&nbsp;?</p>
+  <input id="nom" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Ton prénom">
+  <div id="couleurs" class="couleurs"></div>
+  <button id="go" class="gros">Entrer dans la brigade</button>
+  <p id="pascode" class="petit"></p>
+</section>
+<!-- la salle d'attente, et les annonces entre deux affaires -->
+<section id="attente" class="ecran centre">
+  <div class="ruban">BRIGADE CRIMINELLE &nbsp;●&nbsp; BRIGADE CRIMINELLE</div>
+  <h1 id="a_ti">Bienvenue</h1>
+  <p id="a_tx"></p>
+  <button id="pret" class="gros vert">Prêt !</button>
+  <p id="a_np" class="petit"></p>
+  <p class="petit" id="a_aide" data-mur="Pendant l’enquête, tu promèneras ton outil du bout du doigt dans la pièce affichée sur l’écran.">Pendant l’enquête, tu promèneras ton outil du bout du doigt dans la pièce projetée au sol.</p>
+</section>
+<!-- l'annonce : mon outil, mes fichiers -->
+<section id="brief" class="ecran">
+  <h1 style="font-size:30px;text-align:center">Affaire Magot</h1>
+  <p class="petit" style="text-align:center">Six pistes sont cachées dans la pièce. Un outil les <b>trouve</b>, un autre les <b>analyse</b>.</p>
+  <div id="b_outils" style="align-self:stretch;display:flex;flex-direction:column;gap:10px"></div>
+  <div class="carte" id="b_fichiers"></div>
+  <button id="compris" class="gros" style="position:sticky;bottom:0;box-shadow:0 0 0 10px var(--fond),0 -14px 18px 6px var(--fond)">Compris !</button>
+  <p id="b_r" class="petit"></p>
+</section>
+<!-- l'enquête -->
+<section id="jeu" class="ecran" data-p="outil">
+  <header id="tete"><span id="t_ico"></span><div><div id="t_nom"></div><div id="t_role"></div></div><span id="chrono">0:00</span></header>
+  <div id="p_outil" class="page">
+    <div id="vue"><canvas id="v"></canvas><canvas id="mini"></canvas>
+      <button id="tourne" aria-label="Tourner ma vue"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9 M20 3.500v4.500h-4.500"/></svg></button>
+      <div id="tourne_txt">La pièce est de travers ? Tourne ta vue.</div>
+      <div id="bulle"></div>
+      <div id="lecture"><span id="jauge"><i></i></span><span id="mesure"></span></div>
+    </div>
+    <div id="panneau"><div id="conseil"></div><div id="cibles"></div></div>
+    <div id="outils"></div>
+  </div>
+  <div id="p_fichier" class="page"><div class="defile" id="fichiers"></div></div>
+  <div id="p_indices" class="page"><div class="defile"><div id="indices" style="display:flex;flex-direction:column;gap:9px"></div>
+    <button id="accuse" class="gros rouge" style="align-self:center;margin-top:6px">On accuse !</button><p id="accuse_txt"></p></div></div>
+  <nav id="onglets">
+    <button data-p="outil" class="choisi"><span id="o_ico"></span>Outil</button>
+    <button data-p="fichier"><svg viewBox="0 0 24 24"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h5l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v9.500a1.5 1.5 0 0 1-1.5 1.5h-15a1.5 1.5 0 0 1-1.5-1.5z"/></svg>Fichiers<i>!</i></button>
+    <button data-p="indices"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z M6 3v18 M10 8h5 M10 12h5 M10 16h3"/></svg>Indices<i>!</i></button>
+  </nav>
+  <!-- le labo -->
+  <div id="labo">
+    <div id="l_tete"><span id="l_ico"></span><h2 id="l_ti"></h2><button id="l_ferme" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="l_cadre"><canvas id="lab"></canvas></div>
+    <p id="l_txt"></p>
+    <div id="l_prog"><i></i></div>
+    <div id="l_bas"><input id="net" type="range" min="0" max="1000" value="80" aria-label="Mise au point"><button id="l_tenir" class="gros"></button><button id="l_ok" class="gros vert">Vu !</button></div>
+  </div>
+</section>
+<!-- l'accusation -->
+<section id="vote" class="ecran">
+  <h1 style="font-size:30px;text-align:center;color:var(--rouge)">Qui est coupable&nbsp;?</h1>
+  <p id="v_r" class="petit" style="text-align:center"></p>
+  <div id="suspects"></div>
+  <div id="v_faits" style="align-self:stretch;display:flex;flex-direction:column;gap:8px"></div>
+  <div id="v_fichiers" style="align-self:stretch;display:flex;flex-direction:column;gap:10px"></div>
+</section>
+<div id="toast"></div>
+<div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-crime-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="commun.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
