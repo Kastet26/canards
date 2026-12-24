@@ -576,6 +576,19 @@ Fichiers (`bar/`) : `carte.js` (les 34 boissons, leurs doses, leurs gestes, et l
 
 Les photos des verres sont calculées avec Blender (`bar/outils/`, voir son LISEZMOI) : chaque verre est posé sur un papier de couleur, en plein soleil, et la page prend exactement la couleur du papier.
 
+## Les Oscars de la soirée
+
+Appli à laisser affichée toute la soirée (`oscars/`), sur une tablette au mur, un PC ou la télé. Chacun vote en secret depuis son téléphone ; à la fin, la cérémonie ouvre les enveloppes.
+
+- **Les votes.** Trois catégories au départ, une nouvelle toutes les huit minutes (neuf tirées au sort parmi trente-deux, façon cinéma : « Meilleur second rôle » récompense celui qui aide toujours). Une voix par catégorie et par téléphone, jamais pour soi, et l'on peut changer d'avis jusqu'à la cérémonie. Les invités proposent leurs propres catégories (deux chacun au plus) et ajoutent ceux qui n'ont pas de téléphone.
+- **Le secret.** Ni l'écran, ni les téléphones, ni un écran qui recopie ne reçoivent un nom ou un score avant l'étape de la cérémonie qui le dévoile : seuls partent le nombre de voix, le nombre de noms en lice et une phrase (« Ça se joue à une voix »). Les messages passent chiffrés par la clé de la soirée (`lib/applis.js`).
+- **La cérémonie.** « Lancer la cérémonie » (ou la touche →, ou l'heure fixée dans les réglages) donne deux minutes pour les dernières voix, puis tout s'enchaîne seul : ouverture, et pour chaque prix le titre, les nommés, l'enveloppe, le lauréat et un discours imposé de vingt-quatre secondes ; le Grand Prix va à celui qui a reçu le plus de voix de la soirée. Une égalité est tranchée par la salle en quinze secondes sur les téléphones ; si elle tient, la statuette est partagée. → passe à l'étape suivante, ← revient au prix d'avant ; ← pendant l'ouverture rouvre les urnes sans perdre une voix.
+- **Plusieurs écrans.** Un seul tient les urnes (gardées vingt heures dans ce navigateur) ; les autres le recopient par son code (« Réglages », « Ouvrir sur un autre écran ») et peuvent commander la cérémonie. Le juke-box se met en pause pendant la cérémonie.
+
+Fichiers (`oscars/`) : `categories.js` (les catégories, les discours imposés, les phrases : le fichier à retoucher), `moteur.js` (les règles, sans affichage ; durées en tête : `DUR`, `REG`), `ecran.js` (le relais, les affiches, la cérémonie, les réglages), `scene.js` (la statuette et le rideau, éclairés en direct : une image par groupe de lumières, additionnées en WebGL), `sons.js` et `son/`, `m.html` et `manette.js` (le téléphone), `icones.js`. Sujet MQTT `jeuxausol-oscars-v1/`, mémoire `os_etat`, `os_reg`, `os_code`.
+
+La statuette (un dessin original), la scène et la musique sont fabriquées par `oscars/outils/` (voir son LISEZMOI), qui contient aussi les bancs : `regles.mjs`, `soiree.mjs`, `cap.mjs`.
+
 ## Toute la soirée sur un seul écran
 
 `ensemble/` ouvre en même temps le juke-box, les photos, les missions, le bar, les Oscars et la bestiole (ceux qui existent sur le site), chacun dans son cadre à sa vraie taille, et en montre un à la fois.
