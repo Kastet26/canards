@@ -1,11 +1,12 @@
 Le juke-box des invités : ce qui vient d'ailleurs
 
-Police Oswald (dossier polices/), licence SIL Open Font License 1.1 : voir polices/LICENCE-oswald.txt.
+Police Bricolage Grotesque (polices/bricolage*.woff2), licence SIL Open Font License 1.1 : voir polices/LICENCE-bricolage.txt.
+Police Overpass Mono (polices/ruban*.woff2), licence SIL Open Font License 1.1 : voir polices/LICENCE-overpass-mono.txt.
 
-Icône Spotify : tracé de simple-icons (https://simpleicons.org), CC0 1.0. Spotify et son logo sont des marques de Spotify AB, affichées pour
+Logo Spotify : tracé de simple-icons (https://simpleicons.org), CC0 1.0. Spotify et son logo sont des marques de Spotify AB, affichées pour
 indiquer d'où viennent les titres et les pochettes. Ce site n'est ni affilié à Spotify ni approuvé par Spotify.
 Titres, artistes et pochettes : fournis en direct par l'API de Spotify, rien n'est enregistré dans le site.
 
-Juke-box (dossier img/) : modélisé pour ce jeu et calculé avec Blender (outils/juke.py).
+Disque, grain du mur et icônes (img/, icones/) : calculés pour ce jeu, sans image extérieure (outils/disque.py, outils/icones.py).
 
 Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.

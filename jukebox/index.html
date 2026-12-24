@@ -1,84 +1,118 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-appli="Juke-box">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
-<title>Le juke-box des invités</title>
-<meta name="description" content="Les invités cherchent leurs chansons sur leur téléphone, sans compte. Le juke-box les joue chacun son tour et crée la playlist de la soirée sur ton Spotify.">
-<style>
-@font-face{font-family:Lilita;src:url(../soiree/polices/lilita-one.woff2) format("woff2")}
-@font-face{font-family:Oswald;font-weight:500;src:url(polices/oswald-500.woff2) format("woff2")}
-@font-face{font-family:Oswald;font-weight:700;src:url(polices/oswald-700.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;src:url(../soiree/polices/nunito-700.woff2) format("woff2")}
-html,body{margin:0;height:100%;background:#150a07;overflow:hidden}
-body{color:#fbf0da;font:700 16px/1.45 Nunito,system-ui,sans-serif}
-body.calme{cursor:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-[hidden]{display:none!important}
-#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
-body.calme #barre{opacity:0;pointer-events:none}
-button,.bouton{font:700 15px Nunito,system-ui,sans-serif;padding:10px 17px;min-height:42px;border-radius:999px;border:0;background:#4b1a17;color:#fff;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
-button:hover,.bouton:hover{background:#6a2722}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcb52;outline-offset:2px}
-button.vif{background:#ffcb52;color:#2b1204}
-button.sp{background:#1ed760;color:#06210f}
-#panneau{position:fixed;inset:0;margin:auto;width:min(740px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#24100c;border:2px solid #d9b77c;border-radius:22px;padding:24px 30px}
-h1{margin:0 0 6px;font:400 34px/1.1 Lilita,system-ui,sans-serif;color:#ffcb52}
-h2{margin:22px 0 6px;font:400 21px/1.2 Lilita,system-ui,sans-serif}
-p{margin:6px 0}ol{margin:8px 0;padding-left:22px}ol li{margin:5px 0}a{color:#ffcb52}
-.ok{color:#7be39a}.ko{color:#ffb08a}
-code{background:#120705;padding:2px 7px;border-radius:6px;color:#ffdf9a;word-break:break-all}
-input{width:100%;box-sizing:border-box;font:700 16px Nunito,system-ui,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #8a5b3c;background:#120705;color:#fff;margin:8px 0}
-#cid{font-family:ui-monospace,Consolas,monospace}
-.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}.ligne>span{flex:1 1 220px}
-.choix{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#120705}
-.choix button{background:none}.choix button[aria-pressed=true]{background:#fbf0da;color:#2b1204}
-#attente{list-style:none;margin:8px 0;padding:0}#attente li{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid rgba(217,183,124,.25)}#attente span{flex:1;min-width:0}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b1f2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/jukebox-192.png">
+<link rel="apple-touch-icon" href="icones/jukebox-192.png">
+<title>Juke-box</title>
+<meta name="description" content="Le juke-box de la soirée, à laisser affiché au mur. Les invités ajoutent leurs chansons depuis leur téléphone, Spotify les joue chacun son tour.">
+<link rel="stylesheet" href="mur.css">
 <script src="../lib/image-sol.js"></script>
 </head>
 <body>
-<canvas id="scene"></canvas>
-<canvas id="hud"></canvas>
-<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Lancer la musique</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
-<div id="panneau" role="dialog" aria-label="Réglages du juke-box" hidden>
-  <h1>Le juke-box des invités</h1>
-  <p>Les invités scannent le QR code, cherchent leurs chansons et les ajoutent. Le juke-box les joue chacun son tour et enregistre la playlist sur ton Spotify.</p>
-  <h2>Spotify</h2>
-  <p id="spEtat" class="etat"></p>
-  <div id="spCle" hidden>
-    <ol>
-      <li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, connecte-toi avec ton compte Spotify Premium, puis « Create app ».</li>
-      <li>Dans « Redirect URIs », colle exactement : <code id="uri"></code> <button type="button" id="copier">Copier</button></li>
-      <li>Coche « Web API », enregistre, puis copie le « Client ID » et colle-le ici :</li>
-    </ol>
-    <input id="cid" placeholder="Client ID (32 caractères)" autocomplete="off" spellcheck="false" aria-label="Client ID Spotify">
+<main id="mur">
+  <div id="lumiere"></div>
+  <div id="dessin">
+    <div class="tablette" id="t1"><i id="avance"></i></div>
+    <div class="tablette" id="t2"></div>
+    <div id="disques"></div>
+    <div id="choix"></div>
+    <section id="titre" aria-live="polite"><p id="sur" hidden></p><h1 id="ti"></h1><p id="ar"></p><div id="agir" hidden></div></section>
+    <div id="bravo"></div>
+    <h2 id="suivre"></h2>
+    <div id="cases"></div>
+    <aside id="carte"><h2>Ajoute<br>ta chanson</h2><canvas id="qr" role="img" aria-label="QR code pour ajouter une chanson"></canvas><p id="aide">Pas besoin de compte</p></aside>
+    <div id="fil"></div>
+    <div id="logo" role="img" aria-label="Spotify"><svg viewBox="0 0 512 160"><path  d="M79.655 0C35.664 0 0 35.663 0 79.654c0 43.993 35.664 79.653 79.655 79.653c43.996 0 79.656-35.66 79.656-79.653c0-43.988-35.66-79.65-79.657-79.65zm36.53 114.884a4.963 4.963 0 0 1-6.83 1.646c-18.702-11.424-42.246-14.011-69.973-7.676a4.967 4.967 0 0 1-5.944-3.738a4.96 4.96 0 0 1 3.734-5.945c30.343-6.933 56.37-3.948 77.367 8.884a4.965 4.965 0 0 1 1.645 6.83m9.75-21.689c-1.799 2.922-5.622 3.845-8.543 2.047c-21.41-13.16-54.049-16.972-79.374-9.284a6.22 6.22 0 0 1-7.75-4.138a6.22 6.22 0 0 1 4.141-7.745c28.929-8.778 64.892-4.526 89.48 10.583c2.92 1.798 3.843 5.622 2.045 8.538m.836-22.585C101.1 55.362 58.742 53.96 34.231 61.4c-3.936 1.194-8.098-1.028-9.29-4.964a7.453 7.453 0 0 1 4.965-9.294c28.137-8.542 74.912-6.892 104.469 10.655a7.44 7.44 0 0 1 2.606 10.209c-2.092 3.54-6.677 4.707-10.206 2.605zm89.944 2.922c-13.754-3.28-16.198-5.581-16.198-10.418c0-4.57 4.299-7.645 10.7-7.645c6.202 0 12.347 2.336 18.796 7.143c.19.145.437.203.675.165a.9.9 0 0 0 .6-.367l6.715-9.466a.903.903 0 0 0-.171-1.225c-7.676-6.157-16.313-9.15-26.415-9.15c-14.848 0-25.225 8.911-25.225 21.662c0 13.673 8.95 18.515 24.417 22.252c13.155 3.031 15.38 5.57 15.38 10.11c0 5.032-4.49 8.161-11.718 8.161c-8.028 0-14.582-2.71-21.906-9.046a.93.93 0 0 0-.656-.218a.9.9 0 0 0-.619.313l-7.533 8.96a.906.906 0 0 0 .086 1.256c8.522 7.61 19.004 11.624 30.323 11.624c16 0 26.339-8.742 26.339-22.277c.028-11.421-6.81-17.746-23.561-21.821zm59.792-13.564c-6.934 0-12.622 2.732-17.321 8.33V62c0-.498-.4-.903-.894-.903h-12.318a.9.9 0 0 0-.894.902v70.009c0 .494.4.903.894.903h12.318a.9.9 0 0 0 .894-.903v-22.097c4.699 5.26 10.387 7.838 17.32 7.838c12.89 0 25.94-9.92 25.94-28.886c.019-18.97-13.032-28.894-25.93-28.894zm11.614 28.893c0 9.653-5.945 16.397-14.468 16.397c-8.418 0-14.772-7.048-14.772-16.397c0-9.35 6.354-16.397 14.772-16.397c8.38 0 14.468 6.893 14.468 16.396m47.759-28.893c-16.598 0-29.601 12.78-29.601 29.1c0 16.143 12.917 28.784 29.401 28.784c16.655 0 29.696-12.736 29.696-28.991c0-16.2-12.955-28.89-29.496-28.89zm0 45.385c-8.827 0-15.485-7.096-15.485-16.497c0-9.444 6.43-16.298 15.285-16.298c8.884 0 15.58 7.093 15.58 16.504c0 9.443-6.468 16.291-15.38 16.291m64.937-44.258h-13.554V47.24c0-.497-.4-.902-.894-.902H374.05a.906.906 0 0 0-.904.902v13.855h-5.916a.9.9 0 0 0-.894.902v10.584a.9.9 0 0 0 .894.903h5.916v27.39c0 11.062 5.508 16.674 16.38 16.674c4.413 0 8.075-.914 11.528-2.873a.88.88 0 0 0 .457-.78v-10.083a.9.9 0 0 0-.428-.76a.87.87 0 0 0-.876-.039c-2.368 1.19-4.66 1.741-7.229 1.741c-3.947 0-5.716-1.798-5.716-5.812V73.49h13.554a.9.9 0 0 0 .894-.903V62.003a.873.873 0 0 0-.884-.903zm47.217.054v-1.702c0-5.006 1.921-7.238 6.22-7.238c2.57 0 4.633.51 6.945 1.28a.895.895 0 0 0 1.18-.858l-.001-10.377a.89.89 0 0 0-.637-.865c-2.435-.726-5.555-1.47-10.235-1.47c-11.367 0-17.388 6.405-17.388 18.516v2.606H428.2a.906.906 0 0 0-.904.902v10.638c0 .497.41.903.904.903h5.916v42.237c0 .504.41.904.904.904h12.308c.504 0 .904-.4.904-.904V73.487h11.5l17.616 42.234c-1.998 4.433-3.967 5.317-6.65 5.317c-2.168 0-4.46-.646-6.79-1.93a.98.98 0 0 0-.714-.067a.9.9 0 0 0-.533.485l-4.175 9.16a.9.9 0 0 0 .39 1.17c4.356 2.359 8.284 3.367 13.145 3.367c9.093 0 14.125-4.242 18.548-15.637l21.364-55.204a.88.88 0 0 0-.095-.838a.88.88 0 0 0-.733-.392h-12.822a.9.9 0 0 0-.856.605l-13.136 37.509l-14.382-37.534a.9.9 0 0 0-.837-.58h-21.04zm-27.375-.054h-12.318a.907.907 0 0 0-.903.902v53.724c0 .504.409.904.903.904h12.318c.495 0 .904-.4.904-.904v-53.72a.9.9 0 0 0-.904-.903zm-6.088-24.464c-4.88 0-8.836 3.95-8.836 8.828a8.835 8.835 0 0 0 8.836 8.836c4.88 0 8.827-3.954 8.827-8.836a8.83 8.83 0 0 0-8.827-8.828"/></svg></div>
+    <div id="rubans" role="status"></div>
+    <div id="coeurs"></div>
   </div>
-  <button type="button" id="spBtn" class="sp">Relier Spotify</button>
-  <h2>La playlist</h2>
-  <p id="plEtat"></p>
-  <input id="plNom" maxlength="90" autocomplete="off" aria-label="Nom de la playlist">
-  <div class="ligne"><a id="plLien" class="bouton" target="_blank" rel="noopener" hidden>Ouvrir dans Spotify</a><button type="button" id="neuve">Nouvelle playlist</button></div>
-  <div class="ligne"><span>Les invités peuvent garder la playlist (elle devient visible par lien)</span><div class="choix" data-k="garde"><button type="button" data-v="0">Non</button><button type="button" data-v="1">Oui</button></div></div>
-  <h2>La soirée</h2>
-  <div class="ligne"><span>Le juke-box</span><div class="choix" data-k="joue"><button type="button" data-v="1">Joue les chansons</button><button type="button" data-v="0">Remplit seulement la playlist</button></div></div>
-  <div class="ligne"><span>Chansons en attente par invité</span><div class="choix" data-k="max"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
-  <div class="ligne"><span>Vote des invités pour passer une chanson</span><div class="choix" data-k="passe"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
-  <div class="ligne"><span>Paroles explicites</span><div class="choix" data-k="cru"><button type="button" data-v="1">Acceptées</button><button type="button" data-v="0">Refusées</button></div></div>
-  <h2 id="attenteT" hidden>Chansons en attente</h2>
-  <ul id="attente"></ul>
-  <div class="ligne"><button type="button" id="ferme" class="vif">Ouvrir le juke-box</button><button type="button" data-image-sol>Régler l'image au sol</button></div>
-  <p>Touche → : chanson suivante. Échap : cette fiche.</p>
-</div>
+</main>
+<nav id="commandes" aria-label="Commandes du juke-box">
+  <button type="button" id="bAjout" class="vif"><svg viewBox="0 0 24 24"><path d="M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5z"/></svg><span>Ajouter une chanson</span></button>
+  <button type="button" id="bPause"></button>
+  <button type="button" id="bSuite"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg><span>Suivante</span></button>
+  <label id="lVol"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zM16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg><input type="range" id="vol" min="0" max="100" step="2" aria-label="Volume"></label>
+  <button type="button" id="bPlein" class="rond" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
+  <button type="button" id="bReglages"><svg viewBox="0 0 24 24"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button>
+</nav>
+<div id="grand" hidden><button type="button" class="vif">Afficher en grand</button></div>
+
+<dialog class="feuille" id="ajout" aria-labelledby="ajoutT"><div>
+  <div class="entete"><h1 id="ajoutT">Ajouter une chanson</h1><button type="button" data-ferme>Fermer</button></div>
+  <h2 id="quiT">Qui es-tu ?</h2>
+  <div class="noms" id="noms"></div>
+  <form id="fNom" hidden><input type="text" id="iNom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom"></form>
+  <h2>Ta chanson</h2>
+  <form id="fQ" role="search"><input type="search" id="q" maxlength="120" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Titre ou artiste" aria-label="Titre ou artiste"></form>
+  <div id="resultats" aria-live="polite"></div>
+</div></dialog>
+
+<dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <div id="copie" hidden>
+    <p class="note bon" id="copieT"></p>
+    <div class="ligne"><button type="button" id="prendre" class="vif">Commander la musique d'ici</button><button type="button" id="quitter">Ne plus recopier</button></div>
+  </div>
+  <div id="chef">
+    <div class="etape" id="e1"><i>1</i><div>
+      <h2>Relier Spotify</h2>
+      <p id="spEtat"></p>
+      <div id="spCle" hidden>
+        <p>Le plus simple : sur l'ordinateur où Spotify marche déjà avec Geogame, ouvre ce juke-box, puis « Réglages » et « Ouvrir ailleurs ». Scanne le code avec cet appareil : la clé se remplit toute seule.</p>
+        <p>Sinon, crée la clé :</p>
+        <ol>
+          <li>Ouvre <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, connecte-toi avec ton compte Spotify Premium, puis « Create app ».</li>
+          <li>Dans « Redirect URIs », colle exactement : <code id="uri"></code> <button type="button" id="copier">Copier</button></li>
+          <li>Coche « Web API » et « Web Playback SDK », enregistre, puis copie le « Client ID » et colle-le ici :</li>
+        </ol>
+        <input type="text" id="cid" placeholder="Client ID (32 caractères)" autocomplete="off" spellcheck="false" aria-label="Client ID Spotify">
+      </div>
+      <button type="button" id="spBtn" class="vif">Relier Spotify</button>
+    </div></div>
+    <div class="etape" id="e2"><i>2</i><div>
+      <h2>D'où sort le son ?</h2>
+      <p id="sonEtat"></p>
+      <div class="rangs" id="sons"></div>
+      <button type="button" id="sonsBtn">Chercher à nouveau</button>
+      <p>Ton enceinte n'est pas là ? Ouvre Spotify une fois sur l'appareil qui lui est relié, puis cherche à nouveau.</p>
+    </div></div>
+    <button type="button" id="allumer" class="vif" style="width:100%;min-height:64px;font-size:20px">Allumer le juke-box</button>
+    <div id="apres"><h2>La soirée</h2>
+    <div class="ligne"><span>Chansons en attente par invité</span><div class="pastilles" data-k="max"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+    <div class="ligne"><span>Les invités peuvent voter pour passer une chanson</span><div class="pastilles" data-k="passe"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <div class="ligne"><span>Paroles explicites</span><div class="pastilles" data-k="cru"><button type="button" data-v="1">Acceptées</button><button type="button" data-v="0">Refusées</button></div></div>
+    <div class="ligne"><span>Le juke-box</span><div class="pastilles" data-k="joue"><button type="button" data-v="1">Joue les chansons</button><button type="button" data-v="0">Remplit la playlist</button></div></div>
+    <div class="ligne"><span>Commandes au mur : si tu les réserves, un appui de deux secondes les fait revenir</span><div class="pastilles" data-k="verrou"><button type="button" data-v="0">À tout le monde</button><button type="button" data-v="1">Réservées</button></div></div>
+    <h2>La playlist</h2>
+    <p id="plEtat"></p>
+    <input type="text" id="plNom" maxlength="90" autocomplete="off" aria-label="Nom de la playlist">
+    <div class="ligne"><span>Les invités peuvent la garder (elle devient visible par lien)</span><div class="pastilles" data-k="garde"><button type="button" data-v="0">Non</button><button type="button" data-v="1">Oui</button></div></div>
+    <div class="ligne" style="justify-content:flex-start"><a id="plLien" class="bouton" target="_blank" rel="noopener" hidden>Ouvrir dans Spotify</a><button type="button" id="neuve">Commencer une nouvelle playlist</button></div>
+    <div id="attenteB" hidden><h2>Chansons en attente</h2><div id="attente"></div></div></div>
+  </div>
+  <div id="ailleursB"><h2>Ouvrir ailleurs</h2>
+  <div class="ligne"><span>Un seul appareil commande la musique, les autres montrent la même chose.</span><div class="pastilles" id="ailleurs"><button type="button" data-v="1" aria-pressed="true">Tablette ou PC</button><button type="button" data-v="0" aria-pressed="false">Télé</button></div></div>
+  <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p id="qr2T"></p></div></div>
+  <div id="installe"><h2>Installer l'application</h2><p id="insT"></p><button type="button" id="insB" class="vif" hidden>Installer le juke-box</button></div>
+  <h2>Suivre un autre juke-box</h2>
+  <form id="fSuit" class="ligne" style="justify-content:flex-start"><input type="text" id="iSuit" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code du juke-box à suivre" style="width:130px;text-transform:uppercase;letter-spacing:.12em"><button type="submit">Suivre</button></form>
+  <p>Le code de celui-ci : <b id="leCode"></b></p>
+  <div class="ligne" style="justify-content:flex-start"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
 <script>window.JEU_SUJET="jeuxausol-jukebox-v1/"</script>
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
+<script src="../lib/prise.js"></script>
 <script src="../lib/spotify.js"></script>
 <script src="../relais.js"></script>
-<script src="img/place.js"></script>
 <script src="moteur.js"></script>
-<script src="scene.js"></script>
+<script src="son.js"></script>
+<script src="mur.js"></script>
 <script src="ecran.js"></script>
 </body>
 </html>

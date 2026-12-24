@@ -23,11 +23,11 @@ const SP={cid:new URLSearchParams(location.search).get('cid')||LS.getItem('st_ci
   async retour(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;history.replaceState(null,'',this.redir);
     const vers=/^(musique|blindtest|soiree|chaises|jukebox)$/.test(q.get('state')||'')?'../'+q.get('state')+'/?spotify=':'';
     if(q.get('error')){this.etat='refus';if(vers)location.replace(vers+'refus');return}
-    try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||''});this.etat='ok';if(vers){location.replace(vers+'ok');return}this.morceau()}
+    try{await this.jetonVers({grant_type:'authorization_code',code:q.get('code'),redirect_uri:this.redir,client_id:this.cid,code_verifier:sessionStorage.getItem('st_ver')||LS.getItem('st_ver')||''});this.etat='ok';if(vers){location.replace(vers+'ok');return}this.morceau()}
     catch(e){console.warn(e);this.etat='refus';if(vers)location.replace(vers+'refus')}},
   async jeton(){if(!this.on)return null;if(Date.now()>this.tok.exp-60000){if(!this.rafr)this.rafr=this.jetonVers({grant_type:'refresh_token',refresh_token:this.tok.refresh,client_id:this.cid})
       .catch(e=>{console.warn(e);this.etat='perdu';this.tok=null;LS.removeItem('st_tok')}).finally(()=>this.rafr=null);await this.rafr}return this.tok?.access||null},
-  async api(m,chemin){try{for(let essai=0;essai<2;essai++){const t=await this.jeton();if(!t)return null;
+  async api(m,chemin){if(m!=='GET'&&window.PRISE)PRISE.note(chemin);try{for(let essai=0;essai<2;essai++){const t=await this.jeton();if(!t)return null;
       const r=await fetch('https://api.spotify.com/v1'+chemin,{method:m,headers:{Authorization:'Bearer '+t}});
       if(r.status===401){this.tok.exp=0;continue}
       if(r.status===404){this.etat='aucun';return r}

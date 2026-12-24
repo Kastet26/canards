@@ -1,0 +1,17 @@
+{
+  "id": "/canards/jukebox/",
+  "name": "Juke-box de la soirée",
+  "short_name": "Juke-box",
+  "description": "Le juke-box à laisser affiché au mur : les invités ajoutent leurs chansons depuis leur téléphone, Spotify les joue chacun son tour.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#3b1f2f",
+  "theme_color": "#3b1f2f",
+  "icons": [
+    {"src": "icones/jukebox-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/jukebox-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/jukebox-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

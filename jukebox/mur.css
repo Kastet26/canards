@@ -1,0 +1,147 @@
+/* Le mur de disques. Tout est mesuré en --u (un centième de la hauteur, posé par mur.js) : le même dessin sur une tablette, un PC ou une télé. */
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;font-display:block;src:url(polices/bricolage.woff2) format("woff2")}
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;src:url(polices/bricolage-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}
+@font-face{font-family:Ruban;font-weight:700;font-display:block;src:url(polices/ruban.woff2) format("woff2")}
+@font-face{font-family:Ruban;font-weight:700;src:url(polices/ruban-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+/* la couleur du mur suit la pochette ; déclarée ici pour pouvoir glisser d'une teinte à l'autre */
+@property --mur{syntax:'<color>';inherits:true;initial-value:#4a2438}
+:root{--u:8px;--P:400px;--encre:#1d1418;--papier:#fbf7ef;--vif:#ffd23a;transition:--mur 2.4s ease}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#1a1014;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.4 Bricolage,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+body.calme{cursor:none}
+#mur{position:fixed;inset:0;overflow:hidden;background:var(--mur);font-size:calc(var(--u)*3)}
+/* la lumière de la pièce sur le plâtre */
+#lumiere{position:absolute;inset:-2%;background:radial-gradient(75% 95% at 26% 2%,rgba(255,244,225,.30),rgba(255,244,225,.07) 52%,transparent 78%),radial-gradient(120% 120% at 45% 35%,transparent 42%,rgba(0,0,0,.42))}
+#lumiere::before{content:'';position:absolute;inset:0;background:url(img/grain.webp) 0 0/320px;opacity:.55}
+/* contre le marquage de l'écran : tout le dessin se déplace d'un rien au fil des minutes */
+@keyframes derive{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--u)*.7),calc(var(--u)*-.4))}50%{transform:translate(calc(var(--u)*-.2),calc(var(--u)*.5))}75%{transform:translate(calc(var(--u)*-.7),calc(var(--u)*-.2))}}
+#dessin{position:absolute;inset:0;animation:derive 18min linear infinite}
+.tablette{position:absolute;height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.25);background:linear-gradient(color-mix(in oklab,var(--mur),#fff 46%) 0 24%,color-mix(in oklab,var(--mur),#fff 16%) 25%,color-mix(in oklab,var(--mur),#fff 8%));box-shadow:0 calc(var(--u)*.9) calc(var(--u)*1.4) calc(var(--u)*-.3) rgba(0,0,0,.5),0 calc(var(--u)*3) calc(var(--u)*5) calc(var(--u)*-1) rgba(0,0,0,.38)}
+/* le bord de l'étagère se remplit au fil de la chanson */
+#avance{position:absolute;left:0;right:0;top:25%;bottom:0;border-radius:0 0 calc(var(--u)*.25) calc(var(--u)*.25);background:#fff;opacity:.82;transform-origin:0 50%;transform:scaleX(0);transition:transform 1s linear}
+
+/* un disque : le vinyle glisse hors de sa pochette */
+.disque{position:absolute;left:0;top:0;width:var(--P);height:var(--P);transform-origin:0 0;transition:transform 1.25s cubic-bezier(.32,1.18,.42,1),opacity .6s;will-change:transform}
+.vinyle{position:absolute;left:3%;top:3%;width:94%;height:94%;border-radius:50%;transform:translateX(0);transition:transform 1.3s cubic-bezier(.3,.9,.3,1);filter:drop-shadow(calc(var(--u)*.6) calc(var(--u)*1) calc(var(--u)*1.1) rgba(0,0,0,.42))}
+.disque.petit .vinyle{transform:translateX(24%)}
+.disque.joue .vinyle{transform:translateX(61%);transition-delay:.5s}
+.tourne{position:absolute;inset:.3%;border-radius:50%;background:conic-gradient(from 30deg,rgba(255,255,255,.2),rgba(0,0,0,.1) 14%,rgba(255,255,255,.05) 27%,rgba(0,0,0,.14) 43%,rgba(255,255,255,.24) 56%,rgba(0,0,0,.05) 70%,rgba(0,0,0,.16) 86%,rgba(255,255,255,.2)),color-mix(in oklab,var(--c),#fff 13%)}
+.reflet{position:absolute;inset:0;width:100%;height:100%;display:block}
+.etiquette{position:absolute;inset:31.5%;border-radius:50%;background:radial-gradient(circle,#2b2025 0 3.6%,#fffaf0 4.2% 9%,transparent 9.6%),radial-gradient(circle,transparent 63%,var(--c) 64% 67%,transparent 68%),#fff6e6;color:var(--encre);text-align:center}
+.etiquette b{position:absolute;left:12%;right:12%;top:17%;height:24%;display:flex;align-items:center;justify-content:center;font:800 calc(var(--P)*.05)/1 Bricolage,sans-serif;font-stretch:80%;white-space:nowrap}
+.etiquette i{position:absolute;left:0;right:0;bottom:21%;font:600 calc(var(--P)*.022)/1.1 Bricolage,sans-serif;font-style:normal}
+/* pochette entière, rien dessus, coins de 8 px en grand et 4 px en petit : les règles d'affichage de Spotify */
+.carton{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#2a2126;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*.7) rgba(0,0,0,.35),calc(var(--u)*1.1) calc(var(--u)*1.6) calc(var(--u)*3) rgba(0,0,0,.4)}
+.disque.petit .carton{border-radius:calc(4px*var(--k,2.5))}
+.carton img,.carton svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes pose{0%{transform:var(--haut);opacity:0}30%{opacity:1}62%{transform:var(--la)}78%{transform:var(--rebond)}100%{transform:var(--la)}}
+.fige .disque,.fige .vinyle{transition:none}
+.disque.arrive{animation:pose .95s cubic-bezier(.45,.05,.6,1) both}
+/* une place libre : la sous-pochette de papier kraft, avec son trou */
+.disque.vide .carton{background:radial-gradient(circle at 50% 50%,#30242a 0 5%,#8d6d49 5.4% 6.4%,transparent 6.6%),radial-gradient(circle at 50% 50%,var(--c) 0 18%,rgba(0,0,0,.35) 18.4%,transparent 20%),url(img/grain.webp),linear-gradient(115deg,#d3b083,#bd9566);opacity:1}
+.disque.vide .vinyle{display:none}
+
+.ruban{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;font:700 1em/1 Ruban,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;padding:.36em .62em .34em .75em;border-radius:.1em;color:var(--t,#fff);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 16%,rgba(255,255,255,0) 60%,rgba(0,0,0,.16)),var(--c);box-shadow:0 .1em .16em rgba(0,0,0,.45),0 .3em .7em rgba(0,0,0,.2);text-shadow:0 .055em .03em var(--o,rgba(0,0,0,.38))}
+
+#titre{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 calc(var(--u)*.12) calc(var(--u)*.7) rgba(0,0,0,.3);transition:opacity .35s}
+#titre.change{opacity:0}
+#titre>*{flex:none}
+#sur{margin:0 0 calc(var(--u)*1.4);font-weight:600;font-size:calc(var(--u)*3.5);line-height:1.15}
+#ti{margin:0;font-weight:800;font-stretch:84%;line-height:.96;letter-spacing:-.018em;text-wrap:balance;overflow-wrap:normal;padding-bottom:.06em}
+#ti.coupe{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+#ar{margin:calc(var(--u)*1.5) 0 0;font-weight:500;font-size:calc(var(--u)*4.6);line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#agir{margin-top:calc(var(--u)*2.4)}
+#agir a{display:inline-block;text-shadow:none;background:var(--vif);color:var(--encre);text-decoration:none;font-weight:800;font-size:calc(var(--u)*3.4);padding:calc(var(--u)*1.5) calc(var(--u)*3);border-radius:99px}
+#cases{position:absolute;inset:0;z-index:4;pointer-events:none}
+#choix{position:absolute;font-size:calc(var(--u)*3);z-index:3;transition:opacity .4s}
+#bravo{position:absolute;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*1.2) calc(var(--u)*2.6);font-weight:800;font-size:calc(var(--u)*5.6);line-height:1}
+#bravo span{display:inline-flex;align-items:center;gap:.22em}
+#bravo svg{width:.95em;height:.95em}
+#bravo .vote{white-space:nowrap;font-size:calc(var(--u)*3.2);background:var(--papier);color:var(--encre);padding:.42em .7em;border-radius:.2em;transform:rotate(-1.6deg);box-shadow:0 .2em .5em rgba(0,0,0,.35)}
+#suivre{position:absolute;margin:0;font-weight:700;font-size:calc(var(--u)*3.1);line-height:1}
+#suivre small{font-size:1em;font-weight:500;opacity:.82}
+.case{position:absolute;transition:opacity .35s}
+.case.change{opacity:0}
+.case>div{display:flex;height:calc(var(--u)*4.4)}
+.case .ruban{font-size:calc(var(--u)*2.55);flex:0 1 auto;min-width:0;align-self:flex-start}
+.debout .case .ruban{font-size:calc(var(--u)*2.1);letter-spacing:.09em}
+.case em{font-style:normal;font-weight:800;font-size:calc(var(--u)*2.7);margin:calc(var(--u)*1.2) 0 0 calc(var(--u)*.9);height:calc(var(--u)*3.2);flex:none;display:inline-flex;align-items:center;gap:.2em;vertical-align:top}
+.case em svg{width:.95em;height:.95em}
+.case b,.case small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case b{font-weight:700;font-stretch:90%;font-size:calc(var(--u)*3.35);line-height:1.18;margin-top:calc(var(--u)*.6)}
+.case small{font-size:calc(var(--u)*2.65);line-height:1.2;opacity:.86}
+
+/* la carte posée sur l'étagère, toujours à la même place */
+#carte{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#fffdf8,#f1eadf);color:var(--encre);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*2.3) calc(var(--u)*2.4) calc(var(--u)*1.9);text-align:center;box-shadow:0 calc(var(--u)*.4) calc(var(--u)*.7) rgba(0,0,0,.35),calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*3.4) rgba(0,0,0,.4)}
+#carte h2{margin:0;font-weight:800;font-stretch:82%;font-size:calc(var(--u)*4.9);line-height:.98;letter-spacing:-.01em}
+#carte canvas{width:var(--q);height:var(--q);image-rendering:pixelated}
+#carte p{margin:0;font-weight:600;font-size:calc(var(--u)*2.4);line-height:1.2;white-space:nowrap}
+#logo{position:absolute}#logo svg{display:block;width:100%;height:100%;fill:#fff}
+#fil{position:absolute;font-weight:600;font-size:calc(var(--u)*2.45);line-height:1.2;opacity:.9;text-wrap:balance;transition:opacity .5s}
+
+/* l'étiqueteuse : un ruban sort du bord, on le coupe, il tombe */
+#rubans{position:absolute;right:0;top:calc(var(--u)*2.4);height:0;font-size:calc(var(--u)*3.3);z-index:4}
+#rubans .ruban{position:absolute;right:0;top:0;max-width:none;border-radius:.1em 0 0 .1em;padding-right:1.1em;transform:translateX(102%)}
+#rubans .sort{animation:sort var(--dt) steps(var(--n)) forwards}
+#rubans .tombe{animation:tombe .8s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes sort{from{transform:translateX(102%)}to{transform:translateX(0)}}
+@keyframes tombe{0%{transform:none}14%{transform:translate(-1.5%,0) rotate(-1.2deg)}100%{transform:translate(-3%,60vh) rotate(-16deg);opacity:0}}
+#coeurs{position:absolute;inset:0;pointer-events:none;z-index:5}
+#coeurs svg{position:absolute;width:calc(var(--u)*var(--z));height:calc(var(--u)*var(--z));animation:monte var(--dt) ease-out forwards;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.5) rgba(0,0,0,.35))}
+@keyframes monte{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}12%{transform:translate(-50%,-60%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(var(--u)*-62)) rotate(var(--rz)) scale(.9);opacity:0}}
+
+/* on touche le mur : les commandes montent du bas */
+#commandes{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,180%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:9px;border-radius:26px;background:var(--papier);color:var(--encre);box-shadow:0 14px 44px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.3,1.2,.5,1);z-index:20}
+body.touche #commandes{transform:translate(-50%,0)}
+button,.bouton{font:700 16px/1.1 Bricolage,system-ui,sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:18px;background:#ece4d8;color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;text-decoration:none;touch-action:manipulation}
+button svg,.bouton svg{width:24px;height:24px;flex:none;fill:currentColor}
+button:active,.bouton:active{transform:scale(.97)}
+@media(hover:hover){button:hover,.bouton:hover{background:#e0d5c4}button.vif:hover{background:#ffdc62}}
+button.vif,.bouton.vif{background:var(--vif)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #1c6ef2;outline-offset:2px}
+#commandes .rond{width:52px;padding:0}
+#commandes label{display:flex;align-items:center;gap:10px;padding:0 12px}#commandes label svg{width:24px;height:24px;fill:currentColor}
+input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:34px;background:none;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--encre) var(--v,50%),#d9cebd var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--encre);border:4px solid var(--papier);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:#d9cebd}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--encre);border:3px solid var(--papier)}
+@media(max-width:900px){#commandes button span{display:none}#commandes button{width:52px;padding:0}#commandes #bAjout{width:auto;padding:0 18px}#commandes #bAjout span{display:inline}}
+@media(max-width:560px){#commandes label{display:none}}
+
+/* les feuilles : ajouter une chanson, réglages */
+.feuille{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,10,14,.55);color:var(--encre);-webkit-user-select:text;user-select:text}
+.feuille>div:focus-visible{outline:none}
+.feuille::backdrop{background:none}
+.feuille>div{position:absolute;right:0;top:0;bottom:0;width:min(640px,100vw);background:var(--papier);overflow-y:auto;overscroll-behavior:contain;padding:22px 28px 40px;box-shadow:-18px 0 60px rgba(0,0,0,.45)}
+.feuille[open]>div{animation:entre .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes entre{from{transform:translateX(100%)}}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.feuille h1{margin:0;font-weight:800;font-stretch:84%;font-size:34px;line-height:1;letter-spacing:-.01em;text-wrap:balance}
+.feuille h2{margin:30px 0 8px;font-weight:800;font-stretch:90%;font-size:21px;line-height:1.15}
+.feuille p{margin:6px 0 10px;max-width:60ch;text-wrap:pretty}
+.feuille a:not(.bouton){color:#8a2050}
+.feuille ol{margin:8px 0;padding-left:22px}.feuille li{margin:6px 0}
+.feuille input[type=text],.feuille input[type=search]{width:100%;font:600 18px Bricolage,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #cfc3b2;background:#fff;color:var(--encre);margin:6px 0}
+.feuille input:focus{outline:none;border-color:var(--encre)}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0}.ligne>span{flex:1 1 200px}
+.pastilles{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:18px;background:#ece4d8}
+.pastilles button{background:none;min-height:44px;padding:0 15px;border-radius:14px}.pastilles button[aria-pressed=true]{background:var(--encre);color:#fff}
+.rangs{display:grid;gap:8px;margin:10px 0}
+.rangs>button{justify-content:flex-start;min-height:60px;text-align:left;white-space:normal}.rangs>button small{display:block;font-weight:500;font-size:14px;margin-top:2px}.rangs>button[aria-pressed=true]{background:var(--encre);color:#fff}
+.note{padding:12px 16px;border-radius:14px;background:#ffe9b0}.note.bon{background:#d9f0d6}
+.etape{display:flex;gap:16px;align-items:flex-start;margin:22px 0}.etape>i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--encre);color:#fff;font:800 20px/40px Bricolage;text-align:center}.etape.fait>i{background:#2f8f4e}.etape>div{flex:1;min-width:0}.etape h2{margin:7px 0 6px}
+code{background:#ece4d8;padding:2px 7px;border-radius:6px;word-break:break-all;font-size:15px}
+.duo{display:flex;gap:20px;align-items:center}.duo canvas{width:168px;height:168px;flex:none;image-rendering:pixelated;background:#fff;border-radius:10px;padding:8px}
+.titre{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #ddd2c2}
+.titre img{width:58px;height:58px;border-radius:4px;flex:none;background:#d9cebd}
+.titre>span{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.2}.titre small{display:block;font-weight:500;font-size:15px;margin-top:2px}
+.noms{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.noms button{border-radius:99px;min-height:46px;padding:0 18px 0 10px}.noms button i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.noms button[aria-pressed=true]{background:var(--encre);color:#fff}
+#dit{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--encre);color:#fff;font-weight:700;font-size:17px;padding:15px 22px;border-radius:18px;z-index:40;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#grand{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(20,10,14,.5)}
+#grand button{font-size:22px;min-height:72px;padding:0 34px;border-radius:99px;box-shadow:0 12px 50px rgba(0,0,0,.5)}
+/* la barre commune de Geogame : le bouton « chanson suivante » existe déjà dans nos commandes */
+#geogame-suite,#geogame-avant{display:none!important}
+@media(prefers-reduced-motion:reduce){#dessin{animation:none}.disque{transition-duration:.01s}}

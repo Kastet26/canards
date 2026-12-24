@@ -467,17 +467,25 @@ Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des texte
 
 ## Le juke-box des invités
 
-Playlist faite par les invités (`jukebox/`). L'écran est un juke-box des années 50 ; chaque invité scanne le QR code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'ordinateur, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
+Playlist faite par les invités (`jukebox/`). C'est une application à part entière, à laisser affichée toute la soirée sur une tablette accrochée au mur, et qui garde sa carte dans Geogame. L'écran est un mur de disques : la pochette en cours, le vinyle à la couleur de l'invité qui l'a choisie, les prochaines chansons et le QR code. Chaque invité scanne le code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'appareil aux commandes, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
 
 - Chacun son tour : la 2e chanson d'un invité passe après la 1re des autres. Trois chansons en attente par invité au plus (réglable).
 - Un cœur fait gagner un tour à une chanson, trois tours au plus. Proposer une chanson déjà dans la liste lui donne un cœur.
 - « On passe ? » : la chanson s'arrête dès que la moitié des téléphones présents le demande (deux au moins). Celui qui l'a proposée peut la passer seul.
-- La première chanson part 12 secondes après avoir été ajoutée, la touche → la lance tout de suite, puis passe à la suivante. Rien d'autre à faire à l'ordinateur ; si la musique est en pause, un invité peut la relancer.
+- La première chanson part 12 secondes après avoir été ajoutée, la touche → la lance tout de suite, puis passe à la suivante. Si la musique est en pause, un invité peut la relancer.
+- Toucher l'écran fait apparaître les commandes : ajouter une chanson sans téléphone, pause, suivante, volume, plein écran, réglages.
 - La playlist reste modifiable dans Spotify : ce que l'hôte y ajoute ou en retire est repris par l'écran en moins d'une minute. Elle reste sur son compte après la soirée. Le réglage « Les invités peuvent garder la playlist » la rend visible par lien.
 - Si Spotify refuse de créer la playlist, le juke-box joue quand même les chansons une par une et le dit dans les réglages.
-- Les invités n'ajoutent des chansons que si la page du juke-box est ouverte sur l'ordinateur. Pendant un autre jeu, la liste est gardée (14 heures).
 
-Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `ecran.js` (relais et affichage), `scene.js` (le juke-box : les images de `img/` contiennent chacune un groupe de lumières, colorées en direct), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `polices/`, `outils/` (fabrication des images avec Blender et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
+**D'où sort le son.** Réglages, étape 2 : n'importe quel appareil Spotify ouvert (enceinte, PC, téléphone), ou « Cet écran », qui joue la musique dans la page elle-même (Web Playback SDK, droits `streaming user-read-email user-read-private` à accorder une fois).
+
+**Plusieurs écrans.** Un seul appareil commande la musique (`chef`), les autres recopient (`copie`). Réglages, « Ouvrir ailleurs » : un code pour une tablette ou un PC, qui prend les commandes avec la liste en cours ; un autre pour la télé (ou le téléphone recopié sur la télé), qui montre la même chose sans compte Spotify. Deux appareils connectés avec la même clé Spotify se trouvent seuls. Les relais publics ne voient qu'une empreinte de cette clé.
+
+**Pendant les jeux.** Un jeu qui pilote Spotify le signale par `lib/prise.js` ; le juke-box se fige, puis reprend sa chanson où elle en était quand le jeu rend la musique ou se ferme. Pendant un blind test, les titres sont cachés. La liste est gardée 14 heures.
+
+**Installer sur Android.** Ouvrir l'adresse dans Chrome, menu, « Ajouter à l'écran d'accueil ». Si Geogame est déjà installé sur la tablette, Chrome ne propose pas l'installation mais « Créer un raccourci » ; pour avoir l'application, installer le juke-box avant Geogame.
+
+Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
 ## Le détecteur de mensonges
 
