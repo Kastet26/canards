@@ -15,21 +15,26 @@ $('nom').value=moi.n;COULEURS.forEach(([n,k],i)=>{const b=document.createElement
 const peintC=()=>[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c));peintC();
 if(!code){$('pascode').textContent='Scanne le QR code affiché à côté de la bestiole pour entrer.';$('go').disabled=true}
 $('nom').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
-function entre(){ls('cn_nom',moi.n);ls('cn_coul',moi.c);APPLIS.entree();dedans=true;$('accueil').classList.remove('on');$('salle').classList.add('on');scrollTo(0,0);connecte(pref,0);eveil()}
+function entre(){tEntree=tCoupe=now();ls('cn_nom',moi.n);ls('cn_coul',moi.c);APPLIS.entree();dedans=true;$('accueil').classList.remove('on');$('salle').classList.add('on');scrollTo(0,0);connecte(pref,0);eveil()}
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();return $('pascode').textContent='Écris ton prénom : elle saura qui s’occupe d’elle.'}moi.n=n;entre()};
-/* déjà présenté dans une autre appli de la soirée : on entre directement */
-if(code&&APPLIS.entre&&moi.n)entre();
 
 /* ---------- relais ---------- */
-let client=null,ok=false;const attente=new Map();
-function connecte(i,essai){const R=listeRelais(),url=R[i%R.length];ok=false;
-  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){V=m;vu=now();peint()}else{const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}},e=>{if(c!==client)return;if(e==='ok'){ok=true;coucou()}else ok=false});
-  if(client)try{client.end(true)}catch(e){}client=c;setTimeout(()=>{if(client===c&&(!ok||!vu)&&essai<R.length*4)connecte(i+1,essai+1)},8000)}
+let client=null,ok=false,tEntree=0,tCoupe=0;const attente=new Map();
+function connecte(i,essai){const R=listeRelais(),url=R[i%R.length];if(ok||!tCoupe)tCoupe=now();ok=false;
+  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){V=m;vu=now();peint()}else{const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}},e=>{if(c!==client)return;if(e==='ok'){ok=true;tCoupe=0;coucou()}else{if(ok||!tCoupe)tCoupe=now();ok=false}});
+  if(client)try{client.end(true)}catch(e){}client=c;setTimeout(()=>{if(client===c&&(!ok||!vu||now()-vu>12))connecte(i+1,essai+1)},essai<R.length*3?8000:20000)}
 const publie=m=>{if(client&&ok)client.publish(SUJET+code+'/j/'+moi.id,JSON.stringify({id:moi.id,n:moi.n,c:moi.c,...m}),{qos:0})},coucou=()=>{if(dedans)publie({})};
 /* une demande est répétée jusqu'à la réponse de l'écran */
 function demande(m,s=10){return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12);attente.set(k,{m:{...m,k},fin,t:now(),e:now()+s});publie({...m,k})})}
 setInterval(()=>{for(const[k,a]of attente){if(now()>a.e){attente.delete(k);a.fin({err:'muet'})}else if(now()-a.t>2){a.t=now();publie(a.m)}}
-  if(dedans&&(!vu||now()-vu>8)){$('humeur').textContent=vu?'L’écran ne répond plus…':'On la cherche…'}secondes()},500);
+  souci();secondes()},500);
+/* rien ne vient : on dit ce qui manque et quoi faire, plutôt que de laisser chercher sans fin */
+function souci(){if(!dedans)return;const s=$('souci'),muet=!vu||now()-vu>8;let t='',a='';
+  if(muet){$('humeur').textContent=vu?'L’écran ne répond plus…':'On la cherche…';
+    if(!ok&&now()-tCoupe>9){t='Pas de connexion à Internet';a='Vérifie le Wi-Fi ou les données mobiles de ton téléphone. Ça repart tout seul dès que le réseau revient.'}
+    else if(!vu&&now()-tEntree>10){t='L’écran de la bestiole ne répond pas';a='Elle doit rester ouverte sur la tablette, le PC ou la télé. Ouvre « La bestiole de la fête » sur l’écran, puis scanne le QR code qu’elle affiche.'}
+    else if(vu&&now()-vu>12){t='L’écran de la bestiole s’est endormi';a='Rallume la tablette ou rouvre la page de la bestiole : tu la retrouveras ici sans rien refaire.'}}
+  if(s.hidden===!t&&$('sTitre').textContent===t)return;s.hidden=!t;$('sTitre').textContent=t;$('sAide').textContent=a;document.body.classList.toggle('seul',!!t)}
 setInterval(coucou,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil()}});
 async function eveil(){try{if('wakeLock'in navigator&&dedans)await navigator.wakeLock.request('screen')}catch(e){}}
 
@@ -80,4 +85,6 @@ for(const k in METS){const b=document.createElement('button'),s=document.createE
   if(!(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission))ecoute()}
 
 window.__manette={get V(){return V},moi,va};
+/* déjà présenté dans une autre appli de la soirée : on entre directement. À laisser tout en bas : entre() se sert de tout ce qui précède. */
+if(code&&APPLIS.entre&&moi.n)entre();
 }

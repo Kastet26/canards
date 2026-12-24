@@ -27,7 +27,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let decal=0;const now=()=>Date.now()+decal;
 let E=null,R={nom:'',caractere:'normal',pelage:'roux',son:1},sur=()=>{},J=new Map(),file=[],occupe=0,derTick=now();
 try{Object.assign(R,JSON.parse(ls('be_regl')||'{}'))}catch(e){}
-if(!R.nom)R.nom=pioche(NOMS);
+if(!R.nom){R.nom=pioche(NOMS);ls('be_regl',JSON.stringify(R))}   /* gardé tout de suite : sinon elle change de nom à chaque rechargement de l'écran */
 
 function neuve(){const k=Object.keys(METS).filter(m=>m!=='piment').sort(()=>Math.random()-.5);
   return{t0:now(),j:{ventre:72,fete:66,coeur:70},xp:0,niv:0,adore:k.slice(0,2),beurk:k.slice(2,3),connus:{},voeu:null,voeuA:now()+70e3,nv:0,betise:null,betiseA:0,basDepuis:0,
