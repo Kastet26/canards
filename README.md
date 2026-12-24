@@ -505,3 +505,12 @@ Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu
 Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree"` sur le `<a class="jeu">`.
 Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
 Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.
+## Tour du monde : les cartes
+
+`musique/?jeu=monde` : on répond en posant un ballotin (petit sac de sable) sur une grande carte en relief projetée au sol. Huit étapes (planète, Europe, France, Afrique, Asie, Océanie, Amérique du Sud, Amérique du Nord), quatre questions par étape, 569 lieux en tout. À la réponse, le pays ou la région se soulève de la carte ; pour une ville ou un petit pays, une épingle et trois cercles de distance (en kilomètres) désignent le ballotin le plus proche. Sans arbitre : chacun compte ses points.
+
+- Les cartes (`musique/carte/`) sont calculées, pas dessinées à la main : relief ombré à partir des altitudes Terrain Tiles (NASA SRTM, USGS GMTED2010, NOAA ETOPO1), frontières, lacs, fleuves et mers de Natural Earth (point de vue français), régions françaises reconstituées à partir des communes (IGN, Insee, geo.api.gouv.fr). Tout est du domaine public ou sous licence ouverte.
+- Trois fichiers par carte : `<carte>.webp` (une couleur par pays, jamais la même que le voisin), `<carte>-x.webp` (sans frontières ni couleurs, pour le niveau Expert) et `<carte>.json` (le contour de chaque réponse). La planète existe en deux formes : `monde` pour une image large, `mondec` pour une image carrée.
+- Chaque carte est cadrée pour tenir dans une image carrée de 2,5 m : tous les lieux demandés restent dans l'image, quelle que soit sa forme.
+- Réglage « Forme de l'image au sol » : « Carrée » si le projecteur écrase une image d'écran large dans un carré (les cercles de distance restent ronds au sol).
+- Pour refaire les cartes ou ajouter des lieux : scripts Python dans les fichiers du projet (`jeux-au-sol/sources/monde/`, voir son LISEZMOI). `patch_monde.py` remet le jeu et les cartes dans `musique/index.html` : à relancer si cette page est regénérée.
