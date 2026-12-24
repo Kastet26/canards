@@ -35,6 +35,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
 - Le DJ fou : https://kastet26.github.io/canards/dj/
 - Le juke-box des invités (Spotify) : https://kastet26.github.io/canards/jukebox/
+- Les missions secrètes (toute la soirée) : https://kastet26.github.io/canards/missions/
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
@@ -59,6 +60,8 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
+- La France géante (avec des ballotins) : https://kastet26.github.io/canards/france/
+- L'Europe géante (avec des ballotins) : https://kastet26.github.io/canards/europe/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Un seul QR code pour la soirée
@@ -499,6 +502,22 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 
 Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
+
+## Les missions secrètes
+
+Une application à laisser affichée toute la soirée (`missions/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, devient un agent avec un nom de code, et reçoit **une mission secrète à la fois** sur son téléphone : faire dire un mot à quelqu'un, lui faire faire quelque chose, réussir un geste sans se faire remarquer, ou retrouver son contact grâce à une phrase de passe.
+
+- **Le mur** est un tableau à volets, comme dans une gare. Il annonce chaque réussite en nommant la victime (« Julie a dit « girafe » »), jamais l'agent. Entre deux annonces : les dernières nouvelles, le classement par noms de code, des avis à la population.
+- **Sur le téléphone**, la mission est dans une chemise « top secret » qui ne s'ouvre que quand on la touche, et qui se referme toute seule. Elle reste là si le téléphone se verrouille, si la page est fermée puis rouverte, et pendant les autres jeux de la soirée.
+- **Réussie** : l'agent dit qui s'est fait avoir, il gagne ses étoiles, se repose deux minutes puis reçoit la suivante. **Démasqué** (quelqu'un a deviné sa mission et l'a dit tout haut) : celui qui l'a démasqué gagne une étoile. **Une autre mission** : une fois toutes les cinq minutes.
+- **Tout le monde gagne ensemble** : les étoiles de tous font monter l'agence en grade, de « Agence de quartier » à « Agence galactique ».
+- **Opération générale** : de temps en temps, tous les téléphones reçoivent le même ordre, le mur fait le compte à rebours puis affiche « MAINTENANT ! », et tous les agents font la même chose en même temps.
+- **Dévoilement final** : quand la moitié des agents présents le demande depuis son téléphone (ou depuis les réglages du mur), le tableau révèle qui se cachait derrière chaque nom de code, puis le meilleur agent, le pigeon de la soirée et le meilleur détective.
+
+Réglages (toucher l'écran, puis la roue) : ton des missions (« Pour tout le monde » ou « Entre amis »), fréquence des opérations générales, son du tableau, « Ouvrir ailleurs » pour un second écran qui recopie, nouvelle soirée. La soirée est gardée 14 heures sur l'appareil qui affiche le mur : on peut le recharger ou passer à un autre jeu sans rien perdre.
+
+Fichiers (`missions/`) : `listes.js` (les 153 missions, phrases de passe, opérations, noms de code, grades : tout le texte est là), `moteur.js` (les règles, durées en tête dans `D`), `tableau.js` (le tableau à volets), `sons.js`, `ecran.js`, `mur.css`, `m.html` et `manette.js` (le téléphone). La mission de chacun ne part que vers son téléphone, chiffrée avec la clé de la soirée (`lib/applis.js`). Bancs dans `missions/outils/` (voir `LISEZMOI.md`).
+
 ## Le détecteur de mensonges
 
 Jeu de bluff à téléphones (`mensonge/`), de 2 à 12 joueurs, pensé d'abord pour la télé, personne à l'ordinateur. L'image est une vieille machine posée sur un bureau d'interrogatoire : un cadran, trois plumes sur du papier qui défile, deux gyrophares.
@@ -508,3 +527,39 @@ Au début, tout le monde prépare son histoire en même temps : trois sujets au 
 La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et ce que chacun a décidé ne part jamais dans le message commun. Chaque étape se ferme dès que tout le monde a répondu. Départ 3 secondes après « On commence ! », nouvelle partie dès que quelqu'un touche « On rejoue ! ». Un retardataire reçoit un dossier et passe en dernier ; un suspect qui s'en va est remplacé par le suivant. Boutons de l'écran : plein écran et son, passer (ou flèche droite), réglages (passages, temps pour raconter, questions pièges, sujets tout public ou entre adultes, sondages, musique, nouveau code), régler l'image.
 
 Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
+
+## Accueil en rayons (menu.html, 24/12)
+
+L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis, Toute la soirée (ce qui reste affiché pendant la fête : juke-box, lumières, compte à rebours).
+Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les déplace dans les rayons.
+
+Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree"` sur le `<a class="jeu">`.
+Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
+Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.
+## Tour du monde : les cartes
+
+`musique/?jeu=monde` : on répond en posant un ballotin (petit sac de sable) sur une grande carte en relief projetée au sol. Huit étapes (planète, Europe, France, Afrique, Asie, Océanie, Amérique du Sud, Amérique du Nord), quatre questions par étape, 569 lieux en tout. À la réponse, le pays ou la région se soulève de la carte ; pour une ville ou un petit pays, une épingle et trois cercles de distance (en kilomètres) désignent le ballotin le plus proche. Sans arbitre : chacun compte ses points.
+
+- Les cartes (`musique/carte/`) sont calculées, pas dessinées à la main : relief ombré à partir des altitudes Terrain Tiles (NASA SRTM, USGS GMTED2010, NOAA ETOPO1), frontières, lacs, fleuves et mers de Natural Earth (point de vue français), régions françaises reconstituées à partir des communes (IGN, Insee, geo.api.gouv.fr). Tout est du domaine public ou sous licence ouverte.
+- Trois fichiers par carte : `<carte>.webp` (une couleur par pays, jamais la même que le voisin), `<carte>-x.webp` (sans frontières ni couleurs, pour le niveau Expert) et `<carte>.json` (le contour de chaque réponse). La planète existe en deux formes : `monde` pour une image large, `mondec` pour une image carrée.
+- Chaque carte est cadrée pour tenir dans une image carrée de 2,5 m : tous les lieux demandés restent dans l'image, quelle que soit sa forme.
+- Réglage « Forme de l'image au sol » : « Carrée » si le projecteur écrase une image d'écran large dans un carré (les cercles de distance restent ronds au sol).
+- Pour refaire les cartes ou ajouter des lieux : scripts Python dans les fichiers du projet (`jeux-au-sol/sources/monde/`, voir son LISEZMOI). `patch_monde.py` remet le jeu et les cartes dans `musique/index.html` : à relancer si cette page est regénérée.
+
+## La France géante
+
+`france/` : une grande carte de France en relief, vue du ciel, projetée au sol. Une question s'affiche (« Où est le Mont-Saint-Michel ? », « D'où vient le reblochon ? », « Où passe la Loire ? »), chacun pose son ballotin avant la fin du compte à rebours, puis la nuit tombe, un projecteur cherche et la réponse s'allume. Rond d'or : 3 points, argent : 2, bronze : 1 (50, 100 et 200 km). Pour un fleuve, les bandes suivent son cours ; pour une région, un département ou un massif, il faut poser dedans. Le jeu ne voit pas les ballotins : chacun compte ses points, sans arbitre, et tout s'enchaîne tout seul.
+
+- Trois manches de plus en plus difficiles (Tour de chauffe, Les voyageurs, Les experts), 193 questions en sept thèmes, jamais deux fois la même avant d'avoir fait le tour. Surprises : une question avec la carte à l'envers, une question de nuit aux seules lumières des villes, la dernière compte double.
+- Réglages : niveau de départ, pour qui (enfants : questions faciles et ronds plus larges ; experts : l'inverse), questions par manche, temps pour poser, temps de lecture, surprises, forme de l'image (« Carrée » si le projecteur écrase l'image en carré), rappel retourné, musique, bruitages, thèmes.
+- La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), cours exact des fleuves (OpenStreetMap), limites des régions et départements (IGN, Insee). Chaque réponse a été vérifiée : le point tombe bien dans la commune attendue (geo.api.gouv.fr).
+- `france/questions.js` : les questions, une par ligne (texte, réponse, position, phrase lue avec la réponse). `france/pays.js` : distances des ronds, thèmes, manches, textes. `france/LISEZMOI.md` : comment refaire la carte ou ajouter une question.
+- Le déroulé, les panneaux et le rendu de la carte sont dans `lib/carte-geante/`, communs avec L'Europe géante : voir `lib/carte-geante/LISEZMOI.md`.
+
+## L'Europe géante
+
+`europe/` : le même jeu que La France géante, sur une grande carte de l'Europe en relief (de l'Islande à Chypre, du cap Nord à Malte, 4 160 km de côté). Une question s'affiche (« Où est Budapest ? », « À quel pays est ce drapeau ? », « D'où viennent les gaufres ? », « Où coule le Danube ? »), chacun pose son ballotin, puis la nuit tombe et la réponse s'allume avec une phrase à retenir. Rond d'or : 3 points, argent : 2, bronze : 1 (150, 350 et 600 km). Pour un pays, une île, une mer ou un massif, il faut poser dedans ; pour un fleuve, les bandes suivent son cours.
+
+- 199 questions en six thèmes : capitales, drapeaux (aux vraies proportions), monuments, à table, fleuves, montagnes, mers et îles, histoires étonnantes. Trois manches (Le départ, Le grand voyage, Les explorateurs) et les mêmes surprises et réglages que La France géante.
+- La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), côtes, frontières, fleuves et lacs (Natural Earth). Chaque réponse a été contrôlée : le point tombe dans le bon pays et à moins de 8 km de la ville attendue.
+- `europe/questions.js`, `europe/pays.js`, `europe/traces.js` (contours de 44 pays, de l'Écosse, de 5 îles, 5 mers, 3 massifs et cours de 11 fleuves) : voir `europe/LISEZMOI.md`. Le jeu lui-même est dans `lib/carte-geante/`.

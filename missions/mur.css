@@ -1,0 +1,99 @@
+/* Le mur des missions secrètes : un tableau à volets dans le bureau d'une agence, la nuit. Tout est mesuré en --u (un centième de la
+   hauteur, posé par ecran.js) : le même dessin sur une tablette, un PC, une télé ou dans un cadre de la page « ensemble ». */
+@font-face{font-family:Volet;font-weight:600;font-display:block;src:url(polices/volet.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Volet;font-weight:600;src:url(polices/volet-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F}
+@font-face{font-family:Barlow;font-weight:500;font-display:block;src:url(polices/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:block;src:url(polices/barlow-700.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:800;font-display:block;src:url(polices/barlow-800.woff2) format("woff2")}
+:root{--u:8px;--nuit:#0e1630;--encre:#16130f;--papier:#f6efdf;--kraft:#d3ae74;--vif:#ffcf3a;--rouge:#cf3a24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#070b18;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.4 Barlow,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+body.calme{cursor:none}
+#mur{position:fixed;inset:0;overflow:hidden;background:var(--nuit);font-size:calc(var(--u)*2.6)}
+/* la lampe du bureau sur le mur, et le grain du papier peint */
+#lumiere{position:absolute;inset:-2%;background:radial-gradient(70% 85% at 30% -6%,rgba(255,226,170,.22),rgba(255,226,170,.05) 48%,transparent 74%),radial-gradient(120% 120% at 46% 40%,transparent 38%,rgba(0,0,0,.55))}
+#lumiere::before{content:'';position:absolute;inset:0;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* la lumière change avec ce qui se passe : or pour une réussite, rouge pour une alerte */
+#lueur{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .8s}
+body[data-st=fete] #lueur{background:radial-gradient(80% 90% at 38% 44%,rgba(255,200,60,.34),transparent 72%);opacity:1}
+body[data-st=scene] #lueur{background:radial-gradient(60% 80% at 38% 44%,rgba(190,205,255,.26),transparent 70%);opacity:1}
+body[data-st=grille] #lueur,body[data-st=veille] #lueur,body[data-st=alerte] #lueur{background:radial-gradient(95% 105% at 38% 44%,rgba(235,50,30,.5),rgba(235,50,30,.12) 70%)}
+body[data-st=grille] #lueur{opacity:.7}
+body[data-st=veille] #lueur{animation:veille 2.4s ease-in-out infinite}
+body[data-st=alerte] #lueur{animation:alerte .7s steps(2,jump-none) infinite}
+@keyframes veille{0%,100%{opacity:.25}50%{opacity:.8}}
+@keyframes alerte{0%{opacity:1}100%{opacity:.35}}
+/* contre le marquage de l'écran : tout le dessin se déplace d'un rien au fil des minutes */
+@keyframes derive{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--u)*.6),calc(var(--u)*-.35))}50%{transform:translate(calc(var(--u)*-.2),calc(var(--u)*.45))}75%{transform:translate(calc(var(--u)*-.6),calc(var(--u)*-.2))}}
+#dessin{position:absolute;inset:0;animation:derive 18min linear infinite}
+#dessin>*{position:absolute;margin:0}
+
+#tete{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
+#logo{height:calc(var(--u)*8.2);width:calc(var(--u)*8.2);flex:none;fill:var(--vif);filter:drop-shadow(0 calc(var(--u)*.3) calc(var(--u)*.5) rgba(0,0,0,.5))}
+#tete>div{flex:1;min-width:0}
+h1{margin:0;font:600 calc(var(--u)*6.4)/.95 Volet,sans-serif;letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;text-shadow:0 calc(var(--u)*.2) calc(var(--u)*.8) rgba(0,0,0,.45)}
+#sous{margin:calc(var(--u)*.3) 0 0;font-weight:500;font-size:calc(var(--u)*2.5);color:rgba(255,255,255,.72);white-space:nowrap}
+#heure{flex:none;font:600 calc(var(--u)*5.4)/1 Volet,sans-serif;letter-spacing:.06em;color:var(--vif);font-variant-numeric:tabular-nums;padding:calc(var(--u)*.7) calc(var(--u)*1.5) calc(var(--u)*.5);border-radius:calc(var(--u)*.7);background:#0a0c10;box-shadow:inset 0 0 0 calc(var(--u)*.2) #2a2f3a,0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(0,0,0,.5)}
+
+/* le caisson du tableau : métal noir, quatre vis, une vitre */
+#cadre{padding:calc(var(--u)*1.8);border-radius:calc(var(--u)*1.5);background:linear-gradient(#171a20,#0b0d11);box-shadow:inset 0 calc(var(--u)*.15) 0 rgba(255,255,255,.13),inset 0 0 0 calc(var(--u)*.22) #05060a,inset 0 0 calc(var(--u)*2.4) rgba(0,0,0,.9),0 calc(var(--u)*1.6) calc(var(--u)*3.6) rgba(0,0,0,.62),0 calc(var(--u)*.3) calc(var(--u)*.6) rgba(0,0,0,.5)}
+#cadre canvas{display:block}
+#cadre::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.075),transparent 34%,transparent 78%,rgba(255,255,255,.03))}
+#cadre i{position:absolute;width:calc(var(--u)*.9);height:calc(var(--u)*.9);border-radius:50%;background:radial-gradient(circle at 35% 30%,#8d939f,#2b2f38 70%);box-shadow:0 0 0 calc(var(--u)*.1) #000}
+#cadre i:nth-of-type(1){left:calc(var(--u)*.45);top:calc(var(--u)*.45)}#cadre i:nth-of-type(2){right:calc(var(--u)*.45);top:calc(var(--u)*.45)}
+#cadre i:nth-of-type(3){left:calc(var(--u)*.45);bottom:calc(var(--u)*.45)}#cadre i:nth-of-type(4){right:calc(var(--u)*.45);bottom:calc(var(--u)*.45)}
+#lecture{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+#regle{font-weight:500;font-size:calc(var(--u)*2.5);line-height:1.25;color:rgba(255,255,255,.82);text-wrap:balance}
+
+/* le dossier de recrutement : une chemise kraft, une feuille, un trombone, un coup de tampon */
+#dossier{font-size:calc(var(--R)/20);border-radius:.5em .9em .7em .7em;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 40%),linear-gradient(#d9b67e,#c29a5f);box-shadow:inset 0 .08em 0 rgba(255,255,255,.4),0 1em 2.2em rgba(0,0,0,.5),0 .2em .5em rgba(0,0,0,.4);transform:rotate(1.2deg)}
+#dossier .onglet{position:absolute;left:1em;top:-1.55em;height:1.7em;padding:.36em 1.1em 0;border-radius:.5em .5em 0 0;background:#d9b67e;color:#5d431f;font:700 .84em/1 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:inset 0 .08em 0 rgba(255,255,255,.4)}
+#dossier .papier{position:absolute;left:1.1em;right:1.1em;top:1.3em;bottom:1.1em;background:var(--papier);color:var(--encre);border-radius:.15em;transform:rotate(-1.8deg);box-shadow:0 .2em .5em rgba(60,35,5,.4);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.25em 1em 1em;text-align:center}
+#dossier .papier::before{content:'';position:absolute;left:2.2em;top:-.95em;width:1.25em;height:3.6em;border:.22em solid #8b9099;border-radius:.7em;border-bottom-color:transparent;clip-path:inset(0 0 26% 0)}
+#dossier h2{margin:0;font:600 2.5em/.94 Volet,sans-serif;letter-spacing:.02em;text-transform:uppercase}
+#qr{width:var(--q);height:var(--q);display:block;image-rendering:pixelated}
+#aide{margin:0;font-weight:700;font-size:1.08em;line-height:1.15;color:#4a4034}
+.tampon{position:absolute;right:-.7em;top:-.5em;transform:rotate(11deg);padding:.2em .6em .12em;border:.2em solid var(--rouge);border-radius:.3em;color:var(--rouge);background:rgba(246,239,223,.9);font:600 1.5em/1 Volet,sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 .1em .3em rgba(0,0,0,.3)}
+
+/* la plaque de l'agence : son grade, et la jauge des étoiles gagnées ensemble */
+#plaque{padding:calc(var(--u)*1.5) calc(var(--u)*1.8) calc(var(--u)*1.6);border-radius:calc(var(--u)*1);background:linear-gradient(#18244a,#0e1736);box-shadow:inset 0 0 0 calc(var(--u)*.22) rgba(255,207,58,.75),inset 0 0 0 calc(var(--u)*.55) #0e1736,0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.45)}
+#plaque p{margin:0}
+#agGrade{font:600 calc(var(--u)*3.9)/1 Volet,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--vif);white-space:nowrap;overflow:hidden}
+#jauge{height:calc(var(--u)*1.5);margin:calc(var(--u)*1.1) 0 calc(var(--u)*.9);border-radius:var(--u);background:rgba(255,255,255,.16);overflow:hidden}
+#jauge i{display:block;height:100%;width:0;border-radius:var(--u);background:linear-gradient(90deg,#ffb52e,var(--vif));transition:width 1.2s cubic-bezier(.3,.8,.3,1)}
+#agMot{font-size:calc(var(--u)*2.15);line-height:1.2;color:rgba(255,255,255,.88)}
+#agNb{font-weight:700;font-size:calc(var(--u)*2.5);margin-top:calc(var(--u)*.7)!important}
+
+/* ---------- les commandes : elles ne paraissent que si l'on touche l'écran ---------- */
+#commandes{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;gap:8px;padding:8px;border-radius:999px;background:var(--papier);box-shadow:0 10px 40px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.3,1.2,.4,1);z-index:5;max-width:calc(100vw - 16px)}
+body.touche #commandes{transform:translate(-50%,0)}
+button,.bouton{font:700 16px/1.2 Barlow,system-ui,sans-serif;border:0;border-radius:999px;padding:0 20px;min-height:52px;background:#e6dcc8;color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation;white-space:nowrap}
+button svg{width:22px;height:22px;fill:currentColor;flex:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+button.vif{background:var(--vif)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+#grand{position:fixed;inset:0;display:grid;place-items:center;background:rgba(7,11,24,.78);z-index:6}#grand button{min-height:76px;padding:0 44px;font-size:24px}
+#dit{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--vif);color:var(--encre);font-weight:700;font-size:17px;line-height:1.3;padding:14px 22px;border-radius:18px;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:min(92vw,620px);text-align:center}
+
+/* ---------- les réglages ---------- */
+dialog.feuille{border:0;padding:0;background:transparent;color:var(--encre);width:min(660px,96vw);max-width:none;max-height:none;height:min(94vh,920px);margin:auto;overflow:visible}
+dialog.feuille::backdrop{background:rgba(7,11,24,.74)}
+dialog.feuille>div{background:var(--papier);border-radius:22px;height:100%;overflow:auto;padding:22px 24px 28px;box-shadow:0 24px 80px rgba(0,0,0,.6);-webkit-user-select:text;user-select:text;overscroll-behavior:contain}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.feuille h1{font:600 34px/1 Volet,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:normal;text-shadow:none}
+.feuille h2{font:800 19px/1.2 Barlow,sans-serif;margin:26px 0 8px}
+.feuille p{margin:0 0 10px;font-size:16px;line-height:1.45;color:#4a4034;max-width:60ch;overflow-wrap:anywhere}
+.feuille input{font:600 18px Barlow,system-ui,sans-serif;padding:13px 16px;border-radius:14px;border:2px solid #cfc3ac;background:#fff;color:var(--encre)}
+#iSuit{width:130px;text-transform:uppercase;letter-spacing:.12em}
+.note{padding:14px 16px;border-radius:14px;background:#eadfca;font-weight:600;color:var(--encre)!important}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:8px 0;font-weight:600;font-size:16px}
+.ligne>span{flex:1 1 240px;line-height:1.3}
+.pastilles{display:flex;gap:4px;padding:4px;border-radius:999px;background:#e6dcc8;flex-wrap:wrap}
+.pastilles button{min-height:44px;padding:0 16px;background:transparent;font-size:15px}.pastilles button[aria-pressed=true]{background:var(--encre);color:#fff}
+.duo{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.duo canvas{width:170px;height:170px;border-radius:8px;flex:none;image-rendering:pixelated}.duo p{flex:1 1 220px}
+#agents{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#agents span{padding:6px 12px;border-radius:999px;background:#eadfca;font:600 15px/1.2 Barlow,sans-serif}
+#agents i{font-style:normal;color:#8a5a00;margin-left:6px}
+@media (prefers-reduced-motion:reduce){#dessin,#lueur{animation:none!important}#commandes{transition:none}}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Missions secrètes">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/missions-192.png">
+<link rel="apple-touch-icon" href="icones/missions-192.png">
+<title>Missions secrètes</title>
+<meta name="description" content="Les missions secrètes de la soirée, à laisser affichées au mur. Chaque invité reçoit des défis discrets sur son téléphone, le tableau annonce les réussites sans dire qui.">
+<link rel="stylesheet" href="mur.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="mur">
+  <div id="lumiere"></div>
+  <div id="lueur"></div>
+  <div id="dessin">
+    <header id="tete">
+      <svg id="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M16.500 27.500C17 14 23 8.500 32 8.500s15 5.500 15.500 19z"/><path d="M3 29.500c0-3 13-5 29-5s29 2 29 5-13 5.500-29 5.500-29-2.500-29-5.500z"/><path fill-rule="evenodd" d="M21.500 38.500a8.500 8.500 0 1 0 8.300 10.300c1.400-.9 3-.9 4.400 0A8.500 8.500 0 1 0 42.500 38.500a8.500 8.500 0 0 0-7.700 5c-1.800-.8-3.800-.8-5.600 0a8.500 8.500 0 0 0-7.700-5zm0 3.500a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm21 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+      <div><h1>Missions secrètes</h1><p id="sous">L’agence de la soirée</p></div>
+      <time id="heure"></time>
+    </header>
+    <div id="cadre"><canvas id="tableau" role="img" aria-label="Tableau des missions"></canvas><i></i><i></i><i></i><i></i></div>
+    <p id="lecture" aria-live="polite"></p>
+    <p id="regle">Chaque agent a une mission secrète. Tu en repères un ? Dis tout haut ce qu’il mijote : il est démasqué.</p>
+    <aside id="dossier">
+      <span class="onglet">Recrutement</span>
+      <div class="papier"><h2>Deviens<br>agent secret</h2><canvas id="qr" role="img" aria-label="QR code pour recevoir sa mission"></canvas><p id="aide">Scanne, reçois ta mission</p></div>
+      <span class="tampon">Top secret</span>
+    </aside>
+    <section id="plaque" aria-live="polite"><p id="agGrade"></p><div id="jauge"><i></i></div><p id="agMot"></p><p id="agNb"></p></section>
+  </div>
+</main>
+<nav id="commandes" aria-label="Commandes du mur">
+  <button type="button" id="bReglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button>
+  <button type="button" id="bPlein"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg><span>Plein écran</span></button>
+</nav>
+<div id="grand" hidden><button type="button" class="vif">Afficher en grand</button></div>
+
+<dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <div id="copie" hidden>
+    <p class="note" id="copieT"></p>
+    <div class="ligne"><button type="button" id="quitter">Ne plus recopier</button></div>
+  </div>
+  <div id="chef">
+    <p class="note" id="bilan"></p>
+    <h2>Pendant la soirée</h2>
+    <div class="ligne"><span>Opération générale : le mur donne un signal, et tous les agents font la même chose en même temps</span><button type="button" id="bOp" class="vif">Lancer maintenant</button></div>
+    <div class="ligne"><span>Dévoilement final : le mur montre qui se cachait derrière chaque nom de code. Les invités peuvent aussi le voter depuis leur téléphone.</span><button type="button" id="bFin">Dévoiler les agents</button></div>
+    <h2>Les missions</h2>
+    <div class="ligne"><span>Ton des missions</span><div class="pastilles" data-k="ton"><button type="button" data-v="0">Pour tout le monde</button><button type="button" data-v="1">Entre amis</button></div></div>
+    <div class="ligne"><span>Opérations générales automatiques</span><div class="pastilles" data-k="ops"><button type="button" data-v="0">Jamais</button><button type="button" data-v="1">Parfois</button><button type="button" data-v="2">Souvent</button></div></div>
+    <div class="ligne"><span>Son du tableau (touche l'écran une fois pour l'entendre)</span><div class="pastilles" data-k="son"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <h2>Les agents</h2>
+    <div id="agents"></div>
+    <div class="ligne"><span>Tout effacer : étoiles, missions et noms de code</span><button type="button" id="bNeuve">Nouvelle soirée</button></div>
+  </div>
+  <div id="ailleursB"><h2>Ouvrir sur un autre écran</h2>
+  <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p id="qr2T"></p></div></div>
+  <div id="installe"><h2>Installer l'application</h2><p id="insT"></p><button type="button" id="insB" class="vif" hidden>Installer les missions secrètes</button></div>
+  <h2>Suivre un autre mur</h2>
+  <form id="fSuit" class="ligne" style="justify-content:flex-start"><input type="text" id="iSuit" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code du mur à suivre"><button type="submit">Suivre</button></form>
+  <p>Le code de celui-ci : <b id="leCode"></b></p>
+  <div class="ligne" style="justify-content:flex-start"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-missions-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="listes.js"></script>
+<script src="moteur.js"></script>
+<script src="tableau.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
