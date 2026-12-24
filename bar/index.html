@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Bar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5b46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/bar-192.png">
+<link rel="apple-touch-icon" href="icones/bar-192.png">
+<title>Le bar de la soirée</title>
+<meta name="description" content="Le bar de la soirée, à laisser affiché au mur. Chacun commande son verre depuis son téléphone, le mur montre la recette et les commandes en attente.">
+<link rel="stylesheet" href="mur.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="mur">
+  <div id="dessin">
+    <div id="photo" aria-hidden="true"><img id="ph0" alt=""><img id="ph1" alt=""></div>
+    <section id="texte" aria-live="polite"><p id="sur"></p><h1 id="ti"></h1><p id="phrase"></p>
+      <div id="recette"><ul id="ingr"></ul><ol id="gestes"></ol></div></section>
+    <h2 id="suivre"></h2>
+    <div id="bons"></div>
+    <aside id="carte"><h2>Commande ton verre</h2><canvas id="qr" role="img" aria-label="QR code pour commander un verre"></canvas><p id="aide">Sans compte, sans appli</p></aside>
+    <div id="fil"></div>
+    <div id="rubans" role="status"></div>
+  </div>
+</main>
+<nav id="commandes" aria-label="Commandes du bar">
+  <button type="button" id="bIci" class="vif"><svg viewBox="0 0 24 24"><path d="M10.500 3h3v7.500H21v3h-7.500V21h-3v-7.500H3v-3h7.500z"/></svg><span>Commander ici</span></button>
+  <button type="button" id="bStock"><svg viewBox="0 0 24 24"><path d="M9 2h6v2.200h-1.200v3.400l3.400 4.200c.5.600.800 1.400.800 2.200V20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6c0-.800.300-1.600.800-2.200l3.400-4.200V4.200H9zm-.600 12v5.800h7.200V14z"/></svg><span>Ce qu’il y a au bar</span></button>
+  <button type="button" id="bPlein" class="rond" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
+  <button type="button" id="bReglages"><svg viewBox="0 0 24 24"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button>
+</nav>
+<div id="grand" hidden><button type="button" class="vif">Afficher en grand</button></div>
+
+<dialog class="feuille" id="ici" aria-labelledby="iciT"><div>
+  <div class="entete"><h1 id="iciT">Commander ici</h1><button type="button" data-ferme>Fermer</button></div>
+  <h2>Pour qui ?</h2>
+  <div class="noms" id="noms"></div>
+  <form id="fNom" hidden><input type="text" id="iNom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom"></form>
+  <div id="choix"></div>
+</div></dialog>
+
+<dialog class="feuille" id="bon" aria-labelledby="bonT"><div>
+  <div class="entete"><h1 id="bonT"></h1><button type="button" data-ferme>Fermer</button></div>
+  <p id="bonQ"></p>
+  <div id="bonR"></div>
+  <div class="ligne" style="justify-content:flex-start"><button type="button" id="bonPret" class="vif">C’est prêt !</button><button type="button" id="bonRecu">Il est servi</button><button type="button" id="bonAnnule">Annuler la commande</button></div>
+</div></dialog>
+
+<dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <div id="copie" hidden><p class="note vert" id="copieT"></p><div class="ligne"><button type="button" id="quitter">Ne plus recopier</button></div></div>
+  <div id="chef">
+    <h2 id="stockT">Ce qu’il y a au bar</h2>
+    <p>Décoche ce que tu n’as pas : la carte ne propose que ce qu’on peut vraiment servir. <b id="combien"></b></p>
+    <div id="stock"></div>
+    <h2>La soirée</h2>
+    <div class="ligne"><span>La carte</span><div class="pastilles" id="sans"><button type="button" data-v="0">Avec et sans alcool</button><button type="button" data-v="1">Sans alcool seulement</button></div></div>
+    <div class="ligne"><span>Les commandes de ce soir</span><button type="button" id="neuve">Tout effacer</button></div>
+  </div>
+  <div id="ailleursB"><h2>Ouvrir sur un autre écran</h2>
+    <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p>Pour la télé : scanne ce code avec ton téléphone, touche « Afficher en grand », puis recopie son écran sur la télé. Sur un ordinateur, ouvre cette page puis tape le code <b id="leCode"></b> ci-dessous.</p></div></div>
+  <div id="installe"><h2>Installer l’application</h2><p id="insT"></p><button type="button" id="insB" class="vif" hidden>Installer le bar</button></div>
+  <h2>Recopier un autre écran du bar</h2>
+  <form id="fSuit" class="ligne" style="justify-content:flex-start"><input type="text" id="iSuit" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code du bar à recopier" style="width:130px;text-transform:uppercase;letter-spacing:.12em"><button type="submit">Recopier</button></form>
+  <div class="ligne" style="justify-content:flex-start"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+  <p class="petit">L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-bar-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="carte.js"></script>
+<script src="teintes.js"></script>
+<script src="mur.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

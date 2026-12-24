@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf7ef">
+<link rel="icon" href="icones/bar-192.png">
+<title>Le bar : ma commande</title>
+<style>
+/* la même police et les mêmes photos que le mur : chaque verre sur son papier de couleur */
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+@font-face{font-family:Ruban;font-weight:700;src:url(../jukebox/polices/ruban.woff2) format("woff2")}
+:root{--papier:#fbf7ef;--encre:#1d1418;--doux:#66545b;--vif:#ffd23a;--trait:#e4dacb;--vert:#1f7a47}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--papier);color:var(--encre);font:500 17px/1.4 Bricolage,system-ui,sans-serif;overflow-wrap:anywhere}
+.page{display:none;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(max(40px,env(safe-area-inset-bottom)) + var(--applis-bas,0px))}
+.page.on{display:block}
+#accueil.on{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:#1f5b46;color:#fff;max-width:none}
+h1,h2,h3{font-weight:800;font-stretch:84%;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:44px;line-height:1}h2{font-size:25px;line-height:1.1;margin:30px 0 10px}h3{font-size:19px;line-height:1.15}
+p{margin:0;max-width:30em;text-wrap:pretty}
+.petit{font-size:15px;color:var(--doux)}#accueil .petit{color:rgba(255,255,255,.86)}
+#verre0{width:min(230px,32vh);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+input[type=text]{font:600 18px Bricolage,system-ui,sans-serif;width:100%;padding:15px 17px;border-radius:14px;border:0;color:var(--encre);background:#fff}
+#nom{text-align:center;max-width:320px;font-size:22px}
+button,.bouton{font:700 16px/1.2 Bricolage,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 16px;min-height:48px;background:#ece4d8;color:var(--encre);cursor:pointer;text-decoration:none;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1c6ef2;outline-offset:2px}
+button.vif{background:var(--vif)}button.sombre{background:var(--encre);color:#fff}
+.gros{font-weight:800;font-size:23px;padding:19px 38px;border-radius:999px;background:var(--vif);color:var(--encre)}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}.couleurs button.choisi{box-shadow:0 0 0 3px #1f5b46,0 0 0 6px #fff}
+.ruban{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;font:700 .8em/1 Ruban,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;padding:.4em .62em .36em .75em;border-radius:.1em;color:var(--t,#fff);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 16%,rgba(255,255,255,0) 60%,rgba(0,0,0,.16)),var(--c);box-shadow:0 .1em .16em rgba(0,0,0,.35)}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+#lie{font-size:14px;color:var(--doux);text-align:right}
+/* mon verre : où il en est */
+#mien{display:grid;grid-template-columns:96px 1fr;gap:4px 14px;align-items:center;background:var(--c);color:var(--t);border-radius:20px;padding:12px 14px 14px 10px;margin-bottom:16px}
+#mien img{width:96px;height:96px;grid-row:span 2;border-radius:14px}
+#mien h3{font-size:24px;align-self:end}#mien p{align-self:start;font-weight:600;font-size:16px;line-height:1.25}
+#mien .rang{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}#mien .rang>*{flex:1}
+#mien button{background:rgba(255,255,255,.9);color:var(--encre)}#mien button.vif{background:var(--encre);color:#fff}
+#mien.pret{animation:pret 1.2s ease-in-out 3}
+@keyframes pret{50%{transform:scale(1.03) rotate(-.6deg)}}
+.onglets{display:flex;gap:4px;padding:4px;border-radius:18px;background:#ece4d8;position:sticky;top:max(6px,env(safe-area-inset-top));z-index:3;box-shadow:0 0 0 6px var(--papier)}
+.onglets button{flex:1;background:none;border-radius:14px;min-height:46px;padding:8px}
+.onglets button[aria-pressed=true]{background:var(--encre);color:#fff}
+.onglets i{font-style:normal;display:inline-block;min-width:1.5em;padding:.1em .4em;margin-left:.3em;border-radius:99px;background:var(--vif);color:var(--encre);font-size:.9em}
+/* la carte : un carreau de couleur par verre */
+.coche{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--trait);font-weight:600;line-height:1.25;cursor:pointer}
+.coche input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:99px;background:#cfc3b2;position:relative;margin:0;transition:background .2s}
+.coche input::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.coche input:checked{background:var(--vert)}.coche input:checked::after{transform:translateX(22px)}
+.coche small{display:block;font-weight:500;font-size:14px;color:var(--doux)}
+.verres{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.verres button{display:block;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:var(--c);color:var(--t);text-align:left}
+.verres img{display:block;width:100%;aspect-ratio:1}
+.verres b{display:block;padding:0 12px 13px;margin-top:-8px;font-weight:800;font-stretch:86%;font-size:19px;line-height:1.05;position:relative}
+.verres small{display:block;font-weight:600;font-size:13px;margin-bottom:4px;opacity:.9}
+/* la fiche d'un verre */
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:rgba(20,10,14,.5);color:var(--t,var(--encre))}
+dialog::backdrop{background:none}
+dialog>div{position:absolute;left:0;right:0;bottom:0;max-height:94dvh;max-width:560px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;background:var(--c,var(--papier));border-radius:26px 26px 0 0;padding:0 18px calc(22px + env(safe-area-inset-bottom))}
+dialog[open]>div{animation:monte .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes monte{from{transform:translateY(100%)}}
+#fImg{display:block;width:min(100%,46dvh);aspect-ratio:1;margin:0 auto -18px}
+#fiche h2{font-size:38px;line-height:.98;margin:0 0 8px}
+#fiche .etiq{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.etiq span{font-weight:800;font-size:13px;padding:.35em .8em;border-radius:99px;background:var(--t);color:var(--c)}
+.ingr{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:max-content 1fr;gap:5px 14px}
+.ingr b{font-weight:800;white-space:nowrap}.ingr i{font-style:normal;opacity:.75}
+.bas{display:grid;gap:8px;margin-top:20px}
+.bas button{min-height:54px;font-size:17px;background:rgba(255,255,255,.9);color:var(--encre)}.bas button.vif{background:var(--encre);color:#fff;font-size:19px;font-weight:800}
+.ferme{position:sticky;top:10px;float:right;z-index:2;margin:10px -6px 0 0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:22px;line-height:1}
+/* derrière le bar */
+#enCours{background:var(--c);color:var(--t);border-radius:20px;padding:16px;margin-top:16px}
+#enCours h3{font-size:30px;line-height:1;margin:6px 0 0}
+.gestes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;counter-reset:g}
+.gestes li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-weight:600;font-size:18px;line-height:1.3;padding:10px;border-radius:14px;background:rgba(255,255,255,.16);cursor:pointer}
+.gestes li::before{content:counter(g);width:30px;height:30px;border-radius:50%;background:var(--t);color:var(--c);font-weight:800;display:grid;place-items:center}
+.gestes li.fait{opacity:.55;text-decoration:line-through}.gestes li.fait::before{content:'✓'}
+.bon{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px 10px 8px 8px;margin-top:8px;box-shadow:inset 0 0 0 1.5px var(--trait)}
+.bon img{width:64px;height:64px;border-radius:50%;background:var(--c)}
+.bon b{display:block;font-weight:800;font-stretch:88%;font-size:19px;line-height:1.1}
+.bon small{display:block;font-size:14px;color:var(--doux);margin-top:3px}
+.bon button{padding:8px 14px;font-size:15px}
+.bon.e2{background:#e3f3e6}
+details{margin-top:22px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--trait);padding:0 14px}
+summary{font-weight:700;padding:14px 0;cursor:pointer;list-style-position:outside;margin-left:18px}
+.puces{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:6px}
+.puces button{min-height:42px;padding:6px 14px;border-radius:99px;background:none;box-shadow:inset 0 0 0 2px #cfc3b2;color:#8a7a70;font-weight:600;font-size:15px}
+.puces button[aria-pressed=true]{background:var(--encre);color:#fff;box-shadow:none}
+details h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
+#manqueL{display:grid;gap:8px;margin:14px 0}
+#dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));margin:auto;max-width:520px;background:var(--encre);color:#fff;font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:70;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){#mien.pret{animation:none}dialog[open]>div{animation:none}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <img id="verre0" src="img/p/spritz.webp" alt="">
+  <h1>Le bar</h1>
+  <p>Commande ton verre : il s’affiche au mur avec ton prénom. Tu peux aussi passer derrière le bar et préparer celui des autres.</p>
+  <input type="text" id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button type="button" class="gros" id="go">Voir la carte</button>
+  <p class="petit" id="pascode" role="status"></p>
+</section>
+<main class="page" id="salle">
+  <header><h1>Le bar</h1><p id="lie" role="status">Connexion…</p></header>
+  <div id="mien" hidden></div>
+  <div class="onglets"><button type="button" id="oCarte" aria-pressed="true">La carte</button><button type="button" id="oBar" aria-pressed="false">Derrière le bar<i id="nbBar" hidden></i></button></div>
+  <section id="vCarte">
+    <label class="coche"><input type="checkbox" id="sam"><span>Sans alcool pour moi<small>Je conduis ce soir, ou je n’en bois pas.</small></span></label>
+    <div id="carte"><p class="petit" style="margin-top:24px">On cherche le bar…</p></div>
+    <p class="petit" style="margin-top:28px" id="mention">L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
+  </section>
+  <section id="vBar" hidden>
+    <div id="enCours" hidden></div>
+    <h2 id="aFaireT">Les commandes</h2>
+    <div id="aFaire"></div>
+    <label class="coche"><input type="checkbox" id="barman"><span>Je suis derrière le bar<small>Mon téléphone vibre à chaque commande, et mon prénom s’affiche au mur.</small></span></label>
+    <details id="stockD"><summary>Ce qu’il reste au bar</summary><p class="petit">Touche ce qui manque : les verres qui en ont besoin quittent la carte.</p><div id="stock"></div></details>
+  </section>
+</main>
+<dialog id="fiche" aria-labelledby="fNom"><div>
+  <button type="button" class="ferme" data-ferme aria-label="Fermer">×</button>
+  <img id="fImg" alt="">
+  <div class="etiq" id="fEtiq"></div>
+  <h2 id="fNom"></h2>
+  <p id="fPhrase"></p>
+  <ul class="ingr" id="fIngr"></ul>
+  <div class="bas"><button type="button" class="vif" id="fCommande">Commander</button><button type="button" id="fMoi">Je le prépare moi-même</button></div>
+</div></dialog>
+<dialog id="manque" aria-labelledby="manqueT"><div style="padding-top:22px">
+  <h2 id="manqueT" style="margin:0 0 6px">Qu’est-ce qui manque ?</h2>
+  <p class="petit">Le verre quitte la carte, et la commande est rendue à son invité.</p>
+  <div id="manqueL"></div>
+  <button type="button" data-ferme style="width:100%">Finalement, tout est là</button>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-bar-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="carte.js"></script>
+<script src="teintes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

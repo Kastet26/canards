@@ -1,0 +1,133 @@
+/* Le bar au mur. Tout est mesuré en --u (un centième de la hauteur, posé par mur.js) : le même dessin sur une tablette, un PC ou une télé.
+   Chaque verre est photographié sur un papier de couleur ; la page prend exactement cette couleur (--fond), si bien que la photo n'a pas de bord. */
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;font-display:block;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;src:url(../jukebox/polices/bricolage-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}
+@font-face{font-family:Ruban;font-weight:700;font-display:block;src:url(../jukebox/polices/ruban.woff2) format("woff2")}
+@font-face{font-family:Ruban;font-weight:700;src:url(../jukebox/polices/ruban-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@property --fond{syntax:'<color>';inherits:true;initial-value:#1f5b46}
+@property --encre{syntax:'<color>';inherits:true;initial-value:#ffffff}
+:root{--u:8px;--P:500px;--noir:#1d1418;--papier:#fbf7ef;--vif:#ffd23a;transition:--fond .9s ease,--encre .9s ease}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#14100e;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.4 Bricolage,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+body.calme{cursor:none}
+#mur{position:fixed;inset:0;overflow:hidden;background:var(--fond);color:var(--encre);font-size:calc(var(--u)*3)}
+/* contre le marquage de l'écran : tout le dessin se déplace d'un rien au fil des minutes */
+@keyframes derive{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--u)*.6),calc(var(--u)*-.4))}50%{transform:translate(calc(var(--u)*-.2),calc(var(--u)*.5))}75%{transform:translate(calc(var(--u)*-.6),calc(var(--u)*-.2))}}
+#dessin{position:absolute;inset:0;animation:derive 18min linear infinite}
+
+/* la photo : deux images superposées, pour passer de l'une à l'autre en fondu ; les bords s'effacent dans le papier */
+#photo{position:absolute;width:var(--P);height:var(--P)}
+#photo img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent),linear-gradient(transparent,#000 4%,#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 5%,#000 93%,transparent),linear-gradient(transparent,#000 4%,#000 94%,transparent);mask-composite:intersect}
+#photo img.on{opacity:1}
+
+#texte{position:absolute;display:flex;flex-direction:column;transition:opacity .4s}
+#texte.change{opacity:0}
+#texte>*{flex:none}
+#sur{margin:0 0 calc(var(--u)*1.6);font-weight:700;font-size:calc(var(--u)*3.5);line-height:1.15;display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em}
+#sur .ruban{font-size:.86em}
+#sur .pastille{font-size:.74em;font-weight:800;letter-spacing:.02em;padding:.3em .7em;border-radius:99px;background:var(--encre);color:var(--fond);white-space:nowrap}
+#ti{margin:0;font-weight:800;font-stretch:82%;line-height:.94;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:normal;padding-bottom:.06em}
+#phrase.gros{font-size:calc(var(--u)*5);font-weight:700}
+#phrase{margin:calc(var(--u)*1.8) 0 0;font-weight:500;font-size:calc(var(--u)*var(--z,3.6));line-height:1.22;text-wrap:pretty;max-width:26em}
+#recette{margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*var(--z,3.2));line-height:1.22}
+#ingr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content 1fr;gap:.3em .8em;font-weight:500}
+#ingr b{font-weight:800;white-space:nowrap}
+#ingr i{font-style:normal;opacity:.72}
+#gestes{list-style:none;margin:1.1em 0 0;padding:1.05em 0 0;border-top:calc(var(--u)*.35) solid color-mix(in oklab,var(--encre),transparent 70%);counter-reset:g;display:grid;gap:.6em}
+#gestes li{counter-increment:g;display:grid;grid-template-columns:1.7em 1fr;font-weight:600;text-wrap:pretty}
+#gestes li::before{content:counter(g);width:1.36em;height:1.36em;border-radius:50%;background:var(--encre);color:var(--fond);font-weight:800;font-size:.86em;display:grid;place-items:center;margin-top:.06em}
+
+.ruban{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;font:700 1em/1 Ruban,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;padding:.36em .62em .34em .75em;border-radius:.1em;color:var(--t,#fff);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.06) 16%,rgba(255,255,255,0) 60%,rgba(0,0,0,.16)),var(--c);box-shadow:0 .1em .16em rgba(0,0,0,.45),0 .3em .7em rgba(0,0,0,.2);text-shadow:0 .055em .03em var(--o,rgba(0,0,0,.38))}
+
+/* les bons de commande, piqués l'un sous l'autre comme en cuisine */
+#suivre{position:absolute;margin:0;font-weight:800;font-stretch:88%;font-size:calc(var(--u)*3.1);line-height:1}
+#suivre small{font-size:1em;font-weight:500;opacity:.8}
+#bons{position:absolute;inset:0;pointer-events:none}
+.bon{position:absolute;left:0;top:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*.9) calc(var(--u)*1.6) calc(var(--u)*.9) calc(var(--u)*.9);background:var(--papier);color:var(--noir);border:0;border-radius:calc(var(--u)*.6);font:inherit;text-align:left;cursor:pointer;pointer-events:auto;box-shadow:0 calc(var(--u)*.3) calc(var(--u)*.6) rgba(0,0,0,.28),0 calc(var(--u)*1.2) calc(var(--u)*2.6) rgba(0,0,0,.22);transition:transform .7s cubic-bezier(.3,1.15,.4,1),opacity .5s;transform-origin:50% 0}
+.bon.arrive{animation:pique .7s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes pique{from{opacity:0;translate:calc(var(--u)*10) 0;rotate:6deg}}
+.bon.part{opacity:0;translate:calc(var(--u)*12) 0}
+.bon>img{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;display:block;background:var(--c);object-fit:cover;object-position:50% 46%}
+.bon>div{min-width:0;display:grid;gap:calc(var(--u)*.7)}
+.bon b{font-weight:800;font-stretch:86%;font-size:calc(var(--u)*3);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bon span{display:flex;min-width:0;font-size:calc(var(--u)*2.05)}
+.bon span .ruban{flex:0 1 auto;min-width:0}
+.bon em{font-style:normal;font-weight:700;font-size:calc(var(--u)*2.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#66545b}
+.bon.e1{outline:calc(var(--u)*.45) solid var(--vif)}
+.bon.e2{background:#1f7a47;color:#fff}.bon.e2 em{color:#d9f5e2}
+.bon.ici{box-shadow:0 0 0 calc(var(--u)*.5) var(--encre),0 calc(var(--u)*1.2) calc(var(--u)*2.6) rgba(0,0,0,.3)}
+
+/* la carte au QR code, toujours à la même place */
+#carte{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#fffdf8,#f1eadf);color:var(--noir);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*2.1) calc(var(--u)*2) calc(var(--u)*1.7);text-align:center;box-shadow:0 calc(var(--u)*.4) calc(var(--u)*.7) rgba(0,0,0,.3),calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*3.4) rgba(0,0,0,.3)}
+#carte h2{margin:0;font-weight:800;font-stretch:80%;font-size:calc(var(--u)*3.5);line-height:1;letter-spacing:-.01em;white-space:nowrap}
+#carte canvas{width:var(--q);height:var(--q);image-rendering:pixelated}
+#carte p{margin:0;font-weight:600;font-size:calc(var(--u)*2.2);line-height:1.2;white-space:nowrap}
+#fil{position:absolute;font-weight:600;font-size:calc(var(--u)*2.5);line-height:1.2;opacity:.92;text-wrap:balance;transition:opacity .5s}
+
+/* l'étiqueteuse : un ruban sort du bord, on le coupe, il tombe */
+#rubans{position:absolute;left:0;top:calc(var(--u)*8.5);height:0;font-size:calc(var(--u)*3.3);z-index:4}
+#rubans .ruban{position:absolute;left:0;top:0;max-width:var(--rmax,none);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:0 .1em .1em 0;padding-left:1.1em;transform:translateX(-102%)}
+#rubans .sort{animation:sort var(--dt) steps(var(--n)) forwards}
+#rubans .tombe{animation:tombe .8s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes sort{from{transform:translateX(-102%)}to{transform:translateX(0)}}
+@keyframes tombe{0%{transform:none}14%{transform:translate(1.5%,0) rotate(1.2deg)}100%{transform:translate(3%,60vh) rotate(16deg);opacity:0}}
+/* un verre est prêt : la photo salue */
+#photo.pret{animation:salue 1.1s cubic-bezier(.3,1.4,.5,1)}
+@keyframes salue{0%{scale:1}35%{scale:1.06;rotate:-1.5deg}70%{scale:.99;rotate:.6deg}100%{scale:1}}
+
+/* on touche le mur : les commandes montent du bas */
+#commandes{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,180%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:9px;border-radius:26px;background:var(--papier);color:var(--noir);box-shadow:0 14px 44px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.3,1.2,.5,1);z-index:20}
+body.touche #commandes{transform:translate(-50%,0)}
+button,.bouton{font:700 16px/1.1 Bricolage,system-ui,sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:18px;background:#ece4d8;color:var(--noir);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;text-decoration:none;touch-action:manipulation}
+button svg,.bouton svg{width:24px;height:24px;flex:none;fill:currentColor}
+button:active,.bouton:active{transform:scale(.97)}
+@media(hover:hover){button:hover,.bouton:hover{background:#e0d5c4}button.vif:hover{background:#ffdc62}}
+button.vif,.bouton.vif{background:var(--vif)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #1c6ef2;outline-offset:2px}
+#commandes .rond{width:52px;padding:0}
+@media(max-width:900px){#commandes button span{display:none}#commandes button{width:52px;padding:0}#commandes #bIci{width:auto;padding:0 18px}#commandes #bIci span{display:inline}}
+
+/* les feuilles : commander ici, un bon, réglages */
+.feuille{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(20,10,14,.55);color:var(--noir);-webkit-user-select:text;user-select:text}
+.feuille>div:focus-visible{outline:none}
+.feuille::backdrop{background:none}
+.feuille>div{position:absolute;right:0;top:0;bottom:0;width:min(640px,100vw);background:var(--papier);overflow-y:auto;overscroll-behavior:contain;padding:22px 28px 40px;box-shadow:-18px 0 60px rgba(0,0,0,.45)}
+.feuille[open]>div{animation:entre .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes entre{from{transform:translateX(100%)}}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.feuille h1{margin:0;font-weight:800;font-stretch:84%;font-size:34px;line-height:1;letter-spacing:-.01em;text-wrap:balance}
+.feuille h2{margin:30px 0 8px;font-weight:800;font-stretch:90%;font-size:21px;line-height:1.15}
+.feuille h3{margin:18px 0 6px;font-weight:700;font-size:15px;line-height:1.2;color:#66545b;text-transform:uppercase;letter-spacing:.06em}
+.feuille p{margin:6px 0 10px;max-width:60ch;text-wrap:pretty}
+.feuille .petit{font-size:14px;color:#66545b;margin-top:28px}
+.feuille input[type=text]{width:100%;font:600 18px Bricolage,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #cfc3b2;background:#fff;color:var(--noir);margin:6px 0}
+.feuille input:focus{outline:none;border-color:var(--noir)}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0}.ligne>span{flex:1 1 200px}
+.pastilles{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:18px;background:#ece4d8}
+.pastilles button{background:none;min-height:44px;padding:0 15px;border-radius:14px}.pastilles button[aria-pressed=true]{background:var(--noir);color:#fff}
+/* le stock : une pastille par bouteille, pleine si on l'a */
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{min-height:46px;padding:0 16px 0 12px;border-radius:99px;background:none;box-shadow:inset 0 0 0 2px #cfc3b2;color:#8a7a70;font-weight:600}
+.puces button::before{content:'';width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;flex:none}
+.puces button[aria-pressed=true]{background:var(--noir);color:#fff;box-shadow:none;font-weight:700}
+.puces button[aria-pressed=true]::before{background:var(--vif) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.500 8.500 14 15 6.500' fill='none' stroke='%231d1418' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
+.note{padding:12px 16px;border-radius:14px;background:#ffe9b0}.note.vert{background:#d9f0d6}
+.duo{display:flex;gap:20px;align-items:center}.duo canvas{width:168px;height:168px;flex:none;image-rendering:pixelated;background:#fff;border-radius:10px;padding:8px}
+.noms{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.noms button{border-radius:99px;min-height:46px;padding:0 18px 0 10px}.noms button i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.noms button[aria-pressed=true]{background:var(--noir);color:#fff}
+/* la carte, dans la feuille « Commander ici » */
+.verres{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.verres button{display:block;padding:0;min-height:0;border-radius:16px;overflow:hidden;background:var(--c);color:var(--t);text-align:left;white-space:normal}
+.verres img{display:block;width:100%;aspect-ratio:1}
+.verres b{display:block;padding:0 12px 12px;margin-top:-6px;font-weight:800;font-stretch:86%;font-size:18px;line-height:1.05}
+.verres small{display:block;font-weight:600;font-size:13px;margin-bottom:3px;opacity:.85}
+#bonR ul{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:max-content 1fr;gap:5px 14px}#bonR ul b{white-space:nowrap}
+#bonR ol{padding-left:22px;margin:14px 0}#bonR li{margin:7px 0}
+#dit{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--noir);color:#fff;font-weight:700;font-size:17px;padding:15px 22px;border-radius:18px;z-index:40;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#grand{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(20,10,14,.5)}
+#grand button{font-size:22px;min-height:72px;padding:0 34px;border-radius:99px;box-shadow:0 12px 50px rgba(0,0,0,.5)}
+#geogame-suite,#geogame-avant{display:none!important}
+body.cache #dessin,body.cache .bon{animation:none}
+@media(prefers-reduced-motion:reduce){#dessin{animation:none}.bon{transition-duration:.01s}}
