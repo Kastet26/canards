@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>L’Europe géante</title>
+<meta name="description" content="L’Europe géante : une carte de l’Europe en relief à projeter au sol. Où est Lisbonne, quel pays a ce drapeau, où coule le Danube ? Chacun pose son ballotin, la réponse s’allume.">
+<link rel="stylesheet" href="../lib/carte-geante/style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="carte"></canvas>
+<canvas id="dessus"></canvas>
+<div id="hud" aria-hidden="true">
+  <div id="haut" class="panneau">
+    <img class="ico" alt="" hidden>
+    <small class="cat"></small>
+    <div class="mots"><b></b><span class="ville"></span><p></p><em></em></div>
+    <figure class="vue" hidden><img alt=""><figcaption>Vu du ciel</figcaption></figure>
+    <div class="sec"></div>
+  </div>
+  <div id="bas" class="panneau"><b></b><span></span><i class="sec"></i></div>
+  <div id="fin" class="panneau"></div>
+</div>
+<div id="fiche">
+  <h1><span>L’Europe géante</span></h1>
+  <p class="doux">Une grande carte de l’Europe en relief, vue du ciel, de l’Islande à Chypre. Où est Lisbonne ? Quel pays a ce drapeau ? D’où vient la paella ? Où coule le Danube ? Chacun répond en posant son ballotin sur la carte, et chaque réponse apprend quelque chose.</p>
+  <ol>
+    <li>Une question s’affiche : chacun pose son ballotin là où il pense que c’est, avant la fin du compte à rebours.</li>
+    <li>« Stop ! » La nuit tombe sur la carte, un projecteur cherche… puis la réponse s’allume.</li>
+    <li>Ballotin dans le rond d’or : 3 points. Dans l’argent : 2. Dans le bronze : 1. Pour un pays, une île ou une mer : 3 points dedans, 1 point tout près. Chacun compte ses points, sans arbitre.</li>
+    <li>On reprend les ballotins, et la question suivante arrive toute seule. Trois manches, de plus en plus difficiles.</li>
+  </ol>
+  <button id="go" class="vif" type="button">Lancer la partie</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <p class="doux" id="fDuree"></p>
+  <p class="doux">Pendant le jeu : touche → pour passer à la suite sans attendre, ← pour revenir à la manche d’avant, Échap pour revenir ici (ou bouge la souris : les mêmes boutons s’affichent). <a href="../menu.html">Tous les jeux du site</a></p>
+  <p class="credits">Carte : relief et fonds marins d’après Mapzen Terrain Tiles (SRTM, GEBCO, EU-DEM), couleurs et vues du ciel d’après ESA WorldCover 2021, qui contient des données Copernicus Sentinel modifiées (CC BY 4.0), côtes, frontières, fleuves et villes d’après Natural Earth (domaine public). Drapeaux d’après Wikimedia Commons (domaine public). Pictogrammes Fluent Emoji de Microsoft (MIT).</p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="pays.js"></script>
+<script src="questions.js"></script>
+<script src="traces.js"></script>
+<script src="../lib/carte-geante/carte.js"></script>
+<script src="../lib/carte-geante/sons.js"></script>
+<script src="../lib/carte-geante/jeu.js"></script>
+</body>
+</html>
