@@ -53,6 +53,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le petit bac : https://kastet26.github.io/canards/bac/
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
+- Le journal télévisé fou : https://kastet26.github.io/canards/journal/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -586,3 +587,15 @@ Les photos des verres sont calculées avec Blender (`bar/outils/`, voir son LISE
 - Spotify se relie dans la fenêtre entière : depuis un cadre, l'accord ouvre la page de Spotify à la place de tout l'écran, puis revient au juke-box ; rouvrir ensuite « Toute la soirée sur un seul écran ».
 
 Pour ajouter une appli : son dossier dans `DOSSIERS` (`ensemble/ensemble.js`). Banc : `ensemble/outils/tensemble.mjs`.
+
+## Le journal télévisé fou
+
+Jeu à téléphones (`journal/`), de 2 à 12 joueurs (à un seul téléphone, la régie remplit le journal toute seule), pensé pour la télé ou le mur, personne à l'ordinateur. L'image est le plateau de « Télé Canapé », une chaîne inventée : un mur d'images, un bureau, un bandeau d'infos qui défile.
+
+Chacun son tour présente le journal, debout à côté de l'écran, face aux autres. Son téléphone est son prompteur : une phrase à la fois, un gros bouton « Suite ». Pendant le générique puis pendant tout le direct, les autres (la régie) changent les mots du journal depuis leur téléphone : pour chaque mot en jaune, trois idées à toucher ou un mot à taper. Chacun a aussi une carte de régie par journal, qui impose un ton de lecture au sujet suivant (« comme une sorcière », « très en colère »…). Le présentateur ne voit rien venir : une phrase n'est arrêtée qu'au moment où il lit la précédente, et son téléphone ne reçoit jamais plus loin que la phrase suivante. La régie peut donc changer ses mots jusqu'à la phrase d'avant, mais plus rien ne bouge sous les yeux du lecteur. Sur l'écran, la phrase s'écrit au fil de la lecture, les mots changés surlignés de la couleur de leur auteur.
+
+S'il rit, la régie touche « Il a ri ! » : il faut une voix jusqu'à deux farceurs, deux jusqu'à cinq, trois au-delà, dans les six secondes, et un seul fou rire compte par phrase. Points : au présentateur 5 par phrase piégée dite sans rire et 20 pour un journal entier sans fou rire ; aux farceurs 15 par fou rire sur leur mot et 10 par voix quand la pièce élit « la perle du journal » (à partir de trois téléphones). Après le dernier journal : palmarès, prix de la soirée et gage au dernier.
+
+Réglages (bouton « Réglages » de l'écran ou téléphone avant le premier journal) : nombre de journaux (chacun présente, 3 ou 5), journal de 4 ou de 3 sujets, lecture sur le téléphone ou sur l'écran (l'écran affiche alors la phrase entière d'un coup), musique. La touche → de l'ordinateur passe à la suite.
+
+Fichiers (`journal/`) : `depeches.js` (tous les textes : 52 dépêches de trois phrases, les mots de rechange par famille, 28 tons de lecture, le bandeau, 14 gages ; les règles d'écriture sont en tête du fichier, c'est le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé, points et dessin ; durées en tête du fichier), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (le plateau calculé avec Blender : une image par groupe de lumières, que l'écran teinte selon la rubrique), `son/`, `outils/` (scripts du plateau et de la musique, banc de test : voir `outils/LISEZMOI.md`). Polices sous licence libre : `journal/polices/LICENCES.txt`. Tout est inventé : aucune vraie chaîne, aucune personne réelle.
