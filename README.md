@@ -4,6 +4,14 @@ Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application 
 
 - Accueil de l'application : https://kastet26.github.io/canards/menu.html
 
+## Droits
+
+**© 2026 Geogame. Tous droits réservés.** Ce dépôt est public parce qu'il fait fonctionner le site, mais ce n'est pas un projet libre : rien ne peut être copié, modifié, republié ou exploité sans accord écrit. Les conditions sont dans [LICENSE.md](LICENSE.md).
+
+Ce qui vient d'autres auteurs (bibliothèques, polices, pictogrammes, données des cartes, voix) garde sa propre licence : la liste est dans [CREDITS.md](CREDITS.md), les textes des licences dans `licences/`. La page `mentions.html` du site affiche les deux, et le bas de l'accueil y renvoie.
+
+Pour tout nouveau jeu : ce qui est repris ailleurs doit avoir une licence qui permet de le publier, une ligne dans `CREDITS.md` et sa notice à côté de lui dans le dépôt.
+
 ## Geogame, l'application
 
 `menu.html` est l'accueil : tous les jeux, triés par ce qu'ils demandent (téléphones par QR code, Spotify, rien du tout, décors), avec une recherche. Le bouton « Installer l'application » l'installe sur le PC du projecteur avec Chrome ou Edge (icône sur le bureau, fenêtre à part). Elle reste à jour toute seule.
@@ -196,7 +204,7 @@ Les messages ne contiennent que le prénom choisi, la couleur et l'intensité de
 
 ## Bibliothèques
 
-Voir `lib/LICENCES.txt` (three.js, MQTT.js, qrcode-generator, toutes sous licence MIT).
+Voir `lib/LICENCES.txt` (three.js, MQTT.js, qrcode-generator, toutes sous licence MIT) et, pour tout ce qui vient d'autres auteurs, [CREDITS.md](CREDITS.md).
 
 ## Jeux pilotés par Spotify
 

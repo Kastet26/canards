@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geogame · mentions et crédits</title>
+<meta name="description" content="Geogame : tous droits réservés. Les conditions d'utilisation du site et la liste de ce qui vient d'autres auteurs.">
+<meta name="author" content="Geogame">
+<meta name="copyright" content="© 2026 Geogame. Tous droits réservés.">
+<meta name="theme-color" content="#14110e">
+<link rel="icon" href="icones/geogame-192.png">
+<style>
+  @font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url(soiree/polices/lilita-one.woff2) format("woff2")}
+  :root{--fond:#14110e;--carte:#211c17;--texte:#f4ece2;--doux:#b9ab9a;--or:#ffcf50}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a2a1a 0,var(--fond) 60%) fixed;color:var(--texte);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:32px 22px 72px}
+  .retour{display:inline-block;margin:0 0 22px;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--texte);font-weight:700;text-decoration:none}
+  .retour:hover{background:rgba(255,255,255,.16)}
+  h1,h2{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;color:var(--or);line-height:1.1;letter-spacing:.01em}
+  h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px}
+  h2{font-size:clamp(23px,3vw,29px);margin:34px 0 10px}
+  h3{font-size:20px;margin:28px 0 8px;color:var(--texte)}
+  p{margin:0 0 12px}
+  .resume{font-size:20px;margin:0 0 8px}
+  .resume b{color:var(--or)}
+  .doux,li li{color:var(--doux)}
+  a{color:var(--texte);overflow-wrap:anywhere}
+  a:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+  ul{margin:0 0 12px;padding-left:22px}
+  li{margin:5px 0}
+  code{font:14px/1.4 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+  hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:30px 0}
+  section{margin-top:26px;padding:22px 24px 14px;border-radius:18px;background:var(--carte);border:1px solid rgba(255,255,255,.08)}
+  section>h2:first-child{margin-top:0;font-size:clamp(26px,3.4vw,34px)}
+  .table{overflow-x:auto;margin:0 0 14px}
+  table{border-collapse:collapse;width:100%;min-width:660px;font-size:15px}   /* sur un téléphone, le tableau glisse de côté plutôt que de s'étirer en hauteur */
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+  th{color:var(--doux);font-weight:700;white-space:nowrap}
+  td{overflow-wrap:anywhere}
+  td:first-child{font-weight:700;min-width:150px;overflow-wrap:normal}
+</style>
+</head>
+<body>
+<main>
+  <a class="retour" href="menu.html">← Geogame</a>
+  <h1>Mentions et crédits</h1>
+  <p class="resume"><b>© 2026 Geogame. Tous droits réservés.</b></p>
+  <p>Les jeux de Geogame sont faits pour être joués ici, entre amis ou en famille. Ils ne peuvent pas être copiés, modifiés, republiés ou exploités sans accord écrit.</p>
+  <p class="doux">Les bibliothèques, polices, pictogrammes, données et voix créés par d'autres gardent leur propre licence. Tout est détaillé ci-dessous.</p>
+  <section id="droits" aria-live="polite"><p class="doux">Chargement des conditions…</p></section>
+  <section id="credits" aria-live="polite"><p class="doux">Chargement des crédits…</p></section>
+</main>
+<script>
+/* Cette page affiche LICENSE.md et CREDITS.md, les deux fichiers qui font foi : une retouche de ces fichiers suffit, rien à recopier ici.
+   Le petit lecteur ci-dessous ne connaît que ce que ces fichiers utilisent : titres, paragraphes, listes (deux niveaux), tableaux, traits, gras, italique, code et liens. */
+const ANCRES={'LICENSE.md':'#droits','CREDITS.md':'#credits'};
+function texte(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function lien(u,t){const sur=/^(https?:\/\/|#|[\w./-]+$)/.test(u)?u:'#';const dehors=/^https?:/.test(sur);
+  return '<a href="'+(ANCRES[sur]||sur)+'"'+(dehors?' rel="noopener"':'')+'>'+t+'</a>'}
+function ligne(s){const codes=[];
+  s=texte(s).replace(/`([^`]+)`/g,(m,c)=>{codes.push('<code>'+c+'</code>');return '\u0001'+(codes.length-1)+'\u0001'});
+  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>lien(u,t))
+     .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g,(m,u)=>lien(u,u))
+     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:])/g,(m,a,u)=>a+lien(u,u))
+     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>');
+  return s.replace(/\u0001(\d+)\u0001/g,(m,i)=>codes[+i])}
+function lit(md){const L=md.replace(/\r/g,'').split('\n'),o=[];let i=0;
+  const cases=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  while(i<L.length){const l=L[i];
+    if(!l.trim()){i++;continue}
+    let m;
+    if(m=l.match(/^(#{1,3}) +(.*)$/)){const n=m[1].length+1;o.push('<h'+n+'>'+ligne(m[2])+'</h'+n+'>');i++;continue}   /* un cran plus bas : le h1 est celui de la page */
+    if(/^-{3,}\s*$/.test(l)){o.push('<hr>');i++;continue}
+    if(/^\|/.test(l)&&/^\|[\s:|-]+\|\s*$/.test(L[i+1]||'')){
+      let h='<div class="table"><table><thead><tr>'+cases(l).map(c=>'<th>'+ligne(c)+'</th>').join('')+'</tr></thead><tbody>';i+=2;
+      while(i<L.length&&/^\|/.test(L[i])){h+='<tr>'+cases(L[i]).map(c=>'<td>'+ligne(c)+'</td>').join('')+'</tr>';i++}
+      o.push(h+'</tbody></table></div>');continue}
+    if(/^- /.test(l)){let h='<ul>';
+      while(i<L.length&&/^- /.test(L[i])){h+='<li>'+ligne(L[i].slice(2));i++;
+        if(/^ {2,}- /.test(L[i]||'')){h+='<ul>';while(i<L.length&&/^ {2,}- /.test(L[i])){h+='<li>'+ligne(L[i].replace(/^ +- /,''))+'</li>';i++}h+='</ul>'}
+        h+='</li>'}
+      o.push(h+'</ul>');continue}
+    let p=l;i++;
+    while(i<L.length&&L[i].trim()&&!/^(#{1,3} |- |\||-{3,}\s*$)/.test(L[i])){p+=' '+L[i];i++}
+    o.push('<p>'+ligne(p)+'</p>')}
+  return o.join('\n')}
+async function montre(fichier,id,secours){const z=document.getElementById(id);
+  try{const r=await fetch(fichier,{cache:'no-cache'});if(!r.ok)throw 0;z.innerHTML=lit(await r.text())}
+  catch(e){z.innerHTML='<p class="doux">'+secours+'</p>'}}
+montre('LICENSE.md','droits','Les conditions complètes n\'ont pas pu être chargées. Elles sont dans le fichier LICENSE.md du site : <a href="LICENSE.md">les ouvrir</a>.');
+montre('CREDITS.md','credits','La liste des crédits n\'a pas pu être chargée. Elle est dans le fichier CREDITS.md du site : <a href="CREDITS.md">l\'ouvrir</a>.');
+</script>
+</body>
+</html>

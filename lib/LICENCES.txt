@@ -1,6 +1,6 @@
 Bibliothèques incluses dans ce dossier, toutes sous licence MIT.
 
-three.min.js : three.js r147, Copyright 2010-2022 Three.js Authors.
+three.min.js, bloom.js (passes de post-traitement des exemples) : three.js r147, Copyright 2010-2022 Three.js Authors.
   https://github.com/mrdoob/three.js
 mqtt.min.js : MQTT.js 5.18.0, Copyright (c) 2015-2016 MQTT.js contributors.
   https://github.com/mqttjs/MQTT.js
@@ -29,3 +29,7 @@ THE SOFTWARE.
 
 tombeau/polices/hieroglyphes.woff2 : Noto Sans Egyptian Hieroglyphs (sous-ensemble), © The Noto Project Authors, SIL Open Font License 1.1
 tombeau/polices/cinzel-*.woff2 : Cinzel, © The Cinzel Project Authors, SIL Open Font License 1.1
+carte-geante/polices/overpass.woff2 : Overpass, © 2021 The Overpass Project Authors, SIL Open Font License 1.1 (carte-geante/polices/OVERPASS-OFL.txt)
+carte-geante/ico/ : Fluent Emoji, © Microsoft Corporation, licence MIT (carte-geante/ico/LICENCE.txt)
+
+Liste de tout ce qui vient d'autres auteurs dans le site : ../CREDITS.md
