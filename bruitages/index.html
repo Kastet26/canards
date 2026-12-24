@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le karaoké des bruitages</title>
+<meta name="description" content="Jeu pour le mur ou la télé, avec les téléphones : un film muet passe à l'écran, chacun double un personnage ou fait les bruitages dans son téléphone, puis on projette le film avec les voix de tout le monde.">
+<style>
+@font-face{font-family:"Limelight";src:url(polices/limelight.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:700;src:url(polices/kalam-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#07060a;overflow:hidden}
+body{color:#f6ecd8;font:600 16px/1.45 "Barlow Semi",system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+button[hidden],#panneau[hidden]{display:none}
+button{font:600 15px "Barlow Semi",system-ui,sans-serif;padding:10px 17px;border-radius:8px;border:0;background:#3b2f29;color:#f6ecd8;cursor:pointer;white-space:nowrap}
+button:hover{background:#544338}
+button:focus-visible{outline:3px solid #ffcf6a;outline-offset:2px}
+button.vif{background:#ffcf6a;color:#22150a}button.vif:hover{background:#ffdc8f}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(760px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#1b1512;border:2px solid #b98c42;border-radius:12px;padding:24px 30px}
+h1{margin:0 0 12px;font:400 34px/1 "Limelight",Georgia,serif;color:#ffcf6a}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#0b0907}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#f6ecd8;color:#22150a}
+.note{color:#cbb89a;font-size:14.5px;margin:14px 0 0;max-width:62em}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages du karaoké des bruitages" hidden>
+  <h1>Réglages</h1>
+  <div class="ligne"><span>Films par séance</span><div class="choix" data-k="films"><button type="button" data-v="2">Deux</button><button type="button" data-v="3">Trois</button><button type="button" data-v="4">Quatre</button><button type="button" data-v="6">Six</button></div></div>
+  <div class="ligne"><span>Dialogues</span><div class="choix" data-k="texte"><button type="button" data-v="mix">Écrits, le dernier film en version libre</button><button type="button" data-v="ecrit">Toujours écrits</button><button type="button" data-v="libre">Toujours libres</button></div></div>
+  <div class="ligne"><span>Ton imposé aux doubleurs</span><div class="choix" data-k="ton"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Répétition avant chaque prise</span><div class="choix" data-k="repet"><button type="button" data-v="0">Non</button><button type="button" data-v="1">Oui</button></div></div>
+  <div class="ligne"><span>Voix transformées (fantômes, radio)</span><div class="choix" data-k="effets"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Temps pour lire son rôle</span><div class="choix" data-k="lecture"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.5">Long</button><button type="button" data-v="2">Très long</button></div></div>
+  <p class="note">Les voix vont directement des téléphones à cet ordinateur. Elles restent dans la mémoire de cette page le temps de la séance : rien n'est gardé sur Internet, et fermer la page efface tout.</p>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (nouveau code)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-bruitages-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="scenes.js"></script>
+<script src="img/neige/calques.js"></script>
+<script src="img/grenier/calques.js"></script>
+<script src="img/espace/calques.js"></script>
+<script src="film.js"></script>
+<script src="son.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14100e">
+<link rel="icon" href="data:,">
+<title>Le karaoké des bruitages : mon micro</title>
+<style>
+@font-face{font-family:"Limelight";src:url(polices/limelight.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:700;src:url(polices/kalam-700.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{--moi:#ffd23a;background:radial-gradient(ellipse 130% 60% at 50% 0,#3a2a22 0,#1c1512 55%,#0e0b0a 100%) fixed;color:#f6ecd8;font:600 18px/1.4 "Barlow Semi",system-ui,sans-serif;overflow-wrap:break-word}
+.page{display:none;min-height:100%;max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.page.on{display:flex}
+#jeu{justify-content:flex-start}
+h1{font:400 30px/1.08 "Limelight",Georgia,serif;margin:0;color:#ffcf6a;text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.doux{color:#cbb89a;font-size:16px}
+input{font:600 22px "Barlow Semi",system-ui,sans-serif;width:100%;max-width:320px;padding:13px 16px;border-radius:10px;border:2px solid #b98c42;color:#1c140c;background:#f6edd5;text-align:center}
+button{font:600 18px/1.25 "Barlow Semi",system-ui,sans-serif;border:0;border-radius:12px;padding:13px 16px;min-height:52px;background:#3b2f29;color:#f6ecd8;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.98)}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offset:3px}
+.gros{font-size:22px;padding:17px 30px;background:linear-gradient(#ffd067,#e59a2c);color:#22150a;box-shadow:0 5px 0 #7c4f10;width:100%;max-width:340px}
+.gros:disabled{box-shadow:none}
+.lien{background:none;color:#f0d9a4;text-decoration:underline;text-underline-offset:4px;font-size:16px;min-height:44px;padding:8px 12px}
+.grille{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;width:100%;max-width:330px}
+.grille button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
+.grille button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #14100e,0 0 0 6px #ffcf6a}
+/* bandeau : prénom, liaison, micro */
+#bandeau{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font-size:16px}
+#pastille{width:16px;height:16px;border-radius:50%;background:var(--moi);flex:none}
+#bNom{flex:1;text-align:left;color:#e9dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bLien{font-size:14px;color:#b9a888}
+#temps{font:400 30px/1 "Limelight",Georgia,serif;color:#ffcf6a;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+#jeu>div,#jeu>ol,#jeu>ul{width:100%}
+.carte{background:#261d19;border:1px solid #4a3a30;border-radius:14px;padding:14px 16px;text-align:left}
+.carte b{color:#ffcf6a}
+.etiq{display:inline-block;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#1c140c;background:var(--moi);border-radius:999px;padding:2px 11px;margin-bottom:6px}
+.ton{background:#5a1d1a;border-color:#a8362c}.ton b{color:#ffd9a0;font-size:21px}
+/* la jauge du micro */
+#jauge{height:26px;border-radius:999px;background:#120e0c;border:2px solid #4a3a30;overflow:hidden}
+#jauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#45c46a,#e8d04a 70%,#ef5a3a);border-radius:999px;transition:width .08s linear}
+/* les répliques et bruitages du rôle */
+#liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#liste li{background:#211915;border-left:5px solid var(--moi);border-radius:8px;padding:9px 12px;text-align:left;font-size:17px}
+#liste li small{display:block;color:#cbb89a;font-size:15px}
+#liste li.v{font:700 20px/1.25 "Kalam","Comic Sans MS",cursive}
+/* pendant la prise */
+#rec{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;letter-spacing:.06em;color:#8d7d68;min-height:34px}
+#rec i{width:18px;height:18px;border-radius:50%;background:#5a4a40}
+#rec.on{color:#ff6a55}#rec.on i{background:#ff3b28;box-shadow:0 0 0 0 rgba(255,59,40,.7);animation:bat 1s infinite}
+@keyframes bat{to{box-shadow:0 0 0 16px rgba(255,59,40,0)}}
+#replique{position:relative;min-height:230px;border-radius:16px;background:#f3e8cd;color:#241a12;padding:18px 16px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:5px solid transparent;transition:border-color .15s,background .15s}
+#replique.attend{background:#d9ccb0}
+#replique.go{border-color:#ff3b28;background:#fff6dc}
+#replique.vide{background:#2a211c;color:#bfae92}
+#rQuand{font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:#8a2a1c}
+#replique.vide #rQuand{color:#bfae92}
+#rTexte{font:700 31px/1.18 "Kalam","Comic Sans MS",cursive;text-wrap:balance}
+#rTexte.bruit{font:600 31px/1.12 "Barlow Semi",system-ui,sans-serif;text-transform:uppercase}
+#rAide{font-size:17px;color:#5a4634}
+#rBarre{position:absolute;left:0;bottom:0;height:9px;width:0;background:#ff3b28}
+#suivant{font-size:16px;color:#cbb89a;min-height:24px}
+/* le vote */
+#choix{display:grid;gap:10px}
+#choix button{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid transparent;background:#2b211c}
+#choix button i{width:22px;height:22px;border-radius:50%;flex:none}
+#choix button span{flex:1}#choix button small{color:#cbb89a;font-size:15px}
+#choix button[aria-pressed=true]{border-color:#ffcf6a;background:#4a3320}
+#rang{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#rang li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border-radius:8px;padding:7px 14px 7px 10px;text-align:left}
+#rang li i{width:16px;height:16px;border-radius:50%;flex:none}#rang span{flex:1;min-width:0}#rang b{color:#ffcf6a}
+#rang li.je{outline:2px solid #ffcf6a}
+.pile{display:grid;gap:10px}
+#envoi{height:12px;border-radius:999px;background:#120e0c;overflow:hidden}#envoi i{display:block;height:100%;width:0;background:#ffcf6a;transition:width .2s}
+@media (max-height:640px){h1{font-size:25px}#replique{min-height:170px}#rTexte,#rTexte.bruit{font-size:26px}.page{gap:10px}}
+@media (prefers-reduced-motion:reduce){#rec.on i{animation:none}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <h1>Le karaoké des bruitages</h1>
+  <p>Un film muet passe sur le grand écran. Tu fais une voix ou des bruitages avec ton téléphone, puis on écoute le résultat tous ensemble.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="grille" id="couleurs"></div>
+  <button type="button" class="gros" id="go">J’entre au studio</button>
+  <p class="doux" id="avis" role="status">Ton téléphone va demander l’accès au micro : réponds « Autoriser ». Il n’enregistre que pendant les prises, voyant rouge allumé, et ta voix ne va que sur l’écran du jeu.</p>
+</section>
+<main class="page" id="jeu">
+  <div id="bandeau"><i id="pastille"></i><span id="bNom"></span><span id="bLien"></span><b id="temps"></b></div>
+  <h1 id="titre" aria-live="polite"></h1>
+  <p id="texte"></p>
+  <div id="micro" class="pile" hidden><div id="jauge" role="meter" aria-label="Niveau du micro"><i></i></div><p class="doux" id="microAvis"></p><button type="button" id="microOui" hidden>Activer mon micro</button></div>
+  <div id="role" class="pile" hidden></div>
+  <ul id="liste" hidden></ul>
+  <div id="prise" class="pile" hidden>
+    <div id="rec"><i></i><span>Micro en attente</span></div>
+    <div id="replique"><span id="rQuand"></span><span id="rTexte"></span><span id="rAide"></span><i id="rBarre"></i></div>
+    <p id="suivant"></p>
+  </div>
+  <div id="envoi" hidden><i></i></div>
+  <div id="choix" hidden></div>
+  <ol id="rang" hidden></ol>
+  <button type="button" class="gros" id="action" hidden></button>
+  <button type="button" class="lien" id="autre" hidden></button>
+</main>
+<script>window.JEU_SUJET="jeuxausol-bruitages-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="scenes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
