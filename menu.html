@@ -92,6 +92,72 @@
   #telMot{flex:1 1 100%}
   footer{margin-top:40px;color:var(--doux);font-size:14px}
   @media (prefers-reduced-motion:reduce){.jeu{transition:none}}
+  /* accueil en rayons (24/12) : les cartes restent écrites plus bas, rubrique par rubrique ; le script les range dans les rayons */
+  .tete{gap:12px 16px;margin:0 0 20px}
+  .tete img{width:54px;height:54px;border-radius:14px}
+  .tete h1{font-size:clamp(34px,4vw,46px);margin:0 8px 0 0}
+  .tete #cherche{flex:1 1 220px;max-width:420px}
+  .tete .lieu{flex:none;flex-wrap:nowrap;display:flex;gap:0;border:2px solid rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-left:auto}
+  .tete .lieu button{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:0;padding:10px 16px;background:transparent;color:var(--texte);cursor:pointer}
+  .tete .lieu button[aria-pressed=true]{background:var(--or);color:#2a1a06}
+  .outil{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid rgba(255,255,255,.2);border-radius:99px;padding:10px 16px;background:transparent;color:var(--texte);cursor:pointer}
+  .outil:hover{border-color:var(--or)}
+  .outil b{color:var(--tel)}
+  .outil:focus-visible,.tete .lieu button:focus-visible,.fleche:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+  #une{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:330px;margin:0 0 8px;border-radius:22px;overflow:hidden;background:var(--carte);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  #une[hidden]{display:none}
+  #une .mots{padding:30px 34px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+  #une .tag{align-self:flex-start;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#2a1a06;background:var(--or);border-radius:99px;padding:5px 12px}
+  #une h2{margin:0;font:400 clamp(30px,3.6vw,48px)/1.05 "Lilita One",system-ui,sans-serif;color:var(--texte)}
+  #une p{margin:0;color:var(--doux);font-size:17px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  #une .infos{margin:0;padding:0}
+  #une .actes{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  #une a.bouton{text-decoration:none;display:inline-block}
+  #une .autre{background:transparent;color:var(--texte);border:2px solid rgba(255,255,255,.25)}
+  #une>img{width:100%;height:100%;min-height:330px;object-fit:cover;display:block}
+  @media (max-width:760px){#une{grid-template-columns:1fr}#une>img{min-height:0;aspect-ratio:16/9;order:-1}}
+  .rayon{margin:26px 0 0}
+  .rayon[hidden]{display:none}
+  .rayon header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+  .rayon h2{margin:0;font:400 clamp(24px,2.6vw,32px)/1.1 "Lilita One",system-ui,sans-serif;color:var(--or)}
+  .rayon header p{margin:0;color:var(--doux);flex:1 1 200px}
+  .fleche{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.2);background:transparent;color:var(--texte);font:700 22px/1 system-ui,sans-serif;cursor:pointer}
+  .fleche:hover{border-color:var(--or);color:var(--or)}
+  .rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 4px 16px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  .rail .jeu{flex:0 0 284px;scroll-snap-align:start;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .rail .jeu img{aspect-ratio:16/10}
+  .rail .corps{padding:12px 14px 14px;gap:6px}
+  .rail .corps h2{font-size:18px;line-height:1.2}
+  .rail .corps p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rail .infos{padding-top:6px;gap:6px}
+  .rail .infos span{font-size:12px;padding:3px 9px}
+  .rail .infos span.peu,.rail .lancer{display:none}
+  .rail .besoin{top:10px;left:10px}
+  .rail .besoin i{font-size:12px;padding:5px 9px}
+  .jeu .neuf{position:absolute;top:10px;right:10px;font:700 12px/1 system-ui,sans-serif;padding:5px 9px;border-radius:99px;background:var(--or);color:#2a1a06}
+  #rayons.resultats .rail{flex-wrap:wrap;overflow:visible}
+  #rayons.resultats .fleche,#rayons.resultats #r-neuf{display:none}
+  .filtres{margin:14px -24px 0}
+  main.range>.section,main.range>.sous,main.range>.grille{display:none}
+  #fiche{max-width:980px;width:calc(100% - 32px);padding:0;overflow:hidden}
+  #fiche .dans{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  #fiche img{width:100%;height:100%;min-height:300px;object-fit:cover;display:block;background:#000}
+  #fiche .mots{padding:26px 28px;display:flex;flex-direction:column;gap:12px}
+  #fiche h2{margin:0;font:400 34px/1.1 "Lilita One",system-ui,sans-serif;color:var(--or)}
+  #fiche p{margin:0;font-size:17px}
+  #fiche .infos{padding:0;margin:0}
+  #fiche .infos span{font-size:14px;padding:5px 12px}
+  #fiche .ou{color:var(--doux);font-size:15px}
+  #fiche .actes{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+  #fiche a.bouton{text-decoration:none;font-size:20px;padding:15px 26px}
+  #fiche .autre{background:transparent;color:var(--texte);border:2px solid rgba(255,255,255,.25)}
+  @media (max-width:760px){#fiche .dans{grid-template-columns:1fr}#fiche img{min-height:0;aspect-ratio:16/9}}
+  #dRegl,#dQr{max-width:860px;width:calc(100% - 32px)}
+  #dRegl .regle,#dRegl .type{background:rgba(255,255,255,.05)}
+  #dRegl h3{margin:18px 0 8px;font-size:17px;color:var(--or)}
+  #dQr .salon{margin:0 0 16px}
+  .ferme{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+  @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 </style>
 <script src="lib/image-sol.js" data-mode="menu"></script>
 </head>
@@ -99,37 +165,26 @@
 <main>
   <header class="tete">
     <img src="icones/geogame-192.png" alt="">
-    <div>
-      <h1>Geogame</h1>
-      <p class="intro"><span data-mur="Tous les jeux pour le mur ou la télé, au même endroit.">Tous les jeux au sol, au même endroit.</span> Ouvre un jeu sur <span data-mur="le PC relié au projecteur ou à la télé">le PC du vidéoprojecteur</span>, puis clique sur <b>« Plein écran et son »</b>. Tout se joue seul, sans arbitre : départ automatique, classement, puis nouvelle partie.</p>
-    </div>
-    <button type="button" class="bouton" id="installer">Installer l'application</button>
+    <h1>Geogame</h1>
+    <input type="search" id="cherche" placeholder="Chercher un jeu" aria-label="Chercher un jeu">
+    <div class="lieu" role="group" aria-label="Où se trouve l'image"><button type="button" data-lieu="sol" aria-pressed="true">Au sol</button><button type="button" data-lieu="mur" aria-pressed="false">Au mur ou sur une télé</button></div>
+    <button type="button" class="outil" id="ouvreQr">QR code des invités<b id="nbTel"></b></button>
+    <button type="button" class="outil" id="ouvreRegl">Réglages</button>
   </header>
-  <!-- salon:debut (un seul QR code par soirée : lib/salon.js, dossier salon/) -->
-  <section class="salon" aria-labelledby="salonT">
-    <canvas id="salonQr" width="10" height="10" role="img" aria-label="QR code de la soirée"></canvas>
-    <div>
-      <h2 id="salonT">Un seul QR code pour la soirée</h2>
-      <p>Les invités le scannent <b>une seule fois</b>. Ensuite, leur téléphone ouvre tout seul chaque jeu à téléphones que tu lances ici : il ne reste qu'à toucher « Je joue ». Le QR code affiché dans un jeu marche aussi, pour les retardataires.</p>
-      <a class="bouton" href="salon/">Afficher en grand pour les invités</a>
-      <ul id="qui" aria-live="polite"><li class="rien">Personne n'a encore scanné.</li></ul>
-    </div>
+  <!-- la une : une nouveauté mise en avant, remplie par le script -->
+  <section id="une" aria-label="À la une" hidden>
+    <div class="mots"><span class="tag">Nouveau</span><h2></h2><p></p><div class="infos"></div>
+      <div class="actes"><a class="bouton" href="#">Lancer le jeu</a><button type="button" class="bouton autre" id="uneAutre">Une autre nouveauté</button></div></div>
+    <img src="" alt="">
   </section>
-  <!-- salon:fin -->
-  <section class="types" aria-label="Les trois sortes de jeux">
-    <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p><span data-mur="Un QR code s'affiche à l'écran">Un QR code s'affiche au sol</span> : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
-    <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
-    <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche <span data-mur="à l'écran">au sol</span>.</p></div>
-  </section>
-  <div class="regle"><div class="lieu" role="group" aria-label="Où se trouve l'image"><button type="button" data-lieu="sol" aria-pressed="true">Image au sol</button><button type="button" data-lieu="mur" aria-pressed="false">Image au mur ou sur une télé</button></div><p id="lieuMot">Au sol, les joueurs sont tout autour de l'image et les textes sont écrits dans les deux sens. Si tu projettes sur un mur ou si tu branches une télé, choisis « Image au mur ou sur une télé » : les jeux qui s'y prêtent s'adaptent (textes dans un seul sens, en haut de l'écran) et les autres sont mis de côté.</p><p id="telMot" hidden>Sur ce téléphone ou cette tablette : pour jouer sur une télé, envoie l'écran sur la télé (Chromecast, AirPlay ou câble HDMI), choisis « Image au mur ou sur une télé », puis tourne l'appareil à l'horizontale une fois le jeu ouvert.</p></div>
-  <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
   <div class="filtres" role="group" aria-label="Trier les jeux">
     <button type="button" class="puce" data-f="tous" aria-pressed="true">Tous</button>
     <button type="button" class="puce" data-f="tel" aria-pressed="false">Téléphones (QR code)</button>
     <button type="button" class="puce" data-f="spo" aria-pressed="false">Spotify</button>
     <button type="button" class="puce" data-f="rien" aria-pressed="false">Sans rien</button>
-    <input type="search" id="cherche" placeholder="Chercher un jeu" aria-label="Chercher un jeu">
   </div>
+  <!-- les rayons, remplis par le script avec les cartes écrites plus bas -->
+  <div id="rayons"></div>
   <!-- applis:debut (à laisser affichées toute la soirée ; ce qu'elles partagent : lib/applis.js) -->
   <h2 class="section">Toute la soirée, avec les téléphones</h2>
   <p class="sous">À laisser affichées sur une tablette au mur, un PC ou la télé. Chacun y participe quand il veut depuis son téléphone, et passe de l'une à l'autre par les onglets en bas de son écran.</p>
@@ -150,6 +205,15 @@
     <!-- appli:photos -->
     <!-- /appli:photos -->
     <!-- appli:missions -->
+    <a class="jeu" href="missions/" data-rayon="soiree">
+      <img src="apercus/missions.jpg" alt="Grand tableau à volets noir, comme dans une gare, qui annonce en lettres jaunes « Mission accomplie » ; à côté, une chemise en carton marquée top secret avec le QR code pour devenir agent" loading="lazy">
+      <div class="corps">
+        <h2>Les missions secrètes</h2>
+        <p>Chaque invité scanne le code, devient agent secret et reçoit un défi discret sur son téléphone : faire dire « pingouin » à quelqu'un, obtenir un compliment sur ses chaussures… Le tableau annonce chaque réussite, sans jamais dire qui a fait le coup. Si on devine ta mission, tu es démasqué. À laisser affiché toute la soirée.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Coopératif</span></div>
+        <span class="lancer">Ouvrir les missions</span>
+      </div>
+    </a>
     <!-- /appli:missions -->
     <!-- appli:bar -->
     <!-- /appli:bar -->
@@ -637,8 +701,17 @@
       <img src="apercus/sol-monde.jpg" alt="Tour du monde" loading="lazy">
       <div class="corps">
         <h2>Tour du monde</h2>
-        <p>« Où est Tokyo ? » Le pied le plus proche gagne.</p>
+        <p>« Où est Tokyo ? » Chacun pose son ballotin sur la carte en relief, le plus proche gagne.</p>
         <div class="infos"><span>Géographie</span><span>Sans arbitre</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
+    <a class="jeu" href="france/" data-rayon="quiz">
+      <img src="apercus/france.jpg" alt="Carte de France en relief vue du ciel, avec un panneau bleu « Où est le Mont-Saint-Michel ? » et un compte à rebours" loading="lazy">
+      <div class="corps">
+        <h2>La France géante</h2>
+        <p>Où est le Mont-Saint-Michel ? D’où vient le reblochon ? Où passe la Loire ? Chacun pose son ballotin sur une grande carte de France en relief, puis la nuit tombe et la réponse s’allume.</p>
+        <div class="infos"><span>Avec des ballotins</span><span>Géographie</span><span>Sans arbitre</span></div>
         <span class="lancer">Lancer le jeu</span>
       </div>
     </a>
@@ -934,6 +1007,39 @@
   <p id="solSeul" hidden></p>
   <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
 </main>
+<dialog id="fiche" aria-labelledby="ficheT">
+  <div class="dans"><img src="" alt="">
+    <div class="mots"><h2 id="ficheT"></h2><p id="ficheP"></p><div class="infos" id="ficheI"></div><p class="ou" id="ficheOu"></p>
+      <div class="actes"><a class="bouton" id="ficheGo" href="#">Lancer le jeu</a><form method="dialog"><button class="bouton autre">Fermer</button></form></div></div></div>
+</dialog>
+<dialog id="dQr" aria-label="QR code des invités">
+  <!-- salon:debut (un seul QR code par soirée : lib/salon.js, dossier salon/) -->
+  <section class="salon" aria-labelledby="salonT">
+    <canvas id="salonQr" width="10" height="10" role="img" aria-label="QR code de la soirée"></canvas>
+    <div>
+      <h2 id="salonT">Un seul QR code pour la soirée</h2>
+      <p>Les invités le scannent <b>une seule fois</b>. Ensuite, leur téléphone ouvre tout seul chaque jeu à téléphones que tu lances ici : il ne reste qu'à toucher « Je joue ». Le QR code affiché dans un jeu marche aussi, pour les retardataires.</p>
+      <a class="bouton" href="salon/">Afficher en grand pour les invités</a>
+      <ul id="qui" aria-live="polite"><li class="rien">Personne n'a encore scanné.</li></ul>
+    </div>
+  </section>
+  <!-- salon:fin -->
+  <form method="dialog" class="ferme"><button class="bouton">Fermer</button></form>
+</dialog>
+<dialog id="dRegl" aria-labelledby="reglT">
+  <h2 id="reglT">Réglages</h2>
+  <p>Tout se joue seul, sans arbitre : ouvre un jeu sur <span data-mur="le PC relié au projecteur ou à la télé">le PC du vidéoprojecteur</span>, puis clique sur <b>« Plein écran et son »</b>.</p>
+  <h3>L'image</h3>
+  <div class="regle"><button type="button" data-image-sol>Régler l'image au sol</button><p>Taille, place, rotation et quatre coins. À faire une fois : le réglage vaut pour tous les jeux. Pendant un jeu, bouge la souris et clique sur « Régler l'image », ou appuie sur la touche I.</p></div>
+  <div class="regle"><p id="lieuMot">Au sol, les joueurs sont tout autour de l'image et les textes sont écrits dans les deux sens. Si tu projettes sur un mur ou si tu branches une télé, choisis « Image au mur ou sur une télé » : les jeux qui s'y prêtent s'adaptent (textes dans un seul sens, en haut de l'écran) et les autres sont mis de côté.</p><p id="telMot" hidden>Sur ce téléphone ou cette tablette : pour jouer sur une télé, envoie l'écran sur la télé (Chromecast, AirPlay ou câble HDMI), choisis « Image au mur ou sur une télé », puis tourne l'appareil à l'horizontale une fois le jeu ouvert.</p></div>
+  <h3>Ce qu'il faut pour jouer</h3>
+  <section class="types" aria-label="Les trois sortes de jeux">
+    <div class="type tel"><h2>Avec les téléphones (QR code)</h2><p><span data-mur="Un QR code s'affiche à l'écran">Un QR code s'affiche au sol</span> : les invités le scannent et leur téléphone devient la manette, <b>sans compte ni application</b>. Il faut Internet sur le PC et sur les téléphones.</p></div>
+    <div class="type spo"><h2>Avec Spotify</h2><p>Le jeu coupe et relance ta playlist tout seul, au bon moment. Il faut <b>Spotify Premium</b> et une seule connexion, valable pour tous les jeux.</p><p id="spotify"></p></div>
+    <div class="type"><h2>Sans rien</h2><p>Ni téléphone ni Spotify : tout se passe sur la piste. On ouvre le jeu, on le lance, et les joueurs suivent ce qui s'affiche <span data-mur="à l'écran">au sol</span>.</p></div>
+  </section>
+  <div class="ferme"><button type="button" class="bouton autre" id="installer">Installer l'application</button><form method="dialog"><button class="bouton">Fermer</button></form></div>
+</dialog>
 <dialog id="aide">
   <h2>Installer Geogame</h2>
   <p>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette. Elle se met ensuite à jour toute seule.</p>
@@ -997,13 +1103,67 @@ for(const el of $('main').children){
     if(b.length)a.insertAdjacentHTML('afterbegin','<span class="besoin">'+b.join('')+'</span>');
     a.dataset.mots=(a.querySelector('h2')?.textContent+' '+(a.querySelector('p')?.textContent||'')+' '+infos).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}}
 for(const p of document.querySelectorAll('.puce')){const f=p.dataset.f,n=f==='tous'?cartes.length:cartes.filter(a=>a.dataset[f]).length;p.insertAdjacentHTML('beforeend','<small>'+n+'</small>')}
+/* ===== l'accueil en rayons =====
+   Les cartes restent écrites plus haut, rubrique par rubrique (les créations en cours continuent d'y ajouter la leur) : ici on les range.
+   Pour choisir le rayon d'une carte : <a class="jeu" data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree" …>. Sans cet attribut, la table RAYON ci-dessous,
+   puis le titre de sa rubrique, décident. Une carte inconnue de la table est une nouveauté : elle passe en tête, avec la pastille « Nouveau ». */
+const RAYONS=[['bouger','Ça bouge','Sauter, esquiver, courir.'],['musique','Musique et danse','Danser, chanter, tenir le rythme.'],['enquetes','Enquêtes et missions','Réfléchir et réussir ensemble.'],
+  ['rires','Rires et magie','Bluff, gages et illusions.'],['quiz','Quiz','Questions, culture et blind test.'],['defis','Courses et défis','S’affronter, viser, aller vite.'],['soiree','Toute la soirée','À laisser affiché pendant la fête.']];
+const RAYON={'./':'defis','ballons/':'defis','dragon/':'defis','voitures/':'defis','serveur/':'defis','soleil/':'defis','chateaux/':'defis','musique/?jeu=cible':'defis','musique/?jeu=peche':'defis','musique/?jeu=cherche':'defis','chifoumi/':'defis',
+  'dj/':'musique','jukebox/':'soiree','karaoke/':'musique','statues/':'musique','chaises/':'musique','musique/?jeu=lave':'musique','musique/?jeu=echo':'musique','soiree/?jeu=statues':'musique','soiree/?jeu=cercle':'musique','soiree/?jeu=minuit':'soiree','soiree/?jeu=piste':'soiree','soiree/?jeu=fleches':'musique',
+  'tombeau/':'enquetes','bombe/':'enquetes','manoir/':'enquetes','bille/':'enquetes','vaisseau/':'enquetes','braquage/':'enquetes','urgences/':'enquetes','tueur/':'enquetes','lac/':'enquetes','crime/':'enquetes','musique/?jeu=enquete':'enquetes','casse/':'enquetes',
+  'imposteur/':'rires','mensonge/':'rires','preferes/':'rires','hypno/':'rires','pensees/':'rires','voyante/':'rires','monstre/':'rires','musique/?jeu=noeuds':'rires','musique/?jeu=canards':'rires','musique/?jeu=studio':'rires','soiree/?jeu=patate':'rires','soiree/?jeu=tableaux':'rires','soiree/?jeu=defile':'rires',
+  'blindtest/':'quiz','plateau/':'quiz','bac/':'quiz','musique/?jeu=vraifaux':'quiz','musique/?jeu=monde':'quiz','soiree/?jeu=chiffre':'quiz',
+  'flipper/':'bouger','soiree/?jeu=radeau':'bouger'};
+/* les dernières arrivées, la plus récente d'abord (les cartes inconnues de la table passent encore avant) */
+const NEUFS=['jukebox/','chateaux/','plateau/','mensonge/','flipper/','bac/','lac/','crime/','tueur/','urgences/'];
+const parRubrique=t=>/téléphone/.test(t)&&!/sans téléphone/.test(t)?'defis':/spotify|rythme/.test(t)?'musique':/quiz|ballot/.test(t)?'quiz':/rire|soirée/.test(t)?'rires':'bouger';
+const boite=$('#rayons'),rails={};
+function rayon(id,titre,mot){const s=document.createElement('section');s.className='rayon';s.id='r-'+id;
+  s.innerHTML='<header><h2></h2><p></p><button type="button" class="fleche" aria-label="Voir les jeux précédents">‹</button><button type="button" class="fleche" aria-label="Voir les jeux suivants">›</button></header><div class="rail"></div>';
+  s.querySelector('h2').textContent=titre;s.querySelector('p').textContent=mot;const r=s.querySelector('.rail'),[g,d]=s.querySelectorAll('.fleche');
+  const va=k=>r.scrollBy({left:k*r.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});g.onclick=()=>va(-1);d.onclick=()=>va(1);
+  boite.append(s);return rails[id]=r}
+const neufRail=rayon('neuf','Nouveautés','Les derniers jeux arrivés.');for(const [id,t,m] of RAYONS)rayon(id,t,m);
+const inconnues=[];
+for(const a of cartes){const h=a.getAttribute('href'),sec=a.closest('.grille')?.previousElementSibling,t=((sec?.matches('h2.section')?sec:sec?.previousElementSibling)?.textContent||'').toLowerCase();
+  let r=a.dataset.rayon;if(!rails[r]||r==='neuf')r=RAYON[h]||parRubrique(t);
+  if(!(h in RAYON)&&!/^(musique|aventure)\/\?jeu=/.test(h)&&!a.dataset.ancien)inconnues.push(a);
+  for(const sp of a.querySelectorAll('.infos span'))if(/^(sans arbitre|3d)$/i.test(sp.textContent.trim()))sp.className='peu';
+  a.dataset.r=r;rails[r].append(a)}
+document.querySelector('main').classList.add('range');
+/* nouveautés : copies des cartes, pastille « Nouveau » sur la copie et sur l'original */
+const neufs=[...inconnues.reverse(),...NEUFS.map(h=>cartes.find(a=>a.getAttribute('href')===h)).filter(Boolean)].slice(0,12);
+for(const a of neufs){a.insertAdjacentHTML('beforeend','<span class="neuf">Nouveau</span>');const c=a.cloneNode(true);c.dataset.copie=1;neufRail.append(c)}
+$('#r-neuf').hidden=!neufs.length;
+/* la une */
+let iUne=0;function une(){const a=neufs[iUne%neufs.length],u=$('#une');if(!a){u.hidden=true;return}u.hidden=false;u.querySelector('h2').textContent=a.querySelector('h2').textContent;u.querySelector('p').textContent=a.querySelector('.corps p')?.textContent||'';
+  u.querySelector('.infos').innerHTML=a.querySelector('.infos')?.innerHTML||'';const i=a.querySelector('img'),j=u.querySelector(':scope>img');j.src=i.getAttribute('src');j.alt=i.alt;u.querySelector('a').href=a.href}
+une();$('#uneAutre').onclick=()=>{iUne++;une()};if(neufs.length<2)$('#uneAutre').hidden=true;
+/* la fiche : un clic sur une carte l'ouvre, « Lancer le jeu » (ou Entrée) démarre */
+const fiche=$('#fiche');
+function ouvre(a){const i=a.querySelector('img'),j=fiche.querySelector('img');j.src=i.getAttribute('src');j.alt=i.alt;$('#ficheT').textContent=a.querySelector('h2').textContent;$('#ficheP').textContent=a.querySelector('.corps p')?.textContent||'';
+  $('#ficheI').innerHTML=(a.querySelector('.besoin')?.innerHTML.replace(/<i/g,'<span').replace(/<\/i>/g,'</span>')||'')+(a.querySelector('.infos')?.innerHTML||'');
+  $('#ficheOu').textContent=MUR?'':AU_MUR.includes(a.getAttribute('href'))?'Se joue avec l’image au sol, au mur ou sur une télé.':'Se joue debout sur l’image : au sol seulement.';
+  const go=$('#ficheGo');go.href=a.href;go.textContent=a.querySelector('.lancer')?.textContent||'Lancer le jeu';fiche.showModal();go.focus()}
+boite.addEventListener('click',e=>{const a=e.target.closest('a.jeu');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(a)});
+/* flèches du clavier : d'une carte à l'autre, d'un rayon à l'autre */
+boite.addEventListener('keydown',e=>{const a=e.target.closest?.('a.jeu');if(!a||!/^Arrow/.test(e.key))return;const vus=x=>[...x.querySelectorAll('a.jeu:not([hidden])')],L=vus(a.parentElement),i=L.indexOf(a);let c=null;
+  if(e.key==='ArrowRight')c=L[i+1];else if(e.key==='ArrowLeft')c=L[i-1];else{const R=[...boite.querySelectorAll('.rayon:not([hidden])')].filter(s=>getComputedStyle(s).display!=='none'),k=R.indexOf(a.closest('.rayon'))+(e.key==='ArrowDown'?1:-1);if(R[k]){const M=vus(R[k]),x=a.getBoundingClientRect().left;c=M.reduce((m,y)=>Math.abs(y.getBoundingClientRect().left-x)<Math.abs(m.getBoundingClientRect().left-x)?y:m,M[0])}}
+  if(c){e.preventDefault();c.focus();c.scrollIntoView({block:'nearest',inline:'nearest'})}});
+/* le QR code et les réglages, rangés derrière deux boutons */
+$('#ouvreQr').onclick=()=>$('#dQr').showModal();$('#ouvreRegl').onclick=()=>$('#dRegl').showModal();
+$('#dRegl').querySelector('[data-image-sol]')?.addEventListener('click',()=>$('#dRegl').close());
+new MutationObserver(()=>{const n=$('#qui').querySelectorAll('li:not(.rien)').length;$('#nbTel').textContent=n?' · '+n:''}).observe($('#qui'),{childList:true});
+/* tri léger (Tous, Téléphones, Spotify, Sans rien) et recherche : les rayons vides s'effacent, et tout se déplie en grille */
 let filtre='tous';
-function trie(){const q=$('#cherche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let vus=0;
+function trie(){const q=$('#cherche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let vus=0;const actif=filtre!=='tous'||!!q;
   for(const a of cartes){const oui=(filtre==='tous'||a.dataset[filtre])&&(!q||a.dataset.mots.includes(q));a.hidden=!oui;vus+=oui}
-  for(const g of document.querySelectorAll('main>.grille')){const vide=!g.querySelector('a.jeu:not([hidden])');g.hidden=vide;let e=g.previousElementSibling;for(let i=0;i<2&&e&&e.matches('.sous,h2.section');i++){e.hidden=vide;e=e.previousElementSibling}}
+  boite.classList.toggle('resultats',actif);$('#une').hidden=actif||!neufs.length;
+  for(const [id] of RAYONS)$('#r-'+id).hidden=!rails[id].querySelector('a.jeu:not([hidden])');
   $('#vide').hidden=vus>0}
 $('.filtres').addEventListener('click',e=>{const p=e.target.closest('.puce');if(!p)return;filtre=p.dataset.f;for(const x of document.querySelectorAll('.puce'))x.setAttribute('aria-pressed',x===p);trie()});
-$('#cherche').addEventListener('input',trie);if(MUR)trie();
+$('#cherche').addEventListener('input',trie);trie();
 /* Spotify : connecté ou non sur ce PC (le jeton est rangé par lib/spotify.js) */
 let spot=null;try{spot=JSON.parse(localStorage.getItem('st_tok')||'null')}catch{}
 $('#spotify').innerHTML=spot&&spot.refresh?'<b>Spotify est connecté sur cet appareil.</b>':'Spotify n\'est pas encore connecté sur cet appareil : <a href="statues/">ouvre Statues néon</a> et suis « Connecter Spotify ».';

@@ -1,0 +1,88 @@
+/* Carte géante : les panneaux reprennent ceux de la route. Bleu d'autoroute pour les questions, entrée de ville (blanc bordé de rouge)
+   pour le nom de la réponse, jaune de chantier pour le compte à rebours, marron des panneaux touristiques pour le thème. */
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(polices/overpass.woff2) format("woff2")}
+:root{--bleu:#0d4fa5;--bleu2:#083a7d;--jaune:#ffd500;--rouge:#d5202a;--brun:#7b4a1e}
+html,body{margin:0;height:100%;background:#061626;overflow:hidden;font:500 17px/1.5 Overpass,system-ui,"Segoe UI",sans-serif;color:#fff}
+body.calme{cursor:none}
+#carte,#dessus{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#dessus{pointer-events:none}
+#hud{position:fixed;left:0;top:0;bottom:0;width:100%;transform-origin:0 0;pointer-events:none}
+body:not(.jeu) #hud,body:not(.jeu) #dessus{display:none}
+.panneau{position:absolute;box-sizing:border-box;opacity:0;transition:opacity .4s;background:linear-gradient(180deg,#125bb8,var(--bleu2));border:.42vmin solid #fff;border-radius:1.7vmin;box-shadow:0 0 0 .45vmin var(--bleu2),0 1.2vmin 3.4vmin rgba(0,0,0,.55)}
+.panneau.vu{opacity:1}
+/* bandeau en haut : pictogramme | thème et texte | vue du ciel | secondes */
+#haut{--k:1;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"ico cat vue sec" "ico mots vue sec";column-gap:2.2vmin;row-gap:.5vmin;align-items:center;padding:1.1vmin 2.2vmin;overflow:hidden}
+#haut .ico{grid-area:ico;height:13.4vmin;width:13.4vmin;object-fit:contain;filter:drop-shadow(0 .5vmin .7vmin rgba(0,0,0,.45))}
+#haut .cat{grid-area:cat;justify-self:start;align-self:end;white-space:nowrap;background:var(--brun);border:.22vmin solid #fff;border-radius:.7vmin;padding:.25vmin 1.2vmin .1vmin;font:800 calc(2.05vmin*var(--k))/1.25 Overpass,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+#haut .mots{grid-area:mots;align-self:center;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.5vmin}
+#haut b{font:800 calc(5.3vmin*var(--k))/1.08 Overpass,sans-serif;text-wrap:balance;text-shadow:0 .25vmin .3vmin rgba(0,0,0,.35)}
+#haut .ville{background:#fff;color:#111;border:.5vmin solid var(--rouge);outline:.32vmin solid #fff;border-radius:.9vmin;padding:.3vmin 1.5vmin .05vmin;margin:.4vmin 0 .2vmin .32vmin;font:800 calc(3.9vmin*var(--k))/1.12 Overpass,sans-serif;text-transform:uppercase;text-wrap:balance}
+#haut p{margin:0;font:600 calc(3.55vmin*var(--k))/1.18 Overpass,sans-serif;text-wrap:pretty}
+#haut em{font:600 calc(2.5vmin*var(--k))/1.2 Overpass,sans-serif;font-style:normal;color:#ffe37a}
+#haut .ico.drapeau{width:auto;height:auto;max-width:21vmin;max-height:12.4vmin;border-radius:.6vmin;box-shadow:0 0 0 .3vmin #fff,0 .6vmin 1.4vmin rgba(0,0,0,.5);filter:none;justify-self:center}
+body:not(.large) #haut.reponse .cat{display:none}
+#haut.mesure .mots{align-self:start}
+#haut .cat:empty,#haut b:empty,#haut .ville:empty,#haut p:empty,#haut em:empty,#haut .ico[hidden],#haut .vue[hidden]{display:none}
+#haut.annonce{grid-template-areas:"ico cat vue sec" "ico mots vue sec"}
+.sec{grid-area:sec;display:grid;place-items:center;box-sizing:border-box;min-width:13.4vmin;height:13.4vmin;padding:.6vmin 1vmin 0;background:var(--jaune);color:#111;border:.5vmin solid #111;outline:.3vmin solid var(--jaune);border-radius:1.3vmin;font:900 9vmin/1 Overpass,sans-serif;font-variant-numeric:tabular-nums}
+.sec:empty{display:none}
+#haut .vue{grid-area:vue;position:relative;margin:0;height:13.4vmin;width:13.4vmin;border-radius:50%;overflow:hidden;border:.45vmin solid #fff;box-shadow:0 .5vmin 1.2vmin rgba(0,0,0,.45)}
+#haut .vue img{width:100%;height:100%;object-fit:cover;display:block}
+#haut .vue figcaption{position:absolute;left:0;right:0;bottom:0;padding:.35vmin 0 .5vmin;background:rgba(8,26,54,.82);text-align:center;font:800 1.25vmin/1 Overpass,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+/* écran large : les textes en colonne, en haut à gauche, sur la mer */
+body.large #haut{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto auto;grid-template-areas:"ico cat sec" "mots mots mots" "vue vue vue";row-gap:1.3vmin;padding:1.8vmin 2.4vmin 2vmin}
+body.large #haut .ico{height:12vmin;width:12vmin}
+body.large #haut .cat{align-self:center;font-size:calc(2vmin*var(--k));letter-spacing:.05em}
+body.large #haut .sec{min-width:12vmin;height:12vmin;font-size:8vmin}
+body.large #haut b{font-size:calc(6vmin*var(--k))}
+body.large #haut .ville{font-size:calc(4.2vmin*var(--k))}
+body.large #haut p{font-size:calc(3.9vmin*var(--k))}
+body.large #haut em{font-size:calc(2.8vmin*var(--k))}
+body.large #haut .vue{justify-self:start;height:calc(21vmin*var(--k));width:calc(21vmin*var(--k))}
+body.large #haut .vue figcaption{font-size:1.5vmin}
+/* rappel pour ceux d'en face : retourné, en bas */
+#bas{display:flex;align-items:center;gap:1.6vmin;bottom:1.5vmin;transform:translateX(-50%) rotate(180deg);padding:.9vmin 2.4vmin .6vmin;white-space:nowrap;box-sizing:border-box}
+#bas b{font:800 3.3vmin/1.1 Overpass,sans-serif}
+#bas span{font:600 2.9vmin/1.1 Overpass,sans-serif;color:#cfe2ff}
+#bas b{overflow:hidden;text-overflow:ellipsis}
+#bas .sec{min-width:5.4vmin;height:4.6vmin;font-size:3.4vmin;border-width:.3vmin;outline-width:.2vmin;border-radius:.7vmin;padding:.3vmin .6vmin 0}
+#bas b:empty,#bas span:empty{display:none}
+/* le classement de fin */
+#fin{padding:2vmin 2.6vmin 2.2vmin}
+#fin h3{margin:0;font:800 5vmin/1.1 Overpass,sans-serif}
+#fin p{margin:.6vmin 0 1.4vmin;font:600 3vmin/1.2 Overpass,sans-serif;color:#cfe2ff}
+#fin ol{list-style:none;margin:0;padding:0;display:grid;gap:.9vmin}
+#fin li{display:grid;grid-template-columns:6.4vmin 19vmin 1fr;align-items:center;gap:1.6vmin;background:rgba(255,255,255,.1);border-radius:1vmin;padding:.5vmin 1.4vmin}
+#fin li img{width:6.4vmin;height:6.4vmin;object-fit:contain}
+#fin li i{font:800 3vmin/1.1 Overpass,sans-serif;font-style:normal;color:#ffe37a;white-space:nowrap}
+#fin li b{font:700 3.2vmin/1.15 Overpass,sans-serif}
+#fin .suite{margin-top:1.4vmin;font:700 2.6vmin/1.2 Overpass,sans-serif;color:#ffe37a;min-height:3.2vmin}
+body:not(.large) #fin ol{grid-template-columns:1fr 1fr}
+body:not(.large) #fin{left:50%!important;transform:translateX(-50%);width:min(94%,150vmin)!important}
+
+/* ---------- fiche du jeu (réglages) ---------- */
+#fiche{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box;background:linear-gradient(180deg,#125bb8,#083a7d);border:4px solid #fff;border-radius:20px;padding:22px 30px 22px;box-shadow:0 0 0 5px #083a7d,0 24px 70px rgba(0,0,0,.6)}
+body:not(.fiche) #fiche{display:none}
+h1{margin:0 0 6px;font:800 44px/1.1 Overpass,sans-serif;text-wrap:balance}
+h1 span{display:inline-block;background:#fff;color:#111;border:5px solid var(--rouge);border-radius:10px;padding:4px 16px 0;text-transform:uppercase}
+h2{margin:20px 0 8px;font:800 21px/1.2 Overpass,sans-serif;letter-spacing:.04em}
+p{margin:6px 0}
+.doux{color:#d5e5ff;max-width:70ch}
+ol{margin:10px 0 12px;padding-left:22px}
+li{margin:5px 0}
+a{color:#ffe37a}
+button{font:700 15px Overpass,sans-serif;padding:10px 18px 8px;border-radius:12px;border:0;background:#0a2f66;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:#0c3a7e}
+button:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+button.vif{background:var(--jaune);color:#111;font:900 21px/1 Overpass,sans-serif;padding:17px 30px 13px;margin-top:12px;border:3px solid #111}
+button.vif:hover{background:#ffe14d}
+button.vif:disabled{opacity:.7;cursor:progress}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+.ligne>span{min-width:220px;font-weight:700}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#062553}
+.choix button{margin:0;background:none;color:#cfe2ff;padding:8px 14px 6px}
+.choix button[aria-pressed=true]{background:#fff;color:#0a2f66}
+.credits{font-size:13px;color:#b9d0f5;margin-top:14px}
+#reglages{position:fixed;left:14px;bottom:14px;transition:opacity .4s}
+body:not(.jeu) #reglages,body.calme #reglages{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.panneau{transition:none}}
