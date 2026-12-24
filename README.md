@@ -71,6 +71,18 @@ Les invités scannent une fois, puis leur téléphone suit l'écran : quand le P
 - Un nouveau jeu à téléphones est suivi sans rien ajouter, à condition de garder le schéma des autres : `index.html` et `m.html` dans son dossier, toutes les liaisons par `brancheRelais()`, premier sujet écouté par l'écran `SUJET+code+'/j/+'`, lien du QR code avec `paramsManette()`, joueur en `cn_id`, `cn_nom`, `cn_coul`.
 - Fichiers du salon (`salon/`) : `index.html` et `ecran.js` (l'écran), `m.html` et `manette.js` (le téléphone), `lanterne.js` (le dessin commun).
 
+## Les applis « toute la soirée »
+
+Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la bestiole restent affichés toute la soirée, sur une tablette au mur, un PC ou la télé. Chacun y participe quand il veut depuis son téléphone. `lib/applis.js` porte ce qu'elles partagent ; il se charge par une ligne avant `relais.js`, sur la page de l'écran comme sur celle du téléphone. À l'accueil, elles ont leur rubrique, avec un repère par appli (`<!-- appli:photos -->`).
+
+- **Des onglets sur le téléphone.** Une barre, en bas, montre les applis ouvertes ce soir et passe de l'une à l'autre d'un appui, prénom et couleur gardés. Elle paraît aussi dans la page d'attente du salon, jamais dans un jeu. Sa hauteur est dans la variable CSS `--applis-bas`.
+- **Le téléphone reste dans son appli.** Chaque écran d'appli s'annonce sur `jeuxausol-soiree-v1/<soirée>/a/<dossier>`. Un téléphone qui est dans une appli y reste quand un écran en montre une autre ; seul un vrai jeu l'emmène, et il revient ensuite à l'appli où il était.
+- **Une clé secrète par soirée.** Les relais MQTT sont publics : quiconque s'y branche lit ce qui passe. Une clé de 12 caractères, gardée avec le code de la soirée, ne voyage que dans les QR codes, à la fin du lien (`#CODE-relais-CLÉ`, une partie de l'adresse qui n'est envoyée à aucun serveur). `APPLIS.coffre('nom')` chiffre et déchiffre avec elle (AES-GCM). Le QR code de la soirée la porte aussi, tant qu'une appli a servi dans les 14 dernières heures ; ceux des jeux ne la portent pas.
+- **Plusieurs écrans, une soirée.** Un lien vers un autre écran porte `#…&p=<soirée>&k=<clé>` (`APPLIS.lien()`) : l'appareil qui l'ouvre rejoint la même soirée.
+- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les réunit sur une seule tablette) n'a pas le bouton « ← Geogame » et laisse la page autour annoncer l'écran.
+
+Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
