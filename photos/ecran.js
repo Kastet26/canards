@@ -174,7 +174,8 @@ navigator.getBattery?.().then(b=>{let t=-1e9;const f=()=>{if(!b.charging&&b.leve
 
 /* ---------- en route ---------- */
 let TUYAU_OK=true;
-(async()=>{MUR.regle(REG);MUR.mesure();let L=[];try{L=await ALBUM.ouvre()}catch(e){console.warn(e);dit('Ce navigateur refuse de garder les photos (navigation privée ?). Elles seront perdues à la fermeture.',12)}
+(async()=>{MUR.regle(REG);MUR.mesure();let L=[];try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}   /* que le navigateur ne vide pas l'album pour faire de la place */
+  try{L=await ALBUM.ouvre()}catch(e){console.warn(e);dit('Ce navigateur refuse de garder les photos (navigation privée ?). Elles seront perdues à la fermeture.',12)}
   /* un album d'une autre soirée : on en commence un neuf, l'ancien reste dans les réglages */
   if(L.length&&Date.now()-Math.max(...L.map(f=>f.t))>18*3600e3)L=await ALBUM.nouveau();
   MUR.pose(L);MUR.compte();const C=await APPLIS.coffre('photos');
