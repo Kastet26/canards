@@ -1,6 +1,8 @@
 # Geogame : tous droits réservés
 
-**© 2026 Geogame. Tous droits réservés.**
+**© 2026 Geoffrey Garnier. Tous droits réservés.**
+
+Geogame et tous ses jeux sont une création de Geoffrey Garnier.
 
 Ce dépôt contient l'application Geogame et tous ses jeux (au sol, au mur, sur une télé, avec les téléphones), publiés à l'adresse <https://kastet26.github.io/canards/menu.html>.
 
@@ -23,7 +25,7 @@ Tout le contenu de ce dépôt et du site, sauf ce qui est listé dans [CREDITS.m
 
 ## Ce qui est interdit sans accord écrit
 
-Toute autre utilisation, de tout ou partie du contenu : le copier, le reproduire, le modifier, l'adapter, le traduire, le publier ou l'héberger ailleurs, le distribuer, le vendre, le louer, l'intégrer à un autre produit ou à un autre site, ou en tirer un revenu de quelque façon que ce soit.
+Sans l'accord écrit de Geoffrey Garnier, toute autre utilisation est interdite, pour tout ou partie du contenu : le copier, le reproduire, le modifier, l'adapter, le traduire, le publier ou l'héberger ailleurs, le distribuer, le vendre, le louer, l'intégrer à un autre produit ou à un autre site, ou en tirer un revenu de quelque façon que ce soit.
 
 Ces droits viennent du Code de la propriété intellectuelle (notamment ses articles L. 111-1 et L. 122-4) et des conventions internationales sur le droit d'auteur. Ils existent sans dépôt ni formalité.
 
@@ -43,4 +45,4 @@ Ouvrir une demande dans l'onglet « Issues » du dépôt : <https://github.com/K
 
 ---
 
-*English summary.* Copyright © 2026 Geogame. All rights reserved. This repository is public only so that the website can run; it is not open source and no licence is granted. You may play the games on the published website for private, non-commercial use, and view this repository on GitHub. You may not copy, modify, translate, republish, host, distribute, sell or otherwise exploit any part of it without prior written permission. Third-party components listed in [CREDITS.md](CREDITS.md) remain under their own licences.
+*English summary.* Copyright © 2026 Geoffrey Garnier. All rights reserved. Geogame and all its games were created by Geoffrey Garnier. This repository is public only so that the website can run; it is not open source and no licence is granted. You may play the games on the published website for private, non-commercial use, and view this repository on GitHub. You may not copy, modify, translate, republish, host, distribute, sell or otherwise exploit any part of it without the author's prior written permission. Third-party components listed in [CREDITS.md](CREDITS.md) remain under their own licences.
