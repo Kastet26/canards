@@ -1,0 +1,3 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas>
+<script src="../lib/three.min.js"></script><script src="creature.js"></script>
+<script>const P=new URLSearchParams(location.search);BETE.init(document.getElementById('c'),{pelage:P.get('pelage')||'roux'});if(P.get('h'))BETE.humeur(P.get('h'));if(P.get('amb'))BETE.ambiance(P.get('amb'));if(P.get('porte'))BETE.porte(P.get('porte').split(','));if(P.get('zoom'))BETE.cadre({zoom:+P.get('zoom'),dy:+P.get('dy')||0});</script></body></html>

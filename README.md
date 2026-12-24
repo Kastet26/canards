@@ -94,6 +94,18 @@ Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la 
 
 Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
 
+## La bestiole de la fête
+
+Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dans l'esprit des animaux de compagnie électroniques, mais pour tout un groupe. C'est une appli « toute la soirée » : une tablette au mur, un PC ou la télé l'affichent, et chaque invité s'en occupe depuis son téléphone, par petites touches.
+
+- **Trois jauges** (ventre, fête, câlins) baissent avec le temps. On les remonte en lui lançant un mets, en la caressant du doigt (ou en la chatouillant), en secouant son téléphone pour la faire danser. Plus il y a de danseurs en même temps, plus elle se déchaîne. Sur une tablette, on peut aussi la caresser directement sur l'écran.
+- **Ses goûts** changent à chaque soirée : deux mets adorés, un détesté. Les invités les découvrent, et tous les téléphones les notent. Le piment lui fait cracher du feu.
+- **Ses envies** tombent toutes les trois à cinq minutes, avec 80 secondes pour les exaucer : un mets précis, un câlin de quelqu'un qu'elle nomme, danser à trois, des chatouilles. Chaque envie exaucée compte, et elle gagne tour à tour un nœud papillon, un chapeau de fête, une guirlande lumineuse, des lunettes dorées et une couronne.
+- **Délaissée**, elle réclame, puis boude en tournant le dos ou pleure. Si personne ne vient, elle fait une bêtise : elle gribouille sur la vitre, éteint la lumière ou retourne l'image. Les invités réparent ensemble, depuis leurs téléphones.
+- **Sans téléphone pendant dix minutes**, elle s'endort et plus rien ne baisse. La soirée est gardée 14 heures sur l'appareil.
+
+Fichiers : `creature.js` (le dessin en 3D : fourrure en couches, yeux, gestes, accessoires, quatre pelages), `moteur.js` (sa vie ; tous les réglages sont en tête, dans `REGL`), `ecran.js` et `ecran.css` (l'écran, les bêtises, plusieurs écrans), `sons.js` (sa voix, fabriquée sur place), `m.html` et `manette.js` (le téléphone). Un seul écran fait vivre la bestiole ; les autres (réglages, « Ouvrir sur un autre écran ») recopient. Le rendu s'allège seul si l'appareil peine. Bancs dans `outils/` (LISEZMOI.md).
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
@@ -511,6 +523,21 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
 
+## Le mur de photos
+
+Une application à laisser affichée toute la soirée (`photos/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, prend une photo (ou en choisit dans son téléphone), ajoute une légende s'il veut, et la photo s'accroche au mur devant tout le monde.
+
+- **Le mur** : des guirlandes en travers d'un mur vert sombre, des photos façon polaroïd pendues par des pinces à linge. Une photo qui arrive sort en grand, « se développe », puis va s'accrocher. Ensuite les photos se relaient sur les fils (toutes passent) et, de temps en temps, l'une revient devant, « à l'honneur ». Les places libres portent des idées de photo. Toucher la carte du QR code l'agrandit pour la scanner de loin.
+- **Sur le téléphone** : « Prendre une photo », « Choisir dans mes photos » (dix d'un coup au plus), la liste de ses photos avec « Retirer », et le mur entier en petit, avec un cœur à donner et « Enregistrer ». Aucune appli, aucun compte.
+- **Les photos ne vont pas sur Internet.** Elles sont gardées dans l'appareil qui affiche le mur (et dans chaque autre écran de la soirée, qui en garde sa copie). Elles restent là si la page se ferme. « Télécharger l'album » en fait un fichier zip, à faire à la fin de la soirée.
+- **Personne d'autre ne peut les voir.** Les relais du site sont publics : tout ce qui y passe est donc chiffré avec la clé de la soirée, qui ne voyage que dans le QR code (`lib/applis.js`). Sans avoir scanné le code, on ne lit rien et on ne peut rien accrocher. Le téléphone réduit la photo à 1600 points avant de l'envoyer, ce qui efface aussi la position GPS cachée dans le fichier.
+- **Retirer une photo** : chacun retire les siennes depuis son téléphone ; l'hôte retire n'importe laquelle depuis l'album du mur (deux appuis). Une photo retirée l'est sur tous les écrans et ne revient pas.
+- **Plusieurs écrans** : le premier ouvert tient le mur, les autres recopient (réglages, « Sur un autre écran »). Si le premier s'éteint, un autre prend sa place tout seul.
+
+Réglages (toucher l'écran, puis la roue) : nom de l'album, télécharger, voir ou retirer des photos, nouvel album (l'ancien est gardé à part), taille des photos, rythme, déclic, et « les invités voient le mur sur leur téléphone » (Oui par défaut).
+
+Fichiers (`photos/`) : `mur.js` et `mur.css` (l'affichage), `album.js` (les photos gardées dans l'appareil, le zip), `tuyau.js` (l'échange chiffré, tranche par tranche, en direct par le Wi-Fi quand c'est possible, sinon par le relais), `image.js` (réduire une photo, idées de photo), `ecran.js`, `m.html` et `manette.js` (le téléphone). Bancs dans `photos/outils/` (voir `LISEZMOI.md`).
+
 ## Les missions secrètes
 
 Une application à laisser affichée toute la soirée (`missions/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, devient un agent avec un nom de code, et reçoit **une mission secrète à la fois** sur son téléphone : faire dire un mot à quelqu'un, lui faire faire quelque chose, réussir un geste sans se faire remarquer, ou retrouver son contact grâce à une phrase de passe.
@@ -583,6 +610,19 @@ Appli à laisser affichée toute la soirée (`bar/`), sur une tablette au mur, u
 Fichiers (`bar/`) : `carte.js` (les 34 boissons, leurs doses, leurs gestes, et le stock : le fichier à retoucher pour ajouter une boisson), `ecran.js` (les commandes, le relais, les réglages ; durées en tête : `REG`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `m.html` et `manette.js` (le téléphone), `teintes.js` (la couleur du papier de chaque photo, écrite par `outils/images.py`), `img/` (les photos). Sujet MQTT `jeuxausol-bar-v1/`, mémoire `bar_etat`, `bar_code`.
 
 Les photos des verres sont calculées avec Blender (`bar/outils/`, voir son LISEZMOI) : chaque verre est posé sur un papier de couleur, en plein soleil, et la page prend exactement la couleur du papier.
+
+## Les Oscars de la soirée
+
+Appli à laisser affichée toute la soirée (`oscars/`), sur une tablette au mur, un PC ou la télé. Chacun vote en secret depuis son téléphone ; à la fin, la cérémonie ouvre les enveloppes.
+
+- **Les votes.** Trois catégories au départ, une nouvelle toutes les huit minutes (neuf tirées au sort parmi trente-deux, façon cinéma : « Meilleur second rôle » récompense celui qui aide toujours). Une voix par catégorie et par téléphone, jamais pour soi, et l'on peut changer d'avis jusqu'à la cérémonie. Les invités proposent leurs propres catégories (deux chacun au plus) et ajoutent ceux qui n'ont pas de téléphone.
+- **Le secret.** Ni l'écran, ni les téléphones, ni un écran qui recopie ne reçoivent un nom ou un score avant l'étape de la cérémonie qui le dévoile : seuls partent le nombre de voix, le nombre de noms en lice et une phrase (« Ça se joue à une voix »). Les messages passent chiffrés par la clé de la soirée (`lib/applis.js`).
+- **La cérémonie.** « Lancer la cérémonie » (ou la touche →, ou l'heure fixée dans les réglages) donne deux minutes pour les dernières voix, puis tout s'enchaîne seul : ouverture, et pour chaque prix le titre, les nommés, l'enveloppe, le lauréat et un discours imposé de vingt-quatre secondes ; le Grand Prix va à celui qui a reçu le plus de voix de la soirée. Une égalité est tranchée par la salle en quinze secondes sur les téléphones ; si elle tient, la statuette est partagée. → passe à l'étape suivante, ← revient au prix d'avant ; ← pendant l'ouverture rouvre les urnes sans perdre une voix.
+- **Plusieurs écrans.** Un seul tient les urnes (gardées vingt heures dans ce navigateur) ; les autres le recopient par son code (« Réglages », « Ouvrir sur un autre écran ») et peuvent commander la cérémonie. Le juke-box se met en pause pendant la cérémonie.
+
+Fichiers (`oscars/`) : `categories.js` (les catégories, les discours imposés, les phrases : le fichier à retoucher), `moteur.js` (les règles, sans affichage ; durées en tête : `DUR`, `REG`), `ecran.js` (le relais, les affiches, la cérémonie, les réglages), `scene.js` (la statuette et le rideau, éclairés en direct : une image par groupe de lumières, additionnées en WebGL), `sons.js` et `son/`, `m.html` et `manette.js` (le téléphone), `icones.js`. Sujet MQTT `jeuxausol-oscars-v1/`, mémoire `os_etat`, `os_reg`, `os_code`.
+
+La statuette (un dessin original), la scène et la musique sont fabriquées par `oscars/outils/` (voir son LISEZMOI), qui contient aussi les bancs : `regles.mjs`, `soiree.mjs`, `cap.mjs`.
 
 ## Toute la soirée sur un seul écran
 

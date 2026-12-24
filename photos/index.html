@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Mur de photos">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16343b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/photos-192.png">
+<link rel="apple-touch-icon" href="icones/photos-192.png">
+<title>Le mur de photos</title>
+<meta name="description" content="Le mur de photos de la soirée, à laisser affiché. Les invités envoient leurs photos depuis leur téléphone, elles s'accrochent en direct, et l'album reste à la fin.">
+<link rel="stylesheet" href="mur.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="mur">
+  <div id="lumiere"></div>
+  <div id="dessin">
+    <svg id="fils" aria-hidden="true"></svg>
+    <div id="lampes" aria-hidden="true"></div>
+    <div id="photos"></div>
+    <aside id="carte"><div><h2>Envoie<br>ta photo</h2><p id="aide">Scanne avec ton téléphone</p><p id="compte"></p></div><canvas id="qr" role="img" aria-label="QR code pour envoyer une photo"></canvas></aside>
+    <div id="muet" role="status" hidden></div>
+  </div>
+  <div id="voile"></div>
+  <div id="vedette" hidden></div>
+  <div id="etiquette" role="status"></div>
+  <div id="coeurs"></div>
+  <div id="eclair"></div>
+</main>
+<nav id="commandes" aria-label="Commandes du mur de photos">
+  <button type="button" id="bAjout" class="vif"><svg viewBox="0 0 24 24"><path d="M8.200 4h7.600l1.500 2.500H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.500a2 2 0 0 1 2-2h2.700zM12 8.300a4.700 4.700 0 1 0 0 9.400 4.700 4.700 0 0 0 0-9.400z"/></svg><span>Ajouter une photo</span></button>
+  <button type="button" id="bAlbum"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>L'album</span></button>
+  <button type="button" id="bPlein" class="rond" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
+  <button type="button" id="bReglages"><svg viewBox="0 0 24 24"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button>
+</nav>
+<input type="file" id="fichier" accept="image/*" multiple hidden>
+<div id="grand" hidden><button type="button" class="vif">Afficher en grand</button></div>
+
+<dialog class="fiche" id="ajout" aria-labelledby="ajoutT"><div>
+  <div class="entete"><h1 id="ajoutT">Ajouter une photo</h1><button type="button" data-ferme>Fermer</button></div>
+  <p id="ajoutN"></p>
+  <img id="ajoutI" alt="" style="max-width:100%;max-height:42vh;border-radius:10px;display:block;margin:10px 0;background:#ddd">
+  <input type="text" id="ajoutQui" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <input type="text" id="ajoutLeg" maxlength="60" autocomplete="off" placeholder="Une légende ? (facultatif)" aria-label="Légende">
+  <div class="ligne gauche"><button type="button" id="ajoutOk" class="vif" style="min-height:60px;font-size:19px;padding:0 30px">Accrocher au mur</button></div>
+</div></dialog>
+
+<dialog class="fiche" id="album" aria-labelledby="albumT"><div>
+  <div class="entete"><h1 id="albumT">L'album</h1><button type="button" data-ferme>Fermer</button></div>
+  <p id="albumN"></p>
+  <div class="ligne gauche"><button type="button" class="vif" data-zip>Télécharger l'album</button></div>
+  <div id="grille"></div>
+</div></dialog>
+
+<dialog class="fiche" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <p class="note bon" id="copieT" hidden></p>
+  <p class="note" id="souciT" hidden></p>
+  <h2>L'album de la soirée</h2>
+  <p id="albumEtat"></p>
+  <input type="text" id="albumNom" maxlength="60" autocomplete="off" aria-label="Nom de l'album">
+  <div class="ligne gauche"><button type="button" class="vif" data-zip>Télécharger l'album</button><button type="button" id="voirAlbum">Voir ou retirer des photos</button><button type="button" id="neuf">Commencer un nouvel album</button></div>
+  <p>Les photos sont gardées dans cet appareil, pas sur Internet. Elles restent là si la page se ferme. Télécharge l'album à la fin de la soirée pour le mettre en lieu sûr.</p>
+  <div id="anciensB" hidden><h2>Les autres albums</h2><div id="anciens"></div></div>
+  <h2>Sur cet écran</h2>
+  <div class="ligne"><span>Taille des photos</span><div class="pastilles" data-k="taille"><button type="button" data-v="0">Grandes</button><button type="button" data-v="1">Petites, plus nombreuses</button></div></div>
+  <div class="ligne"><span>Les photos se relaient</span><div class="pastilles" data-k="rythme"><button type="button" data-v="0">Calmement</button><button type="button" data-v="1">Normalement</button><button type="button" data-v="2">Vite</button></div></div>
+  <div class="ligne"><span>Déclic à chaque nouvelle photo</span><div class="pastilles" data-k="son"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div id="invitesB"><h2>Les invités</h2>
+  <div class="ligne"><span>Ils voient toutes les photos sur leur téléphone et peuvent les enregistrer</span><div class="pastilles" data-k="gal"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div></div>
+  <h2>Qui peut voir les photos ?</h2>
+  <p>Seulement ceux qui ont scanné le QR code de ce mur. Les photos voyagent chiffrées, d'un téléphone à cet écran : la clé est dans le QR code, nulle part ailleurs. Ne publie donc pas une photo du QR code.</p>
+  <h2>Ouvrir sur un autre écran</h2>
+  <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p>Scanne ce code avec la tablette, ou avec le téléphone que tu recopies sur la télé : le même mur s'y affiche, avec les mêmes photos. Chaque écran garde sa copie de l'album.</p></div>
+  <div class="ligne gauche"><button type="button" id="copier">Copier le lien pour un autre PC</button></div>
+  <div id="installe"><h2>Installer l'application</h2><p id="insT"></p><button type="button" id="insB" class="vif" hidden>Installer le mur de photos</button></div>
+  <div class="ligne gauche" style="margin-top:26px"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-photos-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="image.js"></script>
+<script src="tuyau.js"></script>
+<script src="album.js"></script>
+<script src="mur.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
