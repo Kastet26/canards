@@ -59,6 +59,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
+- La France géante (avec des ballotins) : https://kastet26.github.io/canards/france/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Un seul QR code pour la soirée
@@ -514,3 +515,13 @@ Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre
 - Chaque carte est cadrée pour tenir dans une image carrée de 2,5 m : tous les lieux demandés restent dans l'image, quelle que soit sa forme.
 - Réglage « Forme de l'image au sol » : « Carrée » si le projecteur écrase une image d'écran large dans un carré (les cercles de distance restent ronds au sol).
 - Pour refaire les cartes ou ajouter des lieux : scripts Python dans les fichiers du projet (`jeux-au-sol/sources/monde/`, voir son LISEZMOI). `patch_monde.py` remet le jeu et les cartes dans `musique/index.html` : à relancer si cette page est regénérée.
+
+## La France géante
+
+`france/` : une grande carte de France en relief, vue du ciel, projetée au sol. Une question s'affiche (« Où est le Mont-Saint-Michel ? », « D'où vient le reblochon ? », « Où passe la Loire ? »), chacun pose son ballotin avant la fin du compte à rebours, puis la nuit tombe, un projecteur cherche et la réponse s'allume. Rond d'or : 3 points, argent : 2, bronze : 1 (50, 100 et 200 km). Pour un fleuve, les bandes suivent son cours ; pour une région, un département ou un massif, il faut poser dedans. Le jeu ne voit pas les ballotins : chacun compte ses points, sans arbitre, et tout s'enchaîne tout seul.
+
+- Trois manches de plus en plus difficiles (Tour de chauffe, Les voyageurs, Les experts), 193 questions en sept thèmes, jamais deux fois la même avant d'avoir fait le tour. Surprises : une question avec la carte à l'envers, une question de nuit aux seules lumières des villes, la dernière compte double.
+- Réglages : niveau de départ, pour qui (enfants : questions faciles et ronds plus larges ; experts : l'inverse), questions par manche, temps pour poser, temps de lecture, surprises, forme de l'image (« Carrée » si le projecteur écrase l'image en carré), rappel retourné, musique, bruitages, thèmes.
+- La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), cours exact des fleuves (OpenStreetMap), limites des régions et départements (IGN, Insee). Chaque réponse a été vérifiée : le point tombe bien dans la commune attendue (geo.api.gouv.fr).
+- `france/questions.js` : les questions, une par ligne (texte, réponse, position, phrase lue avec la réponse). `france/pays.js` : distances des ronds, thèmes, manches, textes. `france/LISEZMOI.md` : comment refaire la carte ou ajouter une question.
+- Le déroulé, les panneaux et le rendu de la carte sont dans `lib/carte-geante/`, communs avec L'Europe géante : voir `lib/carte-geante/LISEZMOI.md`.
