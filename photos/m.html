@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16343b">
+<link rel="icon" href="icones/photos-192.png">
+<title>Le mur de photos : ma photo</title>
+<style>
+/* le même mur que l'écran : la guirlande, les polaroïds, la même écriture */
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(polices/caveat.woff2) format("woff2")}
+:root{--mur:#16343b;--papier:#fbf8f1;--encre:#1b1d21;--doux:#5c5a57;--vif:#ffd23a;--rouge:#c62f3f;--c:#ffd23a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 26vh at 24% 0,rgba(255,214,150,.22),transparent 78%) no-repeat,var(--mur);color:#fff;font:500 17px/1.4 Bricolage,system-ui,sans-serif;overflow-wrap:anywhere}
+.page{display:none;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(max(40px,env(safe-area-inset-bottom)) + var(--applis-bas,0px))}
+.page.on{display:block}
+#accueil.on,#sanscle.on{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+h1,h2{font-weight:800;font-stretch:84%;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:42px;line-height:1}h2{font-size:25px;line-height:1.1;margin:30px 0 10px}
+p{margin:0;max-width:28em;text-wrap:pretty}
+.petit{font-size:15px;color:rgba(255,255,255,.86)}
+/* ton polaroïd : la couleur et le prénom que tu choisis, comme ils seront au mur */
+#moi{width:min(190px,26vh);background:linear-gradient(170deg,#fffdf8,#f2ecdf);padding:10px 10px 0;border-radius:3px;transform:rotate(-3deg);box-shadow:0 12px 26px rgba(0,0,0,.45);position:relative}
+#moi::before{content:'';position:absolute;left:50%;top:-15px;width:12px;height:32px;margin-left:-6px;border-radius:3px;background:linear-gradient(90deg,#b98a55,#e3ba82 45%,#c2925c);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#moi i{display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:var(--c);transition:background-color .3s;font-size:64px;font-style:normal;line-height:1}
+#moi b{display:block;font:700 26px/1 Caveat,cursive;color:var(--encre);padding:9px 0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input{font:600 18px Bricolage,system-ui,sans-serif;width:100%;padding:15px 17px;border-radius:14px;border:0;color:var(--encre);background:#fff}
+#nom{text-align:center;max-width:320px;font-size:22px}
+button,.bouton{font:700 16px/1.2 Bricolage,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 16px;min-height:48px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;text-decoration:none;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active,.bouton:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--vif);outline-offset:2px}
+.gros{font-weight:800;font-size:23px;padding:19px 38px;border-radius:999px;background:var(--vif);color:var(--encre)}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}.couleurs button.choisi{box-shadow:0 0 0 3px var(--mur),0 0 0 6px #fff}
+/* les deux grands boutons */
+#prendre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:168px;border-radius:26px;background:var(--vif);color:var(--encre);font-weight:800;font-stretch:88%;font-size:27px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#prendre svg{width:58px;height:58px;fill:currentColor}
+#choisir{width:100%;margin-top:10px;min-height:58px;font-size:18px}
+#etat{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin:0 0 14px;min-height:22px}
+#etat i{width:10px;height:10px;border-radius:50%;background:#f2a13a;flex:none}#etat.bon i{background:#59d07c}
+#idee{margin-top:16px;padding:13px 16px;border-radius:16px;background:rgba(0,0,0,.22);display:flex;gap:12px;align-items:center}
+#idee span{font-size:30px;line-height:1}#idee b{font:700 25px/1 Caveat,cursive}#idee small{display:block;font-size:13px;font-weight:600;color:rgba(255,255,255,.78);margin-bottom:3px}
+/* l'aperçu avant d'envoyer */
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--mur);color:#fff}
+dialog::backdrop{background:none}
+dialog>div{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.pola{background:linear-gradient(170deg,#fffdf8,#f2ecdf);padding:12px 12px 0;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.5);align-self:center;max-width:100%;transform:rotate(-1.2deg);margin-top:6px}
+.pola img{display:block;max-width:100%;max-height:46vh;max-height:46dvh;background:#23282c}
+.pola b{display:block;min-height:54px;padding:10px 4px 12px;font:700 28px/1.05 Caveat,cursive;color:var(--encre);text-align:center}
+.pola b:empty::before{content:attr(data-vide);color:#a39e94}
+#plusieurs{font-weight:700;text-align:center}
+.rang{display:flex;gap:10px}.rang>*{flex:1}
+#envoyer{background:var(--vif);color:var(--encre);font-weight:800;font-size:20px;min-height:62px;flex:2}
+/* les envois et les photos */
+.envoi{display:flex;align-items:center;gap:13px;background:var(--papier);color:var(--encre);border-radius:12px;padding:9px 12px 9px 9px;margin-top:8px;min-height:74px}
+.envoi img{width:56px;height:56px;border-radius:4px;flex:none;object-fit:cover;background:#d9d2c5}
+.envoi>span{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.2}.envoi small{display:block;font-weight:500;font-size:15px;color:var(--doux);margin-top:3px}
+.envoi u{display:block;height:5px;border-radius:5px;background:#ddd5c6;margin-top:7px;overflow:hidden;text-decoration:none}.envoi u i{display:block;height:100%;width:0;background:#2f8f4e;border-radius:5px;transition:width .3s}
+.envoi button{flex:none;padding:8px 14px;font-size:15px;background:#e9e2d5;color:var(--encre)}
+#galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#galerie button{padding:0;min-height:0;aspect-ratio:1;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.1);position:relative}
+#galerie img{width:100%;height:100%;object-fit:cover;display:block}
+#galerie em{position:absolute;right:5px;bottom:5px;font-style:normal;font-size:13px;font-weight:800;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:99px}
+#galerie .mien{box-shadow:0 0 0 3px var(--vif)}
+#vue img{display:block;max-width:100%;max-height:60vh;max-height:60dvh;background:#23282c}
+#aime[aria-pressed=true]{background:#fff;color:var(--rouge)}
+#dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:70;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<section class="page" id="sanscle">
+  <h1>Le mur de photos</h1>
+  <p id="sansT">Pour envoyer tes photos, scanne le QR code affiché sur le mur de photos. C'est lui qui donne la clé : sans elle, personne ne peut voir les photos de la soirée.</p>
+</section>
+<section class="page" id="accueil">
+  <div id="moi" aria-hidden="true"><i>📸</i><b></b></div>
+  <h1>Le mur de photos</h1>
+  <p>Prends une photo, elle s'accroche au mur devant tout le monde. Choisis ta couleur : elle signera tes photos.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button type="button" class="gros" id="go">J'entre !</button>
+  <p class="petit" id="avis" role="status"></p>
+</section>
+<main class="page" id="salle">
+  <p id="etat" role="status"><i></i><span>On cherche le mur…</span></p>
+  <button type="button" id="prendre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 4h7.600l1.500 2.500H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.500a2 2 0 0 1 2-2h2.700zM12 8.300a4.700 4.700 0 1 0 0 9.400 4.700 4.700 0 0 0 0-9.400zm0 2.200a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z" fill-rule="evenodd"/></svg>Prendre une photo</button>
+  <button type="button" id="choisir">Choisir dans mes photos</button>
+  <div id="idee"><span></span><div><small>Une idée de photo</small><b></b></div></div>
+  <div id="envois"></div>
+  <div id="galerieB" hidden><h2 id="galerieT">Le mur</h2><p class="petit" id="galerieN"></p><div id="galerie" style="margin-top:12px"></div></div>
+  <p class="petit" style="margin-top:30px">Les photos ne vont pas sur Internet : elles voyagent chiffrées de ton téléphone à l'écran de la soirée. Tu peux retirer les tiennes quand tu veux.</p>
+</main>
+<input type="file" id="camera" accept="image/*" capture="environment" hidden>
+<input type="file" id="fichiers" accept="image/*" multiple hidden>
+<dialog id="apercu" aria-label="Ta photo"><div>
+  <div class="pola"><img id="apImg" alt="Ta photo"><b id="apLeg" data-vide="Une légende ?"></b></div>
+  <p id="plusieurs" hidden></p>
+  <input id="leg" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Écris une légende (facultatif)" aria-label="Légende">
+  <div class="rang"><button type="button" id="annuler">Annuler</button><button type="button" id="envoyer">Accrocher au mur</button></div>
+</div></dialog>
+<dialog id="vue" aria-label="Photo du mur"><div>
+  <div class="pola"><img id="vueImg" alt=""><b id="vueLeg"></b></div>
+  <p class="petit" id="vueQui" style="text-align:center;align-self:center"></p>
+  <div class="rang"><button type="button" id="aime">❤️ J'aime</button><a class="bouton" id="garder" download>Enregistrer</a></div>
+  <div class="rang"><button type="button" id="oter" hidden>Retirer du mur</button><button type="button" id="fermer">Fermer</button></div>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-photos-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="image.js"></script>
+<script src="tuyau.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

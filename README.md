@@ -503,6 +503,21 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
 
+## Le mur de photos
+
+Une application à laisser affichée toute la soirée (`photos/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, prend une photo (ou en choisit dans son téléphone), ajoute une légende s'il veut, et la photo s'accroche au mur devant tout le monde.
+
+- **Le mur** : des guirlandes en travers d'un mur vert sombre, des photos façon polaroïd pendues par des pinces à linge. Une photo qui arrive sort en grand, « se développe », puis va s'accrocher. Ensuite les photos se relaient sur les fils (toutes passent) et, de temps en temps, l'une revient devant, « à l'honneur ». Les places libres portent des idées de photo. Toucher la carte du QR code l'agrandit pour la scanner de loin.
+- **Sur le téléphone** : « Prendre une photo », « Choisir dans mes photos » (dix d'un coup au plus), la liste de ses photos avec « Retirer », et le mur entier en petit, avec un cœur à donner et « Enregistrer ». Aucune appli, aucun compte.
+- **Les photos ne vont pas sur Internet.** Elles sont gardées dans l'appareil qui affiche le mur (et dans chaque autre écran de la soirée, qui en garde sa copie). Elles restent là si la page se ferme. « Télécharger l'album » en fait un fichier zip, à faire à la fin de la soirée.
+- **Personne d'autre ne peut les voir.** Les relais du site sont publics : tout ce qui y passe est donc chiffré avec la clé de la soirée, qui ne voyage que dans le QR code (`lib/applis.js`). Sans avoir scanné le code, on ne lit rien et on ne peut rien accrocher. Le téléphone réduit la photo à 1600 points avant de l'envoyer, ce qui efface aussi la position GPS cachée dans le fichier.
+- **Retirer une photo** : chacun retire les siennes depuis son téléphone ; l'hôte retire n'importe laquelle depuis l'album du mur (deux appuis). Une photo retirée l'est sur tous les écrans et ne revient pas.
+- **Plusieurs écrans** : le premier ouvert tient le mur, les autres recopient (réglages, « Sur un autre écran »). Si le premier s'éteint, un autre prend sa place tout seul.
+
+Réglages (toucher l'écran, puis la roue) : nom de l'album, télécharger, voir ou retirer des photos, nouvel album (l'ancien est gardé à part), taille des photos, rythme, déclic, et « les invités voient le mur sur leur téléphone » (Oui par défaut).
+
+Fichiers (`photos/`) : `mur.js` et `mur.css` (l'affichage), `album.js` (les photos gardées dans l'appareil, le zip), `tuyau.js` (l'échange chiffré, tranche par tranche, en direct par le Wi-Fi quand c'est possible, sinon par le relais), `image.js` (réduire une photo, idées de photo), `ecran.js`, `m.html` et `manette.js` (le téléphone). Bancs dans `photos/outils/` (voir `LISEZMOI.md`).
+
 ## Les missions secrètes
 
 Une application à laisser affichée toute la soirée (`missions/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, devient un agent avec un nom de code, et reçoit **une mission secrète à la fois** sur son téléphone : faire dire un mot à quelqu'un, lui faire faire quelque chose, réussir un geste sans se faire remarquer, ou retrouver son contact grâce à une phrase de passe.
