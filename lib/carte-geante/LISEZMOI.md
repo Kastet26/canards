@@ -28,6 +28,7 @@ Toutes les positions sont des `x, y` de 0 à 1 dans le carré de la carte, depui
 | `textes.titres` | paliers du classement final : `[part du maximum, titre, pictogramme]`, du meilleur au dernier (le dernier à 0) |
 | `km` | côté du carré en kilomètres |
 | `cadre` | `[x0, y0, x1, y1]` : la partie du carré qu'il faut toujours voir en entier |
+| `rappelSurCarte` | facultatif, `true` si le bas de la carte, au milieu, ne porte rien d'utile : sur une image carrée, le rappel retourné s'y pose et la carte est plus grande |
 | `carte.base` | l'image de jour du carré |
 | `carte.masques` | image PNG, trois couches. Rouge : distance à la côte (128 sur le trait de côte, plus clair en mer, saturé vers 12 km), pour la houle. Vert : les fleuves dessinés. Bleu : distance à la frontière (plus de 128 à l'intérieur du pays), pour le liseré de nuit et les lumières des villes |
 | `carte.pentes` | relief sous forme de directions (x vers la droite, y vers le bas, z vers le haut, codés de 0 à 255) : lumière rasante du matin et du phare |
@@ -38,6 +39,7 @@ Toutes les positions sont des `x, y` de 0 à 1 dans le carré de la carte, depui
 | `bandes` | `[[km, points] × 3]` : bandes de part et d'autre d'un fleuve |
 | `pres` | `[km, points]` : bande de bronze autour d'une zone (dedans : 3 points) |
 | `cats` | `[[clé, nom] …]` : les thèmes (on peut en retirer dans les réglages) |
+| `parType` | facultatif, `{zone:2}` : combien de questions d'un type autre que « lieu » dans une même manche (1 sinon) |
 | `nuit` | le thème dont une question peut se jouer de nuit |
 | `manches` | `[{nom, mot} × 3]` |
 | `rose` | où poser la rose des vents (elle tourne avec la carte) |

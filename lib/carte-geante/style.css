@@ -11,16 +11,17 @@ body:not(.jeu) #hud,body:not(.jeu) #dessus{display:none}
 .panneau{position:absolute;box-sizing:border-box;opacity:0;transition:opacity .4s;background:linear-gradient(180deg,#125bb8,var(--bleu2));border:.42vmin solid #fff;border-radius:1.7vmin;box-shadow:0 0 0 .45vmin var(--bleu2),0 1.2vmin 3.4vmin rgba(0,0,0,.55)}
 .panneau.vu{opacity:1}
 /* bandeau en haut : pictogramme | thème et texte | vue du ciel | secondes */
-#haut{--k:1;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto 1fr;grid-template-areas:"ico cat vue sec" "ico mots vue sec";column-gap:2.2vmin;row-gap:.5vmin;align-items:center;padding:1.1vmin 2.2vmin;overflow:hidden}
+#haut{--k:1;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"ico cat vue sec" "ico mots vue sec";column-gap:2.2vmin;row-gap:.5vmin;align-items:center;padding:1.1vmin 2.2vmin;overflow:hidden}
 #haut .ico{grid-area:ico;height:13.4vmin;width:13.4vmin;object-fit:contain;filter:drop-shadow(0 .5vmin .7vmin rgba(0,0,0,.45))}
-#haut .cat{grid-area:cat;justify-self:start;align-self:end;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;background:var(--brun);border:.22vmin solid #fff;border-radius:.7vmin;padding:.25vmin 1.2vmin .1vmin;font:800 calc(2.05vmin*var(--k))/1.25 Overpass,sans-serif;letter-spacing:.07em;text-transform:uppercase}
-#haut .mots{grid-area:mots;align-self:start;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.5vmin}
+#haut .cat{grid-area:cat;justify-self:start;align-self:end;white-space:nowrap;background:var(--brun);border:.22vmin solid #fff;border-radius:.7vmin;padding:.25vmin 1.2vmin .1vmin;font:800 calc(2.05vmin*var(--k))/1.25 Overpass,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+#haut .mots{grid-area:mots;align-self:center;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.5vmin}
 #haut b{font:800 calc(5.3vmin*var(--k))/1.08 Overpass,sans-serif;text-wrap:balance;text-shadow:0 .25vmin .3vmin rgba(0,0,0,.35)}
 #haut .ville{background:#fff;color:#111;border:.5vmin solid var(--rouge);outline:.32vmin solid #fff;border-radius:.9vmin;padding:.3vmin 1.5vmin .05vmin;margin:.4vmin 0 .2vmin .32vmin;font:800 calc(3.9vmin*var(--k))/1.12 Overpass,sans-serif;text-transform:uppercase;text-wrap:balance}
 #haut p{margin:0;font:600 calc(3.55vmin*var(--k))/1.18 Overpass,sans-serif;text-wrap:pretty}
 #haut em{font:600 calc(2.5vmin*var(--k))/1.2 Overpass,sans-serif;font-style:normal;color:#ffe37a}
 #haut .ico.drapeau{width:auto;height:auto;max-width:21vmin;max-height:12.4vmin;border-radius:.6vmin;box-shadow:0 0 0 .3vmin #fff,0 .6vmin 1.4vmin rgba(0,0,0,.5);filter:none;justify-self:center}
 body:not(.large) #haut.reponse .cat{display:none}
+#haut.mesure .mots{align-self:start}
 #haut .cat:empty,#haut b:empty,#haut .ville:empty,#haut p:empty,#haut em:empty,#haut .ico[hidden],#haut .vue[hidden]{display:none}
 #haut.annonce{grid-template-areas:"ico cat vue sec" "ico mots vue sec"}
 .sec{grid-area:sec;display:grid;place-items:center;box-sizing:border-box;min-width:13.4vmin;height:13.4vmin;padding:.6vmin 1vmin 0;background:var(--jaune);color:#111;border:.5vmin solid #111;outline:.3vmin solid var(--jaune);border-radius:1.3vmin;font:900 9vmin/1 Overpass,sans-serif;font-variant-numeric:tabular-nums}
