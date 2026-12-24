@@ -60,6 +60,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
 - La France géante (avec des ballotins) : https://kastet26.github.io/canards/france/
+- L'Europe géante (avec des ballotins) : https://kastet26.github.io/canards/europe/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Un seul QR code pour la soirée
@@ -525,3 +526,11 @@ Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre
 - La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), cours exact des fleuves (OpenStreetMap), limites des régions et départements (IGN, Insee). Chaque réponse a été vérifiée : le point tombe bien dans la commune attendue (geo.api.gouv.fr).
 - `france/questions.js` : les questions, une par ligne (texte, réponse, position, phrase lue avec la réponse). `france/pays.js` : distances des ronds, thèmes, manches, textes. `france/LISEZMOI.md` : comment refaire la carte ou ajouter une question.
 - Le déroulé, les panneaux et le rendu de la carte sont dans `lib/carte-geante/`, communs avec L'Europe géante : voir `lib/carte-geante/LISEZMOI.md`.
+
+## L'Europe géante
+
+`europe/` : le même jeu que La France géante, sur une grande carte de l'Europe en relief (de l'Islande à Chypre, du cap Nord à Malte, 4 160 km de côté). Une question s'affiche (« Où est Budapest ? », « À quel pays est ce drapeau ? », « D'où viennent les gaufres ? », « Où coule le Danube ? »), chacun pose son ballotin, puis la nuit tombe et la réponse s'allume avec une phrase à retenir. Rond d'or : 3 points, argent : 2, bronze : 1 (150, 350 et 600 km). Pour un pays, une île, une mer ou un massif, il faut poser dedans ; pour un fleuve, les bandes suivent son cours.
+
+- 199 questions en six thèmes : capitales, drapeaux (aux vraies proportions), monuments, à table, fleuves, montagnes, mers et îles, histoires étonnantes. Trois manches (Le départ, Le grand voyage, Les explorateurs) et les mêmes surprises et réglages que La France géante.
+- La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), côtes, frontières, fleuves et lacs (Natural Earth). Chaque réponse a été contrôlée : le point tombe dans le bon pays et à moins de 8 km de la ville attendue.
+- `europe/questions.js`, `europe/pays.js`, `europe/traces.js` (contours de 44 pays, de l'Écosse, de 5 îles, 5 mers, 3 massifs et cours de 11 fleuves) : voir `europe/LISEZMOI.md`. Le jeu lui-même est dans `lib/carte-geante/`.
