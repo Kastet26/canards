@@ -1,0 +1,17 @@
+{
+  "id": "/canards/photos/",
+  "name": "Le mur de photos",
+  "short_name": "Mur de photos",
+  "description": "Le mur de photos de la soirée, à laisser affiché : les invités envoient leurs photos depuis leur téléphone, elles s'accrochent en direct.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#16343b",
+  "theme_color": "#16343b",
+  "icons": [
+    {"src": "icones/photos-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/photos-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/photos-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

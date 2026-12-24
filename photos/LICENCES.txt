@@ -1,0 +1,9 @@
+Le mur de photos : ce qui ne vient pas de ce dépôt
+
+- polices/caveat.woff2, polices/caveat-ext.woff2 : police Caveat, © 2014 The Caveat Project Authors, licence SIL Open Font License 1.1
+  (texte dans polices/LICENCE-caveat.txt). Source : https://github.com/googlefonts/caveat
+- La police Bricolage Grotesque est celle du juke-box (../jukebox/polices/) : voir ../jukebox/LICENCES.txt.
+- ../apercus/photos.jpg : capture du mur avec des images d'essai libres de droits, tirées des exemples de scikit-image
+  (astronaute Eileen Collins : NASA, domaine public ; champ profond de Hubble : NASA/ESA, domaine public ; chat, café, fusée et photographe : CC0).
+
+Tout le reste (code, décor, icônes) a été écrit pour ce dépôt.
