@@ -496,3 +496,12 @@ Au début, tout le monde prépare son histoire en même temps : trois sujets au 
 La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et ce que chacun a décidé ne part jamais dans le message commun. Chaque étape se ferme dès que tout le monde a répondu. Départ 3 secondes après « On commence ! », nouvelle partie dès que quelqu'un touche « On rejoue ! ». Un retardataire reçoit un dossier et passe en dernier ; un suspect qui s'en va est remplacé par le suivant. Boutons de l'écran : plein écran et son, passer (ou flèche droite), réglages (passages, temps pour raconter, questions pièges, sujets tout public ou entre adultes, sondages, musique, nouveau code), régler l'image.
 
 Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
+
+## Accueil en rayons (menu.html, 24/12)
+
+L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis.
+Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les déplace dans les rayons.
+
+Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis"` sur le `<a class="jeu">`.
+Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
+Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.
