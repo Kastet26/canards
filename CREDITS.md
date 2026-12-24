@@ -71,7 +71,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 
 ## Cartes et données
 
-Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`) et de L'Europe géante (`europe/`) sont calculées pour le projet à partir de données ouvertes. Les images obtenues appartiennent à Geogame, mais les données d'origine doivent rester créditées :
+Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`) et de L'Europe géante (`europe/`) sont calculées pour le projet à partir de données ouvertes. Les images obtenues font partie de Geogame, mais les données d'origine doivent rester créditées :
 
 - **Relief et fonds marins** : Terrain Tiles (Mapzen, jeu de données ouvert hébergé par Amazon). Mentions demandées par ce jeu de données :
   - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736;

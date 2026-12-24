@@ -6,7 +6,7 @@ Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application 
 
 ## Droits
 
-**© 2026 Geogame. Tous droits réservés.** Ce dépôt est public parce qu'il fait fonctionner le site, mais ce n'est pas un projet libre : rien ne peut être copié, modifié, republié ou exploité sans accord écrit. Les conditions sont dans [LICENSE.md](LICENSE.md).
+**© 2026 Geoffrey Garnier. Tous droits réservés.** Ce dépôt est public parce qu'il fait fonctionner le site, mais ce n'est pas un projet libre : rien ne peut être copié, modifié, republié ou exploité sans accord écrit. Les conditions sont dans [LICENSE.md](LICENSE.md).
 
 Ce qui vient d'autres auteurs (bibliothèques, polices, pictogrammes, données des cartes, voix) garde sa propre licence : la liste est dans [CREDITS.md](CREDITS.md), les textes des licences dans `licences/`. La page `mentions.html` du site affiche les deux, et le bas de l'accueil y renvoie.
 
