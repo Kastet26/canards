@@ -6,6 +6,8 @@
 <title>Geogame · tous les jeux au sol, au mur ou sur la télé</title>
 <meta name="description" content="Geogame : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
 <meta name="theme-color" content="#14110e">
+<meta name="author" content="Geogame">
+<meta name="copyright" content="© 2026 Geogame. Tous droits réservés.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Geogame">
@@ -91,6 +93,8 @@
   dialog details ol{margin:8px 0 2px;padding-left:22px}
   #telMot{flex:1 1 100%}
   footer{margin-top:40px;color:var(--doux);font-size:14px}
+  footer .droits{display:block;margin-top:12px}
+  footer a{color:var(--texte)}
   @media (prefers-reduced-motion:reduce){.jeu{transition:none}}
   /* accueil en rayons (24/12) : les cartes restent écrites plus bas, rubrique par rubrique ; le script les range dans les rayons */
   .tete{gap:12px 16px;margin:0 0 20px}
@@ -212,6 +216,15 @@
     </a>
     <!-- /appli:jukebox -->
     <!-- appli:photos -->
+    <a class="jeu" href="photos/" data-rayon="soiree">
+      <img src="apercus/photos.jpg" alt="Mur vert sombre traversé de guirlandes lumineuses, où pendent des photos façon polaroïd tenues par des pinces à linge, avec une légende écrite à la main ; dans un coin, une carte « Envoie ta photo » avec son QR code" loading="lazy">
+      <div class="corps">
+        <h2>Le mur de photos</h2>
+        <p>Chaque invité scanne le code, prend une photo avec son téléphone et la voit s'accrocher en grand sur le mur, devant tout le monde, avec sa légende. Les photos se relaient toute la soirée sur leurs guirlandes. Elles ne vont pas sur Internet : elles restent dans l'appareil qui affiche le mur, et tu télécharges l'album à la fin.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Coopératif</span></div>
+        <span class="lancer">Ouvrir le mur de photos</span>
+      </div>
+    </a>
     <!-- /appli:photos -->
     <!-- appli:missions -->
     <a class="jeu" href="missions/" data-rayon="soiree">
@@ -236,8 +249,26 @@
     </a>
     <!-- /appli:bar -->
     <!-- appli:oscars -->
+    <a class="jeu" href="oscars/" data-rayon="soiree">
+      <img src="apercus/oscars.jpg" alt="Statuette dorée qui brandit une étoile devant un rideau de velours rouge ; à côté, la catégorie « Meilleur film romantique », le nombre de voix et le QR code pour voter en secret" loading="lazy">
+      <div class="corps">
+        <h2>Les Oscars de la soirée</h2>
+        <p>Toute la soirée, chacun vote en secret depuis son téléphone : meilleur second rôle, meilleure cascade, meilleur film romantique… Les catégories s’ouvrent l’une après l’autre, et les invités peuvent proposer les leurs. L’écran ne montre aucun nom avant la cérémonie : roulement de tambour, enveloppe, lauréat, discours imposé. À laisser affiché sur une tablette au mur, un PC ou la télé.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Cérémonie finale</span></div>
+        <span class="lancer">Ouvrir les Oscars</span>
+      </div>
+    </a>
     <!-- /appli:oscars -->
     <!-- appli:bestiole -->
+    <a class="jeu" href="bestiole/">
+      <img src="apercus/bestiole.jpg" alt="Une créature à fourrure rousse et crème, aux grands yeux ambrés, assise sur un coussin de velours ; au-dessus d'elle une bulle dit qu'elle a envie d'une clémentine, à côté ses trois jauges et un QR code" loading="lazy">
+      <div class="corps">
+        <h2>La bestiole de la fête</h2>
+        <p>Une créature à fourrure vit sur le mur toute la soirée. Depuis son téléphone, chacun la nourrit, la câline et la fait danser, et il faut s'y mettre à plusieurs pour exaucer ses envies. Bien traitée, elle gagne un nœud papillon, un chapeau, une couronne. Délaissée, elle boude, puis gribouille sur l'écran ou éteint la lumière. À laisser affiché sur une tablette au mur, un PC ou la télé.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Tous ensemble</span></div>
+        <span class="lancer">Réveiller la bestiole</span>
+      </div>
+    </a>
     <!-- /appli:bestiole -->
   </div>
   <!-- applis:fin -->
@@ -1041,7 +1072,7 @@
   <!-- soiree:fin -->
   <p id="vide" hidden>Aucun jeu ne correspond. Essaie un autre mot ou reviens sur « Tous ».</p>
   <p id="solSeul" hidden></p>
-  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
+  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.<span class="droits">© 2026 Geogame · Tous droits réservés · <a href="mentions.html">Mentions et crédits</a></span></footer>
 </main>
 <dialog id="fiche" aria-labelledby="ficheT">
   <div class="dans"><img src="" alt="">
