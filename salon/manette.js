@@ -8,7 +8,7 @@ ls('cn_id',moi.id);if(!COULEURS[moi.c])moi.c=0;
 $('nom').value=moi.n;$('nom').oninput=()=>{const n=$('nom').value.trim().slice(0,12);if(n)ls('cn_nom',n)};$('nom').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 COULEURS.forEach(([n,h],i)=>{const b=document.createElement('button');b.type='button';b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;ls('cn_coul',i);peint()};$('couleurs').append(b)});
 function peint(){[...$('couleurs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===moi.c));const x=$('lanterne').getContext('2d'),im=LANTERNE.image(COULEURS[moi.c][1],512);x.clearRect(0,0,600,600);x.drawImage(im.halo,0,0,600,600);x.drawImage(im.corps,110,110,380,380)}
-function entre(){ls('cn_nom',moi.n);ls('cn_coul',moi.c);$('accueil').hidden=true;$('salle').hidden=false;$('titre').textContent='C’est bon, '+moi.n+' !';peint();scrollTo(0,0);veille();if(window.SALON&&SALON.presente)SALON.presente(moi)}
+function entre(){ls('cn_nom',moi.n);ls('cn_coul',moi.c);if(window.APPLIS)APPLIS.entree();$('accueil').hidden=true;$('salle').hidden=false;$('titre').textContent='C’est bon, '+moi.n+' !';peint();scrollTo(0,0);veille();if(window.SALON&&SALON.presente)SALON.presente(moi)}
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();$('avis').textContent='Écris ton prénom : il s’affichera dans les jeux.';return}moi.n=n;entre()};
 $('change').onclick=()=>{$('salle').hidden=true;$('accueil').hidden=false;$('go').textContent='C’est bon';scrollTo(0,0)};
 

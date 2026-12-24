@@ -15,7 +15,7 @@ $('nom').value=moi.n;COULEURS.forEach(([n,k],i)=>{const b=el('button');b.style.b
 const peint=()=>{[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c));$('disque').style.setProperty('--c',COULEURS[moi.c][1]);const d=$('disque').lastElementChild,n=$('nom').value.trim()||'Toi';d.textContent=n;d.style.fontSize=Math.min(14,126/n.length)+'px'};$('nom').oninput=peint;peint();
 if(!code){$('pascode').textContent='Scanne le QR code du juke-box pour entrer.';$('go').disabled=true}
 $('nom').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
-$('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();return $('pascode').textContent='Écris ton prénom : il s’affichera à côté de tes chansons.'}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);dedans=true;$('accueil').classList.remove('on');$('salle').classList.add('on');scrollTo(0,0);connecte(pref,0);eveil()};
+$('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();return $('pascode').textContent='Écris ton prénom : il s’affichera à côté de tes chansons.'}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);APPLIS.entree();dedans=true;$('accueil').classList.remove('on');$('salle').classList.add('on');scrollTo(0,0);connecte(pref,0);eveil()};
 
 /* ---------- relais ---------- */
 let client=null,ok=false;const attente=new Map();

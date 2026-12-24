@@ -22,7 +22,7 @@ const veut=()=>{const t=+ls('jb_veut');return t&&Date.now()-t<30*60e3};
 let suit=ss('jb_suit');if(!CODE.test(suit||''))suit='';
 let code=suit||ls('jb_code');if(!CODE.test(code||'')){code=gen();ls('jb_code',code)}
 const MOI='mur'+Math.random().toString(36).slice(2,9).padEnd(7,'0'),QUOI=ICI.QUOI;
-let role=suit?'copie':'cherche',depuis=Date.now(),base='',relaisOk=-1,E=null,ver=1,vuE=0,autre=null;
+let role=(APPLIS.copie=!!suit)?'copie':'cherche',depuis=Date.now(),base='',relaisOk=-1,E=null,ver=1,vuE=0,autre=null;
 
 /* ---------- relais ---------- */
 const clients=[],J=new Map(),presents=()=>[...J.values()].filter(p=>p.n&&now()-p.vu<14);
@@ -103,7 +103,7 @@ setInterval(()=>{const T=now();for(const[k,a]of attente)if(T>a.e){attente.delete
   if(role==='chef'){etat();if(T-derL>9)liste();regle()}
   else if(role==='copie'&&T-vuE>13)MUR.montre({ph:'vide',np:0,muet:vuE||T>9?['Le juke-box ne répond plus',SPOT.on?'Touche l’écran pour continuer la soirée d’ici.':'Il s’est peut-être éteint. Cet écran reprendra dès qu’il revient.']:['On cherche le juke-box…','Code '+code]},{l:[]})},250);
 setInterval(()=>{annonceChef();if(role==='copie'){maison('/ordre',{id:MOI,t:'copie'})}},3000);
-const lien=()=>{if(relaisOk<0)return;const r=new URLSearchParams(location.search).get('relais');MUR.lien(adresse=ICIURL()+'m.html'+paramsManette(r)+'#'+code+'-'+relaisOk)};let adresse='';
+const lien=()=>{if(relaisOk<0)return;const r=new URLSearchParams(location.search).get('relais');MUR.lien(adresse=ICIURL()+'m.html'+paramsManette(r)+APPLIS.ancre(code,relaisOk))};let adresse='';
 const ICIURL=()=>location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');
 
 /* ---------- son : une petite cloche quand un disque arrive ---------- */
@@ -177,7 +177,7 @@ let sur=0;$('neuve').onclick=()=>{if(now()-sur>5){sur=now();$('neuve').textConte
 $('prendre').onclick=()=>{dit('Un instant, l’autre écran passe la main…');prends()};$('quitter').onclick=()=>{ss('jb_suit',null);ss('jb_auto',null);location.reload()};
 $('fSuit').onsubmit=e=>{e.preventDefault();const c=$('iSuit').value.toUpperCase().trim();if(CODE.test(c))recopie(c,false);else dit('Le code fait quatre lettres.')};
 /* ouvrir ailleurs : la tablette reçoit la clé Spotify et prendra les commandes, la télé ne fait que recopier */
-let genre=1;function ailleurs(){const r=new URLSearchParams(location.search).get('relais'),cid=SPOT.cid,u=ICIURL()+(r?'?relais='+encodeURIComponent(r):'')+'#'+(genre&&cid?'chef=1&cid='+cid:'suit='+code);MUR.qr($('qr2'),u);for(const b of $('ailleurs').children)b.setAttribute('aria-pressed',String(+b.dataset.v===genre));
+let genre=1;function ailleurs(){const r=new URLSearchParams(location.search).get('relais'),cid=SPOT.cid,u=ICIURL()+(r?'?relais='+encodeURIComponent(r):'')+'#'+(genre&&cid?'chef=1&cid='+cid:'suit='+code)+'&'+APPLIS.lien();MUR.qr($('qr2'),u);for(const b of $('ailleurs').children)b.setAttribute('aria-pressed',String(+b.dataset.v===genre));
   $('qr2T').textContent=genre?cid?'Scanne ce code avec la tablette (ou ouvre-le sur l’autre PC). Il faudra y accepter Spotify une fois, puis elle prend les commandes et cet écran-ci se met à recopier.':'Relie d’abord Spotify ici : ce code portera la clé.':'Scanne ce code avec ton téléphone, touche « Afficher en grand », puis recopie son écran sur la télé avec Google Home. La musique continue de sortir de ton enceinte.'}
 $('ailleurs').onclick=e=>{const b=e.target.closest('button');if(b){genre=+b.dataset.v;ailleurs()}};
 /* installer : une appli à elle, à côté de Geogame */

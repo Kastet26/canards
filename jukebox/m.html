@@ -15,7 +15,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{background:radial-gradient(130% 25vh at 20% 0,rgba(255,240,220,.2),transparent 78%) no-repeat,var(--mur);color:#fff;font:500 17px/1.4 Bricolage,system-ui,sans-serif;overflow-wrap:anywhere}
-.page{display:none;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+.page{display:none;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(max(40px,env(safe-area-inset-bottom)) + var(--applis-bas,0px))}
 .page.on{display:block}
 #accueil.on{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 h1,h2{font-weight:800;font-stretch:84%;letter-spacing:-.01em;margin:0;text-wrap:balance}
@@ -55,7 +55,7 @@ button.plus{background:var(--vif);color:var(--encre)}
 #idees{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}#idees button{font-size:15px;padding:9px 15px;min-height:46px;border-radius:999px}
 #pied{margin-top:32px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 #pied svg{width:104px;height:32.5px;fill:#fff;display:block}
-#dit{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:no-preference){#disque>i{animation:t 5s linear infinite}@keyframes t{to{transform:rotate(360deg)}}}
 </style>
 </head>
@@ -89,6 +89,7 @@ button.plus{background:var(--vif);color:var(--encre)}
 <div id="dit" role="status" hidden></div>
 <script>window.JEU_SUJET="jeuxausol-jukebox-v1/"</script>
 <script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
 <script src="../relais.js"></script>
 <script src="idees.js"></script>
 <script src="manette.js"></script>
