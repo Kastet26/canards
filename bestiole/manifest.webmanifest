@@ -1,0 +1,17 @@
+{
+  "id": "/canards/bestiole/",
+  "name": "La bestiole de la fête",
+  "short_name": "Bestiole",
+  "description": "Une créature à fourrure vit sur le mur toute la soirée : les invités la nourrissent, la câlinent et la font danser depuis leur téléphone.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1c1430",
+  "theme_color": "#1c1430",
+  "icons": [
+    {"src": "icones/bestiole-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/bestiole-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/bestiole-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

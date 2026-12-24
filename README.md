@@ -86,6 +86,18 @@ Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la 
 
 Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
 
+## La bestiole de la fête
+
+Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dans l'esprit des animaux de compagnie électroniques, mais pour tout un groupe. C'est une appli « toute la soirée » : une tablette au mur, un PC ou la télé l'affichent, et chaque invité s'en occupe depuis son téléphone, par petites touches.
+
+- **Trois jauges** (ventre, fête, câlins) baissent avec le temps. On les remonte en lui lançant un mets, en la caressant du doigt (ou en la chatouillant), en secouant son téléphone pour la faire danser. Plus il y a de danseurs en même temps, plus elle se déchaîne. Sur une tablette, on peut aussi la caresser directement sur l'écran.
+- **Ses goûts** changent à chaque soirée : deux mets adorés, un détesté. Les invités les découvrent, et tous les téléphones les notent. Le piment lui fait cracher du feu.
+- **Ses envies** tombent toutes les trois à cinq minutes, avec 80 secondes pour les exaucer : un mets précis, un câlin de quelqu'un qu'elle nomme, danser à trois, des chatouilles. Chaque envie exaucée compte, et elle gagne tour à tour un nœud papillon, un chapeau de fête, une guirlande lumineuse, des lunettes dorées et une couronne.
+- **Délaissée**, elle réclame, puis boude en tournant le dos ou pleure. Si personne ne vient, elle fait une bêtise : elle gribouille sur la vitre, éteint la lumière ou retourne l'image. Les invités réparent ensemble, depuis leurs téléphones.
+- **Sans téléphone pendant dix minutes**, elle s'endort et plus rien ne baisse. La soirée est gardée 14 heures sur l'appareil.
+
+Fichiers : `creature.js` (le dessin en 3D : fourrure en couches, yeux, gestes, accessoires, quatre pelages), `moteur.js` (sa vie ; tous les réglages sont en tête, dans `REGL`), `ecran.js` et `ecran.css` (l'écran, les bêtises, plusieurs écrans), `sons.js` (sa voix, fabriquée sur place), `m.html` et `manette.js` (le téléphone). Un seul écran fait vivre la bestiole ; les autres (réglages, « Ouvrir sur un autre écran ») recopient. Le rendu s'allège seul si l'appareil peine. Bancs dans `outils/` (LISEZMOI.md).
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
