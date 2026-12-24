@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Bestiole">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1430">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/bestiole-192.png">
+<link rel="apple-touch-icon" href="icones/bestiole-192.png">
+<title>La bestiole de la fête</title>
+<meta name="description" content="Une créature à fourrure vit sur le mur toute la soirée. Les invités la nourrissent, la câlinent et la font danser depuis leur téléphone, sinon elle boude et fait des bêtises.">
+<link rel="stylesheet" href="ecran.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="scene">
+  <div id="monde"><canvas id="bete" aria-label="La bestiole"></canvas></div>
+  <canvas id="vitre" aria-hidden="true"></canvas>
+  <section id="bulle" aria-live="polite">
+    <div id="bIcone" hidden></div>
+    <div id="bTexte"><p id="bSur"></p><h1 id="bTitre"></h1><p id="bAide" hidden></p><i id="bBarre" hidden><b></b></i></div>
+    <svg id="bTemps" viewBox="0 0 44 44" hidden><circle cx="22" cy="22" r="19"/><circle id="bArc" cx="22" cy="22" r="19"/><text id="bSec" x="22" y="23">0</text></svg>
+  </section>
+  <aside id="carte"><h2 id="cTitre">Occupe-toi<br>de moi !</h2><canvas id="qr" role="img" aria-label="QR code pour s'occuper de la bestiole"></canvas><p id="cAide">Scanne avec ton téléphone</p></aside>
+  <div id="gauche"><div id="fil" role="status"></div>
+  <section id="etat">
+    <div class="jauge" id="jV"><svg viewBox="0 0 24 24"><path d="M7 2v7a2 2 0 0 0 1.500 1.900V22h2V10.900A2 2 0 0 0 12 9V2h-1.400v6H9.700V2H8.300v6h-.900V2zM17.500 2C15.600 2 14 4.200 14 7.500c0 2.300 1 3.900 2.500 4.400V22h2V2z"/></svg><span>Ventre</span><i><b></b></i></div>
+    <div class="jauge" id="jF"><svg viewBox="0 0 24 24"><path d="M9 3.500 20 1.500v14.200a3.600 3.600 0 1 1-2.400-3.400V6.200L11.400 7.300v11.100A3.600 3.600 0 1 1 9 15z"/></svg><span>Fête</span><i><b></b></i></div>
+    <div class="jauge" id="jC"><svg viewBox="0 0 24 24"><path d="M12 21.300C4.800 15.900 2 12.400 2 8.600 2 5.500 4.400 3 7.400 3c1.800 0 3.500.9 4.600 2.300C13.100 3.900 14.800 3 16.600 3 19.600 3 22 5.500 22 8.600c0 3.800-2.800 7.300-10 12.700z"/></svg><span>Câlins</span><i><b></b></i></div>
+    <p id="cadeau"></p>
+  </section></div>
+  <div id="fete" hidden><p id="fSur">Cadeau !</p><h1 id="fTitre"></h1></div>
+</main>
+<nav id="commandes"><button type="button" id="bSon" aria-label="Son"></button><button type="button" id="bPlein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button><button type="button" id="bReglages"><svg viewBox="0 0 24 24"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button></nav>
+
+<dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <p class="note" id="copieT" hidden></p>
+  <div id="chef">
+    <h2>Elle s'appelle</h2>
+    <form id="fNom"><input type="text" id="iNom" maxlength="12" autocomplete="off" aria-label="Le nom de la bestiole"></form>
+    <h2>Son pelage</h2>
+    <div class="pastilles" data-k="pelage" id="pelages"></div>
+    <h2>Son caractère</h2>
+    <div class="ligne"><span>Plus elle est capricieuse, plus vite elle réclame.</span><div class="pastilles" data-k="caractere"><button type="button" data-v="facile">Facile</button><button type="button" data-v="normal">Normale</button><button type="button" data-v="capricieuse">Capricieuse</button></div></div>
+    <div class="ligne"><span>Sa voix et ses bruits</span><div class="pastilles" data-k="son"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <h2>La soirée</h2>
+    <p id="bilan"></p>
+    <div class="ligne" style="justify-content:flex-start"><button type="button" id="bEnvie">Une envie, maintenant</button><button type="button" id="bBetise">Une bêtise, maintenant</button><button type="button" id="bNeuve">Recommencer la soirée</button></div>
+  </div>
+  <h2>Ouvrir sur un autre écran</h2>
+  <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p>Scanne ce code avec l'appareil qui envoie son image à la télé : il montrera la même bestiole, au même moment. Celui-ci continue de s'occuper d'elle. Son code : <b id="leCode"></b></p></div>
+  <div id="installe"><h2>Installer l'application</h2><p id="insT"></p><button type="button" id="insB" class="vif" hidden>Installer la bestiole</button></div>
+  <div class="ligne" style="justify-content:flex-start;margin-top:18px"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+</div></dialog>
+<script>window.JEU_SUJET="jeuxausol-bestiole-v1/"</script>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="creature.js"></script>
+<script src="sons.js"></script>
+<script src="moteur.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
