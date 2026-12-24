@@ -1,0 +1,112 @@
+/* Le téléphone du « journal télévisé fou » : le prompteur du présentateur, ou le pupitre de la régie pour tous les autres.
+   Il renvoie sans cesse tout son état (mots choisis, phrase en cours, gestes datés) : un message perdu est rattrapé par le suivant.
+   Le présentateur ne reçoit que la phrase en cours et la suivante, déjà figées : rien ne change sous ses yeux et il ne voit rien venir. */
+{
+const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!==undefined)e.textContent=x;return e},met=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0,LIRE_MIN=1.2;
+const NOMS=['Micro','Prompteur','Caméra','Oreillette','Scoop','Flash','Duplex','Régie'];
+const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10),n:ls('cn_nom')||NOMS[Math.random()*NOMS.length|0],c:+(ls('cn_coul')??(Math.random()*COULEURS.length|0))};ls('cn_id',moi.id);
+const reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+$('nom').value=moi.n;COULEURS.forEach(([n,h],i)=>{const b=el('button');b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};$('couleurs').append(b)});
+function peint(){document.documentElement.style.setProperty('--c',COULEURS[moi.c][1]);[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c))}peint();
+if(!code){$('pascode').textContent='Scanne le QR code du jeu pour entrer en régie.';$('go').disabled=true}
+let page='accueil';function montre(id){if(id===page)return;page=id;for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('on',e.id===id);scrollTo(0,0)}
+let veille=null;async function eveil(){try{if('wakeLock' in navigator&&!veille){veille=await navigator.wakeLock.request('screen');veille.addEventListener('release',()=>{veille=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ok){eveil();envoie(true)}});
+$('go').onclick=()=>{moi.n=($('nom').value.trim()||moi.n).slice(0,12);ls('cn_nom',moi.n);ls('cn_coul',moi.c);eveil();montre('attente');connecte(pref,0)};
+/* ---------- relais ---------- */
+let client=null,ok=false,der=0,vu=0,sale=false;
+/* les gestes sont datés (compteurs basés sur l'heure, donc plus grands après un rechargement de la page) */
+const A={k:'',go:0,rg:[0,0,0],pret:0,passe:0,pos:-1,mots:{},rire:0,ca:[0,0],vo:null,suite:0,rj:0},neuf=()=>Math.floor(Date.now()/100)%2e9;
+try{const q=JSON.parse(sessionStorage.getItem('jt_etat')||'{}');if(q.k){A.k=q.k;A.pos=q.pos;A.mots=q.mots||{};A.vo=q.vo??null}}catch(e){}
+const garde=()=>{try{sessionStorage.setItem('jt_etat',JSON.stringify({k:A.k,pos:A.pos,mots:A.mots,vo:A.vo}))}catch(e){}};
+function connecte(i,essai){const L=listeRelais(),url=L[i%L.length];ok=false;etat('Connexion au relais '+(i%L.length+1)+'…');
+  const c=brancheRelais(url,[SUJET+code+'/r/'+moi.id],(t,m)=>recoit(m),e=>{if(e==='ok'){ok=true;etat('');envoie(true)}else if(c===client){ok=false;etat('Connexion perdue, on réessaie…')}});
+  if(client)try{client.end(true)}catch(e){}client=c;
+  setTimeout(()=>{if(client===c&&(!ok||!vu)&&essai<L.length*3)connecte(i+1,essai+1)},8000)}
+function envoie(force){if(!client||!ok)return;const t=reel();if(!force&&t-der<(sale?.35:1.2))return;der=t;sale=false;client.publish(SUJET+code+'/j/'+moi.id,JSON.stringify({id:moi.id,n:moi.n,c:moi.c,...A}),{qos:0})}
+const etat=t=>met($('etat'),t);
+setInterval(()=>{envoie();horloge();if(vu&&reel()-vu>6)etat('Le plateau ne répond plus…')},150);
+/* ---------- ce que dit l'écran ---------- */
+let S=null,fin=0,cleVu='',textes={},tTourne=0,veut=0;
+function recoit(m){if(!m||!m.ph)return;const t=reel();vu=t;etat('');if(m.co!==undefined&&m.co!==moi.c){moi.c=m.co;peint()}const neuve=m.cle!==cleVu;cleVu=m.cle;S=m;fin=t+(m.t||0);
+  if(m.k&&m.k!==A.k){A.k=m.k;A.pos=-1;A.mots={};A.vo=null;textes={};garde();$('mots').dataset.k=''}
+  if(m.ph==='plein'){montre('attente');met($('a_titre'),'Le plateau est complet');met($('a_texte'),'Douze invités jouent déjà. Regarde l’écran !');$('reg').hidden=$('commence').hidden=true}
+  else if(m.ph==='attente'){montre('attente');met($('a_titre'),m.cd?'À l’antenne dans '+m.cd+'…':'Bienvenue, '+m.n+' !');met($('a_texte'),m.np>1?m.np+' invités sont sur le plateau. Quand tout le monde est là, lancez le journal.':'Tu es seul sur le plateau : la régie changera les mots à ta place. À plusieurs, c’est plus drôle !');$('reg').hidden=$('commence').hidden=!!m.cd;reglages(m.rg)}
+  else if(m.ph==='generique'||m.ph==='antenne')m.ro?presentateur(m,neuve):regie(m,neuve);
+  else if(m.ph==='vote')vote(m,neuve);
+  else if(m.ph==='bilan'||m.ph==='fin')bilan(m,neuve)}
+/* réglages de la partie, ouverts à tous avant le départ */
+const REG=[[['Chacun présente',0],['3 journaux',3],['5 journaux',5]],[['4 sujets',0],['3 sujets',1]],[['Lire sur le téléphone',0],['Lire sur l’écran',1]]];
+REG.forEach((L,i)=>{const d=el('div');for(const[x,v]of L){const b=el('button','',x);b.dataset.v=v;b.onclick=()=>{A.rg=[i,v,neuf()];envoie(true);vib(15)};d.append(b)}$('reg').append(d)});
+function reglages(v){[...$('reg').children].forEach((d,i)=>[...d.children].forEach(b=>b.classList.toggle('oui',!!v&&v[i]===+b.dataset.v)))}
+$('commence').onclick=()=>{A.go=neuf();envoie(true);vib(20)};
+function horloge(){if(!S)return;const r=Math.max(0,Math.ceil(fin-reel()));
+  if(page==='pres'&&S.ph==='generique')met($('p_cd'),String(r));
+  if(page==='regie'&&S.ph==='generique')met($('r_etat'),'Antenne dans '+r+' s · '+S.pr[1]+' présente')}
+
+/* ---------- le présentateur : son prompteur ---------- */
+function presentateur(m,neuve){montre('pres');const direct=m.ph==='antenne';$('p_avant').hidden=direct;$('p_direct').hidden=!direct;
+  if(!direct){if(neuve)vib([120,60,120]);met($('p_ou'),m.tele?'Lis chaque phrase à voix haute sur l’écran (ou sur ton téléphone), puis touche « Suite ».':'Ton téléphone est ton prompteur : lis chaque phrase à voix haute, puis touche « Suite ».');$('pret').disabled=!!A.pret&&A.pretK===m.k;return}
+  for(const k in m.pg)if(!textes[k])textes[k]=m.pg[k];
+  if(m.pos>A.pos&&textes[m.pos]){A.pos=m.pos;tTourne=reel();garde()}                       // l'écran a avancé (touche →) ou la page a été rechargée
+  if(veut&&reel()-veut<2.5)tourne();
+  affiche(m)}
+function affiche(m){const x=textes[A.pos],N=m.nb,t=x?x[0]:'…';met($('p_txt'),t);$('p_txt').className=t.length>190?'xl':t.length>150?'l':t.length>105?'m':'';
+  met($('p_rub'),x?x[1]+(x[2]?' · '+x[2]:''):'');met($('p_n'),Math.min(N,A.pos+1)+' / '+N);
+  const ton=x&&x[3];$('p_ton').hidden=!ton;if(ton)met($('p_ton'),ton[0]+'  Consigne'+(ton[2]?' de '+ton[2]:' de la régie')+' : lis '+ton[1]);
+  const b=$('p_suite'),dernier=A.pos>=N-1;b.classList.toggle('fin',dernier);met(b,dernier?'RENDRE L’ANTENNE':'SUITE ▶')}
+function tourne(){if(!S||S.ph!=='antenne'||!S.ro)return;const t=reel(),N=S.nb;if(t-tTourne<LIRE_MIN)return;
+  if(A.pos>=N-1){A.pos=N;veut=0;garde();envoie(true);vib(60);return}
+  if(!textes[A.pos+1]){veut=t;envoie(true);return}                                           // la phrase suivante n'est pas encore arrivée : elle s'affichera dès qu'elle est là
+  A.pos++;tTourne=t;veut=0;garde();envoie(true);vib(15);affiche(S)}
+$('p_suite').onclick=tourne;
+$('pret').onclick=()=>{A.pret=neuf();A.pretK=S&&S.k;$('pret').disabled=true;envoie(true);vib(20)};
+$('passe').onclick=()=>{A.passe=neuf();envoie(true);vib(20)};
+
+/* ---------- la régie : les mots à changer, la carte, le bouton « Il a ri ! » ---------- */
+function regie(m,neuve){montre('regie');const direct=m.ph==='antenne',M=m.mes||[];
+  if(direct)$('r_etat').replaceChildren(el('span','direct','DIRECT'),document.createTextNode(m.pr[1]+' · phrase '+Math.min(m.nb,m.pos+1)+' / '+m.nb));
+  met($('r_aide'),M.length?(direct?'Tu peux encore changer tes mots, jusqu’à la phrase d’avant.':'Remplace les mots en jaune. '+m.pr[1]+' ne voit rien venir !'):'Tu es arrivé en cours de journal : écoute bien, et touche « Il a ri ! » si '+m.pr[1]+' craque. Tu auras des mots au prochain journal.');
+  /* les cartes sont créées une fois par journal, jamais refaites pendant qu'on écrit */
+  const Z=$('mots');if(Z.dataset.k!==m.k+'/'+M.length){Z.dataset.k=m.k+'/'+M.length;Z.replaceChildren();
+    M.forEach(([i,pg,aide,av,ap,orig,val,et,sug],n)=>{if(val&&A.mots[i]===undefined&&!et)A.mots[i]=val;
+      const d=el('div','mot'),q=el('div','quand'),p=el('p','ph'),mk=el('mark','',orig),a=el('p','aide','Remplace-le par '+aide),P=el('div','puces'),e=el('input');d.dataset.i=i;
+      q.append(el('span','','MOT '+(n+1)+' SUR '+M.length),el('b'));p.append(av,mk,ap);
+      for(const s of sug){const b=el('button','',s);b.onclick=()=>{A.mots[i]=s;e.value=s;sale=true;garde();envoie(true);vib(15);marque(d,i)};P.append(b)}
+      e.maxLength=40;e.value=A.mots[i]||'';e.placeholder='…ou écris ton mot';e.autocomplete='off';e.spellcheck=false;e.setAttribute('autocorrect','off');e.setAttribute('autocapitalize','off');e.enterKeyHint='done';e.setAttribute('aria-label','Ton mot à la place de « '+orig+' »');
+      e.oninput=()=>{A.mots[i]=e.value;sale=true;garde();marque(d,i)};e.onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();e.blur();envoie(true)}};
+      d.append(q,p,a,P,e);Z.append(d);marque(d,i)});if(neuve||M.length)vib(40)}
+  /* l'état de chaque mot : libre, figé (il part à l'antenne), lu */
+  for(const[i,pg,,,,orig,val,et]of M){const d=Z.querySelector('[data-i="'+i+'"]');if(!d)continue;const reste=pg-m.pos,b=d.querySelector('b'),mk=d.querySelector('mark');
+    d.classList.toggle('fige',et===1);d.classList.toggle('lu',et===2);d.classList.toggle('vite',!et&&direct&&reste<=3);
+    if(et){met(mk,val);mk.classList.add('neuf');const e=d.querySelector('input');if(document.activeElement===e)e.blur()}
+    met(b,et===2?'lu à l’antenne':et===1?'c’est parti, plus de retouche':!direct?'':reste<=2?'vite, c’est bientôt !':'dans '+(reste-1)+' phrases')}
+  /* la carte de régie : imposer une façon de lire la prochaine dépêche */
+  const C=m.ct||[];$('cartes').hidden=!C.length;if(C.length){const jouee=m.cj>0,trop=!jouee&&m.cr&&m.cr===A.ca[1];
+    met($('c_titre'),jouee?'Carte jouée !':'Ta carte de régie');met($('c_aide'),jouee?m.pr[1]+' devra lire le sujet n° '+m.cj+' '+(C.find(x=>x[0]===A.ca[0])||C[0])[2]+'.':trop?'Trop tard pour ce journal : tous les sujets restants ont déjà leur consigne.':'Impose une façon de lire le prochain sujet (une seule carte par journal) :');
+    const X=$('c_choix');X.hidden=jouee||!!trop;if(X.dataset.k!==m.k){X.dataset.k=m.k;X.replaceChildren(...C.map(([i,e,t])=>{const b=el('button','',e+'  '+t);b.onclick=()=>{A.ca=[i,neuf()];envoie(true);vib(30)};return b}))}}
+  const r=$('rire');r.hidden=!direct;if(direct){const[nb,ac,se,dit]=m.ri||[0,0,1,0];r.classList.toggle('dit',!!dit);met(r,dit?'SIGNALÉ ! '+ac+' / '+se:'IL A RI !')}}
+function marque(d,i){const v=(A.mots[i]||'').trim();for(const b of d.querySelectorAll('.puces button'))b.classList.toggle('oui',b.textContent===v)}
+let tRire=0;$('rire').onclick=()=>{const t=reel();if(t-tRire<1.2)return;tRire=t;A.rire=neuf();envoie(true);vib([40,40,40])};
+
+/* ---------- le vote : la perle du journal ---------- */
+function vote(m,neuve){montre('vote');const Z=$('cand');if(neuve)scrollTo(0,0);if(Z.dataset.k!==m.cle+m.L.length){Z.dataset.k=m.cle+m.L.length;
+    Z.replaceChildren(...m.L.map(([i,av,mot,ap,mien])=>{const b=el('button');b.dataset.i=i;b.append(av,el('mark','',mot),ap);if(mien){b.disabled=true;b.append(el('p','petit','C’est ton mot : pas de vote pour soi.'))}else b.onclick=()=>{A.vo=i;garde();envoie(true);vib(20);coche()};return b}))}
+  const libre=m.L.some(x=>!x[4]);met($('v_aide'),!libre?'Tous ces mots sont les tiens : regarde l’écran.':A.vo!=null?'C’est noté. Tu peux encore changer d’avis.':'Touche le mot qui t’a le plus fait rire.');coche()}
+function coche(){for(const b of $('cand').children)b.classList.toggle('oui',+b.dataset.i===A.vo)}
+
+/* ---------- le bilan d'un journal et le classement final ---------- */
+function bilan(m,neuve){montre('bilan');const f=m.ph==='fin',L=m.cl||[],i=L.findIndex(x=>x[0]===moi.id),x=L[i],r=x?1+L.filter(q=>q[3]>x[3]).length:0;if(neuve){scrollTo(0,0);vib(40)}
+  met($('b_t'),f?(!x?'Classement final':r===1?(L.length>1?'Tu gagnes la soirée !':x[3]+' points'):r+'e sur '+L.length):m.ro?'Tu rends l’antenne':'Fin du journal');
+  $('b_g').hidden=f;if(!f)met($('b_g'),'+'+(m.g||0));
+  const dd=$('b_det');dd.hidden=f;if(!f){const c=JSON.stringify(m.det||[]);if(dd.dataset.v!==c){dd.dataset.v=c;dd.replaceChildren(...(m.det||[]).map(([t,p])=>{const d=el('div');d.append(el('span','',t),el('span','','+'+p));return d}))}}
+  met($('b_p'),f?'':m.pe?'La perle du journal : « '+m.pe[0]+' », de '+m.pe[1]+'.':m.ri?m.pr[1]+' a ri '+m.ri+' fois à l’antenne.':m.pr[1]+' n’a pas ri une seule fois !');
+  const g=$('gage');g.hidden=!(f&&m.ga);if(f&&m.ga){const c=m.ga.join('|');if(g.dataset.v!==c){g.dataset.v=c;g.replaceChildren(el('p','petit',m.ga[0]===m.n?'Tu as un gage !':'Le gage de '+m.ga[0]),el('h2','',m.ga[1]),el('p','',m.ga[2]));g.firstChild.style.color='#ffd23a'}}
+  const c=JSON.stringify(L);if(c!==$('b_l').dataset.v){$('b_l').dataset.v=c;$('b_l').replaceChildren(...L.map(q=>{const d=el('div',q[0]===moi.id?'moi':'');d.append(el('span','',String(1+L.filter(z=>z[3]>q[3]).length)),el('span','',q[1]),el('i','',!f&&q[4]?'+'+q[4]:''),el('span','',String(q[3])));return d}))}
+  const b=$('suivant'),fait=f?false:!!m.ok;b.disabled=fait;met(b,fait?'On attend les autres…':f?'Rejouer':'Suivant')}
+$('suivant').onclick=()=>{if(!S)return;if(S.ph==='fin')A.rj=neuf();else{A.suite=neuf();$('suivant').disabled=true}envoie(true);vib(20)};
+addEventListener('pagehide',()=>{garde()});
+window.__manette={A,moi,tourne,get S(){return S},get page(){return page},get textes(){return textes}};
+}
