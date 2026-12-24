@@ -499,9 +499,9 @@ Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher 
 
 ## Accueil en rayons (menu.html, 24/12)
 
-L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis.
+L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis, Toute la soirée (ce qui reste affiché pendant la fête : juke-box, lumières, compte à rebours).
 Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les déplace dans les rayons.
 
-Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis"` sur le `<a class="jeu">`.
+Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree"` sur le `<a class="jeu">`.
 Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
 Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.

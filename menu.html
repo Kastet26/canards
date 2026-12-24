@@ -1067,12 +1067,12 @@ for(const el of $('main').children){
 for(const p of document.querySelectorAll('.puce')){const f=p.dataset.f,n=f==='tous'?cartes.length:cartes.filter(a=>a.dataset[f]).length;p.insertAdjacentHTML('beforeend','<small>'+n+'</small>')}
 /* ===== l'accueil en rayons =====
    Les cartes restent écrites plus haut, rubrique par rubrique (les créations en cours continuent d'y ajouter la leur) : ici on les range.
-   Pour choisir le rayon d'une carte : <a class="jeu" data-rayon="bouger|musique|enquetes|rires|quiz|defis" …>. Sans cet attribut, la table RAYON ci-dessous,
+   Pour choisir le rayon d'une carte : <a class="jeu" data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree" …>. Sans cet attribut, la table RAYON ci-dessous,
    puis le titre de sa rubrique, décident. Une carte inconnue de la table est une nouveauté : elle passe en tête, avec la pastille « Nouveau ». */
 const RAYONS=[['bouger','Ça bouge','Sauter, esquiver, courir.'],['musique','Musique et danse','Danser, chanter, tenir le rythme.'],['enquetes','Enquêtes et missions','Réfléchir et réussir ensemble.'],
-  ['rires','Rires et magie','Bluff, gages et illusions.'],['quiz','Quiz','Questions, culture et blind test.'],['defis','Courses et défis','S’affronter, viser, aller vite.']];
+  ['rires','Rires et magie','Bluff, gages et illusions.'],['quiz','Quiz','Questions, culture et blind test.'],['defis','Courses et défis','S’affronter, viser, aller vite.'],['soiree','Toute la soirée','À laisser affiché pendant la fête.']];
 const RAYON={'./':'defis','ballons/':'defis','dragon/':'defis','voitures/':'defis','serveur/':'defis','soleil/':'defis','chateaux/':'defis','musique/?jeu=cible':'defis','musique/?jeu=peche':'defis','musique/?jeu=cherche':'defis','chifoumi/':'defis',
-  'dj/':'musique','jukebox/':'musique','karaoke/':'musique','statues/':'musique','chaises/':'musique','musique/?jeu=lave':'musique','musique/?jeu=echo':'musique','soiree/?jeu=statues':'musique','soiree/?jeu=cercle':'musique','soiree/?jeu=minuit':'musique','soiree/?jeu=piste':'musique','soiree/?jeu=fleches':'musique',
+  'dj/':'musique','jukebox/':'soiree','karaoke/':'musique','statues/':'musique','chaises/':'musique','musique/?jeu=lave':'musique','musique/?jeu=echo':'musique','soiree/?jeu=statues':'musique','soiree/?jeu=cercle':'musique','soiree/?jeu=minuit':'soiree','soiree/?jeu=piste':'soiree','soiree/?jeu=fleches':'musique',
   'tombeau/':'enquetes','bombe/':'enquetes','manoir/':'enquetes','bille/':'enquetes','vaisseau/':'enquetes','braquage/':'enquetes','urgences/':'enquetes','tueur/':'enquetes','lac/':'enquetes','crime/':'enquetes','musique/?jeu=enquete':'enquetes','casse/':'enquetes',
   'imposteur/':'rires','mensonge/':'rires','preferes/':'rires','hypno/':'rires','pensees/':'rires','voyante/':'rires','monstre/':'rires','musique/?jeu=noeuds':'rires','musique/?jeu=canards':'rires','musique/?jeu=studio':'rires','soiree/?jeu=patate':'rires','soiree/?jeu=tableaux':'rires','soiree/?jeu=defile':'rires',
   'blindtest/':'quiz','plateau/':'quiz','bac/':'quiz','musique/?jeu=vraifaux':'quiz','musique/?jeu=monde':'quiz','soiree/?jeu=chiffre':'quiz',
