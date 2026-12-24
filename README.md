@@ -497,6 +497,14 @@ La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et 
 
 Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
 
+## Accueil en rayons (menu.html, 24/12)
+
+L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis, Toute la soirée (ce qui reste affiché pendant la fête : juke-box, lumières, compte à rebours).
+Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les déplace dans les rayons.
+
+Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree"` sur le `<a class="jeu">`.
+Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
+Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.
 ## Tour du monde : les cartes
 
 `musique/?jeu=monde` : on répond en posant un ballotin (petit sac de sable) sur une grande carte en relief projetée au sol. Huit étapes (planète, Europe, France, Afrique, Asie, Océanie, Amérique du Sud, Amérique du Nord), quatre questions par étape, 569 lieux en tout. À la réponse, le pays ou la région se soulève de la carte ; pour une ville ou un petit pays, une épingle et trois cercles de distance (en kilomètres) désignent le ballotin le plus proche. Sans arbitre : chacun compte ses points.
