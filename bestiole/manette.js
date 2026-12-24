@@ -35,7 +35,7 @@ async function eveil(){try{if('wakeLock'in navigator&&dedans)await navigator.wak
 
 /* ---------- ce que dit l'écran ---------- */
 function peint(){const v=V;if(!v)return;const img='img/portrait-'+(/^[a-z]+$/.test(v.pel||'')?v.pel:'roux')+'.webp';for(const i of['pS','pC'])if(!$(i).src.endsWith(img))$(i).src=img;
-  $('nomB').textContent=v.nom;$('humeur').textContent=v.nom+' '+v.dit;$('tete').classList.toggle('triste',['boude','pleure','ennui'].includes(v.h));
+  $('nomB').textContent=v.nom;$('humeur').textContent='Elle '+v.dit;$('tete').classList.toggle('triste',['boude','pleure','ennui'].includes(v.h));
   [...$('jauges').children].forEach((e,i)=>{e.querySelector('b').style.width=Math.max(3,v.j[i])+'%';e.classList.toggle('bas',v.j[i]<=38)});
   const e=$('envie'),w=v.voeu,b=v.bet,x=b||w;e.hidden=!x;e.classList.toggle('alerte',!!b);
   for(const o of $('onglets').children)o.classList.remove('voulu');
