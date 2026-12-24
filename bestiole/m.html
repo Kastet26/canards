@@ -76,6 +76,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--vif);outline-of
 #danseurs{font-size:17px;font-weight:800;min-height:1.4em;text-align:center}
 #pied{margin-top:20px;font-size:14.500px;color:var(--doux);font-weight:600;text-align:center}#pied b{color:var(--vif)}
 #dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#souci{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#ffe9a8;color:#2a1c05;font-size:15.500px;line-height:1.35;font-weight:600}#souci[hidden]{display:none}#souci b{display:block;font-size:18px;font-weight:800;margin-bottom:4px}
+body.seul #jauges,body.seul #onglets,body.seul .volet,body.seul #pied{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body>
@@ -91,6 +93,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--vif);outline-of
 <main class="page" id="salle">
   <div id="tete"><img class="portrait" id="pS" alt="" src="img/portrait-roux.webp"><div><div id="nomB">…</div><div id="humeur">Connexion…</div></div></div>
   <div id="jauges"><div class="j" style="--c:#ffb23a">Ventre<i><b></b></i></div><div class="j" style="--c:#59d6ff">Fête<i><b></b></i></div><div class="j" style="--c:#ff7aa8">Câlins<i><b></b></i></div></div>
+  <div id="souci" role="alert" hidden><b id="sTitre"></b><span id="sAide"></span></div>
   <div id="envie" hidden><span id="eIcone"></span><div style="flex:1;min-width:0"><div id="eTitre"></div><div id="eAide"></div><i id="eBarre" hidden><b></b></i></div><div id="eSec"></div></div>
   <div id="onglets" role="tablist"><button type="button" role="tab" data-v="nourrir" aria-selected="true">Nourrir</button><button type="button" role="tab" data-v="caliner" aria-selected="false">Câliner</button><button type="button" role="tab" data-v="danser" aria-selected="false">Danser</button></div>
   <section class="volet on" id="nourrir"><p class="consigne" id="cN">Touche un mets pour le lui lancer. À toi de trouver ce qu'elle adore !</p><div id="mets"></div></section>
