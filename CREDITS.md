@@ -1,0 +1,117 @@
+# Crédits : ce qui vient d'autres auteurs
+
+Geogame est protégé par la mention « Tous droits réservés » de [LICENSE.md](LICENSE.md). **Cette mention ne couvre pas ce qui est listé ici** : ces éléments appartiennent à leurs auteurs et gardent leur propre licence, que chacun peut continuer d'utiliser à ses conditions.
+
+Les textes complets des trois licences les plus courantes sont dans le dossier `licences/` : [MIT](licences/MIT.txt), [Apache 2.0](licences/Apache-2.0.txt) et [SIL Open Font License 1.1](licences/OFL-1.1.txt). Beaucoup de jeux ont aussi leur propre fichier `LICENCES.txt`, plus détaillé, à côté de ce qu'il décrit.
+
+## Bibliothèques
+
+| Bibliothèque | Fichiers | Auteurs | Licence |
+|---|---|---|---|
+| three.js r147, avec ses passes de post-traitement | `lib/three.min.js`, `lib/bloom.js` | Copyright 2010-2022 Three.js Authors (https://github.com/mrdoob/three.js) | MIT |
+| MQTT.js 5.18.0 | `lib/mqtt.min.js` | Copyright (c) 2015-2016 MQTT.js contributors (https://github.com/mqttjs/MQTT.js) | MIT |
+| qrcode-generator 1.4.4 | `lib/qrcode.js` | Copyright (c) 2009 Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator) | MIT |
+| Rapier 3D 0.21 (`@dimforge/rapier3d-compat`) | `chateaux/rapier/` | Dimforge et contributeurs (https://rapier.rs) | Apache 2.0, voir `chateaux/rapier/LICENSE` |
+
+Détails : `lib/LICENCES.txt` et `chateaux/LICENCES.txt`.
+
+## Polices
+
+Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquets Fontsource, rangés dans le dossier `polices/` du jeu indiqué. Elles restent sous leur licence : SIL Open Font License 1.1, ou Apache 2.0 pour Special Elite.
+
+| Police | Auteurs | Licence | Dossiers |
+|---|---|---|---|
+| Abril Fatface | Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names "Abril" and "Abril Fatface" | SIL OFL 1.1 | `hypno/`, `imposteur/` |
+| Alegreya Sans | Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans) | SIL OFL 1.1 | `chateaux/` |
+| Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
+| Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
+| Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `mensonge/`, `missions/`, `preferes/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `crime/`, `mensonge/`, `missions/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `tueur/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `jukebox/` |
+| Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/` |
+| Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `voyante/` |
+| Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
+| DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/` |
+| Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
+| Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
+| Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/` |
+| Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
+| Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
+| Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `hypno/`, `manoir/` |
+| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
+| Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
+| Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
+| Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
+| Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/` |
+| Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` |
+| Overpass Mono | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `jukebox/` |
+| Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
+| Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` |
+| Patrick Hand | Copyright (c) 2012 Patrick Wagesreiter | SIL OFL 1.1 | `bac/` |
+| Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
+| Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/` |
+| Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
+| Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `tueur/` |
+| VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
+| Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |
+
+Quelques images calculées pour La disparue du lac portent aussi des textes peints avec Alfa Slab One, Anton (SIL OFL 1.1), Permanent Marker (Apache 2.0) et les polices du dossier `lac/polices/` : voir `lac/LICENCES.txt`.
+
+## Pictogrammes et drapeaux
+
+| Élément | Où | Auteurs | Licence |
+|---|---|---|---|
+| Fluent Emoji | `preferes/ico/`, `lib/carte-geante/ico/`, `france/ico/`, `europe/ico/` | Copyright (c) Microsoft Corporation (https://github.com/microsoft/fluentui-emoji) | MIT, notice dans chaque dossier |
+| Pictogrammes de game-icons.net | `chateaux/icones.js`, `urgences/icones.js` | Lorc, Delapouite et les autres contributeurs (https://game-icons.net) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Drapeaux des pays d'Europe | `europe/drapeaux/` | Dépôt `hampusborgos/country-flags`, d'après Wikimedia Commons | Domaine public |
+| Tracé du logo Spotify | `jukebox/` | Simple Icons (https://simpleicons.org) | CC0 1.0 pour le tracé ; le logo reste une marque de Spotify AB |
+
+## Cartes et données
+
+Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`) et de L'Europe géante (`europe/`) sont calculées pour le projet à partir de données ouvertes. Les images obtenues appartiennent à Geogame, mais les données d'origine doivent rester créditées :
+
+- **Relief et fonds marins** : Terrain Tiles (Mapzen, jeu de données ouvert hébergé par Amazon). Mentions demandées par ce jeu de données :
+  - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736;
+  - Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+  - Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;
+  - Canada terrain data contains information licensed under the Open Government Licence – Canada;
+  - Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;
+  - Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration;
+  - Mexico terrain data source: INEGI, Continental relief, 2016;
+  - New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved);
+  - Norway terrain data © Kartverket;
+  - United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved;
+  - United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+- **Couleurs du sol vues du ciel** (France et Europe géantes) : © ESA WorldCover project 2021, contient des données Copernicus Sentinel modifiées (2021) traitées par le consortium ESA WorldCover. Licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Côtes, frontières, lacs, fleuves, mers et villes** : Natural Earth (https://www.naturalearthdata.com), domaine public.
+- **Cours des fleuves de France** (`france/traces.js`) : © les contributeurs d'OpenStreetMap, via Overture Maps. Ces tracés restent sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- **Régions, départements et communes de France** : IGN et Insee, par l'API Découpage administratif (https://geo.api.gouv.fr). [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+- **Dictionnaire du Petit bac** (`bac/dico.js`) : prénoms du fichier des prénoms de l'Insee (édition 2022) et noms de communes, de départements et de régions de l'API Découpage administratif. Licence Ouverte 2.0. Détails : `bac/LICENCES.txt`.
+- **Terre vue de l'espace** (`musique/photo/espace.jpg` et sa vignette) : image calculée pour le projet, dont la planète est habillée d'une image satellite. Source probable : NASA Visible Earth (Blue Marble), d'utilisation libre. L'origine exacte n'a pas été retrouvée dans les sources du projet.
+
+Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du monde » du `README.md`.
+
+## Voix et sons
+
+- **Cassettes de La disparue du lac** (`lac/son/`) : voix de synthèse fabriquées avec Piper (https://github.com/OHF-Voice/piper1-gpl). La voix « siwis » a été entraînée sur la SIWIS French Speech Synthesis Database (Université d'Édimbourg et Idiap, CC BY 4.0), la voix « upmc » sur les données UPMC « Jessica » et « Pierre » du projet MaryTTS (CC BY-SA 4.0). **Les enregistrements de ce dossier peuvent être repris aux conditions de la licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).** Détails : `lac/LICENCES.txt`.
+- **Musiques et jingles du Grand plateau télé** (`plateau/son/`) : partitions composées pour le jeu, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`.
+- Tous les autres sons sont fabriqués par le navigateur pendant le jeu, sans fichier. La voix qui lit les consignes est celle de l'appareil.
+
+## Services et marques
+
+- **Spotify** : les titres, les artistes et les pochettes viennent en direct de l'API de Spotify avec le compte de la personne qui joue. Rien n'est enregistré dans le site. Spotify et son logo sont des marques de Spotify AB.
+- **YouTube** : les vidéos du karaoké sont lues par le lecteur officiel de YouTube, sans rien par-dessus. YouTube est une marque de Google LLC.
+- **QR Code** est une marque déposée de DENSO WAVE INCORPORATED.
+
+Geogame n'est affilié à aucune de ces sociétés et n'est approuvé par aucune d'elles.
+
+## Fabriqué pour le projet
+
+Tout le reste a été créé pour Geogame et relève de [LICENSE.md](LICENSE.md). Les décors, objets, portraits et photos de verres sont des images de synthèse calculées pour le projet, avec Blender ou par programme. La seule image extérieure connue est celle de la Terre, citée plus haut. Les outils de fabrication sont dans le dossier `outils/` des jeux.
+
+## Pour les prochains jeux
+
+Tout élément repris ailleurs (bibliothèque, police, pictogramme, image, donnée, son, voix) doit avoir une licence qui permet de le publier, une ligne dans ce fichier et sa notice de licence à côté de lui dans le dépôt.

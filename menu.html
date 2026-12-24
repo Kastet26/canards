@@ -6,6 +6,8 @@
 <title>Geogame · tous les jeux au sol, au mur ou sur la télé</title>
 <meta name="description" content="Geogame : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
 <meta name="theme-color" content="#14110e">
+<meta name="author" content="Geogame">
+<meta name="copyright" content="© 2026 Geogame. Tous droits réservés.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Geogame">
@@ -91,6 +93,8 @@
   dialog details ol{margin:8px 0 2px;padding-left:22px}
   #telMot{flex:1 1 100%}
   footer{margin-top:40px;color:var(--doux);font-size:14px}
+  footer .droits{display:block;margin-top:12px}
+  footer a{color:var(--texte)}
   @media (prefers-reduced-motion:reduce){.jeu{transition:none}}
   /* accueil en rayons (24/12) : les cartes restent écrites plus bas, rubrique par rubrique ; le script les range dans les rayons */
   .tete{gap:12px 16px;margin:0 0 20px}
@@ -1032,7 +1036,7 @@
   <!-- soiree:fin -->
   <p id="vide" hidden>Aucun jeu ne correspond. Essaie un autre mot ou reviens sur « Tous ».</p>
   <p id="solSeul" hidden></p>
-  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.</footer>
+  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » en haut de la page. Elle se met à jour toute seule quand de nouveaux jeux arrivent.<span class="droits">© 2026 Geogame · Tous droits réservés · <a href="mentions.html">Mentions et crédits</a></span></footer>
 </main>
 <dialog id="fiche" aria-labelledby="ficheT">
   <div class="dans"><img src="" alt="">
