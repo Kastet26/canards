@@ -1,0 +1,4 @@
+Polices du karaoké des bruitages, toutes sous licence SIL Open Font License 1.1 (https://openfontlicense.org) :
+- Kalam (Indian Type Foundry) : le texte de la bande qui défile ;
+- Limelight (Sorkin Type) : les titres ;
+- Barlow Semi Condensed et Barlow Condensed (Jeremy Tribby) : les autres textes.
