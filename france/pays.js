@@ -4,6 +4,8 @@ window.PAYS={
   cle:'france',titre:'La France géante',km:1200,
   /* la partie du carré qu'il faut toujours voir en entier : d'Ouessant à la Corse, de Dunkerque à Bonifacio (avec la place d'une épingle au nord) */
   cadre:[0,0,.985,.955],
+  /* tout en bas, au milieu de l'image, il n'y a que l'Espagne et la mer : le rappel retourné peut se poser sur la carte, qui gagne en taille */
+  rappelSurCarte:true,
   carte:{base:'carte/base.webp',masques:'carte/masques.png',pentes:'carte/pentes.webp',lumieres:'carte/lumieres.webp',
     /* les alentours, moins fins, pour remplir un écran large : image et sa place dans les mêmes unités */
     autour:{src:'carte/autour.webp',boite:[-.8925,-.26833,1.6075,1.19]}},
