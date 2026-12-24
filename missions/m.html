@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1630">
+<link rel="icon" href="icones/missions-192.png">
+<title>Missions secrètes : mon dossier</title>
+<style>
+/* le même bureau que le mur : la nuit, une chemise kraft, une feuille, un tampon */
+@font-face{font-family:Volet;font-weight:600;src:url(polices/volet.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;src:url(polices/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;src:url(polices/barlow-700.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:800;src:url(polices/barlow-800.woff2) format("woff2")}
+:root{--nuit:#0e1630;--encre:#16130f;--papier:#f6efdf;--kraft:#d3ae74;--vif:#ffcf3a;--rouge:#cf3a24;--doux:#b9c2dc;--bas:var(--applis-bas,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 34vh at 30% 0,rgba(255,226,170,.16),transparent 76%) no-repeat,var(--nuit);color:#fff;font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
+.page{display:none;max-width:540px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(max(36px,env(safe-area-inset-bottom)) + var(--bas))}
+.page.on{display:block}
+#accueil.on{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center}
+h1,h2,.titre{font:600 40px/.95 Volet,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:30px 0 10px;color:var(--vif)}
+p{margin:0;max-width:30em;text-wrap:pretty}
+.petit{font-size:15px;color:var(--doux)}
+#logo{width:92px;height:92px;fill:var(--vif)}
+input{font:700 22px Barlow,system-ui,sans-serif;width:100%;max-width:320px;padding:14px 16px;border-radius:14px;border:0;color:var(--encre);background:#fff;text-align:center}
+button{font:700 17px/1.2 Barlow,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 16px;min-height:52px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+.gros{font-weight:800;font-size:22px;padding:18px 36px;border-radius:999px;background:var(--vif);color:var(--encre)}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}.couleurs button.choisi{box-shadow:0 0 0 3px var(--nuit),0 0 0 6px #fff}
+
+/* la carte d'agent */
+#carte{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(#1b2850,#121c40);box-shadow:inset 0 0 0 2px rgba(255,207,58,.7)}
+#carte>i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+#carte>div{flex:1;min-width:0}#carte small{display:block;font-size:14px;color:var(--doux);line-height:1.2}
+#nomCode{display:block;font:600 30px/1 Volet,sans-serif;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etoiles{font:600 30px/1 Volet,sans-serif;color:var(--vif);white-space:nowrap}
+
+/* l'opération générale */
+#operation{margin-top:14px;padding:16px;border-radius:16px;background:var(--rouge);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+#operation .titre{font-size:26px}#opQuand{font:600 44px/1 Volet,sans-serif;letter-spacing:.04em;margin:6px 0 8px}#opOrdre{font-weight:700;font-size:20px;line-height:1.3}
+#operation.signal{animation:clignote .7s steps(2,jump-none) infinite}@keyframes clignote{to{background:#8c1f10}}
+
+.avis{margin-top:12px;padding:13px 14px;border-radius:14px;background:var(--papier);color:var(--encre);display:flex;gap:12px;align-items:center;font-weight:700;line-height:1.3}
+.avis span{flex:1}.avis small{display:block;font-weight:500;font-size:15px;color:#5a4e3e}.avis button{flex:none;min-height:44px;padding:8px 14px;background:#e3d7bf;color:var(--encre);font-size:15px}
+.avis.bravo{background:var(--vif)}
+
+/* la chemise de la mission */
+#chemise{position:relative;margin-top:36px;border-radius:6px 14px 12px 12px;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 40%),linear-gradient(#d9b67e,#c29a5f);padding:16px 14px 14px;box-shadow:0 14px 30px rgba(0,0,0,.45);color:var(--encre)}
+#onglet{position:absolute;left:14px;top:-25px;height:27px;padding:7px 16px 0;border-radius:8px 8px 0 0;background:#d9b67e;color:#5d431f;font:700 13px/1 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#ferme{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-height:210px;justify-content:center;background:transparent;color:var(--encre);border-radius:8px;padding:18px 10px}
+.tampon{display:inline-block;transform:rotate(-7deg);padding:5px 16px 2px;border:5px solid var(--rouge);border-radius:8px;color:var(--rouge);font:600 44px/1 Volet,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+#ferme b{font-size:19px}#ferme small{font-weight:500;font-size:15px;color:#5d431f}
+#feuille{background:var(--papier);border-radius:4px;padding:18px 16px 16px;box-shadow:0 3px 8px rgba(60,35,5,.35)}
+#genre{font:700 13px/1 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rouge)}
+#texte{font-weight:800;font-size:23px;line-height:1.22;margin:10px 0 12px;max-width:none}
+#texte q{quotes:none;background:#ffe9a3;padding:0 .15em;border-radius:4px}
+#vaut{font-weight:700;color:#5a4e3e;font-size:16px}#vaut b{color:#b47a00;letter-spacing:.08em}
+#rappel{font-size:15px;color:#5a4e3e;margin-top:4px}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.actions button{background:#e3d7bf;color:var(--encre)}.actions .oui{background:var(--encre);color:#fff;font-size:20px;min-height:62px}
+.duo{display:flex;gap:8px}.duo>*{flex:1;font-size:15px;padding:10px 8px}
+#refermer{margin-top:10px;width:100%;background:rgba(0,0,0,.14);color:var(--encre);min-height:46px;font-size:15px}
+#attente{text-align:center;padding:26px 10px 20px}
+#attente .titre{font-size:30px}#compte{font:600 52px/1 Volet,sans-serif;letter-spacing:.04em;margin:12px 0 6px}
+#consigne{margin-top:14px;padding:14px;border-radius:14px;background:rgba(255,255,255,.1);border-left:5px solid var(--vif)}
+#consigne b{display:block;font:700 13px/1 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vif);margin-bottom:8px}
+#consigne button{margin-top:12px;width:100%;background:var(--vif);color:var(--encre)}
+
+#brief{margin-top:14px;padding:16px;border-radius:16px;background:rgba(255,255,255,.1)}
+#brief ol{margin:8px 0 12px;padding-left:22px}#brief li{margin:6px 0}#brief button{width:100%;background:var(--vif);color:var(--encre)}
+#jauge{height:10px;border-radius:10px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0 8px}#jauge i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#ffb52e,var(--vif));transition:width 1s}
+#grade{font:600 28px/1 Volet,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.fil{list-style:none;margin:0;padding:0}.fil li{padding:10px 0;border-top:1px solid rgba(255,255,255,.14);display:flex;gap:10px;justify-content:space-between;line-height:1.3}.fil li:first-child{border-top:0}
+.fil em{font-style:normal;font-weight:700;color:var(--vif);white-space:nowrap}.fil .rate{color:var(--doux)}
+#pied{margin-top:30px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#vote[aria-pressed=true]{background:#fff;color:var(--encre)}
+#lien{font-size:14px;color:var(--doux);text-align:center}
+#change{background:transparent;border:1px solid rgba(255,255,255,.3);min-height:46px;font-size:15px;font-weight:500}
+
+dialog{border:0;padding:0;background:transparent;width:min(520px,94vw);max-width:none;margin:auto auto calc(12px + var(--bas))}
+dialog::backdrop{background:rgba(7,11,24,.78)}
+dialog>div{background:var(--papier);color:var(--encre);border-radius:20px;padding:20px 16px 16px;max-height:82vh;overflow:auto}
+dialog .titre{font-size:30px;margin-bottom:6px}dialog p{color:#5a4e3e;margin-bottom:12px}
+#noms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#noms button,#quiAutre,#quiNon,#quiOui{background:#e3d7bf;color:var(--encre);text-align:left;display:flex;align-items:center;gap:10px}
+#noms i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+#quiAutre,#quiNon,#quiOui{width:100%;margin-top:8px;justify-content:center}#quiOui{background:var(--encre);color:#fff;min-height:60px;font-size:19px}
+#bravo{position:fixed;inset:0;z-index:8;display:grid;place-items:center;text-align:center;background:rgba(14,22,48,.94);padding:24px;padding-bottom:calc(24px + var(--bas))}
+#bravo .titre{font-size:46px;color:var(--vif)}#bravoE{font:600 76px/1 Volet,sans-serif;color:var(--vif);margin:16px 0}
+#dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--bas));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){#operation.signal{animation:none}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <svg id="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M16.500 27.500C17 14 23 8.500 32 8.500s15 5.500 15.500 19z"/><path d="M3 29.500c0-3 13-5 29-5s29 2 29 5-13 5.500-29 5.500-29-2.500-29-5.500z"/><path fill-rule="evenodd" d="M21.500 38.500a8.500 8.500 0 1 0 8.300 10.300c1.400-.9 3-.9 4.400 0A8.500 8.500 0 1 0 42.500 38.500a8.500 8.500 0 0 0-7.700 5c-1.800-.8-3.800-.8-5.600 0a8.500 8.500 0 0 0-7.700-5zm0 3.500a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm21 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+  <h1>Missions secrètes</h1>
+  <p>Tu vas recevoir un nom de code et des défis discrets à réussir pendant la soirée. Personne ne doit savoir que c'est toi.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs" role="group" aria-label="Ta couleur"></div>
+  <button type="button" class="gros" id="go">Devenir agent</button>
+  <p class="petit" id="pascode" role="status"></p>
+</section>
+<main class="page" id="salle">
+  <header id="carte"><i id="pastille"></i><div><small id="carteQui">Agent</small><b id="nomCode">…</b></div><div id="etoiles" aria-label="Tes étoiles"></div></header>
+  <div id="brief" hidden><p><b id="briefT"></b></p><ol><li>Ouvre ta chemise pour lire ta mission, à l'abri des regards.</li><li>Réussis-la sans te faire remarquer : le mur l'annoncera, sans dire que c'est toi.</li><li>Si quelqu'un devine ta mission et le dit tout haut, tu es démasqué.</li></ol><button type="button" id="briefOk">Compris</button></div>
+  <div id="operation" hidden role="alert"><div class="titre">Opération générale</div><div id="opQuand"></div><p id="opOrdre"></p></div>
+  <div id="avis"></div>
+  <section id="chemise" aria-live="polite">
+    <span id="onglet">Mission</span>
+    <button type="button" id="ferme"><span class="tampon">Top secret</span><b>Touche pour ouvrir ta mission</b><small>Vérifie que personne ne regarde ton écran.</small></button>
+    <div id="ouverte" hidden>
+      <div id="feuille"><div id="genre"></div><p id="texte"></p><p id="vaut"></p><p id="rappel"></p></div>
+      <div class="actions"><button type="button" class="oui" id="bOk">Mission réussie !</button>
+        <div class="duo"><button type="button" id="bGrille">On m'a démasqué</button><button type="button" id="bAutre">Une autre mission</button></div></div>
+      <button type="button" id="refermer">Refermer la chemise</button>
+    </div>
+    <div id="attente" hidden><div class="titre" id="attT"></div><div id="compte"></div><p id="attP" style="margin:0 auto"></p></div>
+  </section>
+  <div id="consigne" hidden><b>Consigne permanente</b><p id="consT"></p><button type="button" id="bContact">Quelqu'un me l'a dit !</button></div>
+  <h2>L'agence</h2>
+  <div id="grade"></div><div id="jauge"><i></i></div><p class="petit" id="agMot"></p>
+  <div id="nouvB" hidden><h2>Dernières nouvelles</h2><ul class="fil" id="nouvelles"></ul></div>
+  <div id="histB" hidden><h2>Tes missions</h2><ul class="fil" id="histoire"></ul></div>
+  <div id="pied"><button type="button" id="vote" hidden></button><p id="lien" role="status"></p><button type="button" id="change">Changer de prénom ou de couleur</button></div>
+</main>
+<dialog id="qui" aria-labelledby="quiT"><div><div class="titre" id="quiT"></div><p id="quiP"></p><div id="noms"></div><button type="button" id="quiOui" hidden></button><button type="button" id="quiAutre"></button><button type="button" id="quiNon">Annuler</button></div></dialog>
+<div id="bravo" hidden><div><div class="titre" id="bravoT"></div><div id="bravoE"></div><p id="bravoP" style="margin:0 auto"></p></div></div>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-missions-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="listes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* Captures du téléphone : accueil, chemise fermée, mission ouverte, opération générale. Sortie dans DOS (/home/user/shots par défaut). */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const pw=require('playwright');
+const B='http://127.0.0.1:8800/missions/',RL='?relais='+encodeURIComponent('ws://127.0.0.1:8899'),DOS=process.env.DOS||'/home/user/shots',dort=ms=>new Promise(f=>setTimeout(f,ms));
+const b=await pw.chromium.launch({args:['--no-sandbox']}),m=await(await b.newContext({viewport:{width:1280,height:800}})).newPage();await m.goto(B+RL);await m.waitForFunction(()=>window.__mur&&__mur.relaisOk>=0);const lien=await m.evaluate(()=>__mur.adresse);
+const T=[];for(const[i,n]of['Léa','Tom','Inès','Hugo'].entries()){const c=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log('E',e.message));await p.goto(lien);
+  if(!i){await p.fill('#nom',n);await p.locator('#couleurs button').nth(4).click();await p.screenshot({path:DOS+'/tel_1_accueil.jpg',type:'jpeg',quality:88})}await p.fill('#nom',n);await p.locator('#couleurs button').nth(i+2).click();await p.click('#go');await p.waitForFunction(()=>__manette.P&&__manette.P.m);T.push(p)}
+const p=T[0],cap=n=>p.screenshot({path:DOS+'/tel_'+n+'.jpg',type:'jpeg',quality:88});await dort(800);await cap('2_bienvenue');await p.click('#briefOk');await dort(300);await cap('3_fermee');await p.click('#ferme');await dort(300);await cap('4_ouverte');
+await m.evaluate(()=>{const a=__mur.AG.agents.find(a=>a.n==='Léa');a.m.t-=130e3;a.v++});await dort(4500);if(!await p.isVisible('#bOk'))await p.click('#ferme');await p.click('#bOk');await dort(400);await cap('5_qui');await p.click('#quiNon');
+await m.evaluate(()=>{const A=__mur.AG;A.S.tot=9;A.agents.forEach((a,i)=>{a.e=[4,3,2,0][i]});A.S.J.push({t:Date.now(),x:'Tom a dit « pingouin »',e:1},{t:Date.now()+1,x:'Inès a trinqué trois fois',e:1});A.lanceOp();A.S.op.ts-=40e3;A.garde()});await dort(2500);await p.evaluate(()=>scrollTo(0,0));await cap('6_operation');
+await b.close();

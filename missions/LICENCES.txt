@@ -1,0 +1,2 @@
+Polices du dossier polices/ : Barlow Condensed (volet*.woff2) et Barlow Semi Condensed (barlow-*.woff2),
+de Jeremy Tribby, sous licence SIL Open Font License 1.1. Texte de la licence : polices/LICENCE-barlow.txt.

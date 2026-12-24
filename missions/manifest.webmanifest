@@ -1,0 +1,17 @@
+{
+  "id": "/canards/missions/",
+  "name": "Missions secrètes",
+  "short_name": "Missions",
+  "description": "Les missions secrètes de la soirée, à laisser affichées au mur : chaque invité reçoit des défis discrets sur son téléphone, le tableau annonce les réussites sans dire qui.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0e1630",
+  "theme_color": "#0e1630",
+  "icons": [
+    {"src": "icones/missions-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/missions-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/missions-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
