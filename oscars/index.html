@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Les Oscars">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0709">
+<link rel="icon" href="img/icone-192.png">
+<title>Les Oscars de la soirée</title>
+<meta name="description" content="Les Oscars de la soirée, à laisser affichés au mur. Chacun vote en secret depuis son téléphone, puis la cérémonie ouvre les enveloppes.">
+<link rel="stylesheet" href="oscars.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main id="mur">
+  <div id="contenu">
+    <header id="fronton"><h1 class="or">Les Oscars de la soirée</h1><p id="infos"></p></header>
+    <section id="affiche" aria-live="polite"></section>
+    <section id="cer" hidden></section>
+    <footer id="bas">
+      <div id="fil" role="status"></div>
+      <aside id="carte"><h2>Vote en secret</h2><canvas id="qr" role="img" aria-label="QR code pour voter"></canvas><p id="aide">Scanne avec ton téléphone</p></aside>
+    </footer>
+  </div>
+  <div id="envols" aria-hidden="true"></div>
+  <canvas id="confettis" aria-hidden="true"></canvas>
+  <div id="flashs" aria-hidden="true"></div>
+</main>
+<nav id="commandes" aria-label="Commandes des Oscars">
+  <button type="button" id="bRetour" hidden></button>
+  <button type="button" id="bLance" class="vif"></button>
+  <button type="button" id="bSon" class="rond" aria-label="Son de la cérémonie"></button>
+  <button type="button" id="bPlein" class="rond" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z"/></svg></button>
+  <button type="button" id="bReglages"><svg viewBox="0 0 24 24"><path d="M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z"/></svg><span>Réglages</span></button>
+</nav>
+
+<dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
+  <div class="entete"><h1 id="ficheT">Réglages</h1><button type="button" data-ferme>Fermer</button></div>
+  <p class="note" id="copieT" hidden></p>
+  <div id="chef">
+    <h2>La cérémonie</h2>
+    <div class="ligne"><span>Elle commence</span><div class="pastilles" id="quand"><button type="button" data-v="0">Quand je la lance</button><button type="button" data-v="1">À heure fixe</button></div></div>
+    <div class="ligne" id="lHeure" hidden><label for="heure">Heure de la cérémonie (les téléphones sont prévenus deux minutes avant)</label><input type="time" id="heure"></div>
+    <div class="ligne"><span>Discours imposé pour chaque lauréat</span><div class="pastilles" data-k="disc"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <div class="ligne"><span>Temps de lecture pendant la cérémonie</span><div class="pastilles" data-k="lect"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.35">Long</button><button type="button" data-v="1.7">Très long</button></div></div>
+    <div class="ligne" id="lPause" hidden><span>Mettre la musique Spotify en pause pendant la cérémonie</span><div class="pastilles" data-k="pause"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <h2>Les catégories</h2>
+    <p id="catT"></p>
+    <div id="cats"></div>
+    <div class="ligne"><span>Les invités peuvent proposer leurs catégories</span><div class="pastilles" data-k="prop"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+    <h2>Les invités</h2>
+    <p>Tout le monde peut recevoir des voix, même sans téléphone : ajoute ici ceux qui n'en ont pas.</p>
+    <form id="fGens" class="ligne" style="justify-content:flex-start"><input type="text" id="iGens" maxlength="12" autocomplete="off" placeholder="Prénom" aria-label="Prénom à ajouter" style="width:220px"><button type="submit">Ajouter</button></form>
+    <div id="gens"></div>
+    <h2>Nouvelle édition</h2>
+    <p>Efface les voix et tire de nouvelles catégories. Les invités restent.</p>
+    <div class="ligne"><span>Catégories tirées au sort</span><div class="pastilles" data-k="nb"><button type="button" data-v="6">6</button><button type="button" data-v="9">9</button><button type="button" data-v="12">12</button></div></div>
+    <button type="button" id="neuve">Commencer une nouvelle édition</button>
+  </div>
+  <div id="ailleursB"><h2>Ouvrir sur un autre écran</h2>
+  <div class="duo"><canvas id="qr2" role="img" aria-label="QR code pour un autre écran"></canvas><p id="qr2T">Pour voir la cérémonie en grand sur la télé : scanne ce code avec ton téléphone, touche « Plein écran », puis recopie son écran sur la télé. Les deux écrans montrent la même chose ; les voix restent sur celui-ci, qui doit rester allumé.</p></div>
+  <p>Le code de cet écran : <b id="leCode"></b></p></div>
+  <form id="fSuit" class="ligne" style="justify-content:flex-start"><input type="text" id="iSuit" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code de l'écran à recopier" style="width:130px;text-transform:uppercase;letter-spacing:.12em"><button type="submit">Recopier un autre écran</button><button type="button" id="quitter" hidden>Ne plus recopier</button></form>
+  <div class="ligne" style="justify-content:flex-start"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
+  <p class="petit">Pictogrammes : game-icons.net (Lorc, Delapouite et contributeurs), licence CC BY 3.0. Polices Playfair Display et Josefin Sans, licence OFL. Statuette et décor dessinés pour ce jeu.</p>
+</div></dialog>
+<div id="dit" role="status" hidden></div>
+<script>window.JEU_SUJET="jeuxausol-oscars-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/spotify.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="img/scene.js"></script>
+<script src="categories.js"></script>
+<script src="icones.js"></script>
+<script src="moteur.js"></script>
+<script src="scene.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
