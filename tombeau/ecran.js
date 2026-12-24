@@ -53,7 +53,7 @@ function partie(){const L=presents();if(!L.length)return;P.dif=votes();P.total=D
 function entre(i){P.i=i;P.E=null;const ids=presents().map(p=>p.id);P.E=S().prep(ids.length?ids:['x'],P.dif);partage(P.E,ids);SCENE.salle(S().cle,P.E);SONS.pierre();phase('entree')}
 function fini(g){const L=presents();if(g){SONS.victoire();SONS.pierre()}else SONS.perdu();const b=[...L].sort((a,c)=>c.bien-c.faute-(a.bien-a.faute))[0],f=[...L].sort((a,c)=>c.faute-a.faute)[0];P.heros=L.length>1&&b&&b.bien?b.id:null;P.maudit=g&&L.length>1&&f&&f.faute&&f!==b?f.id:null;P.gage=un(GAGES);
   P.record=false;if(g){const k='tb_rec'+P.dif,r=+ls(k)||1e9,q=Math.round(P.passe);if(q<r){P.record=true;ls(k,q)}P.rec=Math.min(r,q)}phase(g?'fin':'perdu')}
-function accueil(){for(const p of J.values()){p.pret=false}departA=0;P.E=null;SCENE.salle('accueil',null);if(spotEn){spotEn=false;SPOT.veut(true)}phase('attente')}
+function accueil(){for(const p of J.values()){p.pret=false}departA=0;P.E=null;SCENE.salle('accueil',null);if(spotEn){spotEn=false;SPOT.libre()}phase('attente')}
 let derS=-1,derIds='';
 function tic(dt){const T=now(),d=T-t0,L=presents();for(const[id,p]of J)if(T-p.vu>(ph==='attente'?12:90)){J.delete(id)}plein=J.size>=NMAX;
   if(ph==='attente'){const n=L.length,np=L.filter(p=>p.pret).length;if(!n||n<2&&!np)departA=0;else{if(!departA)departA=T+(n>1?75:6);if(np===n&&departA-T>6)departA=T+6;/* quelqu'un arrive au dernier moment : on l'attend */if(np<n&&departA-T<4)departA=Math.max(departA,Math.min(...L.map(p=>p.pret?1e9:p.arr+12)))}if(departA&&T>=departA)partie()}

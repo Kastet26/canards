@@ -62,7 +62,7 @@ function diffuse(force){const T=now();if(!force&&T-derDiff<1)return;derDiff=T;
 const SUSP=2.6;
 let spotEn=false;/* si la playlist Spotify du site joue, on la coupe pendant les chansons et on la rend quand la file est vide */
 async function silence(){try{if(!spotEn&&SPOT.on){const m=await SPOT.morceau();if(m&&m.joue){spotEn=true;SPOT.voulu=true;SPOT.veut(false)}}}catch(e){}}
-function rends(){if(spotEn){spotEn=false;SPOT.veut(true)}}
+function rends(){if(spotEn){spotEn=false;SPOT.libre()}}
 function phase(n){ph=n;t0=now();$('video').classList.toggle('on',n==='chant');$('suite').hidden=n==='attente';place();diffuse(true)}
 function suivante(){note=null;pretA=0;votes.clear();reacs=0;ordonne();ch=S.file.shift()||null;depart=0;garde();
   if(!ch){phase('attente');rends();return}silence();SON.gong();phase('annonce')}

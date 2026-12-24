@@ -50,7 +50,7 @@ function recoitDirect(p,d){const T=now();p.vuD=p.vu=T;
 /* ---------- déroulé ---------- */
 let spotEn=false;/* si la playlist Spotify du site joue, on la coupe pendant la partie et on la rend ensuite */
 async function silence(){try{if(SPOT.on){const m=await SPOT.morceau();if(m&&m.joue){spotEn=true;SPOT.voulu=true;SPOT.veut(false)}}}catch(e){}}
-function rends(){if(spotEn){spotEn=false;SPOT.veut(true)}}
+function rends(){if(spotEn){spotEn=false;SPOT.libre()}}
 function phase(n){ph=n;t0=now();
   if(n==='intro'){silence();for(const p of jeu){p.score=0;p.rang=0;p.vus=[];p.hist=[];p.q=''}G.gagnant=null;efface()}
   if(n==='fin'){classe();G.gagnant=[...jeu].sort((a,b)=>a.rang-b.rang)[0];G.dernier=jeu.length>2?[...jeu].filter(p=>!p.bot).sort((a,b)=>b.rang-a.rang)[0]:null;if(G.dernier===G.gagnant)G.dernier=null;G.gage=hasard(GAGES);MUSIQUE.fin();confettis()}

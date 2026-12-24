@@ -1,5 +1,5 @@
 /* Le juke-box sur le téléphone : chercher une chanson, l'ajouter, mettre un cœur, demander à passer. Aucun compte, aucune installation :
-   c'est le PC du juke-box qui interroge Spotify et renvoie les résultats. */
+   c'est l'écran du juke-box qui interroge Spotify et renvoie les résultats. */
 {
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},now=()=>performance.now()/1000;
 const el=(t,cl,txt)=>{const e=document.createElement(t);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;if(t==='button')e.type='button';return e},vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -12,7 +12,7 @@ const pochette=m=>'https://i.scdn.co/image/'+String(m).replace(/^ab67616d0000(48
 
 /* ---------- accueil ---------- */
 $('nom').value=moi.n;COULEURS.forEach(([n,k],i)=>{const b=el('button');b.style.background=k;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};$('couleurs').append(b)});
-const peint=()=>[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c));peint();
+const peint=()=>{[...$('couleurs').children].forEach((b,i)=>b.classList.toggle('choisi',i===moi.c));$('disque').style.setProperty('--c',COULEURS[moi.c][1]);const d=$('disque').lastElementChild,n=$('nom').value.trim()||'Toi';d.textContent=n;d.style.fontSize=Math.min(14,126/n.length)+'px'};$('nom').oninput=peint;peint();
 if(!code){$('pascode').textContent='Scanne le QR code du juke-box pour entrer.';$('go').disabled=true}
 $('nom').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();return $('pascode').textContent='Écris ton prénom : il s’affichera à côté de tes chansons.'}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);dedans=true;$('accueil').classList.remove('on');$('salle').classList.add('on');scrollTo(0,0);connecte(pref,0);eveil()};
@@ -30,7 +30,7 @@ setInterval(coucou,4000);document.addEventListener('visibilitychange',()=>{if(do
 async function eveil(){try{if('wakeLock'in navigator&&dedans)await navigator.wakeLock.request('screen')}catch(e){}}
 
 /* ---------- chercher et ajouter ---------- */
-const ERR={muet:'Le juke-box n’a pas répondu. Réessaie.',spotify:'Spotify ne répond pas pour l’instant. Réessaie dans un moment.',vite:'Tout le monde cherche en même temps ! Réessaie dans quelques secondes.',jouee:'Elle est déjà passée ce soir. Laisse-lui le temps de revenir !',long:'Cette piste est trop longue : douze minutes au plus.',cru:'Les paroles explicites sont refusées ce soir.',plein:'La liste est pleine. Reviens après quelques chansons.',inconnue:'Cette chanson est introuvable. Cherche-la à nouveau.',sien:'C’est ta chanson : ton cœur ne compte pas !'};
+const ERR={jeu:'Pendant le jeu, on ne passe pas de chanson !',muet:'Le juke-box n’a pas répondu. Réessaie.',spotify:'Spotify ne répond pas pour l’instant. Réessaie dans un moment.',vite:'Tout le monde cherche en même temps ! Réessaie dans quelques secondes.',jouee:'Elle est déjà passée ce soir. Laisse-lui le temps de revenir !',long:'Cette piste est trop longue : douze minutes au plus.',cru:'Les paroles explicites sont refusées ce soir.',plein:'La liste est pleine. Reviens après quelques chansons.',inconnue:'Cette chanson est introuvable. Cherche-la à nouveau.',sien:'C’est ta chanson : ton cœur ne compte pas !'};
 let nCh=0,tCh=0,derQ='',resus=[];
 async function cherche(q,essai=0){q=q.trim();clearTimeout(tCh);if(q.length<2){nCh++;derQ='';resus=[];$('resultats').replaceChildren();$('idees').hidden=false;return}if(q===derQ&&!essai&&resus.length)return;derQ=q;const n=++nCh;$('idees').hidden=true;if(!resus.length)$('resultats').replaceChildren(el('p','petit','Recherche…'));
   const r=await demande({t:'cherche',q});if(n!==nCh)return;if(r.err==='vite'&&essai<3){tCh=setTimeout(()=>cherche(q,essai+1),2500);return}
@@ -53,7 +53,8 @@ $('relance').onclick=async()=>{$('relance').disabled=true;await demande({t:'rela
 function avance(){const c=S&&S.c;$('jauge').hidden=!c||!c.d;if(c&&c.d)$('jauge').firstElementChild.style.width=Math.min(100,(c.p+(S.ph==='pause'?0:now()-S.recu))/c.d*100)+'%'}
 function suit(){if(!dedans||!S)return;const c=S.c,ph=S.ph,mien=c&&c.id===moi.id;let q,t,a;
   if(c)[q,t,a]=[ph==='pause'?'En pause':ph==='autre'?'En ce moment sur Spotify':mien?'C’est ta chanson !':c.id==='*'?'En ce moment':'Proposée par '+c.n,c.ti,c.ar];
-  else if(ph==='depart')[q,t,a]=S.jo?['C’est parti',S.t?'La musique démarre dans '+S.t+' s':'La musique arrive…',S.pn==='aucun'?'Il faut ouvrir Spotify sur l’ordinateur du juke-box.':'']:['La playlist se remplit','Ajoute tes chansons',''];
+  else if(ph==='jeu')[q,t,a]=['Place au jeu !',S.j&&S.j.a||'Un jeu a pris la musique','Le juke-box reprend juste après. Tu peux déjà préparer la suite.'];
+  else if(ph==='depart')[q,t,a]=S.jo?['C’est parti',S.t?'La musique démarre dans '+S.t+' s':'La musique arrive…',S.pn==='aucun'?'Il faut ouvrir l’application Spotify de l’hôte.':'']:['La playlist se remplit','Ajoute tes chansons',''];
   else if(ph==='connexion')[q,t,a]=['Encore un instant','Le juke-box n’est pas encore relié à Spotify',''];else[q,t,a]=['Le juke-box t’attend','Choisis la première chanson',''];
   $('eQuoi').textContent=q;$('eTitre').textContent=t;$('eArt').textContent=a;const src=c&&c.mi?pochette(c.mi):'';$('eImg').hidden=!src;if(src&&$('eImg').getAttribute('src')!==src)$('eImg').src=src;
   $('gestes').hidden=!c||ph==='pause';$('relancer').hidden=ph!=='pause';const co=c?c.co:0,ai=c&&coeurs.has(c.k);$('aime').textContent='❤️ '+(ai||mien?co||'Bravo !':'J’aime'+(co?' · '+co:''));$('aime').setAttribute('aria-pressed',String(!!ai));

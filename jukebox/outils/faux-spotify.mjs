@@ -25,12 +25,14 @@ export function fauxSpotify({fige=false,duree=36,auto=true}={}){
       if(m==='DELETE'){const D=B.items.map(i=>i.uri);p.L=p.L.filter(k=>!D.includes(k));return v()}
       if(m==='PUT'){const{range_start:s,insert_before:i}=B,[k]=p.L.splice(s,1);p.L.splice(i>s?i-1:i,0,k);return v()}}
     F.avance();
-    if(c==='/me/player'&&m==='GET'){if(!F.P||F.sansAppareil)return rep(204);const p=F.P;return rep(200,{device:{name:'PC'},is_playing:p.joue,progress_ms:Math.round((p.joue?F.T()-p.t0:p.pos)*1000),context:p.ctx?{uri:'spotify:playlist:'+p.ctx}:null,item:parUri(p.u)})}
-    if(c==='/me/player/devices')return rep(200,{devices:F.sansAppareil?[]:[{id:'D1',type:'Computer',is_active:!!F.P,is_restricted:false}]});
+    if(c==='/me/player'&&m==='GET'){if(!F.P||F.sansAppareil)return rep(204);const p=F.P;return rep(200,{device:{name:F.dev==='SDK'?F.sdk:'PC',id:F.dev||'D1',volume_percent:F.vol??60,supports_volume:true},is_playing:p.joue,progress_ms:Math.round((p.joue?F.T()-p.t0:p.pos)*1000),context:p.ctx?{uri:'spotify:playlist:'+p.ctx}:null,item:parUri(p.u)})}
+    if(c==='/me/player/devices')return rep(200,{devices:F.sansAppareil?[]:[{id:'D1',name:'PC',type:'Computer',is_active:!!F.P&&F.dev!=='SDK',is_restricted:false},...(F.sdk?[{id:'SDK',name:F.sdk,type:'Computer',is_active:F.dev==='SDK',is_restricted:false}]:[])]});
+    if(c==='/me/player'&&m==='PUT'){F.dev=B.device_ids[0];return rep(204)}
+    if(c==='/me/player/volume'){F.vol=+u.searchParams.get('volume_percent');return rep(204)}
     if(c==='/me/player/queue'&&m==='GET')return rep(200,{queue:F.P?F.suivant().slice(0,20).map(parUri):[]});
     if(c==='/me/player/play'){if(F.sansAppareil||(!F.P&&!u.searchParams.get('device_id')))return rep(404,{error:{status:404,reason:'NO_ACTIVE_DEVICE'}});
-      if(B.context_uri){const id=B.context_uri.split(':').pop(),p=F.PL.get(id);if(!p||!p.L.includes(B.offset.uri))return rep(404,{error:{status:404,message:'offset'}});F.P={ctx:id,L:p.L.slice(),u:B.offset.uri,t0:F.T(),joue:true,q:[]}}
-      else if(B.uris)F.P={ctx:null,L:B.uris,u:B.uris[0],t0:F.T(),joue:true,q:[]};else if(F.P&&!F.P.joue){F.P.joue=true;F.P.t0=F.T()-F.P.pos}F.J.push('joue '+parUri(F.P.u).name);return rep(204)}
+      if(B.context_uri){const id=B.context_uri.split(':').pop(),p=F.PL.get(id);if(!p||!p.L.includes(B.offset.uri))return rep(404,{error:{status:404,message:'offset'}});F.P={ctx:id,L:p.L.slice(),u:B.offset.uri,t0:F.T()-(B.position_ms||0)/1000,joue:true,q:[]}}
+      else if(B.uris)F.P={ctx:null,L:B.uris,u:B.uris[0],t0:F.T()-(B.position_ms||0)/1000,joue:true,q:[]};else if(F.P&&!F.P.joue){F.P.joue=true;F.P.t0=F.T()-F.P.pos}F.J.push('joue '+parUri(F.P.u).name);return rep(204)}
     if(c==='/me/player/pause'){if(F.P&&F.P.joue){F.P.pos=F.T()-F.P.t0;F.P.joue=false}return rep(204)}
     if(c==='/me/player/next'){if(F.P){const s=F.suivant()[0];if(s){F.P.u=s;F.P.t0=F.T()}}return rep(204)}
     if(/shuffle|repeat/.test(c))return rep(204);return rep(404,{error:{status:404}})};
