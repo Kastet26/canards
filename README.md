@@ -578,3 +578,26 @@ Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre
 - 199 questions en six thèmes : capitales, drapeaux (aux vraies proportions), monuments, à table, fleuves, montagnes, mers et îles, histoires étonnantes. Trois manches (Le départ, Le grand voyage, Les explorateurs) et les mêmes surprises et réglages que La France géante.
 - La carte est calculée à partir de données ouvertes : altitudes et fonds marins (Terrain Tiles), couleurs réelles sans nuage (ESA WorldCover, images Sentinel-2 de Copernicus, CC BY 4.0), côtes, frontières, fleuves et lacs (Natural Earth). Chaque réponse a été contrôlée : le point tombe dans le bon pays et à moins de 8 km de la ville attendue.
 - `europe/questions.js`, `europe/pays.js`, `europe/traces.js` (contours de 44 pays, de l'Écosse, de 5 îles, 5 mers, 3 massifs et cours de 11 fleuves) : voir `europe/LISEZMOI.md`. Le jeu lui-même est dans `lib/carte-geante/`.
+## Le bar de la soirée
+
+Appli à laisser affichée toute la soirée (`bar/`), sur une tablette au mur, un PC ou la télé. Chacun commande son verre depuis son téléphone ; l'écran montre la commande, la recette et qui la prépare.
+
+- **Pas de barman attitré.** N'importe quel invité ouvre « Derrière le bar » sur son téléphone, prend une commande (« Je m'en occupe »), suit la recette pas à pas puis dit « C'est prêt ! ». On peut aussi préparer son propre verre. Sans téléphone, « Commander ici » sur l'écran, et un appui sur un bon pour le dire prêt, servi ou l'annuler.
+- **La carte suit ce qu'il y a au bar.** À la première ouverture, l'hôte coche ses bouteilles (« Ce qu'il y a au bar ») ; une boisson ne paraît que si tout ce qu'il lui faut est là. Quand une bouteille est vide, celui qui prépare le signale : les boissons concernées quittent la carte, les commandes en attente sont rendues à leurs invités avec un mot.
+- **Sans alcool d'abord.** Treize boissons sans alcool en tête de carte, « Sans alcool pour moi » sur chaque téléphone, « Sans alcool seulement » dans les réglages pour une soirée avec des enfants. Un verre à la fois par invité, aucun compteur par personne, un mot gentil pour proposer de l'eau au troisième verre d'alcool, et la mention légale sur la carte.
+- **Plusieurs écrans.** Un seul tient les commandes (gardées 14 h dans ce navigateur) ; les autres le recopient par son code (« Réglages », « Ouvrir sur un autre écran ») et peuvent aussi commander.
+
+Fichiers (`bar/`) : `carte.js` (les 34 boissons, leurs doses, leurs gestes, et le stock : le fichier à retoucher pour ajouter une boisson), `ecran.js` (les commandes, le relais, les réglages ; durées en tête : `REG`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `m.html` et `manette.js` (le téléphone), `teintes.js` (la couleur du papier de chaque photo, écrite par `outils/images.py`), `img/` (les photos). Sujet MQTT `jeuxausol-bar-v1/`, mémoire `bar_etat`, `bar_code`.
+
+Les photos des verres sont calculées avec Blender (`bar/outils/`, voir son LISEZMOI) : chaque verre est posé sur un papier de couleur, en plein soleil, et la page prend exactement la couleur du papier.
+
+## Toute la soirée sur un seul écran
+
+`ensemble/` ouvre en même temps le juke-box, les photos, les missions, le bar, les Oscars et la bestiole (ceux qui existent sur le site), chacun dans son cadre à sa vraie taille, et en montre un à la fois.
+
+- Un geste sur l'écran fait descendre le choix, en haut : un bouton par appli, et le réglage du tour automatique (jamais, 20 s, 40 s, 1, 2 ou 5 minutes). Touches 1 à 6 au clavier.
+- Une appli où il se passe quelque chose demande à passer devant : `parent.postMessage({geogame:'regarde',s:12},location.origin)`. La demande attend si quelqu'un se sert de l'écran (20 s après le dernier geste) ou si une autre vient de passer (25 s). Avec `urgent:1` elle passe tout de suite, se renouvelle avant la fin pour rester, et `s:0` rend la place.
+- La page dit à chaque appli si on la voit : messages `{geogame:'montre'}` et `{geogame:'cache'}`.
+- Spotify se relie dans la fenêtre entière : depuis un cadre, l'accord ouvre la page de Spotify à la place de tout l'écran, puis revient au juke-box ; rouvrir ensuite « Toute la soirée sur un seul écran ».
+
+Pour ajouter une appli : son dossier dans `DOSSIERS` (`ensemble/ensemble.js`). Banc : `ensemble/outils/tensemble.mjs`.

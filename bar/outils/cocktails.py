@@ -1,0 +1,41 @@
+# Chaque verre : fond (couleur du papier), verre, liquide [(hauteur, couleur)], trouble, glace, bulles, garnitures.
+# Les clés sont celles de ../carte.js.
+ROUGE=[(0,'#c3122f'),(.28,'#e8442c'),(.62,'#ff9a1e'),(1,'#ffc428')]
+COCKTAILS={
+ # ---------------- sans alcool
+ 'vmojito':dict(fond='#f6b9a4',verre='long',liquide=[(0,'#e4f3c4'),(1,'#f2fbe6')],glace='pilee',bulles=120,niveau=.88,haut=4.5,garni=[('feuille',dict(n=7)),('dedans',dict(n='vert',r=2.2,z=.3,a=-75)),('dedans',dict(n='vert',r=2.2,z=.68,a=-115,v=60)),('menthe',dict(n=4,s=1.05)),('paille',dict(c='#2f8f5b',l=20))]),
+ 'cendrillon':dict(fond='#1f9d94',verre='tulipe',liquide=[(0,'#ff7a1e'),(1,'#ffc02e')],trouble=.9,glace='cubes',niveau=.86,haut=4.6,garni=[('rondelle',dict(n='orange',r=3.1,a=30)),('paille',dict(c='#d3322b',l=22,x=-1.,y=.5)),('cerise',dict(x=-.6,y=-1.4,z=.7))]),
+ 'shirley':dict(fond='#ffd447',verre='long',liquide=[(0,'#d2163a'),(.35,'#f24a55'),(1,'#ffa08e')],glace='cubes',bulles=160,niveau=.88,haut=4.5,garni=[('pique',dict(q=[('cerise',.42),('cerise',.62)])),('paille',dict(c='#d3322b',l=20))]),
+ 'pommechaude':dict(fond='#1f5b46',verre='chaud',liquide=[(0,'#b5650f'),(1,'#d98a1e')],niveau=.86,haut=5.5,garni=[('cannelle',dict(l=12,x=1.3,y=.9,z=-3.2,rx=-14,ry=24)),('badiane',dict()),('flotte',dict(n='orange',r=2.,x=1.2,y=-1.3,z=.1))]),
+ 'chocolat':dict(fond='#b8312f',verre='bol',tasse='#f7f2e8',liquide=[(0,'#4a2412'),(1,'#5a2c16')],trouble=1,niveau=.84,haut=5.2,garni=[('creme',dict(h=4.6)),('cacao',dict())]),
+ 'diabolomenthe':dict(fond='#ffd9e4',verre='long',liquide=[(0,'#22b868'),(1,'#5fd48a')],glace='cubes',bulles=200,niveau=.88,haut=4.2,garni=[('paille',dict(c='#f0eadc',l=20))]),
+ 'diabologrenadine':dict(fond='#bfe6dd',verre='long',liquide=[(0,'#e02446'),(1,'#f55a6c')],glace='cubes',bulles=200,niveau=.88,haut=4.2,garni=[('paille',dict(c='#d3322b',l=20)),('dedans',dict(n='citron',r=2.3,z=.74,a=-80))]),
+ 'vcolada':dict(fond='#3aa7d9',verre='long',liquide=[(0,'#fff0cf'),(1,'#fffaf0')],trouble=.95,glace='pilee',niveau=.9,haut=6.5,garni=[('ananas',dict(r=4.6)),('palmes',dict(n=4,l=6.)),('paille',dict(c='#e8b72a',l=20,x=-1.,y=.4))]),
+ 'soleil':dict(fond='#5b3fa8',verre='long',liquide=ROUGE,trouble=.88,glace='cubes',niveau=.88,haut=4.2,garni=[('rondelle',dict(n='orange',r=3.,a=28)),('paille',dict(c='#f0eadc',l=20,x=-1.,y=.5))]),
+ 'citronnade':dict(fond='#7ec8e3',verre='long',liquide=[(0,'#f3e489'),(1,'#f8efae')],trouble=.6,glace='cubes',niveau=.88,haut=4.5,garni=[('dedans',dict(n='citron',r=2.5,z=.3,a=-70)),('dedans',dict(n='citron',r=2.5,z=.7,a=-112,v=50)),('menthe',dict(n=3,s=.95))]),
+ 'concombre':dict(fond='#f4c9b3',verre='long',liquide=[(0,'#eef8ea'),(1,'#f8fcf4')],glace='cubes',bulles=260,niveau=.88,haut=3.6,garni=[('ruban',dict()),('rondelle',dict(n='vert',r=2.4,a=30))]),
+ 'bullesenfants':dict(fond='#f08a8a',verre='flute',liquide=[(0,'#eebd3a'),(1,'#f6d769')],bulles=420,niveau=.8,haut=1.5,garni=[('framboises',dict(p=[(.2,-.4)]))]),
+ 'eau':dict(fond='#9fd8f0',verre='court',liquide=[(0,'#f3fbfd'),(1,'#f8fdff')],glace='cubes',niveau=.8,haut=2.5,garni=[('dedans',dict(n='citron',r=2.6,z=.62,a=-78,v=24))]),
+ # ---------------- avec alcool
+ 'mojito':dict(fond='#1f7a5c',verre='long',liquide=[(0,'#e6f3c0'),(1,'#f4fbe6')],glace='pilee',bulles=120,niveau=.88,haut=4.8,graine=11,garni=[('feuille',dict(n=9)),('dedans',dict(n='vert',r=2.2,z=.26,a=-105,v=40)),('dedans',dict(n='vert',r=2.2,z=.6,a=-70)),('menthe',dict(n=5,s=1.1,x=-1.,y=.4)),('paille',dict(c='#151515',l=20))]),
+ 'spritz':dict(fond='#2f7fae',lisere=.35,verre='ballon',liquide=[(0,'#ff6a1e'),(1,'#ff8d2e')],glace='cubes',bulles=160,niveau=.72,haut=1.8,garni=[('dedans',dict(n='orange',r=3.2,z=.72,a=-70,d=.75,v=30)),('paille',dict(c='#f0eadc',l=17))]),
+ 'gintonic':dict(fond='#143d4f',lisere=.5,verre='ballon',liquide=[(0,'#eef6f6'),(1,'#f8fcfc')],glace='cubes',bulles=300,niveau=.74,haut=3.4,garni=[('dedans',dict(n='citron',r=3.,z=.66,a=-75,d=.75,v=28)),('romarin',dict(l=11))]),
+ 'kirroyal':dict(fond='#f3d9b1',verre='flute',liquide=[(0,'#b8203f'),(1,'#e2526a')],bulles=420,niveau=.8,haut=1.5,garni=[('framboises',dict(p=[(0,-.3)]))]),
+ 'kir':dict(fond='#c9d7a3',verre='ballon',liquide=[(0,'#c93a4e'),(1,'#e0677a')],niveau=.36,haut=1.2,garni=[]),
+ 'bulles':dict(fond='#1b1b3a',lisere=.5,verre='coupe',liquide=[(0,'#f0d27a'),(1,'#f7e3a0')],bulles=420,niveau=.84,haut=1.5,garni=[]),
+ 'sunrise':dict(fond='#12355b',verre='tulipe',liquide=ROUGE,trouble=.88,glace='cubes',niveau=.86,haut=4.6,garni=[('rondelle',dict(n='orange',r=3.1,a=30)),('cerise',dict(x=-.6,y=-1.4,z=.7)),('paille',dict(c='#f0eadc',l=22,x=-1.,y=.5))]),
+ 'pinacolada':dict(fond='#e2572b',verre='tulipe',liquide=[(0,'#fff0cf'),(1,'#fffaf0')],trouble=.95,glace='pilee',niveau=.88,haut=7,garni=[('ananas',dict(r=4.8)),('palmes',dict(n=5,l=6.5)),('cerise',dict(x=-.4,y=-1.5,z=.8)),('paille',dict(c='#2f8f5b',l=22,x=-1.,y=.4))]),
+ 'cubalibre':dict(fond='#c8262c',verre='long',liquide=[(0,'#2a1006'),(1,'#4a200c')],glace='cubes',bulles=200,niveau=.88,haut=3.2,garni=[('rondelle',dict(n='vert',r=2.5,a=30)),('paille',dict(c='#151515',l=20,x=-1.,y=.5))]),
+ 'mule':dict(fond='#2a4d8f',verre='cuivre',liquide=[(0,'#e9efd2'),(1,'#f4f8e4')],glace='pilee',niveau=.9,haut=4.5,garni=[('menthe',dict(n=4,s=1.,x=-1.4,y=.6,z=-.4)),('flotte',dict(n='vert',r=2.3,x=1.2,y=-1.,z=.7,t=70))]),
+ 'vinchaud':dict(fond='#e6c58a',verre='chaud',liquide=[(0,'#5e0c1b'),(1,'#7d1426')],niveau=.86,haut=5.5,garni=[('cannelle',dict(l=12,x=1.3,y=.9,z=-3.2,rx=-14,ry=24)),('badiane',dict(x=-1.1,y=-.9)),('dedans',dict(n='orange',r=2.9,z=.68,a=-80,v=24))]),
+ 'margarita':dict(fond='#e85d75',verre='coupe',liquide=[(0,'#dfe69a'),(1,'#eaf0b4')],trouble=.65,niveau=.86,haut=3.,garni=[('givre',dict()),('rondelle',dict(n='vert',r=2.5,a=32))]),
+ 'planteur':dict(fond='#0f6b6b',verre='court',liquide=[(0,'#e2401c'),(1,'#f6841e')],trouble=.88,glace='cubes',niveau=.82,haut=4.5,garni=[('rondelle',dict(n='orange',r=2.9,a=30)),('cannelle',dict(l=10,x=-1.4,y=.8,z=-2.6,rx=-10,ry=-20,rz=-30))]),
+ 'tipunch':dict(fond='#f2c14e',verre='court',liquide=[(0,'#f0e2a8'),(1,'#f6ecc4')],niveau=.36,haut=1.2,garni=[('dedans',dict(n='vert',r=2.2,z=.6,a=-80,part=.5,t=40,v=10,d=.5))]),
+ 'whisky':dict(fond='#4a2a1c',verre='court',liquide=[(0,'#b86a12'),(1,'#d98a1e')],glace='gros',niveau=.4,haut=1.2,garni=[]),
+ 'pastis':dict(fond='#2a6fb0',verre='long',liquide=[(0,'#ecdc84'),(1,'#f3e8a8')],trouble=.9,glace='cubes',niveau=.7,haut=1.2,garni=[]),
+ 'biere':dict(fond='#b8442a',verre='tulipe',liquide=[(0,'#d98c0f'),(1,'#f0b02a')],bulles=420,niveau=.84,haut=1.6,mousse=dict(ep=2.2,c='#fff6e2'),garni=[]),
+ 'monaco':dict(fond='#f3d27a',verre='tulipe',liquide=[(0,'#d8321f'),(1,'#ee6a3a')],bulles=420,niveau=.84,haut=1.6,mousse=dict(ep=1.9,c='#ffe6dc'),garni=[]),
+ 'vinrouge':dict(fond='#d9c7a8',verre='ballon',liquide=[(0,'#4c0816'),(1,'#6a0f20')],niveau=.36,haut=1.2,garni=[]),
+ 'vinblanc':dict(fond='#6b8f71',verre='ballon',liquide=[(0,'#ecd98a'),(1,'#f4e6a8')],niveau=.36,haut=1.2,garni=[]),
+ 'irish':dict(fond='#3d7a5f',verre='chaud',liquide=[(0,'#2c1508'),(1,'#3d1d0c')],trouble=1,niveau=.72,haut=1.6,mousse=dict(ep=1.7,c='#fff4de'),garni=[('grains',dict())]),
+}
