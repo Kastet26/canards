@@ -14,7 +14,7 @@ const role=(p,r)=>p.waitForFunction(r=>window.__ecran&&__ecran.role===r&&__ecran
 if(PARTIE==='ecrans'){const F=faux({duree:200}),pc=await ctx(F);await pc.goto(B+RL);await role(pc,'chef');const code=await pc.evaluate(()=>__ecran.code);await pose(pc,F,0,0);await pose(pc,F,3,1);await pose(pc,F,8,2);await pc.evaluate(()=>__ecran.JUKE.demarre());await dort(1500);
   /* le lien « Télé » : aucun compte Spotify sur ce téléphone */
   const tv=await ctx(F,{jeton:0,cid:'',w:915,h:412});await tv.goto(B+RL+'#suit='+code);await role(tv,'copie');await tv.waitForFunction(()=>document.getElementById('ti').textContent==='Dancing Queen');ok('la télé recopie le titre et la liste',await tv.evaluate(()=>[...document.querySelectorAll('.case b')].map(x=>x.textContent).join())==='Voyage voyage,Freed from Desire');
-  ok('le QR code mène au même juke-box',await tv.evaluate(()=>__ecran.adresse.split('#')[1])===await pc.evaluate(()=>__ecran.adresse.split('#')[1]));
+  const salle=p=>p.evaluate(()=>__ecran.adresse.split('#')[1].split('-').slice(0,2).join('-'));ok('le QR code mène au même juke-box',await salle(tv)===await salle(pc));
   /* un second écran avec la même clé se met à recopier tout seul */
   const p2=await ctx(F);await p2.goto(B+RL);await role(p2,'copie');ok('second écran relié : il recopie tout seul',await p2.evaluate(()=>__ecran.code)===code);const n=F.J.length;await dort(2500);
   /* commandes depuis l'écran qui recopie */

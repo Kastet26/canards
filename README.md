@@ -35,6 +35,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Course de petites voitures : https://kastet26.github.io/canards/voitures/
 - Le DJ fou : https://kastet26.github.io/canards/dj/
 - Le juke-box des invités (Spotify) : https://kastet26.github.io/canards/jukebox/
+- Les missions secrètes (toute la soirée) : https://kastet26.github.io/canards/missions/
 - Karaoké avec YouTube : https://kastet26.github.io/canards/karaoke/
 - Le serveur maladroit : https://kastet26.github.io/canards/serveur/
 - 1, 2, 3 soleil : https://kastet26.github.io/canards/soleil/
@@ -72,6 +73,18 @@ Les invités scannent une fois, puis leur téléphone suit l'écran : quand le P
 - Le code de la soirée est gardé dans le navigateur du PC (`geogame_soiree`) et ne change que si l'on touche « Nouveau code » dans le salon. Chaque jeu garde en plus son propre code de salle ; le bouton « Nouveau code » d'un jeu ne perd personne.
 - Un nouveau jeu à téléphones est suivi sans rien ajouter, à condition de garder le schéma des autres : `index.html` et `m.html` dans son dossier, toutes les liaisons par `brancheRelais()`, premier sujet écouté par l'écran `SUJET+code+'/j/+'`, lien du QR code avec `paramsManette()`, joueur en `cn_id`, `cn_nom`, `cn_coul`.
 - Fichiers du salon (`salon/`) : `index.html` et `ecran.js` (l'écran), `m.html` et `manette.js` (le téléphone), `lanterne.js` (le dessin commun).
+
+## Les applis « toute la soirée »
+
+Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la bestiole restent affichés toute la soirée, sur une tablette au mur, un PC ou la télé. Chacun y participe quand il veut depuis son téléphone. `lib/applis.js` porte ce qu'elles partagent ; il se charge par une ligne avant `relais.js`, sur la page de l'écran comme sur celle du téléphone. À l'accueil, elles ont leur rubrique, avec un repère par appli (`<!-- appli:photos -->`).
+
+- **Des onglets sur le téléphone.** Une barre, en bas, montre les applis ouvertes ce soir et passe de l'une à l'autre d'un appui, prénom et couleur gardés. Elle paraît aussi dans la page d'attente du salon, jamais dans un jeu. Sa hauteur est dans la variable CSS `--applis-bas`.
+- **Le téléphone reste dans son appli.** Chaque écran d'appli s'annonce sur `jeuxausol-soiree-v1/<soirée>/a/<dossier>`. Un téléphone qui est dans une appli y reste quand un écran en montre une autre ; seul un vrai jeu l'emmène, et il revient ensuite à l'appli où il était.
+- **Une clé secrète par soirée.** Les relais MQTT sont publics : quiconque s'y branche lit ce qui passe. Une clé de 12 caractères, gardée avec le code de la soirée, ne voyage que dans les QR codes, à la fin du lien (`#CODE-relais-CLÉ`, une partie de l'adresse qui n'est envoyée à aucun serveur). `APPLIS.coffre('nom')` chiffre et déchiffre avec elle (AES-GCM). Le QR code de la soirée la porte aussi, tant qu'une appli a servi dans les 14 dernières heures ; ceux des jeux ne la portent pas.
+- **Plusieurs écrans, une soirée.** Un lien vers un autre écran porte `#…&p=<soirée>&k=<clé>` (`APPLIS.lien()`) : l'appareil qui l'ouvre rejoint la même soirée.
+- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les réunit sur une seule tablette) n'a pas le bouton « ← Geogame » et laisse la page autour annoncer l'écran.
+
+Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
 
 ## Le tombeau du pharaon
 
@@ -488,6 +501,22 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 **Installer sur Android.** Ouvrir l'adresse dans Chrome, menu, « Ajouter à l'écran d'accueil ». Si Geogame est déjà installé sur la tablette, Chrome ne propose pas l'installation mais « Créer un raccourci » ; pour avoir l'application, installer le juke-box avant Geogame.
 
 Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
+
+
+## Les missions secrètes
+
+Une application à laisser affichée toute la soirée (`missions/`), sur la tablette au mur, le PC ou la télé, comme le juke-box. Chaque invité scanne le QR code, devient un agent avec un nom de code, et reçoit **une mission secrète à la fois** sur son téléphone : faire dire un mot à quelqu'un, lui faire faire quelque chose, réussir un geste sans se faire remarquer, ou retrouver son contact grâce à une phrase de passe.
+
+- **Le mur** est un tableau à volets, comme dans une gare. Il annonce chaque réussite en nommant la victime (« Julie a dit « girafe » »), jamais l'agent. Entre deux annonces : les dernières nouvelles, le classement par noms de code, des avis à la population.
+- **Sur le téléphone**, la mission est dans une chemise « top secret » qui ne s'ouvre que quand on la touche, et qui se referme toute seule. Elle reste là si le téléphone se verrouille, si la page est fermée puis rouverte, et pendant les autres jeux de la soirée.
+- **Réussie** : l'agent dit qui s'est fait avoir, il gagne ses étoiles, se repose deux minutes puis reçoit la suivante. **Démasqué** (quelqu'un a deviné sa mission et l'a dit tout haut) : celui qui l'a démasqué gagne une étoile. **Une autre mission** : une fois toutes les cinq minutes.
+- **Tout le monde gagne ensemble** : les étoiles de tous font monter l'agence en grade, de « Agence de quartier » à « Agence galactique ».
+- **Opération générale** : de temps en temps, tous les téléphones reçoivent le même ordre, le mur fait le compte à rebours puis affiche « MAINTENANT ! », et tous les agents font la même chose en même temps.
+- **Dévoilement final** : quand la moitié des agents présents le demande depuis son téléphone (ou depuis les réglages du mur), le tableau révèle qui se cachait derrière chaque nom de code, puis le meilleur agent, le pigeon de la soirée et le meilleur détective.
+
+Réglages (toucher l'écran, puis la roue) : ton des missions (« Pour tout le monde » ou « Entre amis »), fréquence des opérations générales, son du tableau, « Ouvrir ailleurs » pour un second écran qui recopie, nouvelle soirée. La soirée est gardée 14 heures sur l'appareil qui affiche le mur : on peut le recharger ou passer à un autre jeu sans rien perdre.
+
+Fichiers (`missions/`) : `listes.js` (les 153 missions, phrases de passe, opérations, noms de code, grades : tout le texte est là), `moteur.js` (les règles, durées en tête dans `D`), `tableau.js` (le tableau à volets), `sons.js`, `ecran.js`, `mur.css`, `m.html` et `manette.js` (le téléphone). La mission de chacun ne part que vers son téléphone, chiffrée avec la clé de la soirée (`lib/applis.js`). Bancs dans `missions/outils/` (voir `LISEZMOI.md`).
 
 ## Le détecteur de mensonges
 

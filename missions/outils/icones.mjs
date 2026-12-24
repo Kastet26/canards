@@ -1,0 +1,8 @@
+/* Icônes de l'application (chapeau et lunettes dorés sur la nuit). node missions/outils/icones.mjs */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const pw=require('playwright');
+const LOGO='<path d="M16.5 27.5C17 14 23 8.5 32 8.5s15 5.500 15.500 19z"/><path d="M3 29.500c0-3 13-5 29-5s29 2 29 5-13 5.500-29 5.500-29-2.500-29-5.500z"/><path fill-rule="evenodd" d="M21.500 38.500a8.500 8.500 0 1 0 8.300 10.300c1.400-.9 3-.9 4.400 0A8.500 8.500 0 1 0 42.500 38.500a8.500 8.500 0 0 0-7.700 5c-1.800-.8-3.800-.8-5.600 0a8.500 8.500 0 0 0-7.700-5zm0 3.500a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm21 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>';
+const page=(t,masque)=>`<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}" viewBox="0 0 100 100"><defs><radialGradient id="g" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#27356a"/><stop offset="1" stop-color="#0e1630"/></radialGradient><linearGradient id="or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#f5b81f"/></linearGradient></defs>
+<rect width="100" height="100" rx="${masque?0:22}" fill="url(#g)"/><g transform="translate(${masque?22:14} ${masque?23:15.500}) scale(${masque?.875:1.125})" fill="url(#or)">${LOGO}</g></svg></body>`;
+const b=await pw.chromium.launch({args:['--no-sandbox']}),D=new URL('../icones/',import.meta.url).pathname;
+for(const[n,t,m]of[['missions-192',192,0],['missions-512',512,0],['missions-masque-512',512,1]]){const p=await b.newPage({viewport:{width:t,height:t}});await p.setContent(page(t,m));await p.screenshot({path:D+n+'.png',omitBackground:true});await p.close()}
+await b.close();

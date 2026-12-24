@@ -14,7 +14,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{background:radial-gradient(110% 60% at 50% 30%,#0f4350 0,#062832 45%,#03141b 100%) fixed;color:#f6eedd;font:700 18px/1.4 Nunito,system-ui,sans-serif;overflow-wrap:break-word}
-main{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+main{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px calc(max(20px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 h1{margin:0;font:400 38px/1.05 "Lilita One",system-ui,sans-serif;color:#ffcf50;text-wrap:balance}
 p{margin:0;max-width:25em;text-wrap:pretty}
 .doux{font-size:16px;color:#b4cdd0}
@@ -53,6 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
   <div id="etat" role="status"></div>
 </main>
 <script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
 <script src="../relais.js"></script>
 <script src="lanterne.js"></script>
 <script src="manette.js"></script>
