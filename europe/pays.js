@@ -4,7 +4,7 @@
 window.PAYS={
   cle:'europe',titre:'L’Europe géante',km:4160,
   /* tout le carré doit rester visible, avec un peu de marge : le cap Nord est tout en haut, Malte tout en bas, et leur rond d'or doit tenir dans l'image */
-  cadre:[0,-.02,1,1.015],
+  cadre:[0,-.05,1,1.02],
   carte:{base:'carte/base.webp',masques:'carte/masques.png',pentes:'carte/pentes.webp',lumieres:'carte/lumieres.webp',
     /* les alentours, moins fins, pour remplir un écran large : du Groenland à la mer Caspienne */
     autour:{src:'carte/autour.webp',boite:[-.55769,-.21154,1.55769,1.21154]}},
