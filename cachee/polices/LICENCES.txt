@@ -1,0 +1,3 @@
+Police de « L'image cachée », sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Outfit (600 et 800), Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+Sous-ensembles latins distribués par Fontsource (@fontsource/outfit).
