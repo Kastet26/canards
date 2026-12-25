@@ -3,9 +3,10 @@
    son. Le téléphone ne garde que le son lui-même (le silence autour est coupé), on peut le réécouter, le refaire, puis le garder :
    il part alors vers l'écran par la liaison directe ; si elle n'existe pas, par le relais mais chiffré (voir voie.js).
    Pendant le morceau, les pads du téléphone s'allument avec les sons du joueur ; pendant « le bœuf », on tape dessus pour jouer.
-   Réglage à retoucher après essai : SEUIL (en dessous, on considère qu'on n'a rien entendu). */
+   Réglage à retoucher après essai : SEUIL (en dessous, c'est le silence : on n'a rien entendu). Une prise faible n'est jamais refusée
+   pour sa faiblesse, seulement si elle ne sort pas du bruit de la pièce (decoupe, dans morceaux.js). */
 {
-const SEUIL=.003,PRET=.55,/* le temps de « Prêt… » */SAUTE=.28;/* on n'écoute pas le début : c'est le bruit du doigt sur l'écran */
+const SEUIL=.0012,PRET=.55,/* le temps de « Prêt… » */SAUTE=.28;/* on n'écoute pas le début : c'est le bruit du doigt sur l'écran */
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},now=()=>performance.now()/1000,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const typo=t=>String(t).replace(/ ([?!:;»])/g,'\u202f$1').replace(/« /g,'«\u202f');
 const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0;
@@ -29,9 +30,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- le micro ---------- */
 const MIC={ctx:null,flux:null,ok:false,refus:false,niv:0,fe:48000};
 const PRISE={on:false,i:-1,u:'',deb:0,pret:0,fin:0,blocs:[],n:0,a:0,acc:0};
-async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
+/* un seul micro à la fois : deux appuis rapides (pendant la question du navigateur, par exemple) en ouvraient deux, et le son arrivait en double */
+async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus=false;
   try{if(!MIC.ctx){const A=window.AudioContext||window.webkitAudioContext;MIC.ctx=new A({latencyHint:'interactive'})}MIC.ctx.resume().catch(()=>{});
-    /* le son brut : sans réducteur de bruit ni volume automatique, qui avaleraient un « tss » ou un « poum » */
+    /* le son brut : sans réducteur de bruit ni volume automatique, qui avaleraient un « tss » ou un « poum ». Un micro faible n'est pas un souci :
+       chaque prise est remise à niveau toute seule dès le téléphone (finPrise), et seul le vrai silence est refusé */
     MIC.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
     const ctx=MIC.ctx,src=ctx.createMediaStreamSource(MIC.flux),muet=ctx.createGain();muet.gain.value=0;MIC.fe=ctx.sampleRate;let n;
     try{await ctx.audioWorklet.addModule('capte.js');n=new AudioWorkletNode(ctx,'capte',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});n.port.onmessage=e=>bloc(e.data.s)}
@@ -39,7 +42,9 @@ async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
     src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.ok=true;MIC.src=src;MIC.noeud=n;
     for(const t of MIC.flux.getTracks())t.onended=()=>{MIC.ok=false;coucou(true);suit()}}
   catch(e){MIC.ok=false;MIC.refus=true}
-  coucou(true);suit()}
+  MIC.ouvre=false;coucou(true);suit()}
+/* le micro s'est endormi (page passée derrière une autre appli, appel, micro repris par le téléphone) : on le ferme pour de bon, le prochain appui en rouvre un neuf */
+function fermeMicro(){try{for(const t of MIC.flux.getTracks()){t.onended=null;t.stop()}}catch(e){}try{MIC.src.disconnect();MIC.noeud.disconnect()}catch(e){}MIC.ok=false;MIC.flux=null;MIC.reveils=(MIC.reveils||0)+1}
 $('microOui').onclick=ouvreMicro;
 /* un bloc d'échantillons du micro */
 function bloc(s){const fe=MIC.fe;let q=0;for(let i=0;i<s.length;i+=4)q+=s[i]*s[i];const db=10*Math.log10(q/(s.length/4)+1e-10),v=clamp((db+52)/42,0,1);MIC.niv=v>MIC.niv?v:MIC.niv*.8+v*.2;
@@ -70,9 +75,9 @@ let dCou=0;const coucou=force=>{if(entre&&(force||now()-dCou>.4)){dCou=now();pub
 /* une action est répétée jusqu'à l'accusé de réception ; l'écran ne la compte qu'une fois */
 function agit(m){const k=Math.random().toString(36).slice(2,12);attente.set(k,{m:{...m,k},t:now(),e:now()+10});publie('/a/',{n:moi.n,c:moi.c,...m,k})}
 setInterval(()=>{for(const[k,a]of attente){if(now()>a.e)attente.delete(k);else if(now()-a.t>1.2){a.t=now();publie('/a/',{n:moi.n,c:moi.c,...a.m})}}},250);setInterval(()=>coucou(),3000);
-let pc=null,dc=null,kSig='',tDirect=-99;
+let pc=null,dc=null,kSig='',tDirect=-99,vuDirect=0,sansRep=0;
 async function direct(){if(!VOIE.directOk||pc||now()-tDirect<12)return;tDirect=now();try{const r=await VOIE.appelle();kSig=Math.random().toString(36).slice(2,9);pc=r.pc;dc=r.dc;
-    dc.onmessage=e=>{if(typeof e.data!=='string')return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m)recoit(m)};dc.onopen=()=>{pings.length=0;suit()};dc.onclose=()=>{if(dc===r.dc)coupe()};
+    dc.onmessage=e=>{vuDirect=now();sansRep=0;if(typeof e.data!=='string')return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m)recoit(m)};dc.onopen=()=>{pings.length=0;vuDirect=now();sansRep=0;suit()};dc.onclose=()=>{if(dc===r.dc)coupe()};
     client&&ok&&client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,sdp:r.sdp,k:kSig}),{qos:0});const moiPc=pc;setTimeout(()=>{if(pc===moiPc&&!direct_())coupe()},9000)}catch(e){coupe()}}
 function coupe(){try{pc&&pc.close()}catch(e){}pc=dc=null}
 
@@ -80,7 +85,10 @@ function coupe(){try{pc&&pc.close()}catch(e){}pc=dc=null}
 /* heure de l'écran = now() + dec. On garde l'aller-retour le plus court des dernières mesures : c'est le plus juste. */
 let dec=null,decGros=null;const pings=[];
 function pong(m){const t=now(),rtt=t-m.z;if(rtt<0||rtt>3)return;pings.push({rtt,d:m.s+rtt/2-t,t});while(pings.length>14||(pings.length&&t-pings[0].t>120))pings.shift();dec=pings.reduce((a,b)=>b.rtt<a.rtt?b:a).d}
-let dPing=0;setInterval(()=>{if(!entre||ENVOI.cours||PRISE.on)return;const t=now();if(t-dPing>(pings.length<6?.6:S&&S.ph==='morceau'?1.5:3)){dPing=t;vif({y:t})}},200);
+let dPing=0;setInterval(()=>{if(!entre||ENVOI.cours||PRISE.on)return;const t=now();if(t-dPing>(pings.length<6?.6:S&&S.ph==='morceau'?1.5:3)){dPing=t;
+    /* une liaison directe peut rester « ouverte » sans plus rien transmettre : trois questions sans la moindre réponse en 6 s, on la ferme (le relais prend la suite, et on la rouvrira plus tard) */
+    if(direct_()){if(sansRep>=3&&t-vuDirect>6){coupe();tDirect=t+30;sansRep=0;pings.length=0;suit()}else sansRep++}
+    vif({y:t})}},200);
 const decalage=()=>dec??decGros??0;
 
 /* ---------- le morceau en cours : mes sons, la partition ---------- */
@@ -95,15 +103,21 @@ const cur=()=>mes.find(i=>PR.get(i).etat!=='garde');
 const tardif=()=>!!S&&(S.ph==='charge'||(S.ph==='enregistre'&&tRef-now()<1.2));
 
 /* ---------- une prise ---------- */
-$('rec').onclick=()=>{const i=cur();if(i===undefined||PRISE.on||!S||S.ph!=='enregistre')return;if(!MIC.ok){ouvreMicro();return}vib(20);if(MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});
+$('rec').onclick=()=>{const i=cur();if(i===undefined||PRISE.on||!S||S.ph!=='enregistre')return;if(!MIC.ok){PR.get(i).avis='';ouvreMicro();return}vib(20);if(MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});
   const t=now();Object.assign(PRISE,{on:true,i,u:uCour,deb:t+SAUTE,pret:t+PRET,fin:t+PRET+ROLE[ROLES[i]].prise,blocs:[],n:0,a:0,acc:0});PR.get(i).avis='';etatRec='';studio()};
 function finPrise(){PRISE.on=false;const i=PRISE.i,p=PR.get(i);if(!p||PRISE.u!==uCour||p.etat==='garde'){PRISE.blocs=[];return suit()}
   const x=new Int16Array(PRISE.n);let k=0;for(const b of PRISE.blocs){x.set(b,k);k+=b.length}PRISE.blocs=[];
+  /* un micro qui marche souffle toujours un peu. Rien du tout (que des zéros), ou presque pas d'échantillons : il s'est endormi, et crier plus fort n'y changerait rien */
+  let pic=0;for(let j=0;j<x.length;j++)if(Math.abs(x[j])>pic)pic=Math.abs(x[j]);
+  if(pic<=1||x.length<(PRISE.fin-PRISE.deb)*VOIE.FE*.5){fermeMicro();p.x=null;p.etat='vide';p.avis='Ton micro s’était endormi. Appuie sur le bouton pour le réveiller.';vib([40,60,40]);coucou(true);return suit()}
   const f=new Float32Array(x.length);for(let j=0;j<x.length;j++)f[j]=x[j]/32768;const D=decoupe(f,VOIE.FE,ROLE[ROLES[i]].garde,true);
   if(D.max<SEUIL||D.fin-D.deb<VOIE.FE*.04){p.x=null;p.etat='vide';p.avis=D.bruit>.008?'Il y a trop de bruit autour. Colle le téléphone à ta bouche, et vas-y fort !':'Je n’ai rien entendu. Tout près du micro, et plus fort !';vib([40,60,40])}
-  else{p.x=x.slice(D.deb,D.fin);p.etat='ecoute';p.avis=D.max<.05?'C’est un peu faible. Tu peux le refaire plus près du micro, ou le garder.':'C’est dans la boîte. Tu le gardes ?';onde(p.x);vib(30)}
+  else{p.x=x.slice(D.deb,D.fin);
+    /* mise à niveau dès le téléphone : un micro faible ou une petite voix part aussi fort que les autres, et rien ne se perd dans le codage */
+    let m=1;for(let j=0;j<p.x.length;j++)if(Math.abs(p.x[j])>m)m=Math.abs(p.x[j]);const g=Math.min(400,29000/m);if(g>1.05)for(let j=0;j<p.x.length;j++)p.x[j]=Math.round(p.x[j]*g);
+    p.etat='ecoute';p.avis=D.max<Math.max(.01,D.bruit*8)?'C’est un peu faible. Tu peux le refaire plus près du micro, ou le garder.':'C’est dans la boîte. Tu le gardes ?';onde(p.x);vib(30)}
   if(p.etat==='ecoute'&&tardif())garde(i);coucou(true);suit()}
-function garde(i){const p=PR.get(i);if(!p||!p.x)return;p.etat='garde';p.tEnv=-9;envoie()}
+function garde(i){const p=PR.get(i);if(!p||!p.x)return;p.etat='garde';p.tEnv=-9;p.nd=0;p.o=null;envoie()}
 $('garde').onclick=()=>{const i=cur();if(i!==undefined&&PR.get(i).etat==='ecoute'){vib(25);garde(i);coucou(true);scrollTo(0,0);suit()}};
 $('refaire').onclick=()=>{const i=cur();if(i===undefined)return;const p=PR.get(i);p.x=null;p.o=null;p.etat='vide';p.avis='';suit()};
 /* réécouter : le seul moment où le téléphone fait du bruit */
@@ -116,8 +130,10 @@ function onde(x){const cv=$('onde'),c=cv.getContext('2d'),W=cv.width,Hh=cv.heigh
 const ENVOI={cours:false};
 async function envoie(){if(ENVOI.cours)return;ENVOI.cours=true;const u=uCour;
   try{for(const[i,p]of PR){if(p.etat!=='garde'||p.ok||!p.x||uCour!==u||now()-p.tEnv<2.5)continue;p.tEnv=now();const e={u,i,n:1,a:0};
-      if(direct_()){try{await VOIE.envoieDirect(dc,VOIE.paquet({...e,c:'pcm',nb:p.x.length},VOIE.pcm(p.x)));continue}catch(_){}}
-      if(!secret||!client||!ok){p.tEnv=-9;continue}
+      /* la liaison directe d'abord, une seule fois : si l'écran n'accuse pas réception (liaison ouverte mais muette), le son repart par le relais */
+      const relais=secret&&client&&ok;
+      if(direct_()&&(!p.nd||!relais)){try{await VOIE.envoieDirect(dc,VOIE.paquet({...e,c:'pcm',nb:p.x.length},VOIE.pcm(p.x)));p.nd=(p.nd||0)+1;continue}catch(_){}}
+      if(!relais){p.tEnv=-9;continue}
       /* par le relais, un morceau du paquet peut se perdre : le même paquet chiffré repart à chaque essai, et l'écran complète un envoi par le suivant */
       if(!p.o||p.oCle!==secret){const x=VOIE.vers16(p.x);p.o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x)));p.oCle=secret}const o=p.o,T=6600,nm=Math.ceil(o.length/T);
       for(let j=0;j<nm;j++){client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,v:[u,i,j,nm,VOIE.b64(o.subarray(j*T,(j+1)*T))]}),{qos:0});await new Promise(r=>setTimeout(r,35))}}}

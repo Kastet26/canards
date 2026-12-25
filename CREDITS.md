@@ -21,13 +21,13 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 
 | Police | Auteurs | Licence | Dossiers |
 |---|---|---|---|
-| Abril Fatface | Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names "Abril" and "Abril Fatface" | SIL OFL 1.1 | `hypno/`, `imposteur/` |
+| Abril Fatface | Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names "Abril" and "Abril Fatface" | SIL OFL 1.1 | `bazar/`, `hypno/`, `imposteur/` |
 | Alegreya Sans | Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans) | SIL OFL 1.1 | `chateaux/` |
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bazar/`, `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
@@ -47,6 +47,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/`, `sondage/` |
+| Outfit | Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) | SIL OFL 1.1 | `cachee/` |
 | Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` |
 | Overpass Mono | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `jukebox/` |
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
@@ -70,6 +71,10 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 | Pictogrammes de game-icons.net | `chateaux/icones.js`, `urgences/icones.js`, `oscars/icones.js` | Lorc, Delapouite et les autres contributeurs (https://game-icons.net) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Drapeaux des pays d'Europe | `europe/drapeaux/` | Dépôt `hampusborgos/country-flags`, d'après Wikimedia Commons | Domaine public |
 | Tracé du logo Spotify | `jukebox/` | Simple Icons (https://simpleicons.org) | CC0 1.0 pour le tracé ; le logo reste une marque de Spotify AB |
+
+## Photos
+
+- **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
 
 ## Cartes et données
 
@@ -99,7 +104,7 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 ## Voix et sons
 
 - **Cassettes de La disparue du lac** (`lac/son/`) : voix de synthèse fabriquées avec Piper (https://github.com/OHF-Voice/piper1-gpl). La voix « siwis » a été entraînée sur la SIWIS French Speech Synthesis Database (Université d'Édimbourg et Idiap, CC BY 4.0), la voix « upmc » sur les données UPMC « Jessica » et « Pierre » du projet MaryTTS (CC BY-SA 4.0). **Les enregistrements de ce dossier peuvent être repris aux conditions de la licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).** Détails : `lac/LICENCES.txt`.
-- **Musiques et jingles du Grand plateau télé, des Oscars de la soirée et du Journal télévisé fou** (`plateau/son/`, `oscars/son/`, `journal/son/`) : partitions composées pour ces jeux, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`, `oscars/LICENCES.txt` et `journal/polices/LICENCES.txt`.
+- **Musiques et jingles du Grand plateau télé, des Oscars de la soirée, du Journal télévisé fou, de L'image cachée et du Bazar de minuit** (`plateau/son/`, `oscars/son/`, `journal/son/`, `cachee/son/`, `bazar/son/`) : partitions composées pour ces jeux, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`, `oscars/LICENCES.txt`, `journal/polices/LICENCES.txt`, `cachee/LICENCES.txt` et `bazar/polices/LICENCES.txt`.
 - **Musique et jingles du Sondage en or massif** (`sondage/son/`) : partitions composées pour ce jeu, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `sondage/LICENCES.txt`.
 - Tous les autres sons sont fabriqués par le navigateur pendant le jeu, sans fichier. La voix qui lit les consignes est celle de l'appareil.
 

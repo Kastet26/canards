@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le bazar de minuit</title>
+<style>
+@font-face{font-family:"Abril Fatface";src:url(polices/abril-fatface.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(polices/barlow-semi-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#070605;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#charge{position:fixed;inset:0;display:grid;place-items:center;color:#f0c05a;font:34px "Abril Fatface",Georgia,serif}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:96vw;transition:opacity .4s}
+#barre button{font:600 18px "Barlow Semi Condensed",system-ui,sans-serif;padding:9px 16px;border-radius:8px;border:1px solid #6b5630;background:rgba(16,13,10,.95);color:#f6ead2;cursor:pointer;white-space:nowrap}
+#barre button:hover{background:#2c2216}
+#barre button.vif{background:#f0c05a;border-color:#f0c05a;color:#2a1a02}
+#barre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="charge">La boutique ouvre…</div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="manche"></button><button id="duree"></button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-bazar-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="catalogue.js"></script>
+<script src="img/scene.js"></script>
+<script src="boutique.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
