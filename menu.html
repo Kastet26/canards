@@ -491,6 +491,15 @@
         <span class="lancer">Lancer le jeu</span>
       </div>
     </a>
+    <a class="jeu" href="ouinon/" data-rayon="rires">
+      <img src="apercus/ouinon.jpg" alt="Bureau d'interrogatoire vu de dessus : un magnétophone à bandes qui tourne, une question piège tapée à la machine, les mots interdits OUI et NON sur une planchette et un chronomètre" loading="lazy">
+      <div class="corps">
+        <h2>Ni oui ni non</h2>
+        <p>Chacun son tour passe sur le gril, debout face aux autres, son téléphone tenu comme un micro. L'écran mitraille de questions pièges : interdit de dire oui ou non ! Le jury buzze au premier mot interdit, le magnétophone rembobine pour faire réécouter la preuve, et le verdict tombe : coupable ou non coupable.</p>
+        <div class="infos"><span>2 à 12 joueurs</span><span>5 à 20 minutes</span><span>Questions pièges</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
     <a class="jeu" href="bruitages/" data-rayon="rires">
       <img src="apercus/bruitages.jpg" alt="Deux bonshommes de neige dans un jardin la nuit, et en haut la bande des doubleurs qui défile : une réplique à dire, des bruitages à faire" loading="lazy">
       <div class="corps">
@@ -1155,7 +1164,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','mensonge/','journal/','bruitages/','rythmes/','blindtest/','hypno/','preferes/',
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','mensonge/','ouinon/','journal/','bruitages/','rythmes/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
 const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ni oui ni non</title>
+<meta name="description" content="Jeu de soirée pour la télé, le mur ou le sol, avec les téléphones : chacun passe sur le gril, l'écran pose des questions pièges, le jury buzze au premier oui ou non, puis on réécoute la bande.">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Bebas Neue";src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0b0705;overflow:hidden}
+body{color:#f1e8d2;font:600 16px/1.45 "Barlow Semi",system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+button[hidden],#panneau[hidden]{display:none}
+button{font:600 15px "Barlow Semi",system-ui,sans-serif;padding:10px 17px;border-radius:8px;border:0;background:#2b3a31;color:#f1e8d2;cursor:pointer;white-space:nowrap}
+button:hover{background:#3b5044}
+button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
+button.vif{background:#b3201c;color:#fff}button.vif:hover{background:#cf2f29}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(760px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#15201a;border:2px solid #c9a24a;border-radius:12px;padding:24px 30px}
+h1{margin:0 0 12px;font:400 40px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;color:#fff}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#0b0f0c}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#f1e8d2;color:#15201a}
+.doux{color:#a9b8a6;font-size:14px;flex-basis:100%;margin-top:-4px}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image au sol</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages de Ni oui ni non" hidden>
+  <h1>Réglages</h1>
+  <div class="ligne"><span>Niveau de départ</span><div class="choix" data-k="niveau"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div><span class="doux" id="nivTexte"></span></div>
+  <div class="ligne"><span>Passages sur le gril</span><div class="choix" data-k="tours"><button type="button" data-v="1">Une fois chacun</button><button type="button" data-v="2">Deux fois</button><button type="button" data-v="3">Trois fois</button></div><span class="doux">À chaque nouveau tour de table, le niveau monte d'un cran.</span></div>
+  <div class="ligne"><span>Longueur d'un interrogatoire</span><div class="choix" data-k="longueur"><button type="button" data-v="0">10 questions</button><button type="button" data-v="1">14 questions</button><button type="button" data-v="2">18 questions</button></div></div>
+  <div class="ligne"><span>Musique entre les interrogatoires</span><div class="choix" data-k="musique"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (nouveau code)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-ouinon-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="questions.js"></script>
+<script src="img/bureau.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
