@@ -1,0 +1,22 @@
+Le sondage en or massif : ce qui vient d'ailleurs
+
+Polices (dossier polices/), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../licences/OFL-1.1.txt) :
+- Oswald 600 et 700 (oswald-600.woff2, oswald-700.woff2), Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+- Limelight (limelight.woff2), Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight.
+Sous-ensembles latins repris des paquets @fontsource.
+
+Musique et jingles (dossier son/) : partitions composées pour ce jeu (outils/musique.py), jouées par FluidSynth avec la banque de sons
+FluidR3 GM, © 2000-2002, 2008 Frank Wen, licence MIT :
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+  (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+  publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+  subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+  substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Plateau (dossier img/) : modélisé pour ce jeu et calculé avec Blender (outils/decor.py). Les lingots sont dessinés en direct (decor.js)
+avec three.js (voir ../lib/LICENCES.txt).
+
+Questions, réponses attendues et gages (questions.js) : écrits pour ce jeu. Les titres de chansons, de jeux et les noms de personnages
+cités parmi les réponses attendues appartiennent à leurs propriétaires ; ils ne sont là que pour reconnaître ce que tapent les invités.
+
+Bibliothèques communes du site (MQTT.js, qrcode-generator, three.js) : voir ../lib/LICENCES.txt.

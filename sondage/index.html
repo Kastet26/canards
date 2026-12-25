@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le sondage en or massif</title>
+<style>
+@font-face{font-family:Oswald;font-weight:600;src:url(polices/oswald-600.woff2) format("woff2")}
+@font-face{font-family:Oswald;font-weight:700;src:url(polices/oswald-700.woff2) format("woff2")}
+@font-face{font-family:Limelight;font-weight:400;src:url(polices/limelight.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#050406;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+#charge{position:fixed;inset:0;display:grid;place-items:center;color:#ffc94d;font:400 34px Limelight,Georgia,serif;text-align:center;padding:20px}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:96vw;transition:opacity .4s}
+#barre button{font:600 17px Oswald,system-ui,sans-serif;padding:9px 16px;border-radius:8px;border:1px solid #6a5320;background:rgba(14,11,6,.95);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button:hover{background:#2c220c}
+#barre button.vif{background:#ffc94d;border-color:#ffc94d;color:#2a1a02}
+#barre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="charge">On polit les lingots…</div>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="duree"></button><button id="theme"></button><button id="rythme"></button><button id="nouveau">Nouveau code</button><button type="button" data-image-sol>Régler l'image</button></div>
+<script>window.JEU_SUJET="jeuxausol-sondage-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../lib/three.min.js"></script>
+<script src="questions.js"></script>
+<script src="moteur.js"></script>
+<script src="img/scene.js"></script>
+<script src="decor.js"></script>
+<script src="sons.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

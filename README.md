@@ -60,6 +60,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La scène de crime : https://kastet26.github.io/canards/crime/
 - Le petit bac : https://kastet26.github.io/canards/bac/
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
+- Le sondage en or massif : https://kastet26.github.io/canards/sondage/
 - L'image cachée : https://kastet26.github.io/canards/cachee/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Ni oui ni non : https://kastet26.github.io/canards/ouinon/
@@ -766,3 +767,17 @@ Réglages (sur l'écran ou sur n'importe quel téléphone avant le départ) : la
 Tout est inventé : la boutique, les 56 objets, leurs notices et leurs prix. Le jeu n'emprunte ni le nom, ni les épreuves, ni la musique d'une émission existante, et doit rester ainsi puisque le site est public.
 
 Fichiers (`bazar/`) : `catalogue.js` (les 56 objets avec notice et prix de base, les phrases de la boutique, 24 gages : c'est le fichier à retoucher), `ecran.js` (déroulé, barèmes et dessin ; durées en tête du fichier), `boutique.js` (le décor : quatre images de lumière mélangées en direct, l'objet détouré posé dessus), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la boutique et les objets, calculés avec Blender), `son/` (six musiques et dix-neuf bruitages composés pour le jeu), `polices/`, `outils/` (scripts des images, de la musique et bancs d'essai, voir `outils/LISEZMOI.md`). Sujet MQTT `jeuxausol-bazar-v1/`, réglages gardés dans `bz_manche` et `bz_duree`.
+
+## Le sondage en or massif
+
+Jeu télévisé à téléphones (`sondage/`), de 1 à 12 joueurs en deux équipes, 12 à 25 minutes, personne à l'ordinateur. Pensé d'abord pour une télé ou un mur, il marche aussi au sol (la question est alors rappelée, retournée, en bas de l'image). L'écran est un plateau de music-hall noir et or, calculé avec Blender puis éclairé en direct ; le tableau est fait de vrais lingots en 3D, gravés, qui tombent en place, se retournent, virent au plomb ou ternissent.
+
+Le principe : le sondage, ce sont les invités. À chaque manche, tout le monde répond d'abord en secret sur son téléphone à une question (« Un objet qu'on perd tout le temps », jusqu'à trois réponses, chacun pour soi). Le tableau garde les réponses que plusieurs invités ont données, de quatre à six lingots : une réponse vaut autant de lingots que d'invités qui l'ont écrite. Puis les deux équipes, les Rubis et les Saphirs, proposent à tour de rôle. Une seule personne tape, « la voix » de l'équipe, qui change à chaque tour ; les autres lui soufflent à voix haute. Bonne réponse : le lingot se retourne et l'équipe l'empoche. Mauvaise réponse : un plomb, et au troisième l'équipe a fini sa manche. Chacun revoit ses propres réponses au sondage sur son téléphone : toute la question est de savoir si les autres ont pensé pareil.
+
+Le jeu regroupe ce que tapent les invités (« tel », « mon portable » et « smartphone » vont ensemble) grâce aux réponses attendues de `questions.js`, mais une réponse imprévue entre aussi au tableau dès que deux invités l'ont écrite. Les réponses que personne d'autre n'a données sont montrées à la fin de la manche (« Ils étaient seuls à y penser »). À moins de six invités, un public de la régie, inventé, complète le sondage ; une équipe sans joueur est tenue par « La Régie ». On peut donc jouer seul, mais le jeu est fait pour être nombreux.
+
+Les manches montent : lingots simples, puis doubles, puis triples. Dans la manche du « lingot piégé », la réponse n° 1 du sondage est piégée : l'équipe qui la propose perd ses gains de la manche. La finale, « La minute d'or », pose cinq questions éclair : un seul mot chacun, sans se parler, et il faut écrire ce que la majorité va écrire ; chaque équipe gagne des lingots selon la part de ses joueurs dans la majorité. À la fin : l'équipe gagnante, des prix individuels gravés sur des lingots (L'esprit de la salle, Le nez creux, L'électron libre, La voix du peuple, Le plombier) et un gage pour les perdants. Les téléphones relancent une partie.
+
+Réglages (sur les téléphones avant le départ, ou boutons de l'écran) : partie courte, normale ou grande soirée (trois, quatre ou six manches), questions tout public, soirée ou mélange, rythme rapide, normal ou tranquille. La touche → de l'ordinateur passe l'étape en cours.
+
+Fichiers (`sondage/`) : `questions.js` (50 questions de sondage avec leurs réponses attendues, 42 questions éclair, 16 gages ; mode d'emploi en tête, c'est le fichier des textes), `moteur.js` (regroupement des réponses, tableau, jugement d'une proposition, public de la régie), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `THEMES`, `RYTHMES`, `T_…`), `decor.js` (plateau, lumières, lingots), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/`, `son/`, `outils/` (décor Blender, musique, bancs : voir `outils/LISEZMOI.md`). Ce qui vient d'ailleurs : `sondage/LICENCES.txt`.
