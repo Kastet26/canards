@@ -12,7 +12,7 @@ fs.mkdirSync(CAP,{recursive:true});
 const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});
 const erreurs=[];const suit=(p,n)=>{p.on('pageerror',e=>{erreurs.push(n+' : '+e.message);console.log('ERREUR',n,e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|Failed to load resource/.test(m.text())){erreurs.push(n+' : '+m.text());console.log('console',n,m.text())}})};
 const ce=await b.newContext({viewport:{width:VW,height:VH}});const ecran=await ce.newPage();suit(ecran,'écran');
-await ecran.addInitScript(([f,t,r,pre,ry])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,effets:1,lecture:1,rythme:ry}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{},six:1}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1),+(E.RYTHME||1.3)]);
+await ecran.addInitScript(([f,t,r,pre,ry])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,lecture:1,rythme:ry}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{},six:1}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1),+(E.RYTHME||1.3)]);
 await ecran.goto(SITE+'?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:''));await ecran.waitForFunction(()=>window.JEU);await ecran.mouse.click(5,5);
 const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);
 /* le faux micro */

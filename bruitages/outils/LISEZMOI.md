@@ -29,6 +29,14 @@ Il faut le site sur le port 8800 (`python3 -m http.server 8800` à la racine du 
     NT=3 SANS_MICRO=1 ECRAN=mur TEXTE=libre node tel.mjs
     NT=3 RYTHME=1 node tel.mjs                       # le rythme rapide (1,3 par défaut)
     node debit.mjs                                   # lettres par seconde de chaque réplique : rien au-dessus de 11,5
+    NT=3 RETARD=1.5,0.8,2.2 ALLONGE=1.3 node prises.mjs    # des joueurs en retard, qui débordent : que garde-t-on de chaque tour ?
+    NT=3 NIV=0.004,0.02,0.6 CLAC=6 VOISINS=0.03 node prises.mjs   # micro faible, claquements, voisins captés de loin
+    NT=3 SANS_DIRECT=1 PERTE=0.3 node prises.mjs           # le relais perd 30 % des morceaux
+    NT=3 DIRECT_MORT=1 node prises.mjs                     # la liaison directe avale les prises : elles repartent par le relais
 
 Le faux micro de Chromium émet un bip à chaque demi-seconde : `tel.mjs` retrouve ces bips dans les prises reçues par l'écran
 et affiche l'écart entre l'image et le son. Pendant la projection il envoie quelques réactions, et à la fin il affiche le palmarès avec les trophées. Les captures vont dans `/tmp/br` (ou `CAP=dossier`).
+
+`prises.mjs` joue des joueurs « comme en vrai » : chaque faux micro fait un son à chacun de ses tours, en retard, trop long, faible
+ou précédé d'un claquement. Pour chaque tour il affiche la part gardée par l'écran et la force à laquelle on l'entend pendant la
+projection (à comparer à la cible de `son.js`). À relancer après toute retouche de `manette.js`, `son.js` ou des marges de `scenes.js`.

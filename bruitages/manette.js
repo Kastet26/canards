@@ -1,6 +1,7 @@
 /* Le karaoké des bruitages : la page du téléphone. Elle sert de micro, de prompteur et de bulletin de vote.
    Le micro reste ouvert pendant le jeu, mais rien n'est gardé en dehors des prises : pendant un film, le téléphone enregistre, puis il
-   ne découpe et n'envoie que les moments de son rôle (ses répliques, ses bruitages). L'envoi se fait par la liaison directe avec
+   ne découpe et n'envoie que les moments de son rôle (ses répliques, ses bruitages), prolongés tant que le joueur parle encore.
+   Pendant la prise le téléphone ne vibre pas : le vibreur s'entendrait dans le micro. L'envoi se fait par la liaison directe avec
    l'écran ; si elle n'existe pas, par le relais mais chiffré (voir voie.js). Le téléphone ne fait jamais de bruit : tout s'entend sur l'écran.
    Réglage à retoucher après essai : RETARD_MICRO (temps que met le son pour traverser le téléphone, en secondes). */
 {
@@ -20,21 +21,24 @@ if(!code){$('avis').textContent='Scanne le QR code du jeu pour entrer.';$('go').
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();$('avis').textContent='Écris ton prénom : il s’affichera sur le grand écran.';return}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);entre=true;
   ouvreMicro();$('accueil').classList.remove('on');$('jeu').classList.add('on');scrollTo(0,0);connecte(pref,0);suit();eveil()};
 async function eveil(){try{if('wakeLock'in navigator&&entre)await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil();if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{})}});
+const microVivant=()=>!!MIC.flux&&MIC.flux.getTracks().some(t=>t.readyState==='live');
+/* au retour sur la page (appel, écran verrouillé) : on relance le son, et le micro s'il a été repris par le téléphone */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil();if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});if(entre&&MIC.ok&&!microVivant()){MIC.ok=false;ouvreMicro()}}});
+addEventListener('pointerdown',()=>{if(!entre)return;if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});if(!MIC.ok&&!MIC.refus&&MIC.flux&&!MIC.ouvre)ouvreMicro()},true);
 
 /* ---------- le micro ---------- */
 const MIC={ctx:null,flux:null,ok:false,refus:false,niv:0,fe:48000,cal:null,cals:[]};
 const PRISE={on:false,u:'',T0:0,fin:0,blocs:[],n:0,f0:null,a:0,acc:0};
-async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
+async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus=false;if(MIC.src){try{MIC.src.disconnect();MIC.noeud.disconnect()}catch(e){}MIC.src=MIC.noeud=null}
   try{if(!MIC.ctx){const A=window.AudioContext||window.webkitAudioContext;MIC.ctx=new A({latencyHint:'interactive'})}MIC.ctx.resume().catch(()=>{});
-    MIC.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
+    MIC.flux=await navigator.mediaDevices.getUserMedia({audio:{/* pas d'annulation d'écho ni de réduction de bruit (elles mangent les bruitages) ; le réglage automatique du volume, lui, aide les micros faibles */echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1},video:false});
     const ctx=MIC.ctx,src=ctx.createMediaStreamSource(MIC.flux),muet=ctx.createGain();muet.gain.value=0;MIC.fe=ctx.sampleRate;let n;
     try{await ctx.audioWorklet.addModule('capte.js');n=new AudioWorkletNode(ctx,'capte',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});n.port.onmessage=e=>bloc(e.data.s,e.data.f)}
     catch(e){/* vieux navigateur : même travail dans la page */let f=null;n=ctx.createScriptProcessor(2048,1,1);n.onaudioprocess=ev=>{const s=new Float32Array(ev.inputBuffer.getChannelData(0));if(f===null)f=Math.round(ctx.currentTime*ctx.sampleRate);bloc(s,f);f+=s.length}}
     src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.ok=true;MIC.src=src;MIC.noeud=n;
-    for(const t of MIC.flux.getTracks())t.onended=()=>{MIC.ok=false;coucou();suit()}}
+    const flux=MIC.flux;for(const t of flux.getTracks())t.onended=()=>{if(MIC.flux!==flux)return;MIC.ok=false;coucou();suit()}}
   catch(e){MIC.ok=false;MIC.refus=true}
-  coucou();suit()}
+  MIC.ouvre=false;coucou();suit()}
 $('microOui').onclick=ouvreMicro;
 /* un bloc d'échantillons du micro (f = numéro du premier, dans l'horloge audio) */
 function bloc(s,f){const fe=MIC.fe,d=now()-(f+s.length)/fe;MIC.cals.push(d);if(MIC.cals.length>120)MIC.cals.shift();MIC.cal=Math.min(...MIC.cals);
@@ -78,23 +82,35 @@ let dPing=0;setInterval(()=>{if(!entre||ENVOI.cours)return;const t=now();if(t-dP
 const decalage=()=>dec??decGros??0;
 
 /* ---------- la prise ---------- */
-const ENVOI={u:'',n:0,ok:new Set(),cours:false,clips:[]};
+const ENVOI={u:'',n:0,ok:new Set(),cours:false,clips:[],dir:new Set(),echec:false};
 function debutePrise(f){PRISE.on=true;PRISE.u=f.u;PRISE.blocs=[];PRISE.n=0;PRISE.f0=null;if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{})}
 /* fin du film : on découpe les moments de mon rôle et on les envoie */
 function finPrise(){if(!PRISE.on)return;PRISE.on=false;const f=S&&S.f;if(!f||f.u!==PRISE.u||PRISE.f0===null||!PRISE.n)return;
   const tout=new Int16Array(PRISE.n);let p=0;for(const b of PRISE.blocs){tout.set(b,p);p+=b.length}PRISE.blocs=[];
-  const FE=VOIE.FE,t0=PRISE.f0/MIC.fe+(MIC.cal??0)-RETARD_MICRO,/* instant, à ma montre, du premier échantillon */film=FILMS[f.i],part=partition(film,S.ro[moi.id],f.v),clips=[];
-  for(const[a,b]of part.F){const i0=Math.max(0,Math.round((f.T0+a-decalage()-t0)*FE)),i1=Math.min(tout.length,Math.round((f.T0+b-decalage()-t0)*FE));if(i1-i0<FE*.2)continue;
-    clips.push({a:+(t0+i0/FE+decalage()-f.T0).toFixed(3),x:tout.slice(i0,i1)})}
-  ENVOI.u=f.u;ENVOI.n=clips.length;ENVOI.ok=new Set();ENVOI.clips=clips;envoie(0)}
+  const FE=VOIE.FE,t0=PRISE.f0/MIC.fe+(MIC.cal??0)-RETARD_MICRO,/* instant, à ma montre, du premier échantillon */film=FILMS[f.i],part=partition(film,S.ro[moi.id],f.v),D=decalage(),ix=t=>Math.round((f.T0+t-D-t0)*FE),clips=[];
+  /* la force du son, 50 fois par seconde */
+  const PAS=FE/50,m=Math.floor(tout.length/PAS),R=new Float32Array(m);for(let k=0;k<m;k++){let q=0;for(let i=k*PAS;i<(k+1)*PAS;i+=2){const v=tout[i]/32768;q+=v*v}R[k]=Math.sqrt(q/(PAS/2))}
+  /* ma voix : le passage le plus fort de mes tours (sur 120 ms) ; le fond : ce qu'on entend quand personne ne fait rien */
+  let G=0;for(const[a,,c]of part.F)for(let k=Math.max(0,Math.floor(ix(a)/PAS)),k1=Math.min(m,Math.floor(ix(c)/PAS));k<k1;k++){let q=0;for(let j=k;j<Math.min(m,k+6);j++)q+=R[j]*R[j];q=Math.sqrt(q/6);if(q>G)G=q}
+  const tri=Array.from(R).sort((a,b)=>a-b),fond=tri[Math.floor(tri.length*.15)]||0,seuil=Math.max(G*.15,fond*2.5,.002);
+  for(const[a,b,c]of part.F){const i0=Math.max(0,ix(a)),kb=Math.max(0,Math.floor(ix(b)/PAS)),kc=Math.min(m,Math.floor(ix(c)/PAS));let fin=kb;
+    /* en retard, ou une réplique qui déborde : on garde la suite tant qu'on m'entend, jusqu'au premier silence de 0,9 s */
+    for(let k=kb;k<kc;k++){if(R[k]>seuil)fin=k+1;else if(k-fin>45)break}
+    const i1=Math.min(tout.length,fin>kb?Math.min(ix(c),Math.round((fin+16)*PAS)):ix(b));if(i1-i0<FE*.2)continue;
+    clips.push({a:+(t0+i0/FE+D-f.T0).toFixed(3),x:tout.slice(i0,i1)})}
+  ENVOI.u=f.u;ENVOI.n=clips.length;ENVOI.ok=new Set();ENVOI.dir=new Set();ENVOI.echec=false;ENVOI.clips=clips;ENVOI.niv=G;envoie(0)}
+/* La liaison directe d'abord. Sur le Wi-Fi de la maison (aller-retour très court) le son part tel quel ; si la liaison directe passe
+   par Internet, il part compressé, quatre fois plus léger. Un extrait parti sans accusé de réception repart par le relais, chiffré. */
 async function envoie(tour){if(ENVOI.cours)return;ENVOI.cours=true;const u=ENVOI.u;
-  try{for(let i=0;i<ENVOI.clips.length;i++){if(ENVOI.ok.has(i)||ENVOI.u!==u)continue;const c=ENVOI.clips[i],e={u,i,n:ENVOI.n,a:c.a};
-      if(direct_()){try{await VOIE.envoieDirect(dc,VOIE.paquet({...e,c:'pcm',nb:c.x.length},VOIE.pcm(c.x)));continue}catch(_){}}
-      if(!secret||!client||!ok)continue;const x=VOIE.vers16(c.x),o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x))),T=6600,nm=Math.ceil(o.length/T);
+  try{const rtt=pings.length?Math.min(...pings.map(q=>q.rtt)):9;
+    for(let i=0;i<ENVOI.clips.length;i++){if(ENVOI.ok.has(i)||ENVOI.u!==u)continue;const c=ENVOI.clips[i],e={u,i,n:ENVOI.n,a:c.a},parRelais=!!(secret&&client&&ok);
+      if(direct_()&&!(ENVOI.dir.has(i)&&parRelais)){try{await VOIE.envoieDirect(dc,rtt<.035?VOIE.paquet({...e,c:'pcm',nb:c.x.length},VOIE.pcm(c.x)):VOIE.paquet({...e,c:'adpcm',h:1,nb:c.x.length},VOIE.adpcm(c.x)));ENVOI.dir.add(i);continue}catch(_){}}
+      if(!parRelais)continue;/* chiffré une seule fois : l'écran complète les morceaux perdus avec ceux du renvoi, qui doivent être les mêmes */
+      if(!c.o||c.cle!==secret){const x=VOIE.vers16(c.x);c.o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x)));c.cle=secret}const o=c.o,T=6600,nm=Math.ceil(o.length/T);
       for(let j=0;j<nm;j++){client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,v:[u,i,j,nm,VOIE.b64(o.subarray(j*T,(j+1)*T))]}),{qos:0});await new Promise(r=>setTimeout(r,35))}}}
   finally{ENVOI.cours=false}
-  /* ce qui n'a pas été reçu repart, deux fois au plus */
-  setTimeout(()=>{if(ENVOI.u===u&&ENVOI.ok.size<ENVOI.n&&tour<2&&S&&S.f&&S.f.u===u&&['coupe','projection'].includes(S.ph))envoie(tour+1)},3500);suit()}
+  /* ce qui n'a pas été reçu repart, tant que l'écran en est à ce film : pendant la projection, un extrait en retard entre dans le film */
+  setTimeout(()=>{if(ENVOI.u!==u||ENVOI.ok.size>=ENVOI.n)return;if(tour<8&&S&&S.f&&S.f.u===u&&['coupe','projection','bravo'].includes(S.ph))envoie(tour+1);else{ENVOI.echec=true;suit()}},tour?2000:1800);suit()}
 
 /* ---------- l'affichage ---------- */
 $('action').onclick=()=>{vib(25);const ph=S&&S.ph;
@@ -113,7 +129,7 @@ function decritRole(){const f=S.f,film=FILMS[f.i],r=S.ro[moi.id],R=$('role'),Li=
   for(const c of monRole().C){const li=el('li',c.type==='voix'?(c.n||'… à toi d’inventer …'):c.n,c.type==='voix'?'v':'');if(c.a)li.append(el('small',c.a));Li.append(li)}}
 function suit(){if(!entre)return;const B=$('bandeau');B.hidden=false;$('bNom').textContent=moi.n;$('bLien').textContent=!ok?'connexion…':direct_()?'liaison directe':'par le relais';
   if(!S||now()-vu>12){$('titre').textContent=ok?'On cherche le studio…':'Connexion…';$('texte').textContent=plein?'Le studio est complet pour l’instant.':'Garde cette page ouverte.';$('temps').textContent='';montre();return}
-  const ph=S.ph,f=S.f,film=f?FILMS[f.i]:null,k=ph+(f?f.u:'')+S.k;if(k!==cle){cle=k;if(ph!=='affiche')pret=false;if(ph!=='bravo'){coeur=null;fini=false}if(ph!=='attente')lance=false;scrollTo(0,0);if(['affiche','clap'].includes(ph))vib(60)}
+  const ph=S.ph,f=S.f,film=f?FILMS[f.i]:null,k=ph+(f?f.u:'')+S.k;if(k!==cle){cle=k;if(ph!=='affiche')pret=false;if(ph!=='bravo'){coeur=null;fini=false}if(ph!=='attente')lance=false;scrollTo(0,0);if(ph==='affiche')vib(60)}
   const r=Math.max(0,Math.ceil(tRef-now()));$('temps').textContent=S.t>0&&!['clap','prise','projection'].includes(ph)?r:'';
   const A=$('action'),X=$('autre'),inscrit=S.jo.some(j=>j[0]===moi.id);
   if(plein&&!inscrit){$('titre').textContent='Studio complet';$('texte').textContent='Douze micros, c’est le maximum. Une place se libère dès que quelqu’un s’en va.';montre();return}
@@ -122,7 +138,7 @@ function suit(){if(!entre)return;const B=$('bandeau');B.hidden=false;$('bNom').t
     A.textContent=lance||S.dep?'C’est parti…':'Lancer la séance';A.disabled=lance||!!S.dep;montre('micro','action');return}
   if(ph==='affiche'){$('titre').textContent=film.titre;$('texte').textContent='Film '+f.no+' sur '+f.tot+(f.rep?' · d’abord une répétition':'')+'. Voici ton rôle :';decritRole();A.textContent=pret?'Prêt !':'Je suis prêt';A.disabled=pret;montre('role','liste','action');return}
   if(ph==='clap'||ph==='prise'){$('titre').textContent=f.rep?'Répétition':ph==='clap'?'Silence, on tourne !':film.titre;$('texte').textContent='';montre('prise');return}
-  if(ph==='coupe'){$('titre').textContent='Coupez !';const n=ENVOI.u===f.u?ENVOI.n:0,fait=ENVOI.u===f.u?ENVOI.ok.size:0;$('texte').textContent=!S.ro[moi.id]?'On prépare la projection…':n?(fait>=n?'Ta prise est arrivée. Projection dans un instant…':'Envoi de ta prise à l’écran…'):'On prépare la projection…';$('envoi').firstElementChild.style.width=(n?fait/n*100:100)+'%';montre('envoi');return}
+  if(ph==='coupe'){$('titre').textContent='Coupez !';const n=ENVOI.u===f.u?ENVOI.n:0,fait=ENVOI.u===f.u?ENVOI.ok.size:0;$('texte').textContent=!S.ro[moi.id]?'On prépare la projection…':n?(ENVOI.niv<.0008?'Ton micro n’a rien entendu. Au prochain film, parle tout près du téléphone.':fait>=n?'Ta prise est arrivée. Projection dans un instant…':ENVOI.echec?'Ta prise n’arrive pas à l’écran : vérifie le Wi-Fi de ton téléphone.':'Envoi de ta prise à l’écran…'):!MIC.ok?'Ton micro s’est coupé : rien n’a été enregistré. Touche l’écran pour le rouvrir.':'On prépare la projection…';$('envoi').firstElementChild.style.width=(n?fait/n*100:100)+'%';montre('envoi');return}
   if(ph==='projection'){$('titre').textContent='Projection !';$('texte').textContent='Regarde le grand écran : c’est votre film. Réagis ici, ça s’affiche sur le film !';montre('reac');return}
   if(ph==='bravo'){$('titre').textContent='Ton coup de cœur ?';$('texte').textContent='Qui a fait la meilleure voix ou le meilleur bruitage ?';const C=$('choix'),ids=Object.keys(S.ro).filter(id=>id!==moi.id&&S.jo.some(j=>j[0]===id)),sig=f.u+ids.join();
     if(C.dataset.sig!==sig){C.dataset.sig=sig;C.replaceChildren();for(const id of ids){const b=el('button'),i=el('i'),r=S.ro[id];b.type='button';b.dataset.id=id;i.style.background=coulDe(id);const quoi=[...r.v.map(q=>film.voix[q].nom),...r.p.map(p=>film.pistes[p].nom)].join(', ');const sp=el('span',nomDe(id));sp.append(el('br'),el('small',quoi));b.append(i,sp);b.onclick=()=>{coeur=id;vib(25);agit({t:'coeur',q:id});suit()};C.append(b)}}
@@ -135,15 +151,15 @@ function suit(){if(!entre)return;const B=$('bandeau');B.hidden=false;$('bNom').t
 const fmt=c=>c.type==='voix'?(c.n||'… invente ! …'):c.n;
 function prompteur(){requestAnimationFrame(prompteur);if(!entre)return;if(S&&S.ph==='attente'&&MIC.ok)$('jauge').firstElementChild.style.width=Math.round(MIC.niv*100)+'%';
   /* la prise s'arrête une demi-seconde après la dernière image (ou tout de suite si l'écran a coupé avant la fin) */
-  if(PRISE.on){const f=S&&S.f;if(!f||f.u!==PRISE.u||!['clap','prise','coupe'].includes(S.ph))PRISE.on=false;else{const t=now()+decalage()-f.T0,d=FILMS[f.i].duree;if(t>d+.45||(S.ph==='coupe'&&t<d-1))finPrise()}}
-  if(!S||!S.f||!['clap','prise'].includes(S.ph))return;
+  if(PRISE.on){const f=S&&S.f;if(!f||f.u!==PRISE.u||!['clap','prise','coupe'].includes(S.ph))PRISE.on=false;else{const t=now()+decalage()-f.T0,d=FILMS[f.i].duree;if(t>d+APRES_FILM+.05||(S.ph==='coupe'&&t<d-1))finPrise()}}
+  if(!S||!S.f||!['clap','prise'].includes(S.ph))return;$('rec').style.setProperty('--niv',MIC.ok?MIC.niv.toFixed(2):0);
   const f=S.f,film=FILMS[f.i],t=now()+decalage()-f.T0,P=monRole();
   if(!f.rep&&MIC.ok&&S.ro[moi.id]&&!PRISE.on&&PRISE.u!==f.u&&t<film.duree)debutePrise(f);
   const R=$('replique'),rec=$('rec');if(!P||!P.C.length){R.className='vide';$('rQuand').textContent='';$('rTexte').className='';$('rTexte').textContent=typo('Regarde l’écran : tu votes à la fin.');$('rAide').textContent='';$('rBarre').style.width='0';$('suivant').textContent='';rec.className='';rec.lastElementChild.textContent='Spectateur';return}
-  const dans=!f.rep&&PRISE.on&&P.F.some(([a,b])=>t>=a&&t<=b);rec.className=dans?'on':'';rec.lastElementChild.textContent=f.rep?'Répétition : rien n’est enregistré':dans?'Ça enregistre':t<0?'Le micro s’allume à ton tour':'Micro en attente';
+  const dans=!f.rep&&PRISE.on&&P.F.some(([a,b,c])=>t>=a&&(t<=b||(t<=c&&MIC.niv>.45)));rec.className=dans?'on':'';rec.lastElementChild.textContent=f.rep?'Répétition : rien n’est enregistré':dans?'Ça enregistre':t<0?'Le micro s’allume à ton tour':'Micro en attente';
   /* la réplique en cours, sinon la prochaine */
   const C=P.C;let i=C.findIndex(c=>t<c.t+c.d+.15);if(i<0){R.className='vide';$('rQuand').textContent='';$('rTexte').className='';$('rTexte').textContent=typo('C’est dans la boîte !');$('rAide').textContent='';$('rBarre').style.width='0';$('suivant').textContent='';return}
-  const c=C[i],av=c.t-t,go=av<=0;/* un petit coup de vibreur une seconde avant (hors de la fenêtre enregistrée), un autre au départ */if(av<=1.05&&av>.7&&!c.pre){c.pre=1;vib(25)}if(go&&!c.vu){c.vu=1;vib(c.type==='voix'?40:[30,40,30])}
+  const c=C[i],av=c.t-t,go=av<=0;/* pas de vibreur pendant la prise : il s'entendrait dans le micro, plus fort que la voix */
   R.className=go?'go':av<1.2?'':'attend';$('rQuand').textContent=go?(c.type==='voix'?'À toi, parle !':'Maintenant !'):av>9?'Ton tour arrive plus tard':'Dans '+Math.ceil(av)+' s';
   const T=$('rTexte'),txt=typo(fmt(c));if(T.textContent!==txt){T.textContent=txt;T.className=c.type==='bruit'?'bruit':''}
   const ton=S.ro[moi.id].ton;$('rAide').textContent=typo(c.type==='bruit'?c.a:ton>=0?'Ton imposé : '+TONS[ton]:film.voix[c.q].nom);
@@ -155,5 +171,5 @@ let dNiv=-1;setInterval(()=>{if(!entre||!S||S.ph!=='attente'||!MIC.ok)return;con
 setInterval(()=>{if(entre)suit()},500);
 addEventListener('pagehide',()=>{if(entre)publie('/a/',{t:'quitte',k:'q'+Date.now()})});
 /* pour les essais */
-window.MANETTE={MIC,PRISE,ENVOI,get S(){return S},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret}};
+window.MANETTE={MIC,PRISE,ENVOI,id:moi.id,decalage,get S(){return S},get dec(){return dec},get dc(){return dc},get client(){return client},get direct(){return direct_()},get secret(){return!!secret}};
 }

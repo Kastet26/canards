@@ -1,7 +1,7 @@
 /* Le karaoké des bruitages : les films muets, leurs bruitages et leurs dialogues.
 
    Chaque film est une scène originale d'une demi-minute. On y trouve :
-   - voix : les personnages à doubler (effet : traitement de la voix à la projection, voir son.js) ;
+   - voix : les personnages à doubler ;
    - pistes et bruits : les bruitages, regroupés par piste (une piste = un bruiteur) ; t = instant, d = durée, n = ce qu'affiche la bande,
      a = le conseil donné au bruiteur sur son téléphone ;
    - repliques : les moments où un personnage parle (t, d, q = qui) ;
@@ -9,7 +9,7 @@
    L'animation de chaque film est dans film.js (même clé). Pour ajouter un dialogue : une entrée de plus dans textes, c'est tout. */
 const FILMS_BASE=[
 {cle:'neige',titre:'Nuit de Noël au jardin',duree:28.6,lieu:'Un jardin, la nuit de Noël',
- voix:{A:{nom:'Gaspard',qui:'le grand, au chapeau',effet:'dehors'},B:{nom:'Bouboule',qui:'le rond, à la casserole',effet:'dehors'}},
+ voix:{A:{nom:'Gaspard',qui:'le grand, au chapeau'},B:{nom:'Bouboule',qui:'le rond, à la casserole'}},
  pistes:{vent:{nom:'Le vent et la neige'},oiseau:{nom:'L’oiseau'},chocs:{nom:'Les chocs'}},
  bruits:[
   {t:.3,d:2.3,p:'vent',n:'Vent glacé',a:'Souffle fort dans le micro : « fffouuuu »'},
@@ -31,7 +31,7 @@ const FILMS_BASE=[
   {n:'Le voleur de carottes',l:['Rends-moi mon nez. Je sais que c’est toi.','J’ai rien mangé. Promis. Burp.','Y a personne ! Je suis une casserole !','Oh non… il a vu ma carotte…','Ha ha ! Il préfère les chapeaux !','Mmmf ! Mmmf mmf !','Bien fait. La neige venge les carottes.']}]},
 
 {cle:'grenier',titre:'L’école des fantômes',duree:28.6,lieu:'Le grenier d’un vieux manoir',
- voix:{P:{nom:'Le professeur',qui:'le grand fantôme',effet:'caveGrave'},E:{nom:'L’élève',qui:'le petit fantôme',effet:'caveAigu'}},
+ voix:{P:{nom:'Le professeur',qui:'le grand fantôme'},E:{nom:'L’élève',qui:'le petit fantôme'}},
  pistes:{orage:{nom:'L’orage et les courants d’air'},maison:{nom:'La vieille maison'},casse:{nom:'La casse et la souris'}},
  bruits:[
   {t:.3,d:1.3,p:'orage',n:'TONNERRE',a:'« BRRRROUM », en grondant du fond de la gorge'},
@@ -52,7 +52,7 @@ const FILMS_BASE=[
   {n:'Les voisins',l:['Chut ! Les voisins dorment en dessous.','D’accord… chut.','Mais non ! On doit les réveiller !','DEBOUT !','Parfait. Ils vont adorer le vase.','AAAH ! Leur souris de garde !','Chef ? On réveille aussi les murs ?','… Chut.']}]},
 
 {cle:'espace',titre:'Panne dans l’espace',duree:28.6,lieu:'En orbite, devant la station',
- voix:{C:{nom:'La commandante',qui:'à gauche, près de la porte',effet:'radio'},M:{nom:'Le mécano',qui:'à droite, avec la clé',effet:'radio'}},
+ voix:{C:{nom:'La commandante',qui:'à gauche, près de la porte'},M:{nom:'Le mécano',qui:'à droite, avec la clé'}},
  pistes:{radio:{nom:'La radio et l’alarme'},outils:{nom:'Les outils et la porte'},gaz:{nom:'La fuite et la soucoupe'}},
  bruits:[
   {t:.2,d:1.2,p:'radio',n:'Bip radio',a:'« Bip… bip »'},
@@ -72,7 +72,7 @@ const FILMS_BASE=[
   {n:'L’auto-école',l:['Leçon de conduite. Où est le volant ?','Y en a pas. On tape, et ça démarre.','Et le frein ? Il est où, le frein ?','Ah ! J’ai trouvé l’accélérateur !','Les mains à dix heures dix, j’ai dit !','Priorité à droite ! À DROITE !','Monsieur l’agent, c’est lui !']},
   {n:'Le ménage',l:['Tu as pensé à sortir les poubelles ?','On est déjà dehors, chérie.','Et le bricolage, c’est pour quand ?','Voilà, voilà… oups. J’ai percé !','Bravo. Mamie arrive dans une heure.','La voilà ! Elle a changé de voiture !','Bonsoir mamie. Tu as rétréci, non ?']}]},
 {cle:'usine',titre:'Pause café à l’usine',duree:28.6,lieu:'La nuit, à l’atelier',
- voix:{A:{nom:'Boulon',qui:'à gauche, le gros jaune',effet:'robotGrave'},B:{nom:'Zip',qui:'à droite, le petit blanc',effet:'robotAigu'}},
+ voix:{A:{nom:'Boulon',qui:'à gauche, le gros jaune'},B:{nom:'Zip',qui:'à droite, le petit blanc'}},
  pistes:{usine:{nom:'La sirène et les étincelles'},machine:{nom:'Le bidon et la visseuse'},chocs:{nom:'Les chocs'}},
  bruits:[
   {t:.3,d:1.3,p:'usine',n:'SIRÈNE : c’est la pause',a:'« Ouiiiiin », qui monte et qui redescend'},
@@ -91,7 +91,7 @@ const FILMS_BASE=[
   {n:'Les vacances',l:['Tu pars où, cet été, toi ?','Chez le garagiste. Tout compris.','Moi, la plage. Miam. Et je rouille.','Coup… coup de soleil ! Bzzt !','Je l’ai eu ! Sale moustique.','Ouh ! La vue sur la mer ! Enfin !','On se revisse à la rentrée !']},
   {n:'L’augmentation',l:['J’ai demandé une augmentation.','Et alors ? Il a dit quoi, le chef ?','Il m’a offert… ça. Une goutte.','Bzzt ! Moi, il m’a… débranché !','Tiens. La voilà, ta prime.','Oh ! J’ai été promu !','Au boulot. Avant qu’il te dévisse.']}]},
 {cle:'bocal',titre:'Panique dans le bocal',duree:28.6,lieu:'Le soir, sur le buffet du salon',
- voix:{A:{nom:'Bubulle',qui:'à gauche, l’orange',effet:'bocal'},B:{nom:'Roger',qui:'à droite, le blanc tacheté',effet:'bocalGrave'}},
+ voix:{A:{nom:'Bubulle',qui:'à gauche, l’orange'},B:{nom:'Roger',qui:'à droite, le blanc tacheté'}},
  pistes:{eau:{nom:'L’eau du bocal'},chat:{nom:'Le chat'},maison:{nom:'Le chien et la casse'}},
  bruits:[
   {t:.3,d:1.3,p:'eau',n:'BLOUB BLOUB, des bulles',a:'« Bloub, bloub, bloub »'},
@@ -110,7 +110,7 @@ const FILMS_BASE=[
   {n:'La mer',l:['Un jour, je verrai la mer.','La mer ? C’est pareil, en plus salé.','Tiens, il neige. C’est déjà Noël ?','Un requin ! Un requin à poils !','Du calme. Il regarde le menu.','Il a choisi ! C’est toi, le menu !','Finalement, la mer, c’est surfait.']},
   {n:'Le cours de natation',l:['Leçon du jour : la brasse coulée.','Je sais nager. Je suis un poisson.','Pause goûter. Mange, ça fait flotter.','Maître ? Y a un inspecteur.','Souris. Montre que tu sais nager.','Il veut me repêcher ! Je coule !','Bravo. Tu as ton diplôme.']}]},
 {cle:'desert',titre:'Duel au soleil',duree:28.6,lieu:'Far West, dans la grand-rue',
- voix:{A:{nom:'Le shérif',qui:'à gauche, avec l’étoile',effet:'canyonGrave'},B:{nom:'Jo le Piquant',qui:'à droite, le chapeau noir',effet:'canyon'}},
+ voix:{A:{nom:'Le shérif',qui:'à gauche, avec l’étoile'},B:{nom:'Jo le Piquant',qui:'à droite, le chapeau noir'}},
  pistes:{desert:{nom:'Le vent et la cloche'},betes:{nom:'Le vautour et le serpent'},vacarme:{nom:'Le train, le coup de feu, les fleurs'}},
  bruits:[
   {t:.3,d:1.3,p:'desert',n:'WOUUUH, le vent',a:'Souffle longtemps : « wouuuuh »'},
@@ -140,8 +140,9 @@ rythme(1.3);
 /* Les tons imposés : chaque doubleur en reçoit un, différent de celui du voisin. Courts, pour tenir sous le prénom à la projection. */
 const TONS=['en chuchotant','comme un commentateur de foot','en chantant de l’opéra','avec une voix de robot','comme un méchant de film','en bébé qui apprend à parler','le nez bouché','comme au journal télévisé','en amoureux transi','en vieux pirate','comme un prof très sévère','en pleurant à chaudes larmes','en riant sans pouvoir s’arrêter','à toute vitesse','au ralenti','comme une sorcière','en ado blasé','en très vieille grand-mère','comme dans un documentaire animalier','en rappeur','comme un GPS','en sergent qui hurle ses ordres','comme un vendeur sur le marché','en personne très snob','en zozotant','la bouche pleine','comme un cow-boy','en ayant très, très sommeil','comme une princesse de conte','en chevrotant de peur'];
 
-/* Les extraits : fenêtre d'écoute autour de chaque réplique et de chaque bruit (secondes avant, secondes après) */
-const MARGE={voix:[.35,.55],bruit:[.35,.5]};
+/* Les extraits : le micro garde ce qui se dit autour de chaque réplique et de chaque bruit (secondes avant, secondes après).
+   Quand le joueur est en retard ou déborde, l'extrait s'allonge tant qu'on l'entend, de QUEUE secondes au plus (voir manette.js). */
+const MARGE={voix:[.5,.6],bruit:[.5,.6]},QUEUE={voix:3,bruit:2.4},APRES_FILM=.9;
 
 /* espaces fines avant la ponctuation haute, pour que « ! » ne passe jamais seul à la ligne */
 const typo=t=>String(t).replace(/ ([?!:;»])/g,'\u202f$1').replace(/« /g,'«\u202f');
@@ -151,5 +152,7 @@ function partition(film,role,texte){const C=[];if(!role)return{C,F:[]};
   film.repliques.forEach((r,i)=>{if(role.v.includes(r.q))C.push({t:r.t,d:r.d,type:'voix',q:r.q,n:texte>=0?film.textes[texte].l[i]:'',i})});
   for(const b of film.bruits)if(role.p.includes(b.p))C.push({t:b.t,d:b.d,type:'bruit',p:b.p,n:b.n,a:b.a});
   C.sort((a,b)=>a.t-b.t);const F=[];
-  for(const c of C){const m=MARGE[c.type],a=Math.max(-.3,c.t-m[0]),b=Math.min(film.duree+.4,c.t+c.d+m[1]),d=F[F.length-1];if(d&&a<=d[1]+.25)d[1]=Math.max(d[1],b);else F.push([a,b])}
+  /* F : [début, fin prévue, fin au plus tard]. La fin au plus tard s'arrête avant le tour suivant du même joueur et peu après la dernière image. */
+  for(const c of C){const m=MARGE[c.type],a=Math.max(-.3,c.t-m[0]),b=Math.min(film.duree+.4,c.t+c.d+m[1]),q=c.t+c.d+QUEUE[c.type],d=F[F.length-1];if(d&&a<=d[1]+.25){d[1]=Math.max(d[1],b);d[2]=Math.max(d[2],q)}else F.push([a,b,q])}
+  F.forEach((f,k)=>{f[2]=Math.max(f[1],Math.min(f[2],F[k+1]?F[k+1][0]-.05:film.duree+APRES_FILM))});
   return{C,F}}

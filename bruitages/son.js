@@ -1,21 +1,17 @@
 /* Le karaoké des bruitages : le son de l'écran. Pendant la prise, l'écran se tait (sinon les micros des téléphones l'enregistreraient).
-   Tout se joue à la projection : les extraits de chaque téléphone sont nettoyés, mis au même niveau, parfois transformés (voix de
-   fantôme, radio de l'espace), puis rejoués au bon instant du film, par-dessus une ambiance légère fabriquée ici.
-   Réglages à retoucher après essai : NIVEAU (volume visé), PORTE (seuil sous lequel un extrait est considéré comme du silence). */
+   Tout se joue à la projection : les extraits de chaque téléphone sont nettoyés, mis au même niveau puis rejoués au bon instant du
+   film, par-dessus une ambiance légère fabriquée ici. Les voix ne sont pas transformées : on doit comprendre chaque mot.
+   Réglages à retoucher après essai : CIBLE (force visée des voix), GAIN_MAX (ce qu'on ose amplifier un micro faible),
+   ECART (ce qu'un extrait calme peut gagner par rapport à l'extrait le plus fort du même joueur). */
 const SON=(()=>{
-const NIVEAU=.16,PORTE=.006,GAIN_MAX=7;
-let ctx=null,sortie=null,comp=null,salles={};
+const CIBLE=.24,GAIN_MAX=40,ECART=5,SILENCE=.0006,NIVEAU=CIBLE;
+let ctx=null,sortie=null,comp=null;
 function ouvre(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
-    comp=ctx.createDynamicsCompressor();comp.threshold.value=-13;comp.knee.value=9;comp.ratio.value=7;comp.attack.value=.004;comp.release.value=.22;
+    comp=ctx.createDynamicsCompressor();comp.threshold.value=-9;comp.knee.value=6;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
     sortie=ctx.createGain();sortie.gain.value=1;comp.connect(sortie);sortie.connect(ctx.destination)}
   if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}
 const marche=()=>!!ctx&&ctx.state==='running';
 const bruitBlanc=(d,f=1)=>{const b=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*d|0),ctx.sampleRate),x=b.getChannelData(0);let v=0;for(let i=0;i<x.length;i++){const w=Math.random()*2-1;v=f>=1?w:v+(w-v)*f;x[i]=f>=1?w:v*3}return b};
-/* une salle : réponse fabriquée (bruit qui s'éteint), d = durée en secondes */
-function salle(d){if(salles[d])return salles[d];const n=ctx.sampleRate*d|0,b=ctx.createBuffer(2,n,ctx.sampleRate);
-  for(let c=0;c<2;c++){const x=b.getChannelData(c);let v=0;for(let i=0;i<n;i++){const t=i/n,w=Math.random()*2-1;v+=(w-v)*(.55-.35*t);x[i]=v*Math.pow(1-t,2.4)*(i<ctx.sampleRate*.012?i/(ctx.sampleRate*.012):1)}}
-  const k=ctx.createConvolver();k.buffer=b;return salles[d]=k}
-
 /* ---------- petits sons de l'interface (jamais pendant une prise) ---------- */
 function note(f,t,d,v=.2,type='sine',f2){if(!marche())return;const o=ctx.createOscillator(),g=ctx.createGain(),T=ctx.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);
   g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.012);g.gain.exponentialRampToValueAtTime(.0008,T+d);o.connect(g);g.connect(comp);o.start(T);o.stop(T+d+.05)}
@@ -35,34 +31,20 @@ const UI={
   palme(){[392,523,659,784,659,784,1047].forEach((f,i)=>note(f,i*.16,.6,.15,'triangle'));[196,262].forEach((f,i)=>note(f,i*.5,1.2,.12,'sawtooth'))}};
 
 /* ---------- traitement d'un extrait (tableaux simples, hors du fil audio) ---------- */
-/* coupe le grave inutile, mesure le niveau, baisse ce qui traîne entre les sons (les voix des voisins, captées de loin) et fond les bords */
-function nettoie(x,fe){const n=x.length,y=new Float32Array(n),a=Math.exp(-2*Math.PI*95/fe);let px=0,py=0;
+/* extrait brut (Float32 de -1 à 1) -> extrait prêt pour la projection : {x, fe, r: force 50 fois par seconde, niveau}.
+   On coupe le grave inutile, on mesure le niveau, on baisse un peu ce qui traîne entre les sons (les voisins, captés de loin) et on
+   fond les bords. Le niveau est celui du passage le plus fort sur 120 ms : un claquement bref (un souffle dans le micro, un
+   téléphone qu'on cogne) ne décide pas du volume de toute la réplique. Rien n'est jeté, sauf un extrait vraiment vide :
+   une réplique chuchotée ou un micro faible seront montés à la projection. */
+function traite(x,fe){const n=x.length,y=new Float32Array(n),a=Math.exp(-2*Math.PI*110/fe);let px=0,py=0;
   for(let i=0;i<n;i++){py=a*(py+x[i]-px);px=x[i];y[i]=py}
+  const pas=fe/50,m=Math.ceil(n/pas),r=new Float32Array(m);for(let k=0;k<m;k++){let s=0,c=0;for(let i=k*pas|0,f=Math.min(n,(k+1)*pas|0);i<f;i++){s+=y[i]*y[i];c++}r[k]=Math.sqrt(s/Math.max(1,c))}
+  let niveau=0;for(let k=0;k<m;k++){let s=0;for(let j=k;j<Math.min(m,k+6);j++)s+=r[j]*r[j];s=Math.sqrt(s/6);if(s>niveau)niveau=s}
+  if(niveau<SILENCE)return{x:null,fe,r,niveau};
   /* enveloppe : monte vite, descend lentement */
-  const env=new Float32Array(n),up=1-Math.exp(-1/(fe*.004)),dn=1-Math.exp(-1/(fe*.13));let e=0,max=0;
-  for(let i=0;i<n;i++){const v=Math.abs(y[i]);e+=(v-e)*(v>e?up:dn);env[i]=e;if(e>max)max=e}
-  if(max<PORTE)return{x:null,niveau:max};
-  const seuil=max*.11,g=Math.min(GAIN_MAX,NIVEAU/max),bord=Math.min(n>>1,fe*.03|0);
-  for(let i=0;i<n;i++){const d=env[i]<seuil?Math.pow(env[i]/seuil,1.3):1;y[i]*=g*(.12+.88*d)*(i<bord?i/bord:1)*(n-i<=bord?(n-i)/bord:1)}
-  return{x:y,niveau:max}}
-/* change la hauteur de la voix sans changer sa durée : on étire le son (recollage de petites fenêtres là où elles se ressemblent),
-   puis on le relit plus vite ou plus lentement. demi = demi-tons (négatif : plus grave). */
-function transpose(x,fe,demi){if(!demi)return x;const k=Math.pow(2,demi/12),N=Math.round(fe*.04),Hs=N>>1,Ha=Hs/k,D=Math.round(fe*.008),n=x.length,L=Math.ceil(n*k)+N,y=new Float32Array(L),w=new Float32Array(N);
-  for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);
-  let pos=0,der=0;const g=i=>i>=0&&i<n?x[i]:0;
-  for(let m=0;m*Hs+N<L;m++){let p=Math.round(m*Ha);
-    if(m){/* la suite naturelle de la fenêtre précédente serait à der+Hs : on cherche autour de p ce qui lui ressemble le plus */
-      const ref=der+Hs;let best=-1e9,bd=0;for(let d=-D;d<=D;d+=2){let c=0;for(let i=0;i<Hs;i+=3)c+=g(ref+i)*g(p+d+i);if(c>best){best=c;bd=d}}p+=bd}
-    der=p;const o=m*Hs;for(let i=0;i<N;i++)y[o+i]+=g(p+i)*w[i]}
-  /* relecture à la vitesse k : on retrouve la durée d'origine */
-  const z=new Float32Array(n);for(let i=0;i<n;i++){const q=i*k,j=q|0,f=q-j;z[i]=(y[j]||0)*(1-f)+(y[j+1]||0)*f}return z}
-/* force du son, 50 fois par seconde, de 0 à 1 : pour faire bouger les bouches et allumer les prénoms */
-function force(x,fe){const pas=fe/50,n=Math.ceil(x.length/pas),e=new Float32Array(n);for(let k=0;k<n;k++){let s=0,c=0;for(let i=k*pas|0;i<Math.min(x.length,(k+1)*pas|0);i++){s+=x[i]*x[i];c++}e[k]=Math.min(1,Math.sqrt(s/Math.max(1,c))/(NIVEAU*.5))}return e}
-const EFFETS={dehors:{demi:0,salle:.7,dose:.1},caveGrave:{demi:-3,salle:2.6,dose:.42},caveAigu:{demi:4,salle:2.6,dose:.42},radio:{demi:0,salle:0,dose:0,radio:1},sec:{demi:0,salle:.7,dose:.06},
-  robotGrave:{demi:-3,salle:1.1,dose:.14,robot:52},robotAigu:{demi:4,salle:1.1,dose:.14,robot:104},bocal:{demi:2,salle:1.4,dose:.2,eau:1},bocalGrave:{demi:-2,salle:1.4,dose:.2,eau:1},canyon:{demi:0,salle:1.8,dose:.16,echo:.3},canyonGrave:{demi:-2,salle:1.8,dose:.16,echo:.3}};
-/* extrait brut (Float32 de -1 à 1) -> extrait prêt pour la projection. effet : clé de EFFETS, ou rien pour un bruitage. */
-function traite(x,fe,effet){const E=EFFETS[effet]||EFFETS.sec,r=nettoie(x,fe);if(!r.x)return{x:null,fe,f:new Float32Array(0),niveau:r.niveau,effet};
-  const y=transpose(r.x,fe,E.demi);return{x:y,fe,f:force(y,fe),niveau:r.niveau,effet}}
+  const up=1-Math.exp(-1/(fe*.004)),dn=1-Math.exp(-1/(fe*.16)),seuil=niveau*.09,bord=Math.min(n>>1,fe*.03|0);let e=0;
+  for(let i=0;i<n;i++){const v=Math.abs(y[i]);e+=(v-e)*(v>e?up:dn);y[i]*=(e<seuil?.4+.6*e/seuil:1)*(i<bord?i/bord:1)*(n-i<=bord?(n-i)/bord:1)}
+  return{x:y,fe,r,niveau}}
 
 /* ---------- l'ambiance de chaque film, très discrète ---------- */
 function ambiance(cle,T,duree,dest){const N=[],g=ctx.createGain();g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(1,T+1.2);g.gain.setValueAtTime(1,T+duree-1);g.gain.linearRampToValueAtTime(0,T+duree+.6);g.connect(dest);
@@ -77,36 +59,23 @@ function ambiance(cle,T,duree,dest){const N=[],g=ctx.createGain();g.gain.setValu
   return()=>{for(const s of N)try{s.stop()}catch(e){}}}
 
 /* ---------- la projection ---------- */
-/* extraits : [{id, type:'voix'|'bruit', q: personnage, a: instant (s), s: extrait traité, vol}], rend {t0, temps(), niveau(q), actif(id), fin()} */
+/* extraits : [{id, type:'voix'|'bruit', q: personnage, a: instant (s), s: extrait traité, vol}], rend {t0, temps(), niveau(q), actif(id), ajoute(extrait), fin()} */
 function projette(cle,duree,extraits,opts={}){ouvre();const T=ctx.currentTime+.35,N=[],bus=ctx.createGain();bus.gain.value=opts.volume??1;bus.connect(comp);
-  const fins=[];if(opts.ambiance!==false)fins.push(ambiance(cle,T,duree,bus));
-  const sec=ctx.createGain();sec.connect(bus);
-  const envoi={};const vers=d=>{if(!d)return null;if(!envoi[d]){const k=salle(d),g=ctx.createGain();g.gain.value=1;g.connect(k);k.connect(bus);envoi[d]=g}return envoi[d]};
-  /* la radio des astronautes : bande étroite, un peu de saturation, et le bip de fin de message */
-  let radio=null;const laRadio=()=>{if(radio)return radio;const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),ws=ctx.createWaveShaper(),g=ctx.createGain();hp.type='highpass';hp.frequency.value=420;lp.type='lowpass';lp.frequency.value=2900;
-    const c=new Float32Array(257);for(let i=0;i<257;i++){const v=i/128-1;c[i]=Math.tanh(v*2.6)/Math.tanh(2.6)}ws.curve=c;g.gain.value=.85;hp.connect(ws);ws.connect(lp);lp.connect(g);g.connect(bus);return radio=hp};
-  /* la voix des robots : la voix hachée par une note fixe, et un tuyau de métal derrière */
-  const robots={};const leRobot=E=>{if(robots[E.robot])return robots[E.robot];const e=ctx.createGain(),m=ctx.createGain(),o=ctx.createOscillator(),d=ctx.createDelay(.05),fb=ctx.createGain(),s=ctx.createGain(),p=ctx.createGain();
-    m.gain.value=0;o.frequency.value=E.robot;o.connect(m.gain);o.start(T);o.stop(T+duree+3);N.push(o);e.connect(m);d.delayTime.value=.0058;fb.gain.value=.5;m.connect(d);d.connect(fb);fb.connect(d);
-    s.gain.value=1.5;m.connect(s);d.connect(s);p.gain.value=.3;e.connect(p);p.connect(s);s.connect(sec);const v=vers(E.salle);if(v){const w=ctx.createGain();w.gain.value=E.dose;s.connect(w);w.connect(v)}return robots[E.robot]=e};
-  /* la voix sous l'eau : étouffée, qui ondule */
-  let eau=null;const lEau=E=>{if(eau)return eau;const e=ctx.createGain(),lp=ctx.createBiquadFilter(),d=ctx.createDelay(.06),s=ctx.createGain();lp.type='lowpass';lp.frequency.value=1150;lp.Q.value=2.5;d.delayTime.value=.02;
-    for(const[par,ampl,hz]of[[lp.frequency,420,2.7],[d.delayTime,.0035,5.3]]){const o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=hz;a.gain.value=ampl;o.connect(a);a.connect(par);o.start(T);o.stop(T+duree+3);N.push(o)}
-    e.connect(lp);lp.connect(d);s.gain.value=1.7;d.connect(s);s.connect(sec);const v=vers(E.salle);if(v){const w=ctx.createGain();w.gain.value=E.dose;s.connect(w);w.connect(v)}return eau=e};
-  /* l'écho du canyon */
-  let echo=null;const lEcho=E=>{if(echo)return echo;const e=ctx.createGain(),d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),s=ctx.createGain();d.delayTime.value=E.echo;fb.gain.value=.34;lp.type='lowpass';lp.frequency.value=2300;s.gain.value=.42;
-    e.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(s);s.connect(bus);return echo=e};
+  const fins=[];if(opts.ambiance!==false){const g=ctx.createGain();g.gain.value=.6;g.connect(bus);fins.push(ambiance(cle,T,duree,g))}
+  /* les voix et les bruitages, nets : un peu de présence pour que les mots se détachent */
+  const net=ctx.createBiquadFilter();net.type='peaking';net.frequency.value=2800;net.Q.value=.8;net.gain.value=4;net.connect(bus);
+  /* le plus fort extrait de chaque joueur sert de repère : un extrait calme est monté, mais pas un extrait où il n'a rien fait */
+  const ref={};const repere=e=>{if(e.s&&e.s.x&&e.s.niveau>(ref[e.id]||0))ref[e.id]=e.s.niveau};extraits.forEach(repere);
   const parQ={},parId={};
-  for(const e of extraits){const s=e.s;if(!s||!s.x)continue;const E=opts.effets===false?EFFETS.sec:(e.type==='voix'?EFFETS[s.effet]||EFFETS.sec:EFFETS.sec);
-    const b=ctx.createBuffer(1,s.x.length,s.fe);b.copyToChannel(s.x,0);const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;g.gain.value=e.vol??1;src.connect(g);
-    if(E.radio){g.connect(laRadio());/* bip 0,12 s après le dernier son de l'extrait */let der=-1;for(let k=s.f.length-1;k>=0;k--)if(s.f[k]>.18){der=k;break}
-      if(der>=0){const tb=T+e.a+der/50+.14,o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=2475;a.gain.setValueAtTime(0,tb);a.gain.linearRampToValueAtTime(.05,tb+.01);a.gain.setValueAtTime(.05,tb+.16);a.gain.linearRampToValueAtTime(0,tb+.18);o.connect(a);a.connect(bus);o.start(tb);o.stop(tb+.2);N.push(o)}}
-    else if(E.robot)g.connect(leRobot(E));
-    else if(E.eau)g.connect(lEau(E));
-    else{g.connect(sec);if(E.echo)g.connect(lEcho(E));const v=vers(E.salle);if(v&&E.dose){const w=ctx.createGain();w.gain.value=E.dose;g.connect(w);w.connect(v)}}
-    const quand=T+e.a;if(quand>=ctx.currentTime)src.start(quand);else src.start(ctx.currentTime,ctx.currentTime-quand);N.push(src);
-    if(e.type==='voix')(parQ[e.q]=parQ[e.q]||[]).push(e);(parId[e.id]=parId[e.id]||[]).push(e)}
-  const lit=(L,t)=>{let m=0;if(L)for(const e of L){const k=Math.floor((t-e.a)*50);if(k>=0&&k<e.s.f.length&&e.s.f[k]>m)m=e.s.f[k]}return m};
-  return{t0:T,temps:()=>ctx.currentTime-T,niveau:(q,t)=>lit(parQ[q],t),actif:(id,t)=>lit(parId[id],t),
+  function ajoute(e){const s=e.s;if(!s||!s.x)return;repere(e);const g=Math.min(GAIN_MAX,CIBLE/s.niveau,ECART*CIBLE/ref[e.id])*(e.vol??1),x=new Float32Array(s.x.length);
+    /* au-dessus de 0,7 la crête s'arrondit au lieu de saturer */
+    for(let i=0;i<x.length;i++){const v=s.x[i]*g,w=v<0?-v:v;x[i]=w<=.7?v:(v<0?-1:1)*(.7+.3*Math.tanh((w-.7)/.3))}
+    const f=new Float32Array(s.r.length);for(let k=0;k<f.length;k++)f[k]=Math.min(1,s.r[k]*g/(CIBLE*.85));
+    const b=ctx.createBuffer(1,x.length,s.fe);b.copyToChannel(x,0);const src=ctx.createBufferSource();src.buffer=b;src.connect(net);
+    const quand=T+e.a,la=ctx.currentTime+.02;if(quand>=la)src.start(quand);else if(la-quand<b.duration-.05)src.start(la,la-quand);else return;N.push(src);
+    const o={a:e.a,f};if(e.type==='voix')(parQ[e.q]=parQ[e.q]||[]).push(o);(parId[e.id]=parId[e.id]||[]).push(o)}
+  extraits.forEach(ajoute);
+  const lit=(L,t)=>{let m=0;if(L)for(const e of L){const k=Math.floor((t-e.a)*50);if(k>=0&&k<e.f.length&&e.f[k]>m)m=e.f[k]}return m};
+  return{t0:T,temps:()=>ctx.currentTime-T,niveau:(q,t)=>lit(parQ[q],t),actif:(id,t)=>lit(parId[id],t),ajoute,
     fin(){for(const s of N)try{s.stop()}catch(e){}for(const f of fins)f();try{bus.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(()=>bus.disconnect(),400)}catch(e){}}}}
-return{ouvre,marche,UI,traite,projette,get ctx(){return ctx},NIVEAU}})();
+return{ouvre,marche,UI,traite,projette,get ctx(){return ctx},/* pour les essais */get sortie(){return sortie},NIVEAU,CIBLE}})();
