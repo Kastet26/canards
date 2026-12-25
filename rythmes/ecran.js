@@ -6,7 +6,7 @@
 {
 const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
-const ENREG=45,/* temps pour enregistrer ses sons */CHARGE=5,/* attente des dernières prises */BRAVO=22,/* le vote */FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
+const ENREG=45,/* temps pour enregistrer ses sons */CHARGE=8,/* attente des dernières prises, au plus : on n'attend que si un téléphone envoie encore */BRAVO=22,/* le vote */FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
 const REG={morceaux:3,acc:2,long:0,boeuf:1,lecture:1};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,uid=()=>Math.random().toString(36).slice(2,8);
@@ -40,7 +40,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     if(!calme_()&&ph!=='morceau')MACHINE.UI.pad(pad);if(micros().length<2)auto=0}
   p.vu=now();const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id)}
   if(t.includes('/j/')){const mic=!!m.mi;if(mic!==p.mic){p.mic=mic;/* un micro de plus pendant le compte à rebours : on laisse le temps aux suivants de scanner */if(mic&&auto&&ph==='attente')auto=Math.max(auto,now()+12);diffuse(true)}p.env=m.env|0;
-    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
     if(!m.ck&&mesCles&&now()-p.tCle>1.5){p.tCle=now();publie('/r/'+p.id,{cle:mesCles.pub})}}
   if(t.includes('/a/')&&typeof m.k==='string'&&m.k.length<20){if(!p.fait.has(m.k)){p.fait.set(m.k,1);if(p.fait.size>40)p.fait.delete(p.fait.keys().next().value);ACTIONS[m.t]?.(p,m);diffuse(true)}publie('/r/'+p.id,{k:m.k})}}
 const ACTIONS={

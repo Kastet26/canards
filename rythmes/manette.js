@@ -5,7 +5,7 @@
    Pendant le morceau, les pads du téléphone s'allument avec les sons du joueur ; pendant « le bœuf », on tape dessus pour jouer.
    Réglage à retoucher après essai : SEUIL (en dessous, on considère qu'on n'a rien entendu). */
 {
-const SEUIL=.006,PRET=.55,/* le temps de « Prêt… » */SAUTE=.28;/* on n'écoute pas le début : c'est le bruit du doigt sur l'écran */
+const SEUIL=.003,PRET=.55,/* le temps de « Prêt… » */SAUTE=.28;/* on n'écoute pas le début : c'est le bruit du doigt sur l'écran */
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},now=()=>performance.now()/1000,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const typo=t=>String(t).replace(/ ([?!:;»])/g,'\u202f$1').replace(/« /g,'«\u202f');
 const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0;
@@ -105,7 +105,7 @@ function finPrise(){PRISE.on=false;const i=PRISE.i,p=PR.get(i);if(!p||PRISE.u!==
   if(p.etat==='ecoute'&&tardif())garde(i);coucou(true);suit()}
 function garde(i){const p=PR.get(i);if(!p||!p.x)return;p.etat='garde';p.tEnv=-9;envoie()}
 $('garde').onclick=()=>{const i=cur();if(i!==undefined&&PR.get(i).etat==='ecoute'){vib(25);garde(i);coucou(true);scrollTo(0,0);suit()}};
-$('refaire').onclick=()=>{const i=cur();if(i===undefined)return;const p=PR.get(i);p.x=null;p.etat='vide';p.avis='';suit()};
+$('refaire').onclick=()=>{const i=cur();if(i===undefined)return;const p=PR.get(i);p.x=null;p.o=null;p.etat='vide';p.avis='';suit()};
 /* réécouter : le seul moment où le téléphone fait du bruit */
 $('reecoute').onclick=()=>{const i=cur(),x=i!==undefined&&PR.get(i).x,c=MIC.ctx;if(!x||!c)return;if(c.state!=='running')c.resume().catch(()=>{});
   const b=c.createBuffer(1,x.length,VOIE.FE),d=b.getChannelData(0);let m=1;for(let j=0;j<x.length;j++)if(Math.abs(x[j])>m)m=Math.abs(x[j]);for(let j=0;j<x.length;j++)d[j]=x[j]/m*.9;const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()};
@@ -117,7 +117,9 @@ const ENVOI={cours:false};
 async function envoie(){if(ENVOI.cours)return;ENVOI.cours=true;const u=uCour;
   try{for(const[i,p]of PR){if(p.etat!=='garde'||p.ok||!p.x||uCour!==u||now()-p.tEnv<2.5)continue;p.tEnv=now();const e={u,i,n:1,a:0};
       if(direct_()){try{await VOIE.envoieDirect(dc,VOIE.paquet({...e,c:'pcm',nb:p.x.length},VOIE.pcm(p.x)));continue}catch(_){}}
-      if(!secret||!client||!ok){p.tEnv=-9;continue}const x=VOIE.vers16(p.x),o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x))),T=6600,nm=Math.ceil(o.length/T);
+      if(!secret||!client||!ok){p.tEnv=-9;continue}
+      /* par le relais, un morceau du paquet peut se perdre : le même paquet chiffré repart à chaque essai, et l'écran complète un envoi par le suivant */
+      if(!p.o||p.oCle!==secret){const x=VOIE.vers16(p.x);p.o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x)));p.oCle=secret}const o=p.o,T=6600,nm=Math.ceil(o.length/T);
       for(let j=0;j<nm;j++){client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,v:[u,i,j,nm,VOIE.b64(o.subarray(j*T,(j+1)*T))]}),{qos:0});await new Promise(r=>setTimeout(r,35))}}}
   catch(e){}finally{ENVOI.cours=false}}
 setInterval(()=>{if(S&&['enregistre','charge'].includes(S.ph)&&[...PR.values()].some(p=>p.etat==='garde'&&!p.ok))envoie()},500);
