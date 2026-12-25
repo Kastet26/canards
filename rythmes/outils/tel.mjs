@@ -6,7 +6,10 @@
    première prise : silence), COURT=s (on passe chaque morceau après s secondes), BOEUF=0|1, LONG=0|1, ACC=0|1|2, TARD=1 (un téléphone
    arrive pendant le premier morceau), OUBLI=1 (le dernier téléphone ne valide pas son dernier son), BRUIT=0.02 (bruit de la pièce dans les
    micros ; 0.003 sans rien dire), FICHIER=1 (calcule aussi le fichier du morceau), DSF=2 (captures deux fois plus fines), PERTE=0.35 (avec SANS_DIRECT : le relais perd cette part
-   des morceaux de son, pour vérifier que les renvois les complètent), CAP=dossier des captures.
+   des morceaux de son, pour vérifier que les renvois les complètent), MUET=1 (la liaison directe s'ouvre mais ne transmet rien : le relais doit
+   prendre la suite), FAIBLE=0.02 (micros très faibles : tout est divisé par 50), CLIC=1 (un claquement plus fort que la voix dans les sons
+   chantés et parlés : la voix doit rester aussi forte), CAP=dossier des captures.
+   La ligne « pistes » donne pour chaque piste : rôle, joueur, reçu, durée, note, niveau reçu, force du son préparé (valeur efficace).
    Le faux micro fabrique un son de bouche (un « poum », un souffle, une note tenue…) à chaque prise : on vérifie que l'écran reçoit
    bien un son par piste, découpé, avec la bonne note pour les sons chantés. */
 import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
@@ -20,8 +23,10 @@ await ecran.addInitScript(([reg,n])=>{localStorage.setItem('ry_reg',JSON.stringi
 await ecran.goto(SITE+'?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:''));await ecran.waitForFunction(()=>window.JEU);await ecran.mouse.click(5,5);
 const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);
 /* le faux micro : un peu de bruit de fond, et __son(rôle) qui fabrique le son demandé un peu plus tard */
-const fauxMicro=([sansDirect,refuse,vol,bruit])=>{
+const fauxMicro=([sansDirect,refuse,vol,bruit,muet,clic])=>{
   if(sansDirect)window.RTCPeerConnection=undefined;
+  /* liaison directe ouverte mais muette : ce que le téléphone y envoie n'arrive jamais */
+  if(muet&&window.RTCDataChannel)RTCDataChannel.prototype.send=function(){window.__muets=(window.__muets||0)+1};
   navigator.mediaDevices.getUserMedia=async()=>{if(refuse)throw new DOMException('refusé','NotAllowedError');
     const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination(),sortie=ctx.createGain();sortie.gain.value=vol;sortie.connect(dest);
     const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
@@ -31,12 +36,14 @@ const fauxMicro=([sansDirect,refuse,vol,bruit])=>{
       souffle=(type,f,t,d,v)=>{const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;s.loop=true;fl.type=type;fl.frequency.value=f;env(g,t,.004,d,v);s.connect(fl);fl.connect(g);g.connect(sortie);s.start(t);s.stop(t+d+.1)},
       tenue=(f,t,d,v,tremble)=>{const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=1700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.setValueAtTime(v,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
         o.connect(fl);if(tremble){const m=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();m.gain.value=.5;l.frequency.value=tremble;lg.gain.value=.5;l.connect(lg);lg.connect(m.gain);fl.connect(m);m.connect(g);l.start(t);l.stop(t+d+.1)}else fl.connect(g);g.connect(sortie);o.start(t);o.stop(t+d+.05)};
-    const SONS={poum:t=>osc('sine',170,48,t,.22,.8),clac:t=>{souffle('bandpass',1900,t,.12,.7);osc('triangle',330,180,t,.06,.4)},tss:t=>souffle('highpass',7000,t,.07,.5),basse:t=>tenue(110,t,.8,.5),voix:t=>tenue(262,t,.9,.4),
-      phrase:t=>{for(let k=0;k<6;k++)tenue(180+30*(k%3),t+k*.32,.24,.4)},cri:t=>osc('sawtooth',420,720,t,.45,.5),toc:t=>osc('sine',1300,900,t,.035,.7),tchi:t=>souffle('highpass',5000,t,.4,.5),pop:t=>osc('sine',380,950,t,.05,.7),choeur:t=>tenue(330,t,1.1,.4),brr:t=>tenue(90,t,.9,.6,24)};
+    /* CLIC=1 : un claquement bien plus fort que la voix, au début de chaque son chanté ou parlé */
+    const clac_=t=>{if(clic)osc('square',2400,2400,t+.05,.003,2.2)};
+    const SONS={poum:t=>osc('sine',170,48,t,.22,.8),clac:t=>{souffle('bandpass',1900,t,.12,.7);osc('triangle',330,180,t,.06,.4)},tss:t=>souffle('highpass',7000,t,.07,.5),basse:t=>{clac_(t);tenue(110,t,.8,.5)},voix:t=>{clac_(t);tenue(262,t,.9,.4)},
+      phrase:t=>{clac_(t);for(let k=0;k<6;k++)tenue(180+30*(k%3),t+k*.32,.24,.4)},cri:t=>osc('sawtooth',420,720,t,.45,.5),toc:t=>osc('sine',1300,900,t,.035,.7),tchi:t=>souffle('highpass',5000,t,.4,.5),pop:t=>osc('sine',380,950,t,.05,.7),choeur:t=>tenue(330,t,1.1,.4),brr:t=>tenue(90,t,.9,.6,24)};
     window.__son=(role,dans=.85)=>SONS[role](ctx.currentTime+dans);window.__faux=1;return dest.stream}};
 const NOMS=['Léa','Tom','Inès','Hugo','Manon','Paul','Zoé','Louis','Jade','Noé','Mamie','Papy','Lulu'],tels=[];
 async function entre(i){const c=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:DSF,hasTouch:true,isMobile:true});const p=await c.newPage();suit(p,'tél '+i);
-  await p.addInitScript(k=>{if(!localStorage.getItem('cn_coul'))localStorage.setItem('cn_coul',k)},[0,2,3,4,5,6,8,1,7,9,10,11,0][i]);if(+E.PERTE)await p.addInitScript(perte=>{let M;Object.defineProperty(window,'mqtt',{configurable:true,get:()=>M,set(v){/* la bibliothèque n'expose que des propriétés en lecture seule : on pose connect sur un objet qui hérite d'elle */const vrai=v.connect.bind(v);M=Object.create(v);Object.defineProperty(M,'connect',{value:(...a)=>{const c=vrai(...a),pub=c.publish.bind(c);c.publish=(s,m,...r)=>{if(typeof m==='string'&&m.includes('"v":[')&&Math.random()<perte){window.__perdus=(window.__perdus||0)+1;return c}return pub(s,m,...r)};return c}})}})},+E.PERTE);await p.addInitScript(fauxMicro,[!!E.SANS_DIRECT,E.SANS_MICRO!==undefined&&+E.SANS_MICRO===i,[1,.6,.3,.15][i%4],+(E.BRUIT||.003)]);await p.goto(SITE+'m.html?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:'')+'#'+code+'-0');
+  await p.addInitScript(k=>{if(!localStorage.getItem('cn_coul'))localStorage.setItem('cn_coul',k)},[0,2,3,4,5,6,8,1,7,9,10,11,0][i]);if(+E.PERTE)await p.addInitScript(perte=>{let M;Object.defineProperty(window,'mqtt',{configurable:true,get:()=>M,set(v){/* la bibliothèque n'expose que des propriétés en lecture seule : on pose connect sur un objet qui hérite d'elle */const vrai=v.connect.bind(v);M=Object.create(v);Object.defineProperty(M,'connect',{value:(...a)=>{const c=vrai(...a),pub=c.publish.bind(c);c.publish=(s,m,...r)=>{if(typeof m==='string'&&m.includes('"v":[')&&Math.random()<perte){window.__perdus=(window.__perdus||0)+1;return c}return pub(s,m,...r)};return c}})}})},+E.PERTE);await p.addInitScript(fauxMicro,[!!E.SANS_DIRECT,E.SANS_MICRO!==undefined&&+E.SANS_MICRO===i,[1,.6,.3,.15][i%4]*+(E.FAIBLE||1),+(E.BRUIT||.003)*+(E.FAIBLE||1),!!E.MUET,!!E.CLIC]);await p.goto(SITE+'m.html?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:'')+'#'+code+'-0');
   /* PERTE : part des morceaux de son que le relais « perd » (les relais publics ne garantissent rien) */
   await p.fill('#nom',NOMS[i]);await p.click('#go');tels[i]=p;return p}
 for(let i=0;i<NT;i++)await entre(i);
@@ -72,7 +79,8 @@ for(let m=1;m<=NM;m++){
   await attend('charge',70000);await dort(500);await cap(m+'-3-charge');
   await attend('morceau',20000);
   if(+E.PERTE)console.log(' morceaux de son perdus par le relais :',(await Promise.all(tels.slice(0,NT).map(p=>p.evaluate(()=>window.__perdus||0)))).join(' '));
-  console.log(' pistes',JSON.stringify(await ecran.evaluate(()=>JEU.mor.P.map(q=>[q.role,q.n,q.ok?1:0,q.son?+q.son.duree.toFixed(2):null,q.son&&q.son.f0?Math.round(q.son.f0):0,q.son?+q.son.niveau.toFixed(2):null]))));
+  console.log(' pistes',JSON.stringify(await ecran.evaluate(()=>JEU.mor.P.map(q=>[q.role,q.n,q.ok?1:0,q.son?+q.son.duree.toFixed(2):null,q.son&&q.son.f0?Math.round(q.son.f0):0,q.son?+q.son.niveau.toFixed(2):null,q.son?+Math.sqrt(q.son.x.reduce((s,v)=>s+v*v,0)/q.son.x.length).toFixed(3):null]))));
+  console.log(' liaisons',JSON.stringify(await Promise.all(tels.map(p=>p.evaluate(()=>(__tel.direct?'directe':'relais')+(window.__muets?' ('+window.__muets+' envois directs perdus)':''))))));
   const S=await ecran.evaluate(()=>{const P=JEU.mor.part;return{duree:P.duree,sec:P.sections.map(q=>[q.c,+P.t(q.m*16).toFixed(2),+P.t((q.m+q.n)*16).toFixed(2)])}});console.log(' sections',JSON.stringify(S));
   /* l'horloge du son doit avancer comme celle de l'ordinateur (sinon le calcul du son ne suit pas), et l'image rester fluide */
   await ecran.evaluate(()=>{const c=MACHINE.ctx;window.__mes={p:performance.now(),c:c.currentTime,n:0,on:1};const f=()=>{if(__mes.on){__mes.n++;requestAnimationFrame(f)}};requestAnimationFrame(f)});
