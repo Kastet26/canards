@@ -61,6 +61,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le petit bac : https://kastet26.github.io/canards/bac/
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
+- Ni oui ni non : https://kastet26.github.io/canards/ouinon/
 - Le karaoké des bruitages : https://kastet26.github.io/canards/bruitages/
 - Le journal télévisé fou : https://kastet26.github.io/canards/journal/
 - Le répondeur catastrophe : https://kastet26.github.io/canards/repondeur/
@@ -565,6 +566,18 @@ Au début, tout le monde prépare son histoire en même temps : trois sujets au 
 La machine ne sait rien avant le verdict : l'aiguille ne donne pas d'indice, et ce que chacun a décidé ne part jamais dans le message commun. Chaque étape se ferme dès que tout le monde a répondu. Départ 3 secondes après « On commence ! », nouvelle partie dès que quelqu'un touche « On rejoue ! ». Un retardataire reçoit un dossier et passe en dernier ; un suspect qui s'en va est remplacé par le suivant. Boutons de l'écran : plein écran et son, passer (ou flèche droite), réglages (passages, temps pour raconter, questions pièges, sujets tout public ou entre adultes, sondages, musique, nouveau code), régler l'image.
 
 Fichiers (`mensonge/`) : `sujets.js` (tous les textes : le fichier à retoucher pour ajouter des sujets), `ecran.js` (déroulé et affichage ; durées en tête du fichier), `machine.js` (cadran, aiguilles, papier, lampes, fumée, dessinés par-dessus les images), `empreinte.js` (les douze empreintes, calculées), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la machine en trois éclairages, calculée avec Blender), `outils/` (script de l'image et bancs de test : voir `outils/LISEZMOI.md`). Liaison directe WebRTC reprise de `serveur/direct.js` pour le capteur, relais MQTT en secours. Polices sous licence libre : `mensonge/polices/LICENCES.txt`.
+
+## Ni oui ni non
+
+Jeu à téléphones (`ouinon/`), de 2 à 12 joueurs (on peut l'essayer seul), pour la télé ou le mur d'abord, au sol aussi, personne à l'ordinateur. L'image est un bureau d'interrogatoire vu de dessus : un magnétophone à bandes, une feuille où les questions se tapent à la machine, la fiche de l'invité, la planchette des mots interdits, un chronomètre.
+
+Chacun son tour passe « sur le gril », debout face aux autres, son téléphone tenu comme un micro. L'écran enchaîne les questions pièges (10, 14 ou 18 par passage) ; il faut répondre vite et à voix haute, sans jamais dire un mot interdit. Les autres forment le jury : leur téléphone est un gros buzzer. Au premier buzz, le magnétophone rembobine, l'écran fait réécouter les dernières secondes, et le jury vote « coupable » ou « non coupable » (à égalité, le doute profite à l'accusé ; avec un seul juré, c'est lui qui maintient ou retire). Coupable : le passage s'arrête. Non coupable : on reprend, et le buzzer du fautif est grillé 9 secondes. Quand on croit que c'est fini (« Bravo, c'est fini ! »), il reste deux questions. À la fin : classement, palmarès, bêtisier des aveux réécoutés, et une peine pour le dernier.
+
+Ce que fait le micro (celui de l'invité sur le gril seulement, ouvert quand il touche « Je suis prêt », refermé à la fin de son passage) : la question suivante tombe dès qu'il a fini de répondre et le chronomètre s'arrête dès qu'il parle (sinon « trop lent », question perdue) ; son téléphone garde les dernières secondes, et les envoie à l'écran seulement après un buzz. La machine ne reconnaît aucun mot : ce sont toujours les joueurs qui jugent. Sans micro (refusé, vieux téléphone), le jeu continue à rythme fixe et le jury juge à l'oreille. La voix voyage comme dans le karaoké des bruitages : liaison directe chiffrée dans la maison (WebRTC), sinon par le relais mais chiffrée de bout en bout ; rien n'est écrit sur un serveur, tout disparaît à la partie suivante ou quand on ferme la page.
+
+Quatre niveaux, un par tour de table : « Classique » (oui, non), « Sans filet » (plus ouais, nan, si), « Le mot maudit » (plus un mot rien que pour soi : « voilà », « peut-être », « euh »…), « Cauchemar » (deux mots maudits, moins de temps). Points : 10 par question tenue, 40 si on sort libre, 30 pour un buzz confirmé, 15 de moins pour une fausse alerte (et 15 pour l'accusé). Départ 3 secondes après « Lancer la partie » sur un téléphone ; flèche droite ou bouton « Passer » pour la suite ; réglages de l'écran et des téléphones : niveau de départ, passages sur le gril, questions par passage, musique, nouveau code.
+
+Fichiers (`ouinon/`) : `questions.js` (les 408 questions par rafales de trois, les mots maudits, les fausses fins, les 18 peines : le fichier à retoucher, règles d'écriture en tête), `ecran.js` (déroulé et affichage ; durées et points en tête du fichier), `sons.js` (tous les sons et la musique, fabriqués par le navigateur), `voie.js` (transport et chiffrement de la voix), `capte.js` (le micro), `m.html` et `manette.js` (le téléphone ; les seuils de « il parle » sont en tête), `img/` (le bureau en trois éclairages et les bobines, calculés avec Blender), `outils/` (script de l'image et banc de test : voir `outils/LISEZMOI.md`). Polices sous licence libre : `ouinon/polices/LICENCES.txt`.
 
 ## Accueil en rayons (menu.html, 24/12)
 
