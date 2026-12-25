@@ -36,8 +36,8 @@ que la soirée va jusqu'au podium, que chaque phrase du prompteur est mot pour m
 qu'aucun texte ne garde de trace de fabrication et que personne ne peut écrire pendant le direct.
 
 Réglages (variables d'environnement) : `NT` téléphones (1 à 12), `REG='{"journaux":3,"court":1,"tele":1}'`,
-`LIRE` secondes par phrase, `RIRE` chance de rire, `PASSE=n` le présentateur n passe son tour, `LENT=n` le téléphone n ne touche jamais « J'ai fini », `ARRIVE=1` un retardataire,
-`DEPART=1` un farceur s'en va, `ECRAN=sol`, `VW` et `VH` taille de l'écran, `CAP=dossier` captures,
+`LIRE` secondes par phrase, `RIRE` chance de rire, `PASSE=n` le présentateur n passe son tour, `LENT=n` le téléphone n ne touche jamais « J'ai fini », `REPR=1` le présentateur reprend l'antenne au reporter du duplex, `ARRIVE=1` un retardataire,
+`DEPART=1` un farceur s'en va (`2` : le reporter, en plein duplex), `ECRAN=sol`, `VW` et `VH` taille de l'écran, `CAP=dossier` captures,
 `PHOTO` délai en millisecondes avant la capture d'une phrase, `MAX` durée maximale en secondes.
 
 `window.__ecran` et `window.__manette` (fin de `ecran.js` et de `manette.js`) servent aux robots.

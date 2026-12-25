@@ -16,10 +16,11 @@ CHAINE:'Télé Canapé',
 RUBRIQUES:{
   une:['À LA UNE','#2f6bff'],pol:['POLITIQUE','#3c57e0'],eco:['ÉCONOMIE','#12a7a0'],monde:['MONDE','#3d8bff'],
   sport:['SPORT','#2fb457'],cult:['CULTURE','#a45cf0'],sci:['SCIENCES','#19b6d8'],sante:['SANTÉ','#ef5d8f'],route:['INFO TRAFIC','#f08a24'],conso:['VIE PRATIQUE','#e9a91c'],people:['CARNET MONDAIN','#f062b6'],
-  inso:['INSOLITE','#ff8a2b'],faits:['FAITS DIVERS','#e5484d'],meteo:['MÉTÉO','#35a8ff'],
+  cuisine:['LA RECETTE','#e8743b'],horo:['HOROSCOPE','#8f6cf0'],
+  inso:['INSOLITE','#ff8a2b'],pub:['PUBLICITÉ','#d9a400'],faits:['FAITS DIVERS','#e5484d'],meteo:['MÉTÉO','#35a8ff'],
   debut:['LE JOURNAL','#2f6bff'],fin:['LE JOURNAL','#2f6bff']},
 /* composition d'un journal : une dépêche par groupe, dans cet ordre (le journal court saute le deuxième) */
-GROUPES:[['une','pol','eco','monde'],['sport','cult','sci','sante','route','conso','people'],['inso','faits'],['meteo']],
+GROUPES:[['une','pol','eco','monde'],['sport','cult','sci','sante','route','conso','people','cuisine','horo'],['inso','faits','pub'],['meteo']],
 
 MOTS:{
 chose:{aide:'une chose, avec « un », « une » ou « des »',L:['un hippopotame gonflable','une raclette géante','des chaussettes sales','un slip de bain','une brosse à dents','un nain de jardin','des pantoufles','une trottinette','un camembert','une perruque','un tuba','des confettis','une boule à facettes','une bouillotte','un grille-pain','des paillettes','un canard en plastique','une saucisse','un pyjama licorne','une tondeuse à gazon','un coussin péteur','des lunettes de piscine','un accordéon','une fausse moustache','un bonnet de bain','une chaussette orpheline','un sapin de Noël','des guirlandes','un déguisement de banane','une cuillère en bois','un doudou','un ballon de baudruche','une pizza quatre fromages','des bigoudis','un château gonflable','une bouée canard','un râteau','des moufles','une télécommande','un pot de cornichons']},
@@ -38,6 +39,15 @@ DEBUTS:[
   'Mesdames et messieurs, {SALUT}. Il est {HEURE} et vous regardez Télé Canapé, en direct, {depuis le salon|lieu}.',
   'Madame, monsieur, {SALUT}. Il est {HEURE}, bienvenue sur Télé Canapé, la seule chaîne présentée par {un vrai journaliste|qui}.',
   '{SALUT_M} à tous. Il est {HEURE}, voici le journal de Télé Canapé, que vous regardez sans doute {dans votre salon|lieu}.'],
+/* le duplex : la phrase du présentateur qui passe l'antenne à un invité ({NOM} = son prénom, {LIEU} = d'où il parle), puis le merci du retour.
+   « reporter » se dit pareil pour tout le monde. */
+DUPLEX:[
+  'Pour en savoir plus, nous retrouvons tout de suite notre reporter, {NOM}, en direct {LIEU}. {NOM}, c\'est à vous !',
+  'Notre reporter, {NOM}, est sur place, en direct {LIEU}. {NOM}, vous nous entendez ?',
+  'On me dit dans l\'oreillette que notre reporter, {NOM}, est en duplex {LIEU}, avec des informations exclusives. {NOM}, on vous écoute.',
+  'Sur ce dossier brûlant, direction le terrain : notre reporter, {NOM}, nous attend en direct {LIEU}. À vous, {NOM} !'],
+LIEUX_DUPLEX:['de la cuisine','du canapé','du couloir','du balcon','de la salle de bains','du garage','du fond du jardin','de sous la table','du frigo','de la cave','du grenier','de la buanderie'],
+MERCIS:['Merci {NOM}.','Merci {NOM}, et couvrez-vous bien.','Merci {NOM}, rentrez vite au chaud.','Merci {NOM} pour ce reportage… étonnant.','Merci {NOM}. Quel courage.'],
 SOMMAIRE:'Au sommaire de cette édition : {SOMMAIRE} et, bien sûr, la météo.',
 FINS:[
   'C\'est la fin de ce journal. Merci de votre fidélité, et surtout, n\'oubliez pas : « {Couvrez-vous bien|phrase} ».',
@@ -257,7 +267,68 @@ DEPECHES:[
 {r:'meteo',t:'La météo du week-end',s:'',p:[
   'La météo du week-end : samedi, le ciel sera {gris|adjectif}, avec quelques gouttes en fin de journée.',
   'Dimanche, en revanche, il fera un temps à {se promener en forêt|verbe}.',
-  'Et lundi, surprise : les spécialistes annoncent {une belle éclaircie|chose}, visible surtout {dans l\'Est|lieu}.']}
+  'Et lundi, surprise : les spécialistes annoncent {une belle éclaircie|chose}, visible surtout {dans l\'Est|lieu}.']},
+/* ----- ajoutées le 25/12 : page de pub, horoscope, recette, et quelques sujets de plus ----- */
+{r:'pub',t:'Page de publicité',s:'une page de publicité',p:[
+  'Et maintenant, une page de publicité. Fatigué de {faire la vaisselle|verbe} ? Découvrez le tout nouveau Robot-Canapé 3000.',
+  'Il fait tout à votre place, et il est livré avec {une télécommande|chose}.',
+  'Robot-Canapé 3000 : seulement {neuf|nombre} euros par mois. Comme dirait {ma grand-mère|qui} : « {Ça change la vie|phrase} ».']},
+{r:'pub',t:'Page de publicité',s:'un peu de réclame',p:[
+  'Publicité. Découvrez Brise du Salon, le premier parfum fabriqué avec {de la vanille|aliment}.',
+  'Porté chaque matin par {un prince charmant|qui}, il rend aussitôt {irrésistible|adjectif}.',
+  'Brise du Salon, en vente {dans toutes les parfumeries|lieu}. Ne pas avaler.']},
+{r:'pub',t:'Page de publicité',s:'une promotion exceptionnelle',p:[
+  'Publicité. Cette semaine seulement, promotion exceptionnelle dans votre magasin : {un aspirateur|chose} acheté, {un poisson rouge|animal} offert.',
+  'Dépêchez-vous : il n\'en reste que {trois|nombre} exemplaires, rangés {au fond du magasin|lieu}.',
+  'Offre réservée aux clients capables de {chanter à la caisse|verbe}.']},
+{r:'pub',t:'Page de publicité',s:'un message de notre partenaire',p:[
+  'Ce journal vous est offert par Croustibulle, les céréales qui contiennent {du chocolat|aliment} et {des vitamines|aliment}.',
+  'Dans chaque paquet, un cadeau à collectionner : {une figurine|chose}.',
+  'Croustibulle, approuvé par {un champion olympique|qui} : « {Je ne mange que ça|phrase} ».']},
+{r:'horo',t:'L\'horoscope',s:'votre horoscope',p:[
+  'L\'horoscope du jour. Béliers : une rencontre inattendue vous attend {dans l\'ascenseur|lieu}. Souriez.',
+  'Taureaux : c\'est la journée idéale pour {demander une augmentation|verbe}. Évitez simplement de porter du jaune.',
+  'Gémeaux : méfiez-vous, {un inconnu|qui} vous observe en mangeant {des cacahuètes|aliment}.']},
+{r:'horo',t:'L\'horoscope',s:'votre horoscope',p:[
+  'L\'horoscope. Cancers : les astres vous conseillent de {rester au lit|verbe} jusqu\'à jeudi.',
+  'Lions : vous croiserez aujourd\'hui {sept|nombre} personnes importantes. Dites bonjour à toutes.',
+  'Vierges : une surprise vous attend ce soir. Indice : c\'est {un colis|chose}, et c\'est {lourd|adjectif}.']},
+{r:'horo',t:'L\'horoscope',s:'votre horoscope',p:[
+  'L\'horoscope. Balances : ce soir, quelqu\'un vous offrira {des fleurs|chose}. Faites semblant d\'être surpris.',
+  'Scorpions : {un vieil ami|qui} vous proposera de {partir en week-end|verbe}. Refusez poliment.',
+  'Sagittaires : rien à signaler. Enfin si : vous serez {fatigué|adjectif} toute la journée.']},
+{r:'cuisine',t:'La recette du jour',s:'la recette du chef',p:[
+  'La recette du jour, par notre chef : commencez par faire revenir {des oignons|aliment} dans une grande poêle.',
+  'Ajoutez ensuite {un bouquet de persil|chose}, puis remuez pendant {dix|nombre} minutes sans vous arrêter.',
+  'Servez bien chaud, {dans une assiette creuse|lieu}. Le secret du chef : {goûter souvent|verbe} pendant la cuisson.']},
+{r:'cuisine',t:'Le gâteau du dimanche',s:'un gâteau inratable',p:[
+  'En cuisine aujourd\'hui, le gâteau préféré des enfants. Il vous faut {de la farine|aliment}, {du sucre|aliment} et beaucoup de patience.',
+  'Mélangez le tout, puis laissez reposer la pâte {au réfrigérateur|lieu} pendant une nuit entière.',
+  'Décorez avec {une cerise|chose}. Attention : ce dessert est très {sucré|adjectif}.']},
+{r:'cuisine',t:'L\'astuce du chef',s:'le secret des crêpes',p:[
+  'L\'astuce de cuisine : pour réussir vos crêpes à tous les coups, il suffit de {fouetter la pâte|verbe} avant de commencer.',
+  'Notre chef, lui, les fait toujours sauter {devant ses invités|lieu}, les yeux fermés.',
+  'La dernière a atterri sur {un lampadaire|chose}. Elle a été mangée par {le chien|qui}.']},
+{r:'sante',t:'Bien dormir',s:'les secrets du sommeil',p:[
+  'Selon une étude très sérieuse, pour bien dormir, il faut {compter les moutons|verbe} juste avant d\'aller au lit.',
+  'Les médecins déconseillent en revanche de dormir avec {un téléphone|chose} sous l\'oreiller.',
+  'Et si le sommeil ne vient toujours pas, une seule solution : passer la soirée avec {un ami très bavard|qui}.']},
+{r:'route',t:'Départs en vacances',s:'les départs en vacances',p:[
+  'Journée rouge sur les routes des vacances : on compte déjà {huit cents|nombre} kilomètres de bouchons.',
+  'Sur une aire de repos, une famille a oublié {une valise|chose}. Elle s\'en est aperçue trois heures plus tard.',
+  'Bison Malin recommande de partir très tôt, ou alors de {prendre le train|verbe}.']},
+{r:'monde',t:'Sommet international',s:'un sommet international',p:[
+  'Les chefs d\'État du monde entier sont réunis depuis ce matin {dans un grand hôtel|lieu} pour un sommet exceptionnel.',
+  'À l\'ordre du jour, une seule question : faut-il interdire {des trottinettes|chose} ?',
+  'Après {neuf|nombre} heures de discussion, ils ont surtout décidé de {se revoir bientôt|verbe}.']},
+{r:'eco',t:'La folie des soldes',s:'la folie des soldes',p:[
+  'Premier jour des soldes : dès l\'aube, des centaines de clients attendaient devant les magasins, guidés par {un vendeur|qui}.',
+  'L\'article le plus recherché cette année : {un manteau|chose}, vendu à moitié prix.',
+  'Une cliente raconte, encore essoufflée : « {J\'ai couru très vite|phrase} ».']},
+{r:'people',t:'Le mariage de l\'année',s:'le mariage de l\'année',p:[
+  'C\'est le mariage de l\'année : la chanteuse Lola Paillette a dit oui, hier, {sur une plage|lieu}.',
+  'La mariée portait un voile {blanc|adjectif} de quatre mètres de long.',
+  'Au menu du banquet : {du homard|aliment}, servi par {un grand chef|qui}.']}
 ],
 
 /* consignes de la régie : la façon de lire une dépêche. [pictogramme, consigne] */
@@ -271,7 +342,7 @@ CONSIGNES:[
   ['🌋','comme si tu annonçais la fin du monde'],['😁','avec un immense sourire (mais sans rire !)'],['☕','avec un accent anglais très chic'],['🥶','en grelottant de froid']],
 
 /* sous le nom du présentateur */
-BADGES:['en direct du canapé','présentateur vedette','n\'a encore jamais ri à l\'antenne','voix officielle du salon','élu sérieux de l\'année','envoyé spécial devant la télé','remplaçant de dernière minute','diplômé de l\'école du sérieux','le visage de l\'info','en direct, sans filet'],
+BADGES:['en direct du canapé','vedette du petit écran','n\'a encore jamais ri à l\'antenne','voix officielle du salon','le sérieux incarné','en direct devant la télé','de garde ce soir','diplôme de sérieux, avec mention','le visage de l\'info','en direct, sans filet'],
 
 /* le bandeau qui défile sur le bureau */
 BANDEAU:['BOURSE : le cours de la raclette s\'envole','SPORT : le championnat de sieste reporté pour cause de fatigue','TRAFIC : un escargot ralentit la circulation rue du Lavoir','CULTURE : le festival du silence fait salle comble, personne n\'a rien entendu','MÉTÉO DES PLAGES : prévoir une petite laine','SCIENCES : les chaussettes disparaissent bien dans la machine, c\'est prouvé','ÉCONOMIE : la tirelire nationale est pleine de boutons','DERNIÈRE MINUTE : il n\'y a plus de dernière minute','SANTÉ : rire allonge la vie, sauf celle du présentateur','INSOLITE : un canapé élu meilleur ami de l\'homme','CUISINE : la tartine tombe toujours du mauvais côté, l\'enquête piétine','JARDIN : les nains réclament un nouveau bonnet','LOISIRS : le record de saut dans les flaques est battu','ÉCOLE : la récré trop courte, les élèves demandent une prolongation','MODE : le pyjama fait son grand retour au bureau','ANIMAUX : le chat du voisin nie toute implication','TÉLÉVISION : la télécommande retrouvée sous le coussin après trois jours de recherches','VOISINAGE : la perceuse du dimanche matin fait encore parler d\'elle','GASTRONOMIE : la dernière part du gâteau toujours sans propriétaire','TRANSPORTS : la trottinette de mamie flashée à douze kilomètres à l\'heure'],
