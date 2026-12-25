@@ -30,7 +30,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- le micro ---------- */
 const MIC={ctx:null,flux:null,ok:false,refus:false,niv:0,fe:48000};
 const PRISE={on:false,i:-1,u:'',deb:0,pret:0,fin:0,blocs:[],n:0,a:0,acc:0};
-async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
+/* un seul micro à la fois : deux appuis rapides (pendant la question du navigateur, par exemple) en ouvraient deux, et le son arrivait en double */
+async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus=false;
   try{if(!MIC.ctx){const A=window.AudioContext||window.webkitAudioContext;MIC.ctx=new A({latencyHint:'interactive'})}MIC.ctx.resume().catch(()=>{});
     /* le son brut : sans réducteur de bruit ni volume automatique, qui avaleraient un « tss » ou un « poum ». Un micro faible n'est pas un souci :
        chaque prise est remise à niveau toute seule dès le téléphone (finPrise), et seul le vrai silence est refusé */
@@ -41,7 +42,9 @@ async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
     src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.ok=true;MIC.src=src;MIC.noeud=n;
     for(const t of MIC.flux.getTracks())t.onended=()=>{MIC.ok=false;coucou(true);suit()}}
   catch(e){MIC.ok=false;MIC.refus=true}
-  coucou(true);suit()}
+  MIC.ouvre=false;coucou(true);suit()}
+/* le micro s'est endormi (page passée derrière une autre appli, appel, micro repris par le téléphone) : on le ferme pour de bon, le prochain appui en rouvre un neuf */
+function fermeMicro(){try{for(const t of MIC.flux.getTracks()){t.onended=null;t.stop()}}catch(e){}try{MIC.src.disconnect();MIC.noeud.disconnect()}catch(e){}MIC.ok=false;MIC.flux=null;MIC.reveils=(MIC.reveils||0)+1}
 $('microOui').onclick=ouvreMicro;
 /* un bloc d'échantillons du micro */
 function bloc(s){const fe=MIC.fe;let q=0;for(let i=0;i<s.length;i+=4)q+=s[i]*s[i];const db=10*Math.log10(q/(s.length/4)+1e-10),v=clamp((db+52)/42,0,1);MIC.niv=v>MIC.niv?v:MIC.niv*.8+v*.2;
@@ -100,10 +103,13 @@ const cur=()=>mes.find(i=>PR.get(i).etat!=='garde');
 const tardif=()=>!!S&&(S.ph==='charge'||(S.ph==='enregistre'&&tRef-now()<1.2));
 
 /* ---------- une prise ---------- */
-$('rec').onclick=()=>{const i=cur();if(i===undefined||PRISE.on||!S||S.ph!=='enregistre')return;if(!MIC.ok){ouvreMicro();return}vib(20);if(MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});
+$('rec').onclick=()=>{const i=cur();if(i===undefined||PRISE.on||!S||S.ph!=='enregistre')return;if(!MIC.ok){PR.get(i).avis='';ouvreMicro();return}vib(20);if(MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});
   const t=now();Object.assign(PRISE,{on:true,i,u:uCour,deb:t+SAUTE,pret:t+PRET,fin:t+PRET+ROLE[ROLES[i]].prise,blocs:[],n:0,a:0,acc:0});PR.get(i).avis='';etatRec='';studio()};
 function finPrise(){PRISE.on=false;const i=PRISE.i,p=PR.get(i);if(!p||PRISE.u!==uCour||p.etat==='garde'){PRISE.blocs=[];return suit()}
   const x=new Int16Array(PRISE.n);let k=0;for(const b of PRISE.blocs){x.set(b,k);k+=b.length}PRISE.blocs=[];
+  /* un micro qui marche souffle toujours un peu. Rien du tout (que des zéros), ou presque pas d'échantillons : il s'est endormi, et crier plus fort n'y changerait rien */
+  let pic=0;for(let j=0;j<x.length;j++)if(Math.abs(x[j])>pic)pic=Math.abs(x[j]);
+  if(pic<=1||x.length<(PRISE.fin-PRISE.deb)*VOIE.FE*.5){fermeMicro();p.x=null;p.etat='vide';p.avis='Ton micro s’était endormi. Appuie sur le bouton pour le réveiller.';vib([40,60,40]);coucou(true);return suit()}
   const f=new Float32Array(x.length);for(let j=0;j<x.length;j++)f[j]=x[j]/32768;const D=decoupe(f,VOIE.FE,ROLE[ROLES[i]].garde,true);
   if(D.max<SEUIL||D.fin-D.deb<VOIE.FE*.04){p.x=null;p.etat='vide';p.avis=D.bruit>.008?'Il y a trop de bruit autour. Colle le téléphone à ta bouche, et vas-y fort !':'Je n’ai rien entendu. Tout près du micro, et plus fort !';vib([40,60,40])}
   else{p.x=x.slice(D.deb,D.fin);
