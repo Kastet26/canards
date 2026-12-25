@@ -95,7 +95,7 @@ function niveau(force){if(!MIC.ok||!S||!S.moi||!['serment','question'].includes(
 let ENVOI={u:'',essais:0,t:-9,cours:false,x:null,o:null,cle:null,rien:0};
 function preuve(){if(!S||!S.moi||!S.dem)return;const d=S.dem,t=reel();if(ENVOI.u!==d.u)ENVOI={u:d.u,essais:0,t:-9,cours:false,x:null,o:null,cle:null,rien:0};
   /* rien à donner (micro fermé, ou endormi au moment du buzz : la réponse n'est pas sur la bande) : on le dit à l'écran, qui n'attend pas pour rien */
-  if(!ENVOI.x&&(!MIC.ok||t-MIC.tBloc>1.2)){if(ENVOI.rien<3&&t-ENVOI.t>.7){ENVOI.rien++;ENVOI.t=t;vif({pb:d.u})}return}
+  if(!ENVOI.x&&(ENVOI.rien||!MIC.ok||t-MIC.tBloc>1.2)){/* dit une fois, c'est dit pour ce buzz : un micro rouvert après coup n'a rien entendu de la réponse */if(ENVOI.rien<3&&t-ENVOI.t>.7){ENVOI.rien++;ENVOI.t=t;vif({pb:d.u})}return}
   /* l'écran redemande la bande tant qu'il ne l'a pas : on la renvoie toutes les secondes et demie, quatre fois au plus */
   if(ENVOI.cours||ENVOI.essais>=4||t-ENVOI.t<1.5)return;const D=dec??0;
   /* on attend que le micro ait capté jusqu'à la fin de l'extrait (une demi-seconde au plus) ; sans heure commune, on envoie les dernières secondes */
@@ -103,6 +103,8 @@ function preuve(){if(!S||!S.moi||!S.dem)return;const d=S.dem,t=reel();if(ENVOI.u
 /* L'extrait est découpé UNE fois, au premier envoi : les renvois portent exactement le même son (et, par le relais, exactement le même paquet
    chiffré : l'écran comble les morceaux perdus avec ceux du renvoi, ce qui ne marche que s'ils sont identiques). */
 function extrait(d,D){const FE=VOIE.FE,tout=new Int16Array(RUBAN.n);let p=0;for(const q of RUBAN.blocs){tout.set(q,p);p+=q.length}
+  /* la bande commence après le buzz (micro rouvert trop tard) : rien à donner */
+  if(dec!==null&&RUBAN.tFin-RUBAN.n/FE>d.b-D-.4)return null;
   let i1=tout.length,i0=Math.max(0,i1-Math.round((d.b-d.a)*FE));
   if(dec!==null){i1=clamp(tout.length-Math.round((RUBAN.tFin-(d.b-D))*FE),0,tout.length);i0=clamp(tout.length-Math.round((RUBAN.tFin-(d.a-D))*FE),0,i1)}
   if(i1-i0<FE*.4){i1=tout.length;i0=Math.max(0,i1-Math.round(Math.min(5.5,d.b-d.a)*FE))}
@@ -110,7 +112,7 @@ function extrait(d,D){const FE=VOIE.FE,tout=new Int16Array(RUBAN.n);let p=0;for(
   /* une voix faible (micro peu sensible, téléphone tenu loin) est remontée avant d'être compressée, sinon elle se perd dans le grain */
   let pic=1;for(let i=0;i<x.length;i++){const v=x[i]<0?-x[i]:x[i];if(v>pic)pic=v}const g=Math.min(16,9000/pic);if(g>1.2)for(let i=0;i<x.length;i++)x[i]=Math.round(x[i]*g);
   return x}
-async function envoieBande(E,d,D){if(!E.x)E.x=extrait(d,D);const x=E.x;if(!x){E.essais--;return}
+async function envoieBande(E,d,D){if(!E.x)E.x=extrait(d,D);const x=E.x;if(!x){E.essais--;E.rien=1;vif({pb:d.u});return}
   const relais=!!(secret&&client&&ok),ar=pings.length?Math.min(...pings.map(q=>q.rtt)):9;
   /* premier envoi par la liaison directe ; si l'écran redemande, c'est qu'elle n'a rien porté : les renvois passent par le relais.
      Liaison directe par Internet (téléphone en 4G, aller-retour long) : son compressé, quatre fois plus léger. */
