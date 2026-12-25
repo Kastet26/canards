@@ -5,8 +5,8 @@
 {
 const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
-const AFFICHE=11,/* temps pour lire son rôle */CLAP=4.4,/* du clap à la première image */ENVOI=8,/* attente des prises après « Coupez » */BRAVO=20,FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
-const REG={films:3,texte:'mix',ton:1,repet:0,effets:1,lecture:1,rythme:1.3};
+const AFFICHE=11,/* temps pour lire son rôle */CLAP=4.4,/* du clap à la première image */ENVOI=13,/* attente des prises après « Coupez », au plus */BRAVO=20,FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
+const REG={films:3,texte:'mix',ton:1,repet:0,lecture:1,rythme:1.3};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},uid=()=>Math.random().toString(36).slice(2,8),
   S=(a,b,t)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -17,6 +17,8 @@ try{Object.assign(REG,JSON.parse(ls('br_reg')||'{}'))}catch(e){}
 rythme(REG.rythme);
 /* où l'on en est dans la liste des films et des dialogues, d'une séance à l'autre */
 const SUITE={film:0,texte:{}};try{Object.assign(SUITE,JSON.parse(ls('br_suite')||'{}'))}catch(e){}
+/* les trois films arrivés le 25 décembre passent d'abord chez ceux qui avaient déjà joué */
+if(!SUITE.six){if(ls('br_suite'))SUITE.film=3;SUITE.six=1}
 
 /* ---------- joueurs et téléphones ---------- */
 const J=new Map(),clients=[];let relaisOk=-1,mesCles=null;
@@ -36,7 +38,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     p={id:m.id,c,mic:false,niv:0,tNiv:-9,pret:false,fini:false,coeurs:0,fait:new Map(),pc:null,dc:null,direct:false,cle:null,pub:'',tCle:-9,morc:new Map(),arrive:now(),e:0};J.set(m.id,p);SON.UI.entree();if(micros().length<2)auto=0}
   p.vu=now();const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id)}
   if(t.includes('/j/')){const mic=!!m.mi;if(mic!==p.mic){p.mic=mic;diffuse(true)}
-    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
     if(!m.ck&&mesCles&&now()-p.tCle>1.5){p.tCle=now();publie('/r/'+p.id,{cle:mesCles.pub})}}
   if(t.includes('/a/')&&typeof m.k==='string'&&m.k.length<20){if(!p.fait.has(m.k)){p.fait.set(m.k,1);if(p.fait.size>40)p.fait.delete(p.fait.keys().next().value);ACTIONS[m.t]?.(p,m);diffuse(true)}publie('/r/'+p.id,{k:m.k})}}
 const ACTIONS={
@@ -49,7 +51,10 @@ const ACTIONS={
   quitte(p){fermeDirect(p);J.delete(p.id)}};
 
 /* ---------- messages vifs : heure, niveau du micro, morceaux de prise chiffrés ---------- */
+const REACS=[];
+function reaction(p,r){if(ph!=='projection'||!(r>=0&&r<4))return;const T=now();if(T-(p.tReac||0)<.2)return;p.tReac=T;p.reacs=(p.reacs||0)+1;REACS.push({r:r|0,t:T,x:.07+.86*Math.random(),c:p.c,g:Math.random()*6});if(REACS.length>70)REACS.shift()}
 function vif(p,m,direct){
+  if(typeof m.re==='number')return reaction(p,m.re);
   if(typeof m.y==='number')return repond(p,{z:m.y,s:now()},direct);
   if(typeof m.nv==='number'){p.niv=clamp(m.nv,0,9)/9;p.tNiv=now();return}
   if(Array.isArray(m.v)&&m.v.length===5){const[u,i,j,nm,d]=m.v;if(typeof u!=='string'||u.length>12||!(nm>0&&nm<=90)||!(j>=0&&j<nm)||typeof d!=='string'||d.length>9200||!p.cle)return;
@@ -69,7 +74,7 @@ let ph='attente',t0=now(),fin=0,depart=0,auto=0,seance=[],prog=[],film=null,proj
 function phase(n,d=0){ph=n;t0=now();fin=d;for(const p of J.values()){p.pret=false;p.fini=false}$('suite').hidden=n==='attente'||!!window.GEOGAME;diffuse(true)}
 function accueil(){if(proj){proj.fin();proj=null}film=null;depart=0;auto=0;phase('attente')}
 /* le programme : REG.films films à la suite de ceux de la dernière fois, chacun avec le dialogue suivant de sa liste */
-function lance(){if(micros().length<1)return accueil();rythme(REG.rythme);partie++;seance=[];prog=[];for(const p of J.values())p.coeurs=0;
+function lance(){if(micros().length<1)return accueil();rythme(REG.rythme);partie++;seance=[];prog=[];for(const p of J.values()){p.coeurs=0;p.reacs=0}
   for(let k=0;k<REG.films;k++){const i=(SUITE.film+k)%FILMS.length,F=FILMS[i],libre=REG.texte==='libre'||(REG.texte==='mix'&&REG.films>1&&k===REG.films-1);let v=-1;
     if(!libre){v=(SUITE.texte[F.cle]|0)%F.textes.length;SUITE.texte[F.cle]=v+1}prog.push({i,v})}
   SUITE.film=(SUITE.film+REG.films)%FILMS.length;ls('br_suite',JSON.stringify(SUITE));for(const q of prog)FILM.charge(FILMS[q.i].cle);tourne(0)}
@@ -79,22 +84,38 @@ function distribue(F,k){const L=micros().sort((a,b)=>a.arrive-b.arrive),n=L.leng
   parts.forEach(([g,q],i)=>ro[R[i%n].id][g].push(q));for(let j=parts.length;j<n;j++)ro[R[j].id].p.push(P[(j-parts.length)%P.length]);
   if(REG.ton){const T=melange(TONS.map((t,i)=>i));let x=0;for(const p of R)if(ro[p.id].v.length)ro[p.id].ton=T[x++%T.length]}return ro}
 function tourne(k){const q=prog[k];if(!q)return finale();if(!micros().length)return accueil();const F=FILMS[q.i];
-  film={i:q.i,v:q.v,no:k+1,u:uid(),T0:0,rep:0,ro:distribue(F,k+partie),clips:[],recus:new Map(),votes:new Map(),revus:0,k};SON.UI.affiche();phase('affiche',AFFICHE*REG.lecture)}
+  film={i:q.i,v:q.v,no:k+1,u:uid(),T0:0,rep:0,ro:distribue(F,k+partie),clips:[],stats:{},recus:new Map(),votes:new Map(),revus:0,k};SON.UI.affiche();phase('affiche',AFFICHE*REG.lecture)}
 function clap(rep){film.rep=rep?1:0;film.u=uid();film.T0=now()+CLAP;film.bips=0;phase('clap',CLAP)}
 function prise(){phase('prise',FILMS[film.i].duree)}
-function coupez(){if(film.rep)return clap(false);SON.UI.coupe();phase('coupe',ENVOI)}
+/* les micros gardent encore APRES_FILM secondes pour celui qui finit sa réplique en retard : le jingle attend */
+function coupez(){if(film.rep)return clap(false);const u=film.u;setTimeout(()=>{if(ph==='coupe'&&film&&film.u===u)SON.UI.coupe()},(APRES_FILM+.25)*1000);phase('coupe',ENVOI)}
 /* un extrait arrive d'un téléphone : on accuse réception, on le traite (hors de l'image en cours) et on le range dans le film */
 function extrait(p,r,direct){if(!r)return;const e=r.e,f=film&&film.u===e.u?film:seance.find(s=>s.u===e.u);if(!f||!f.ro[p.id])return;repond(p,{vu:[e.u,e.i]},direct);
   let q=f.recus.get(p.id);if(!q){q={n:e.n,ok:new Set()};f.recus.set(p.id,q)}if(q.ok.has(e.i))return;q.ok.add(e.i);
   const F=FILMS[f.i],ro=f.ro[p.id],d=e.nb/e.fe,voix=F.repliques.find(x=>ro.v.includes(x.q)&&x.t<e.a+d&&x.t+x.d>e.a),renforts=voix?1:Math.max(1,Object.values(f.ro).filter(o=>o.p.some(k=>ro.p.includes(k))).length);
-  enTraitement++;setTimeout(()=>{try{const s=SON.traite(r.x,e.fe,voix?F.voix[voix.q].effet:null);f.clips.push({id:p.id,type:voix?'voix':'bruit',q:voix?voix.q:null,a:e.a,s,vol:voix?1:.92/Math.sqrt(renforts)})}catch(_){}enTraitement--},0);diffuse(true)}
+  enTraitement++;setTimeout(()=>{try{const s=SON.traite(r.x,e.fe),c={id:p.id,type:voix?'voix':'bruit',q:voix?voix.q:null,a:e.a,s,vol:voix?1:.92/Math.sqrt(renforts)};f.clips.push(c);mesure(f,F,p.id,ro,e,s,voix);
+      /* un extrait arrivé en retard entre dans la projection en cours */if(proj&&film===f&&ph==='projection')proj.ajoute(c)}catch(_){}enTraitement--},0);diffuse(true)}
+/* ce qu'on retient de chaque prise pour les trophées : sa force, son retard sur l'image, le temps de parole */
+function mesure(f,F,id,ro,e,s,voix){const st=f.stats[id]=f.stats[id]||{niv:[],ret:[],parle:0};st.niv.push(s.niveau||0);if(!s.x)return;let k0=-1,d=0;for(let k=0;k<s.r.length;k++)if(s.r[k]>.3*s.niveau){if(k0<0)k0=k;d++}
+  if(voix)st.parle+=d/50;let cible=voix?voix.t:1e9;if(!voix)for(const b of F.bruits)if(ro.p.includes(b.p)&&Math.abs(b.t-e.a)<Math.abs(cible-e.a))cible=b.t;if(k0>=0&&cible<1e8)st.ret.push(e.a+k0/50-cible)}
+const moy=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0;
+function trophees(){const P=[...J.values()].filter(p=>p.n&&seance.some(f=>f.ro[p.id])),st={},T={},pris=new Set();
+  for(const p of P){const o=st[p.id]={niv:[],ret:[],parle:0,reac:p.reacs||0};for(const f of seance){const q=f.stats[p.id];if(q){o.niv.push(...q.niv);o.ret.push(...q.ret);o.parle+=q.parle}}}
+  const donne=(titre,score,min)=>{let m=null;for(const p of P){if(pris.has(p.id))continue;const v=score(st[p.id]);if(v===null||isNaN(v))continue;if(!m||v>m[1])m=[p.id,v]}if(m&&(min===undefined||m[1]>=min)){T[m[0]]=titre;pris.add(m[0])}};
+  donne('Pile à l’heure',o=>o.ret.length>=2?-moy(o.ret.map(Math.abs)):null);
+  donne('Voix de stentor',o=>o.niv.length?moy(o.niv):null,.02);
+  donne('Moulin à paroles',o=>o.parle,3);
+  donne('Meilleur public',o=>o.reac,3);
+  donne('Toujours en retard',o=>o.ret.length>=2?moy(o.ret):null,.4);
+  donne('Voix de velours',o=>o.niv.length?-moy(o.niv):null);
+  const reste=['Révélation de l’année','Second rôle en or','Espoir du cinéma','Figurant de luxe','Star de demain','Doublure officielle'];let k=0;for(const p of P)if(!pris.has(p.id))T[p.id]=reste[k++%reste.length];return T}
 const attendus=()=>Object.keys(film.ro).filter(id=>la(id)&&partition(FILMS[film.i],film.ro[id],film.v).F.length),
   arrives=()=>attendus().filter(id=>{const q=film.recus.get(id);return q&&q.ok.size>=q.n});
-function projection(f,apres){if(proj)proj.fin();apresProj=apres;film=f;const F=FILMS[f.i];SON.ouvre();proj=SON.projette(F.cle,F.duree,f.clips,{effets:!!REG.effets});proj.depart=now()+.35;proj.vu=new Set();phase('projection',F.duree+1.4)}
+function projection(f,apres){if(proj)proj.fin();apresProj=apres;film=f;const F=FILMS[f.i];SON.ouvre();proj=SON.projette(F.cle,F.duree,f.clips);proj.depart=now()+.35;proj.vu=new Set();phase('projection',F.duree+1.4)}
 function bravo(){if(proj){proj.fin();proj=null}if(!seance.includes(film))seance.push(film);SON.UI.bravo();phase('bravo',BRAVO)}
 function compte(){for(const q of film.votes.values()){const p=J.get(q);if(p)p.coeurs++}film.votes=new Map(film.votes);film.compte=true}
 function suivant(){if(!film.compte)compte();tourne(film.k+1)}
-function finale(){palmares=[...J.values()].filter(p=>p.n&&seance.some(f=>f.ro[p.id])).sort((a,b)=>b.coeurs-a.coeurs).map(p=>[p.id,p.coeurs]);SON.UI.palme();phase('fin',FIN)}
+function finale(){palmares=[...J.values()].filter(p=>p.n&&seance.some(f=>f.ro[p.id]));const Tr=trophees();palmares=palmares.sort((a,b)=>b.coeurs-a.coeurs).map(p=>[p.id,p.coeurs,Tr[p.id]||'']);SON.UI.palme();phase('fin',FIN)}
 /* touche « la suite » : avance d'une étape */
 function passe(){({attente(){if(micros().length>=1)depart=now()},affiche(){clap(!!REG.repet)},clap:prise,prise:coupez,coupe(){projection(film,'bravo')},projection(){apresProj==='bravo'?bravo():finale()},bravo:suivant,fin:accueil})[ph]?.()}
 const nomPasse=()=>ph==='attente'?'Lancer la partie':ph==='fin'?'Rejouer':'Passer';
@@ -106,7 +127,7 @@ function tick(){const T=now(),e=T-t0,r=fin-e;
   else if(ph==='clap'){const av=film.T0-T;/* trois bips puis le clap, une seconde avant la première image : ensuite, silence */
     for(const[k,q]of[[0,3.4],[1,2.4]])if(film.bips===k&&av<=q){film.bips++;SON.UI.bip()}if(film.bips===2&&av<=1.25){film.bips++;SON.UI.clap()}if(av<=0)prise()}
   else if(ph==='prise'){if(T-film.T0>=FILMS[film.i].duree)coupez()}
-  else if(ph==='coupe'){const A=attendus();if(e>1.6&&!enTraitement&&(r<=0||arrives().length>=A.length))projection(film,'bravo')}
+  else if(ph==='coupe'){const A=attendus();if(e>APRES_FILM+1.3&&!enTraitement&&(r<=0||arrives().length>=A.length))projection(film,'bravo')}
   else if(ph==='projection'){if(r<=0)apresProj==='bravo'?bravo():finale()}
   else if(ph==='bravo'){const L=presents();if(r<=0||(e>4&&tous(L,p=>p.fini||(film.votes.has(p.id)&&e>8))))suivant()}
   else if(ph==='fin'){if(r<=0)accueil()}
@@ -127,6 +148,15 @@ function ecrit(t,x,y,z,col,{f=TXT,g=600,al='center',max=0,ombre=0,base='middle'}
   c.save();c.translate(x,y);if(k<1)c.scale(k,1);if(ombre){c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=ombre;c.shadowOffsetY=ombre*.2}c.fillText(t,0,0);c.restore();return w*k}
 function lignes(t,z,max,f=TXT,g=600){police(z,f,g);const M=t.split(' '),L=[];let l='';for(const m of M){const e=l?l+' '+m:m;if(c.measureText(e).width>max&&l){L.push(l);l=m}else l=e}if(l)L.push(l);return L}
 function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2))}
+/* les quatre réactions des téléphones : rire, cœur, bravo, oh ! (dessinées : pas de police d'émojis à charger) */
+function icone(r,x,y,z,col){c.save();c.translate(x,y);c.scale(z/50,z/50);c.lineCap='round';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=14;
+  if(r===1){c.fillStyle='#ff4d6a';c.beginPath();c.moveTo(0,40);c.bezierCurveTo(-62,-4,-40,-52,0,-22);c.bezierCurveTo(40,-52,62,-4,0,40);c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-20,-18,9,6,-.6,0,TAU);c.fill()}
+  else if(r===2){c.fillStyle='#ffcf3a';c.beginPath();for(let k=0;k<10;k++){const a=k*TAU/10,d=k%2?21:50;c.lineTo(Math.sin(a)*d,-Math.cos(a)*d)}c.closePath();c.fill();c.shadowBlur=0;c.strokeStyle='#fff6c8';c.lineWidth=4;c.beginPath();c.moveTo(-14,-14);c.lineTo(-4,-30);c.stroke()}
+  else{const d=c.createRadialGradient(-12,-16,6,0,0,50);d.addColorStop(0,'#ffe98a');d.addColorStop(1,'#f5b320');c.fillStyle=d;c.beginPath();c.arc(0,0,46,0,TAU);c.fill();c.shadowBlur=0;c.strokeStyle='#4a2a08';c.fillStyle='#4a2a08';c.lineWidth=6;
+    if(r===0){for(const s of[-1,1]){c.beginPath();c.moveTo(s*26,-10);c.lineTo(s*14,-17);c.lineTo(s*26,-24);c.stroke()}c.beginPath();c.moveTo(-27,4);c.quadraticCurveTo(0,52,27,4);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-22,6);c.lineTo(22,6);c.lineTo(19,14);c.lineTo(-19,14);c.closePath();c.fill();
+      c.fillStyle='#5ac8ff';for(const s of[-1,1]){c.beginPath();c.moveTo(s*36,-6);c.quadraticCurveTo(s*56,10,s*44,22);c.quadraticCurveTo(s*32,14,s*36,-6);c.fill()}}
+    else{for(const s of[-1,1]){c.beginPath();c.arc(s*17,-12,7,0,TAU);c.fill();c.beginPath();c.moveTo(s*9,-30);c.quadraticCurveTo(s*18,-38,s*27,-31);c.stroke()}c.beginPath();c.ellipse(0,20,11,15,0,0,TAU);c.fill()}}
+  c.restore()}
 const clair=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)>150};
 /* le film, cadré pour remplir l'écran (les bords dépassent sur un écran plus carré) */
 function cadre(f){const k=Math.max(W/1920,H/1080);c.save();c.translate(W/2,H/2);c.scale(k,k);c.translate(-960,-540);f();c.restore()}
@@ -215,6 +245,7 @@ function dessine(){requestAnimationFrame(dessine);const T=now(),e=T-t0;c.setTran
     /* qui double qui, et sur quel ton : affiché quand la voix arrive */
     if(proj){const dits=[];for(const q in F.voix){const n=proj.niveau(q,t);if(n>.15&&!proj.vu.has(q)){proj.vu.add(q);proj['t'+q]=t}const tq=proj['t'+q];if(tq!==undefined&&t-tq<4.5)dits.push([q,t-tq])}
       dits.forEach(([q,age],i)=>{const Lq=quiVoix(film,q);if(!Lq.length)return;const ton=film.ro[Lq[0]].ton,txt=typo(F.voix[q].nom+' : '+noms(Lq)+(ton>=0?', '+TONS[ton]:'')),z=hb*.44,a=Math.min(1,age*4,(4.5-age)*2);police(z,TXT,600);const w=c.measureText(txt).width+z*2.2,y=hb+z*.5+i*z*1.9;c.globalAlpha=a;rr(W/2-w/2,y,w,z*1.6,z*.8);c.fillStyle='rgba(12,9,8,.85)';c.fill();c.fillStyle=coul(Lq[0]);c.beginPath();c.arc(W/2-w/2+z*.8,y+z*.8,z*.32,0,TAU);c.fill();ecrit(txt,W/2+z*.5,y+z*.84,z,'#fff6dc');c.globalAlpha=1})}
+    for(const q of REACS){const a=(T-q.t)/2.8;if(a<0||a>=1)continue;const z=(58+26*Math.sin(q.g))*u*Math.min(1,a*9)*(1+.25*Math.max(0,1-a*6));c.globalAlpha=Math.min(1,(1-a)*3.2);icone(q.r,W*q.x+Math.sin(a*7+q.g)*30*u,H*(1.03-.5*a)-(1-Math.pow(1-a,2))*H*.06,z,COULEURS[q.c]?COULEURS[q.c][1]:'#fff');c.globalAlpha=1}
     if(!SON.marche())fixe(()=>{rr(460,960,1000,64,32);c.fillStyle='#a8261c';c.fill();ecrit('Son coupé : cliquez sur « Plein écran et son » pour entendre le film',960,993,32,'#fff',{max:950})});return}
   if(ph==='bravo'){dessineFilm(F,F.duree,true);c.fillStyle='rgba(8,6,10,.74)';c.fillRect(0,0,W,H);fixe(()=>{ecrit('Bravo !',960,120,120,'#ffcf6a',{f:TITRE,g:400,ombre:20});ecrit('Votre coup de cœur ? Votez sur vos téléphones.',960,226,46,'#fff6dc',{ombre:10});
       const L=Object.keys(film.ro).filter(id=>J.has(id)),n=L.length,col=n>4?2:1,lw=col>1?840:1100,hl=n>8?86:n>6?104:n>4?120:n>2?140:170,y0=300,compte={};for(const q of film.votes.values())compte[q]=(compte[q]||0)+1;
@@ -223,7 +254,7 @@ function dessine(){requestAnimationFrame(dessine);const T=now(),e=T-t0;c.setTran
       const r=clamp(1-e/fin,0,1);c.fillStyle='rgba(255,255,255,.15)';rr(460,1024,1000,14,7);c.fill();c.fillStyle='#ffcf6a';rr(460,1024,1000*r,14,7);c.fill()});return}
   if(ph==='fin'){decor(.4);fixe(()=>{ecrit('Le palmarès',960,130,120,'#ffcf6a',{f:TITRE,g:400,ombre:20});const L=palmares.filter(([id])=>J.has(id)),n=L.length;
       if(n&&L[0][1]>0)ecrit(typo('Palme du public : '+liste(L.filter(q=>q[1]===L[0][1]).map(q=>nom(q[0])))+' !'),960,250,56,'#fff6dc',{ombre:12,max:1700});
-      const col=n>5?2:1,lw=col>1?800:1000,hl=n>8?84:104,y0=330;L.forEach(([id,k],i)=>{const cx=col>1?(i%2?990:130):460,y=y0+Math.floor(i/col)*hl;rr(cx,y,lw,hl-14,16);c.fillStyle='rgba(24,18,15,.9)';c.fill();c.fillStyle=coul(id);rr(cx,y,14,hl-14,7);c.fill();ecrit(nom(id),cx+44,y+(hl-14)*.52,hl*.44,'#fff6dc',{al:'left',max:lw*.6});ecrit(k+' ♥',cx+lw-30,y+(hl-14)*.52,hl*.44,'#ff6a7a',{al:'right'})});
+      const col=n>5?2:1,lw=col>1?800:1000,hl=n>8?84:104,y0=330;L.forEach(([id,k,tr],i)=>{const cx=col>1?(i%2?990:130):460,y=y0+Math.floor(i/col)*hl;rr(cx,y,lw,hl-14,16);c.fillStyle='rgba(24,18,15,.9)';c.fill();c.fillStyle=coul(id);rr(cx,y,14,hl-14,7);c.fill();ecrit(nom(id),cx+44,y+(hl-14)*(tr?.36:.52),hl*.42,'#fff6dc',{al:'left',max:lw*.7});if(tr)ecrit(typo('★ '+tr),cx+44,y+(hl-14)*.77,hl*.27,'#ffcf6a',{al:'left',max:lw*.7});ecrit(k+' ♥',cx+lw-30,y+(hl-14)*.52,hl*.44,'#ff6a7a',{al:'right'})});
       ecrit('Nouvelle séance : touchez le bouton sur un téléphone.',960,990,40,'#ffe9b8',{ombre:10,max:1700})});return}}
 
 /* ---------- boutons, réglages, démarrage ---------- */
@@ -240,5 +271,5 @@ addEventListener('pagehide',()=>{for(const p of J.values())fermeDirect(p)});
 for(const F of FILMS)FILM.charge(F.cle);
 relais();setInterval(tick,100);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(dessine));
 /* pour les essais */
-window.__ecran=window.JEU={J,REG,get ph(){return ph},get film(){return film},get seance(){return seance},get proj(){return proj},passe,lance,avance(s){saut+=s},get code(){return code},get enTraitement(){return enTraitement},now};
+window.__ecran=window.JEU={J,REG,get ph(){return ph},get film(){return film},get seance(){return seance},get proj(){return proj},get palmares(){return palmares},passe,lance,avance(s){saut+=s},get code(){return code},get enTraitement(){return enTraitement},now};
 }

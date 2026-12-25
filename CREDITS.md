@@ -26,19 +26,19 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
-| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `preferes/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `tueur/`, `urgences/`, `vaisseau/` |
-| Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `tueur/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
-| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `voyante/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `traducteur/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
-| DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/` |
+| DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
 | Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
-| Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/` |
+| Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/` |
@@ -52,11 +52,11 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
 | Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` |
 | Patrick Hand | Copyright (c) 2012 Patrick Wagesreiter | SIL OFL 1.1 | `bac/` |
-| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `oscars/` |
+| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `oscars/`, `traducteur/` |
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
-| Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `tueur/` |
+| Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `ouinon/`, `tueur/` |
 | VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
 | Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |
 

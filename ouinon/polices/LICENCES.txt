@@ -1,0 +1,14 @@
+Polices de « Ni oui ni non »
+
+Sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Bebas Neue (bebas-neue.woff2), Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+- Barlow Semi Condensed 600 (barlow-semi-600.woff2) et Barlow Condensed 700 (barlow-condensed-700.woff2),
+  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Sous licence Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0, texte dans ../../licences/Apache-2.0.txt) :
+- Special Elite (special-elite.woff2), Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
+
+Fichiers repris des paquets @fontsource (sous-ensemble latin).
+Tout le reste du jeu est fait pour lui : le bureau et le magnétophone sont une image calculée avec Blender (outils/bureau.py),
+les questions et les gages sont écrits pour le jeu, les sons et la musique sont fabriqués par le programme (sons.js).
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../../lib/LICENCES.txt.

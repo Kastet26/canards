@@ -52,6 +52,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offse
 /* pendant la prise */
 #rec{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;letter-spacing:.06em;color:#8d7d68;min-height:34px}
 #rec i{width:18px;height:18px;border-radius:50%;background:#5a4a40}
+/* la petite jauge : le micro m'entend */
+#rec::after{content:'';width:64px;height:8px;border-radius:4px;background:linear-gradient(90deg,#6fe08a calc(var(--niv,0)*100%),rgba(255,255,255,.14) 0)}
 #rec.on{color:#ff6a55}#rec.on i{background:#ff3b28;box-shadow:0 0 0 0 rgba(255,59,40,.7);animation:bat 1s infinite}
 @keyframes bat{to{box-shadow:0 0 0 16px rgba(255,59,40,0)}}
 #replique{position:relative;min-height:230px;border-radius:16px;background:#f3e8cd;color:#241a12;padding:18px 16px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:5px solid transparent;transition:border-color .15s,background .15s}
@@ -65,6 +67,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offse
 #rAide{font-size:17px;color:#5a4634}
 #rBarre{position:absolute;left:0;bottom:0;height:9px;width:0;background:#ff3b28}
 #suivant{font-size:16px;color:#cbb89a;min-height:24px}
+/* les réactions pendant la projection */
+#reac{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%;max-width:340px}
+#reac[hidden]{display:none}
+#reac button{aspect-ratio:1.25;display:grid;place-items:center;background:#2b211c;border:3px solid #4a3320;border-radius:22px;padding:0}
+#reac button:active{background:#4a3320;border-color:#ffcf6a}
+#reac svg{width:58%;height:auto;pointer-events:none}
+#reac button.pouf svg{animation:pouf .32s ease-out}
+@keyframes pouf{0%{transform:scale(1)}40%{transform:scale(1.45) translateY(-10px)}100%{transform:scale(1)}}
+#rang small{color:#ffcf6a;font-size:14px}
 /* le vote */
 #choix{display:grid;gap:10px}
 #choix button{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid transparent;background:#2b211c}
@@ -103,6 +114,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offse
     <p id="suivant"></p>
   </div>
   <div id="envoi" hidden><i></i></div>
+  <div id="reac" hidden>
+    <button type="button" data-r="0" aria-label="Rire"><svg viewBox="-50 -50 100 100"><circle r="46" fill="#f8bf2c"/><path d="M26-10 14-17 26-24M-26-10-14-17-26-24" fill="none" stroke="#4a2a08" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-27 4Q0 52 27 4Z" fill="#4a2a08"/><path d="M-22 6H22L19 14H-19Z" fill="#fff"/><path d="M36-6Q56 10 44 22 32 14 36-6ZM-36-6Q-56 10-44 22-32 14-36-6Z" fill="#5ac8ff"/></svg></button>
+    <button type="button" data-r="1" aria-label="J’adore"><svg viewBox="-50 -50 100 100"><path d="M0 40C-62-4-40-52 0-22 40-52 62-4 0 40Z" fill="#ff4d6a"/></svg></button>
+    <button type="button" data-r="2" aria-label="Bravo"><svg viewBox="-50 -50 100 100"><path d="M0-50 12.3-17 47.6-15.5 20-6.5 29.4 40.5 0 21-29.4 40.5-20-6.5-47.6-15.5-12.3-17Z" fill="#ffcf3a"/></svg></button>
+    <button type="button" data-r="3" aria-label="Oh !"><svg viewBox="-50 -50 100 100"><circle r="46" fill="#f8bf2c"/><circle cx="-17" cy="-12" r="7" fill="#4a2a08"/><circle cx="17" cy="-12" r="7" fill="#4a2a08"/><path d="M9-30Q18-38 27-31M-9-30Q-18-38-27-31" fill="none" stroke="#4a2a08" stroke-width="6" stroke-linecap="round"/><ellipse cy="20" rx="11" ry="15" fill="#4a2a08"/></svg></button>
+  </div>
   <div id="choix" hidden></div>
   <ol id="rang" hidden></ol>
   <button type="button" class="gros" id="action" hidden></button>
