@@ -16,7 +16,7 @@ const MUR=!!(window.ECRAN&&ECRAN.mur),N=window.NINON,B=window.BUREAU;
 /* ---------- réglages à retoucher après essai (secondes, points) ---------- */
 const T_DEPART=3,T_APPEL=25,/* temps pour toucher « Je suis prêt » */T_SERMENT=7,T_JURE=.9,T_SANS_MICRO=3.8,/* par question, sans micro, après le temps de lecture */
   T_REP=[5,4.6,4.2,3.4],/* temps pour commencer à répondre, par niveau */T_MAX=7,/* une réponse qui n'en finit pas */T_SILENCE=.8,/* silence qui clôt une réponse */VOIX_MIN=.25,T_SOURD=.45,T_ENTRE=.42,T_LENT=1.15,T_ANNONCE=2.1,T_SURSIS=2.4,/* après la dernière réponse, le jury peut encore buzzer */
-  T_BUZZ=1.6,T_BANDE=4,/* attente de la bande, au plus */PREUVE=[5.5,.35],/* ce qu'on réécoute : secondes avant le buzz, après */T_VOTE=10,T_VERDICT=4.4,T_BILAN=6.5,T_ABSENT=9,T_FIN=150,GEL=9,/* buzzer grillé après une fausse alerte */
+  T_BUZZ=1.6,T_BANDE=5,/* attente de la bande, au plus */PREUVE=[5.5,.35],/* ce qu'on réécoute : secondes avant le buzz, après */T_VOTE=10,T_VERDICT=4.4,T_BILAN=6.5,T_ABSENT=9,T_FIN=150,GEL=9,/* buzzer grillé après une fausse alerte */
   PTS_Q=10,PTS_LIBRE=40,PTS_BUZZ=30,PTS_FAUX=15,MAX=12,LONGUEURS=[10,14,18];
 const REG={niveau:1,tours:1,longueur:1,musique:1};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
@@ -59,7 +59,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
   const absent=T-(p.vu||0)>12;p.vu=T;if(absent)tous=true;const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id);tous=true}
   const mi=clamp(m.mi|0,0,2);if(mi!==p.mi){p.mi=mi;tous=true}
   /* la clé qui chiffre la bande quand elle passe par le relais */
-  if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+  if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
   if(p.pub&&!m.ck&&mesCles&&T-p.tCle>1.5){p.tCle=T;publie('/r/'+p.id,{pubE:mesCles.pub})}
   const neuf=k=>{const v=+m[k]||0;if(v&&v!==p.vus[k]){p.vus[k]=v;tous=true;return true}return false};
   /* réglages, ouverts à tous avant le départ */
@@ -91,7 +91,7 @@ async function signal(p,m){if(!VOIE.directOk||m.sdp.length>9000||typeof m.k!=='s
       dc.onmessage=e=>{if(J.get(p.id)!==p)return;p.vu=now();if(typeof e.data==='string'){let q;try{q=JSON.parse(e.data)}catch(_){return}if(q)vif(p,q,true)}else{const o=colle(e.data);if(o)bande(p,VOIE.ouvre(o))}}});
     if(p.sigK!==m.k){o.pc.close();return}p.pc=o.pc;publie('/r/'+p.id,{sdp:o.sdp,kd:m.k})}catch(e){}}
 /* un morceau de bande est arrivé : c'est la preuve du buzz en cours */
-function enveloppe(x,n=220){const E=new Float32Array(n),pas=x.length/n;let max=.02;for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*pas),f=Math.floor((i+1)*pas);j<f;j+=2){const v=Math.abs(x[j]);if(v>m)m=v}E[i]=m;if(m>max)max=m}for(let i=0;i<n;i++)E[i]/=max;return E}
+function enveloppe(x,n=220){const E=new Float32Array(n),pas=x.length/n;let max=.02;for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*pas),f=Math.floor((i+1)*pas);j<f;j+=2){const v=Math.abs(x[j]);if(v>m)m=v}E[i]=m;/* l'échelle : la voix, pas le buzzer de la toute fin */if(m>max&&i<n*.9)max=m}for(let i=0;i<n;i++)E[i]=Math.min(1,E[i]/max);return E}
 function bande(p,r){if(!r||!CAS||!TOUR||p.id!==TOUR.acc||r.u!==CAS.k||CAS.clip)return;CAS.clip={x:r.x,fe:r.fe};CAS.env=enveloppe(r.x);CAS.duree=r.x.length/r.fe;diffuse(true)}
 
 /* ---------- la partie ---------- */

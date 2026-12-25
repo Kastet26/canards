@@ -13,7 +13,8 @@ const RETARD_MICRO=.04,GARDE=14,/* secondes de bande gardées dans le téléphon
   VOIX={marge:9,sous:16,plancher:-56,suite:3,tenue:.28};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!==undefined)e.textContent=x;return e},met=(e,t)=>{if(e.textContent!==t)e.textContent=t},cache=(e,v)=>{if(e.hidden!==v)e.hidden=v};
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),reel=()=>performance.now()/1000,/* jamais de vibreur tant que le micro est ouvert : il s'entend dans la bande, plus fort que la voix */
+  vib=p=>{try{if(typeof MIC!=='undefined'&&(MIC.ok||MIC.ouvre))return;navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0;
 const NOMS=['Alibi','Indice','Mystère','Témoin','Loupe','Énigme','Complice','Enquête'];
 const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10).padEnd(8,'0'),n:ls('cn_nom')||NOMS[Math.random()*NOMS.length|0],c:+(ls('cn_coul')??(Math.random()*COULEURS.length|0))};ls('cn_id',moi.id);if(!(moi.c>=0&&moi.c<COULEURS.length))moi.c=0;
@@ -47,13 +48,13 @@ const etat=t=>met($('etat'),t);
 let mesCles=null,secret=null,pubEcran='',pc=null,dc=null,kSig='',tDirect=-99;
 if(VOIE.sur)VOIE.cles().then(k=>{mesCles=k;envoie(true)}).catch(()=>{});
 async function direct(){if(!VOIE.directOk||pc||reel()-tDirect<10||!ok)return;tDirect=reel();try{const r=await VOIE.appelle();kSig=Math.random().toString(36).slice(2,9);pc=r.pc;dc=r.dc;
-    dc.onmessage=e=>{if(typeof e.data!=='string')return;let m;try{m=JSON.parse(e.data)}catch(_){return}recoit(m)};dc.onopen=()=>{pings.length=0};dc.onclose=()=>{if(dc===r.dc)coupe()};
+    dc.onmessage=e=>{if(typeof e.data!=='string')return;let m;try{m=JSON.parse(e.data)}catch(_){return}recoit(m)};dc.onopen=()=>{pings.length=0;sansPong=0};dc.onclose=()=>{if(dc===r.dc)coupe()};
     client&&ok&&client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,sdp:r.sdp,k:kSig}),{qos:0});const lui=pc;setTimeout(()=>{if(pc===lui&&!direct_())coupe()},9000)}catch(e){coupe()}}
 function coupe(){try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}pc=dc=null}
 /* l'heure de l'écran = la mienne + dec. On garde l'aller-retour le plus court des dernières mesures : c'est le plus juste. */
 let dec=null;const pings=[];
-function pong(m){const t=reel(),rtt=t-m.z;if(rtt<0||rtt>3)return;pings.push({rtt,d:m.s+rtt/2-t,t});while(pings.length>12||(pings.length&&t-pings[0].t>90))pings.shift();dec=pings.reduce((a,b)=>b.rtt<a.rtt?b:a).d}
-let dPing=0;
+function pong(m){const t=reel(),rtt=t-m.z;sansPong=0;if(rtt<0||rtt>3)return;pings.push({rtt,d:m.s+rtt/2-t,t});while(pings.length>12||(pings.length&&t-pings[0].t>90))pings.shift();dec=pings.reduce((a,b)=>b.rtt<a.rtt?b:a).d}
+let dPing=0,sansPong=0;
 
 /* ---------- le micro ---------- */
 const MIC={ctx:null,flux:null,ok:false,refus:false,ouvre:false,fe:48000,cal:null,cals:[],niv:0,src:null,noeud:null,muet:null};
@@ -91,18 +92,29 @@ let dNiv=-1,tNiv=0;
 function niveau(force){if(!MIC.ok||!S||!S.moi||!['serment','question'].includes(S.ph))return;const t=reel(),v=Math.round(MIC.niv*9);if(!force&&v===dNiv&&t-tNiv<.35)return;if(!force&&t-tNiv<.11)return;dNiv=v;tNiv=t;vif({nv:v,p:VAD.parle?1:0})}
 
 /* ---------- la preuve : l'écran demande un morceau de bande (entre les instants a et b de son horloge) ---------- */
-let ENVOI={u:'',essais:0,t:-9,cours:false};
-function preuve(){if(!S||!S.moi||!S.dem||!MIC.ok)return;const d=S.dem,t=reel();if(ENVOI.u!==d.u)ENVOI={u:d.u,essais:0,t:-9,cours:false};
-  if(ENVOI.cours||ENVOI.essais>=3||t-ENVOI.t<2.5)return;const D=dec??0;
+let ENVOI={u:'',essais:0,t:-9,cours:false,x:null,o:null,cle:null};
+function preuve(){if(!S||!S.moi||!S.dem||!MIC.ok)return;const d=S.dem,t=reel();if(ENVOI.u!==d.u)ENVOI={u:d.u,essais:0,t:-9,cours:false,x:null,o:null,cle:null};
+  /* l'écran redemande la bande tant qu'il ne l'a pas : on la renvoie toutes les secondes et demie, quatre fois au plus */
+  if(ENVOI.cours||ENVOI.essais>=4||t-ENVOI.t<1.5)return;const D=dec??0;
   /* on attend que le micro ait capté jusqu'à la fin de l'extrait (une demi-seconde au plus) ; sans heure commune, on envoie les dernières secondes */
-  if(dec!==null&&RUBAN.tFin<d.b-D&&t<d.b-D+.6)return;ENVOI.essais++;ENVOI.t=t;ENVOI.cours=true;envoieBande(d,D).finally(()=>{ENVOI.cours=false})}
-async function envoieBande(d,D){const FE=VOIE.FE,tout=new Int16Array(RUBAN.n);let p=0;for(const q of RUBAN.blocs){tout.set(q,p);p+=q.length}
+  if(!ENVOI.x&&dec!==null&&RUBAN.tFin<d.b-D&&t<d.b-D+.6)return;ENVOI.essais++;ENVOI.t=t;ENVOI.cours=true;const E=ENVOI;envoieBande(E,d,D).catch(()=>{}).finally(()=>{E.cours=false})}
+/* L'extrait est découpé UNE fois, au premier envoi : les renvois portent exactement le même son (et, par le relais, exactement le même paquet
+   chiffré : l'écran comble les morceaux perdus avec ceux du renvoi, ce qui ne marche que s'ils sont identiques). */
+function extrait(d,D){const FE=VOIE.FE,tout=new Int16Array(RUBAN.n);let p=0;for(const q of RUBAN.blocs){tout.set(q,p);p+=q.length}
   let i1=tout.length,i0=Math.max(0,i1-Math.round((d.b-d.a)*FE));
   if(dec!==null){i1=clamp(tout.length-Math.round((RUBAN.tFin-(d.b-D))*FE),0,tout.length);i0=clamp(tout.length-Math.round((RUBAN.tFin-(d.a-D))*FE),0,i1)}
   if(i1-i0<FE*.4){i1=tout.length;i0=Math.max(0,i1-Math.round(Math.min(5.5,d.b-d.a)*FE))}
-  const x=tout.slice(i0,i1);if(x.length<FE*.2)return;
-  if(direct_()){try{await VOIE.envoieDirect(dc,VOIE.paquet({u:d.u,c:'pcm',nb:x.length},VOIE.pcm(x)));return}catch(_){}}
-  if(!secret||!client||!ok)return;const o=await VOIE.chiffre(secret,VOIE.paquet({u:d.u,c:'adpcm',nb:x.length},VOIE.adpcm(x))),T=6600,nm=Math.ceil(o.length/T);
+  const x=tout.slice(i0,i1);if(x.length<FE*.2)return null;
+  /* une voix faible (micro peu sensible, téléphone tenu loin) est remontée avant d'être compressée, sinon elle se perd dans le grain */
+  let pic=1;for(let i=0;i<x.length;i++){const v=x[i]<0?-x[i]:x[i];if(v>pic)pic=v}const g=Math.min(16,9000/pic);if(g>1.2)for(let i=0;i<x.length;i++)x[i]=Math.round(x[i]*g);
+  return x}
+async function envoieBande(E,d,D){if(!E.x)E.x=extrait(d,D);const x=E.x;if(!x){E.essais--;return}
+  const relais=!!(secret&&client&&ok),ar=pings.length?Math.min(...pings.map(q=>q.rtt)):9;
+  /* premier envoi par la liaison directe ; si l'écran redemande, c'est qu'elle n'a rien porté : les renvois passent par le relais.
+     Liaison directe par Internet (téléphone en 4G, aller-retour long) : son compressé, quatre fois plus léger. */
+  if(direct_()&&(E.essais<2||!relais)){try{await VOIE.envoieDirect(dc,ar>.035?VOIE.paquet({u:d.u,c:'adpcm',nb:x.length},VOIE.adpcm(x)):VOIE.paquet({u:d.u,c:'pcm',nb:x.length},VOIE.pcm(x)));return}catch(_){}}
+  if(!relais)return;if(!E.o||E.cle!==secret){E.cle=secret;E.o=await VOIE.chiffre(secret,VOIE.paquet({u:d.u,c:'adpcm',nb:x.length},VOIE.adpcm(x)))}
+  const o=E.o,T=6600,nm=Math.ceil(o.length/T);
   for(let j=0;j<nm;j++){client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,v:[d.u,j,nm,VOIE.b64(o.subarray(j*T,(j+1)*T))]}),{qos:0});await new Promise(r=>setTimeout(r,30))}}
 
 /* ---------- ce que dit l'écran ---------- */
@@ -193,7 +205,9 @@ setInterval(()=>{envoie();if(vu&&reel()-vu>6)etat('L’écran ne répond plus…
 setInterval(()=>{if(!entre||!S)return;niveau(false);preuve();
   if(MIC.ok&&page==='gril')$('g_jauge').firstElementChild.style.width=Math.round(MIC.niv*100)+'%';
   /* l'heure de l'écran, tant que je suis sur le gril (par la liaison directe, sinon par le relais) */
-  if(surGril){const t=reel();if(t-dPing>(pings.length<6?.5:2.5)){dPing=t;vif({y:t})}}},100);
+  if(surGril){const t=reel();if(t-dPing>(pings.length<6?.5:1.5)){dPing=t;
+      /* une liaison directe « ouverte » mais qui ne répond plus (Wi-Fi qui a sauté) : on la coupe, tout repasse par le relais, et on en rouvre une */
+      if(direct_()&&++sansPong>3){sansPong=0;coupe();tDirect=t+50/* pas de nouvel essai avant une minute */}vif({y:t})}}},100);
 addEventListener('pagehide',()=>{garde();if(entre&&client&&ok)try{client.publish(SUJET+code+'/j/'+moi.id,JSON.stringify({id:moi.id,quitte:1}),{qos:0})}catch(e){}});
 window.__manette={A,moi,MIC,VAD,RUBAN,get ENVOI(){return ENVOI},get S(){return S},get page(){return page},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret}};
 }
