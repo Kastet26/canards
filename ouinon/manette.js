@@ -57,7 +57,7 @@ function pong(m){const t=reel(),rtt=t-m.z;sansPong=0;if(rtt<0||rtt>3)return;ping
 let dPing=0,sansPong=0;
 
 /* ---------- le micro ---------- */
-const MIC={ctx:null,flux:null,ok:false,refus:false,ouvre:false,fe:48000,cal:null,cals:[],niv:0,src:null,noeud:null,muet:null};
+const MIC={ctx:null,flux:null,ok:false,refus:false,ouvre:false,fe:48000,cal:null,cals:[],niv:0,src:null,noeud:null,muet:null,tBloc:0,reveil:0,relances:0};
 const VAD={nf:null,ref:-30,parle:false,tVoix:-9,suite:0};
 const RUBAN={blocs:[],n:0,tFin:0,a:0,acc:0};
 async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus=false;
@@ -67,14 +67,14 @@ async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus
     const ctx=MIC.ctx,src=ctx.createMediaStreamSource(MIC.flux),muet=ctx.createGain();muet.gain.value=0;MIC.fe=ctx.sampleRate;MIC.cals=[];MIC.cal=null;let n;
     try{await ctx.audioWorklet.addModule('capte.js');n=new AudioWorkletNode(ctx,'capte',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});n.port.onmessage=e=>bloc(e.data.s,e.data.f)}
     catch(e){/* vieux navigateur : même travail dans la page */let f=null;n=ctx.createScriptProcessor(2048,1,1);n.onaudioprocess=ev=>{const s=new Float32Array(ev.inputBuffer.getChannelData(0));if(f===null)f=Math.round(ctx.currentTime*ctx.sampleRate);bloc(s,f);f+=s.length}}
-    src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.src=src;MIC.noeud=n;MIC.muet=muet;MIC.ok=true;VAD.nf=null;VAD.parle=false;RUBAN.blocs=[];RUBAN.n=0;RUBAN.a=0;RUBAN.acc=0;
+    src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.src=src;MIC.noeud=n;MIC.muet=muet;MIC.ok=true;MIC.tBloc=reel();MIC.reveil=0;VAD.nf=null;VAD.parle=false;RUBAN.blocs=[];RUBAN.n=0;RUBAN.a=0;RUBAN.acc=0;
     for(const t of MIC.flux.getTracks())t.onended=()=>{if(MIC.flux&&MIC.flux.getTracks().includes(t))fermeMicro()}}
   catch(e){MIC.ok=false;MIC.refus=true}
   MIC.ouvre=false;sale=true;envoie(true);suit()}
 function fermeMicro(){if(!MIC.ok&&!MIC.flux)return;MIC.ok=false;try{MIC.noeud&&(MIC.noeud.port&&(MIC.noeud.port.onmessage=null),MIC.noeud.disconnect())}catch(e){}try{MIC.src&&MIC.src.disconnect()}catch(e){}try{MIC.muet&&MIC.muet.disconnect()}catch(e){}
   try{for(const t of MIC.flux?MIC.flux.getTracks():[]){t.onended=null;t.stop()}}catch(e){}MIC.flux=MIC.src=MIC.noeud=MIC.muet=null;MIC.niv=0;VAD.parle=false;RUBAN.blocs=[];RUBAN.n=0;try{MIC.ctx&&MIC.ctx.suspend()}catch(e){}sale=true;envoie(true)}
 /* un bloc d'échantillons du micro (f = numéro du premier, dans l'horloge audio), environ 40 ms */
-function bloc(s,f){if(!MIC.ok)return;const fe=MIC.fe,t=reel(),d=t-(f+s.length)/fe;/* l'heure de chaque bloc : le plus petit retard des deux dernières secondes (si le son a sauté, on se recale vite) */MIC.cals.push(d);if(MIC.cals.length>48)MIC.cals.shift();MIC.cal=Math.min(...MIC.cals);
+function bloc(s,f){if(!MIC.ok)return;MIC.tBloc=reel();const fe=MIC.fe,t=reel(),d=t-(f+s.length)/fe;/* l'heure de chaque bloc : le plus petit retard des deux dernières secondes (si le son a sauté, on se recale vite) */MIC.cals.push(d);if(MIC.cals.length>48)MIC.cals.shift();MIC.cal=Math.min(...MIC.cals);
   let q=0;for(let i=0;i<s.length;i+=2)q+=s[i]*s[i];const db=10*Math.log10(q/(s.length/2)+1e-10),v=clamp((db+58)/46,0,1);MIC.niv=v>MIC.niv?v:MIC.niv*.75+v*.25;
   /* parle-t-il ? Le bruit de fond se mesure tout seul (il redescend vite, remonte lentement) ; une voix est nettement au-dessus,
      et pas trop loin sous le niveau de sa propre voix, mesuré au serment : les rires de la salle, plus lointains, ne comptent pas. */
@@ -92,8 +92,10 @@ let dNiv=-1,tNiv=0;
 function niveau(force){if(!MIC.ok||!S||!S.moi||!['serment','question'].includes(S.ph))return;const t=reel(),v=Math.round(MIC.niv*9);if(!force&&v===dNiv&&t-tNiv<.35)return;if(!force&&t-tNiv<.11)return;dNiv=v;tNiv=t;vif({nv:v,p:VAD.parle?1:0})}
 
 /* ---------- la preuve : l'écran demande un morceau de bande (entre les instants a et b de son horloge) ---------- */
-let ENVOI={u:'',essais:0,t:-9,cours:false,x:null,o:null,cle:null};
-function preuve(){if(!S||!S.moi||!S.dem||!MIC.ok)return;const d=S.dem,t=reel();if(ENVOI.u!==d.u)ENVOI={u:d.u,essais:0,t:-9,cours:false,x:null,o:null,cle:null};
+let ENVOI={u:'',essais:0,t:-9,cours:false,x:null,o:null,cle:null,rien:0};
+function preuve(){if(!S||!S.moi||!S.dem)return;const d=S.dem,t=reel();if(ENVOI.u!==d.u)ENVOI={u:d.u,essais:0,t:-9,cours:false,x:null,o:null,cle:null,rien:0};
+  /* rien à donner (micro fermé, ou endormi au moment du buzz : la réponse n'est pas sur la bande) : on le dit à l'écran, qui n'attend pas pour rien */
+  if(!ENVOI.x&&(!MIC.ok||t-MIC.tBloc>1.2)){if(ENVOI.rien<3&&t-ENVOI.t>.7){ENVOI.rien++;ENVOI.t=t;vif({pb:d.u})}return}
   /* l'écran redemande la bande tant qu'il ne l'a pas : on la renvoie toutes les secondes et demie, quatre fois au plus */
   if(ENVOI.cours||ENVOI.essais>=4||t-ENVOI.t<1.5)return;const D=dec??0;
   /* on attend que le micro ait capté jusqu'à la fin de l'extrait (une demi-seconde au plus) ; sans heure commune, on envoie les dernières secondes */
@@ -127,7 +129,7 @@ function recoit(m){if(!m)return;
   if(m.k&&m.k!==A.k){A.k=m.k;A.vo=null;pretLocal=false;voteLocal=null;garde()}
   /* le micro et la liaison directe ne vivent que pendant mon passage */
   const enTour=!!m.moi&&['appel','serment','question','buzz','preuve','vote','verdict'].includes(m.ph);
-  surGril=enTour;if(!enTour){if(MIC.ok||MIC.flux)fermeMicro();if(pc)coupe();dec=null;pings.length=0}else if(!pc)direct();
+  surGril=enTour;if(!enTour){if(MIC.ok||MIC.flux)fermeMicro();MIC.relances=0;if(pc)coupe();dec=null;pings.length=0}else if(!pc)direct();
   suit(neuve)}
 /* réglages de la partie, ouverts à tous avant le départ */
 const REG=[['Niveau de départ',[['1',1],['2',2],['3',3],['4',4]]],['Passages sur le gril',[['1 fois',1],['2 fois',2],['3 fois',3]]],['Questions par passage',[['10',0],['14',1],['18',2]]]];
@@ -202,12 +204,17 @@ $('rejouer').onclick=()=>{A.rj=neuf();envoie(true);vib(20)};
 
 /* ---------- ce qui tourne tout le temps ---------- */
 setInterval(()=>{envoie();if(vu&&reel()-vu>6)etat('L’écran ne répond plus…');if(S&&entre&&(S.ph==='vote'||S.ph==='serment'||S.ph==='question'&&!S.moi))suit()},250);
-setInterval(()=>{if(!entre||!S)return;niveau(false);preuve();
+/* Un micro « ouvert » qui ne livre plus rien (appel, alarme, navigateur qui endort le son) : on le réveille ; s'il ne repart pas, on le
+   rouvre une fois ; sinon on le ferme, l'écran repasse au rythme fixe et le bouton « Rouvrir le micro » revient. */
+function veilleMicro(){if(!MIC.ok||!surGril)return;const t=reel();if(t-MIC.tBloc<1.2){MIC.reveil=0;return}
+  if(!MIC.reveil){MIC.reveil=t;try{MIC.ctx&&MIC.ctx.resume().catch(()=>{})}catch(e){}return}
+  if(t-MIC.reveil<2.5)return;MIC.reveil=0;fermeMicro();if(MIC.relances<1){MIC.relances++;/* à neuf : un nouveau moteur de son */try{MIC.ctx&&MIC.ctx.close()}catch(e){}MIC.ctx=null;ouvreMicro()}else suit()}
+setInterval(()=>{if(!entre||!S)return;veilleMicro();niveau(false);preuve();
   if(MIC.ok&&page==='gril')$('g_jauge').firstElementChild.style.width=Math.round(MIC.niv*100)+'%';
   /* l'heure de l'écran, tant que je suis sur le gril (par la liaison directe, sinon par le relais) */
   if(surGril){const t=reel();if(t-dPing>(pings.length<6?.5:1.5)){dPing=t;
       /* une liaison directe « ouverte » mais qui ne répond plus (Wi-Fi qui a sauté) : on la coupe, tout repasse par le relais, et on en rouvre une */
       if(direct_()&&++sansPong>3){sansPong=0;coupe();tDirect=t+50/* pas de nouvel essai avant une minute */}vif({y:t})}}},100);
 addEventListener('pagehide',()=>{garde();if(entre&&client&&ok)try{client.publish(SUJET+code+'/j/'+moi.id,JSON.stringify({id:moi.id,quitte:1}),{qos:0})}catch(e){}});
-window.__manette={A,moi,MIC,VAD,RUBAN,get ENVOI(){return ENVOI},get S(){return S},get page(){return page},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret}};
+window.__manette={A,moi,MIC,VAD,RUBAN,get ENVOI(){return ENVOI},veilleMicro,get S(){return S},get page(){return page},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret}};
 }

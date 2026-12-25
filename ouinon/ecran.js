@@ -80,6 +80,8 @@ function regle(k,v){if(!(k in REG))return;REG[k]=k==='niveau'?clamp(v|0,1,N.NIVE
 function vif(p,m,direct){
   if(typeof m.y==='number')return repond(p,{z:m.y,s:now()},direct);
   if(typeof m.nv==='number'){p.niv=clamp(m.nv,0,9)/9;p.parle=!!m.p;p.tNiv=now();return}
+  /* « pas de bande » : le micro de l'invité était fermé ou endormi au moment du buzz, inutile de l'attendre */
+  if(typeof m.pb==='string'){if(CAS&&TOUR&&p.id===TOUR.acc&&m.pb===CAS.k&&!CAS.clip)CAS.sans=true;return}
   if(Array.isArray(m.v)&&m.v.length===4){const[u,j,nm,d]=m.v;if(typeof u!=='string'||u.length>12||!(nm>0&&nm<=40)||!(j>=0&&j<nm)||typeof d!=='string'||d.length>9200||!p.cle)return;
     let q=p.morc.get(u);if(!q||q.nm!==nm){if(p.morc.size>4)p.morc.clear();q={nm,L:[],n:0};p.morc.set(u,q)}
     if(q.L[j]===undefined){q.L[j]=d;q.n++}
@@ -188,7 +190,7 @@ function tick(){const T=now(),dt=clamp(T-derTick,0,.3),e=T-t0;derTick=T;
           else if(TOUR.voix<VOIX_MIN&&eq>TOUR.lect){const reste=limite-eq,pas=reste<1.6?.25:.5;if(T-derTic>=pas){derTic=T;SONS.tic(reste<1.6)}}}
         else if(eq>TOUR.lect+T_SANS_MICRO)repondu(false)}}
     else if(ph==='buzz'){if(TOUR.dem&&!CAS.remb&&e>.6){CAS.remb=true;SONS.rembobine(T_BUZZ-.7)}
-      if(e>=fin){if(CAS.clip)preuve();else if(!TOUR.dem||e>=T_BANDE)votes()}}
+      if(e>=fin){if(CAS.clip)preuve();else if(!TOUR.dem||CAS.sans||e>=T_BANDE)votes()}}
     else if(ph==='preuve'){if(e>=fin)votes()}
     else if(ph==='vote'){const Jr=jures(),[c,n]=compte();if((c+n>=Jr.length&&e>1.2)||e>=fin)verdict(Jr.length>1?c>n:n===0)}
     else if(ph==='verdict'){if(e>=fin){if(CAS.verdict)finTour('pris');else{const i=TOUR.iq+1;CAS=null;phase('question');question(i)}}}

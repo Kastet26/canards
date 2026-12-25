@@ -37,6 +37,7 @@ Réglages (variables d'environnement) : `NT` téléphones (1 à 12), `REG='{"niv
 `PERTE=1` le relais perd un morceau de chaque bande au premier envoi (à lancer avec `SANS_DIRECT=1` : la bande doit arriver au renvoi),
 `DIRECT_MORT=1` liaison directe ouverte qui ne porte pas la bande (elle doit repartir par le relais), `DIRECT_MORT=2` qui ne porte plus rien
 (le téléphone doit la couper et tout repasser par le relais), `FAIBLE=0.05` micro vingt fois moins sensible,
+`DORT=1` le micro de l'invité s'endort en cours de passage (il doit repartir tout seul), `DORT=2` il faut le rouvrir à neuf, `DORT=3` un juré buzze pendant ce sommeil (l'écran doit passer au vote sans attendre la bande),
 `SITE=http://127.0.0.1:8801` pour essayer une autre version du site,
 `PASSE=n` le téléphone n passe son tour, `AVOUE=n` le téléphone n avoue à la question 3, `DEPART=1` l'invité sur le gril s'en va,
 `ARRIVE=1` un retardataire, `ECRAN=sol`, `VW` et `VH` taille de l'écran, `CAP=dossier` captures de l'écran et des téléphones,
