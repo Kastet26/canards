@@ -2,7 +2,7 @@
    Site servi sur le port 8800 depuis la racine du dépôt, relais MQTT local en websocket sur le port 8899.
      NT=3 FILMS=1 node tel.mjs            trois téléphones, un film
    Variables : NT (téléphones), FILMS, VW, VH (taille de l'écran), ECRAN=mur|sol, SANS_DIRECT=1 (force le relais chiffré),
-   SANS_MICRO=k (le téléphone k refuse le micro), TEXTE=ecrit|libre|mix, REPET=1, CAP=dossier des captures, FILM=numéro du premier film.
+   SANS_MICRO=k (le téléphone k refuse le micro), TEXTE=ecrit|libre|mix, REPET=1, RYTHME=1.3 (1 = rapide), CAP=dossier des captures, FILM=numéro du premier film.
    Le faux micro émet un bip bref à chaque demi-seconde de l'heure de l'ordinateur : on retrouve ces bips dans les extraits reçus
    par l'écran, ce qui mesure le décalage entre l'image et le son (colonne « écart »). */
 import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
@@ -12,7 +12,7 @@ fs.mkdirSync(CAP,{recursive:true});
 const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});
 const erreurs=[];const suit=(p,n)=>{p.on('pageerror',e=>{erreurs.push(n+' : '+e.message);console.log('ERREUR',n,e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|Failed to load resource/.test(m.text())){erreurs.push(n+' : '+m.text());console.log('console',n,m.text())}})};
 const ce=await b.newContext({viewport:{width:VW,height:VH}});const ecran=await ce.newPage();suit(ecran,'écran');
-await ecran.addInitScript(([f,t,r,pre])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,effets:1,lecture:1}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{}}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1)]);
+await ecran.addInitScript(([f,t,r,pre,ry])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,effets:1,lecture:1,rythme:ry}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{}}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1),+(E.RYTHME||1.3)]);
 await ecran.goto(SITE+'?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:''));await ecran.waitForFunction(()=>window.JEU);await ecran.mouse.click(5,5);
 const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);
 /* le faux micro */

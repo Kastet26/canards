@@ -6,7 +6,7 @@
 const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
 const AFFICHE=11,/* temps pour lire son rôle */CLAP=4.4,/* du clap à la première image */ENVOI=8,/* attente des prises après « Coupez » */BRAVO=20,FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
-const REG={films:3,texte:'mix',ton:1,repet:0,effets:1,lecture:1};
+const REG={films:3,texte:'mix',ton:1,repet:0,effets:1,lecture:1,rythme:1.3};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},uid=()=>Math.random().toString(36).slice(2,8),
   S=(a,b,t)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -14,6 +14,7 @@ let saut=0;/* avance de l'horloge, pour les essais */
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('br_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('br_code',code)}
 try{Object.assign(REG,JSON.parse(ls('br_reg')||'{}'))}catch(e){}
+rythme(REG.rythme);
 /* où l'on en est dans la liste des films et des dialogues, d'une séance à l'autre */
 const SUITE={film:0,texte:{}};try{Object.assign(SUITE,JSON.parse(ls('br_suite')||'{}'))}catch(e){}
 
@@ -68,7 +69,7 @@ let ph='attente',t0=now(),fin=0,depart=0,auto=0,seance=[],prog=[],film=null,proj
 function phase(n,d=0){ph=n;t0=now();fin=d;for(const p of J.values()){p.pret=false;p.fini=false}$('suite').hidden=n==='attente'||!!window.GEOGAME;diffuse(true)}
 function accueil(){if(proj){proj.fin();proj=null}film=null;depart=0;auto=0;phase('attente')}
 /* le programme : REG.films films à la suite de ceux de la dernière fois, chacun avec le dialogue suivant de sa liste */
-function lance(){if(micros().length<1)return accueil();partie++;seance=[];prog=[];for(const p of J.values())p.coeurs=0;
+function lance(){if(micros().length<1)return accueil();rythme(REG.rythme);partie++;seance=[];prog=[];for(const p of J.values())p.coeurs=0;
   for(let k=0;k<REG.films;k++){const i=(SUITE.film+k)%FILMS.length,F=FILMS[i],libre=REG.texte==='libre'||(REG.texte==='mix'&&REG.films>1&&k===REG.films-1);let v=-1;
     if(!libre){v=(SUITE.texte[F.cle]|0)%F.textes.length;SUITE.texte[F.cle]=v+1}prog.push({i,v})}
   SUITE.film=(SUITE.film+REG.films)%FILMS.length;ls('br_suite',JSON.stringify(SUITE));for(const q of prog)FILM.charge(FILMS[q.i].cle);tourne(0)}
@@ -113,7 +114,7 @@ function tick(){const T=now(),e=T-t0,r=fin-e;
 let derDiff=0;
 function diffuse(force){const T=now();if(!force&&T-derDiff<(ph==='clap'?.4:1))return;derDiff=T;const r=ph==='attente'?(depart?depart-T:auto?auto-T:0):fin?Math.max(0,fin-(T-t0)):0;
   const m={ph,k:partie,t:+r.toFixed(2),h:+T.toFixed(3),dep:depart?1:0,jo:presents().map(p=>[p.id,p.n,p.c,p.mic?1:0,p.pret||p.fini?1:0,p.direct?1:0])};
-  if(film){m.f={i:film.i,v:film.v,no:film.no,tot:prog.length,u:film.u,T0:+film.T0.toFixed(3),rep:film.rep};m.ro=film.ro}
+  if(film){m.f={i:film.i,k:RYTHME,v:film.v,no:film.no,tot:prog.length,u:film.u,T0:+film.T0.toFixed(3),rep:film.rep};m.ro=film.ro}
   if(ph==='fin')m.pal=palmares;publie('/e',m)}
 
 /* ---------- l'image ---------- */
@@ -131,14 +132,15 @@ const clair=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.
 function cadre(f){const k=Math.max(W/1920,H/1080);c.save();c.translate(W/2,H/2);c.scale(k,k);c.translate(-960,-540);f();c.restore()}
 /* ouverture de la bouche pendant la prise : elle suit les répliques écrites, syllabe par syllabe */
 function parle(F,q,t){for(const r of F.repliques)if(r.q===q&&t>=r.t&&t<=r.t+r.d){const x=t-r.t;return(.22+.78*Math.abs(Math.sin(x*14.2+r.t)))*Math.min(1,x/.07,(r.d-x)/.1)}return 0}
-function dessineFilm(F,t,projete){const P=projete&&proj?{passe:(q,x)=>proj.niveau(q,x)}:{passe:(q,x)=>parle(F,q,x)};P.v=q=>P.passe(q,t);let ok=false;cadre(()=>{ok=FILM.dessine(c,F.cle,t,P)});
+/* le film est écrit au rythme d'origine : son image de l'instant t est celle de t / k (F.k : le rythme choisi) */
+function dessineFilm(F,t,projete){const k=F.k||1,ta=t/k,P=projete&&proj?{passe:(q,x)=>proj.niveau(q,x*k)}:{passe:(q,x)=>parle(F,q,x*k)};P.v=q=>P.passe(q,ta);let ok=false;cadre(()=>{ok=FILM.dessine(c,F.cle,ta,P)});
   if(!ok){c.fillStyle='#07060a';c.fillRect(0,0,W,H);ecrit('Le film arrive…',W/2,H/2,44*u,'#cbb89a')}}
 const noms=L=>L.map(nom).join(' + ');
 const liste=L=>L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:L.join('');
 const quiVoix=(f,q)=>Object.keys(f.ro).filter(id=>f.ro[id].v.includes(q)),quiPiste=(f,p)=>Object.keys(f.ro).filter(id=>f.ro[id].p.includes(p));
 
 /* la bande des doubleurs : le temps défile de droite à gauche, on joue ce qui passe sous la barre rouge */
-function bande(F,f,t){const hb=Math.max(150*u,H*.175),hv=hb*.58,hs=hb-hv,xb=W*.2,v=W*.165,pad=hb*.05;
+function bande(F,f,t){const hb=Math.max(170*u,H*.205),hv=hb*.6,hs=hb-hv,xb=W*.2,v=W*.165,pad=hb*.05;
   c.fillStyle='#120e0c';c.fillRect(0,0,W,hb+6*u);
   /* la voie des voix : une bande de papier */
   const gr=c.createLinearGradient(0,0,0,hv);gr.addColorStop(0,'#f7eed6');gr.addColorStop(1,'#eadcba');c.fillStyle=gr;c.fillRect(0,pad*.6,W,hv-pad*.6);
@@ -149,8 +151,8 @@ function bande(F,f,t){const hb=Math.max(150*u,H*.175),hv=hb*.58,hs=hb-hv,xb=W*.2
     c.fillStyle=col;c.fillRect(x,hv-pad*1.15,w,pad*1.15);
     /* l'étiquette : qui parle */
     const z=hv*.25,et=(L.length?noms(L):'?')+' · '+F.voix[r.q].nom;police(z,ETQ,700);const we=c.measureText(et).width+z*.9;rr(x,pad*1.1,we,z*1.3,z*.3);c.fillStyle=col;c.fill();ecrit(et,x+z*.45,pad*1.1+z*.68,z,clair(col)?'#1c140c':'#fff',{f:ETQ,g:700,al:'left'});
-    const txt=f.v>=0?typo(F.textes[f.v].l[i]):'… invente ! …',zt=hv*.38;police(zt,MAIN,700);const wt=c.measureText(txt).width,k=clamp((w-zt*.3)/wt,.5,1.5);
-    c.save();c.translate(x+zt*.12,hv*.68);c.scale(k,1);c.textAlign='left';c.textBaseline='middle';c.fillStyle=f.v>=0?(actif?'#a01208':'#1f1610'):'#7a6a55';c.fillText(txt,0,0);c.restore();c.globalAlpha=1});
+    const txt=f.v>=0?typo(F.textes[f.v].l[i]):'… invente ! …',zt=hv*.4,pol=f.v>=0?TXT:MAIN;police(zt,pol,600);const wt=c.measureText(txt).width,k=clamp((w-zt*.3)/wt,.6,1.12);
+    police(zt,pol,600);c.save();c.translate(x+zt*.12,hv*.68);c.scale(k,1);c.textAlign='left';c.textBaseline='middle';c.fillStyle=f.v>=0?(actif?'#a01208':'#1f1610'):'#7a6a55';c.fillText(txt,0,0);c.restore();c.globalAlpha=1});
   for(const b of F.bruits){const x=xb+(b.t-t)*v,w=b.d*v;if(x>W||x+w<-W*.3)continue;const L=quiPiste(f,b.p),col=L.length?coul(L[0]):'#888',actif=t>=b.t&&t<=b.t+b.d,passe=t>b.t+b.d,y=hv+hs*.36,hp=hs*.56;
     c.globalAlpha=passe?.35:1;rr(x,y,w,hp,hp*.28);c.fillStyle=col;c.fill();if(actif){c.lineWidth=5*u;c.strokeStyle='#fff';c.stroke()}
     ecrit(typo(b.n).toUpperCase(),x+w/2,y+hp*.54,hp*.62,clair(col)?'#1c140c':'#fff',{f:ETQ,g:700,max:w-hp*.4});
