@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="data:,">
+<title>Ni oui ni non</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Bebas Neue";src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+:root{--c:#c9a24a;--fond:#0e1511;--carte:#18251d;--bord:#2f4638;--doux:#a9b8a6;--rouge:#c4241f;--vert:#23a35a;--creme:#f1e8d2;--jaune:#ffd23a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:var(--fond)}
+body{color:var(--creme);font:600 18px/1.35 "Barlow Semi",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.ecran{display:none;min-height:100%;min-height:100dvh;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))}
+.ecran.on{display:flex}
+.centre{justify-content:safe center;align-items:center;text-align:center}
+h1{margin:0;font:400 46px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.02em;text-wrap:balance;color:#fff}
+h2{margin:0;font:700 26px/1.1 "Barlow Condensed",Impact,sans-serif;text-wrap:balance;color:#fff}
+p{margin:0;text-wrap:pretty}.petit{font-size:16px;color:var(--doux)}
+.mach{font:400 14px/1.3 "Special Elite","Courier New",monospace;letter-spacing:.04em;color:var(--doux);text-transform:uppercase}
+[hidden]{display:none!important}
+input{font:600 19px/1.2 "Barlow Semi",system-ui,sans-serif;color:#fff;background:#08100b;border:2px solid var(--bord);border-radius:10px;padding:11px 12px;width:100%;min-width:0;-webkit-user-select:text;user-select:text;text-align:center;max-width:300px}
+input:focus{outline:3px solid var(--c);outline-offset:0;border-color:transparent}
+input::placeholder{color:#6f8873}
+.couleurs{display:grid;grid-template-columns:repeat(6,42px);gap:9px;justify-content:center}
+.couleurs button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0}.couleurs button.choisi{box-shadow:0 0 0 3px var(--fond),0 0 0 6px #fff}
+.gros{font:400 30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;padding:16px 26px 13px;border:0;border-radius:14px;background:var(--rouge);color:#fff;min-width:240px;min-height:58px}
+.gros:active{transform:translateY(2px)}.gros[disabled]{opacity:.45}
+.gros.bis{background:var(--carte);border:2px solid var(--bord);font:600 18px/1.1 "Barlow Semi",sans-serif;letter-spacing:0;min-height:48px;padding:10px 20px;color:var(--creme)}
+.logo{font:400 30px/1 "Bebas Neue",sans-serif;letter-spacing:.06em;color:#fff}.logo b{color:var(--rouge);font-weight:400}
+.reg{display:grid;gap:8px;width:100%;max-width:380px}.reg div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.reg span{font:400 13px/1.2 "Special Elite",monospace;color:var(--doux);text-transform:uppercase;letter-spacing:.04em;text-align:left;margin-top:4px}
+.reg button{font:600 15px/1.1 "Barlow Semi",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--bord);background:var(--carte);color:var(--creme);padding:4px}.reg button.oui{background:var(--creme);border-color:var(--creme);color:#15201a}
+/* les étiquettes des mots interdits */
+.mots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.mots span{font:700 19px/1 "Barlow Condensed",sans-serif;letter-spacing:.09em;background:#a61b17;color:#fff;border-radius:4px;padding:6px 10px 5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.mots span.maudit{background:#0a0b0d;border:1px solid #444}
+/* le jury */
+.tete{margin:calc(-1*max(16px,env(safe-area-inset-top))) -16px 0;padding:max(12px,env(safe-area-inset-top)) 16px 11px;background:#0a100c;border-bottom:2px solid var(--bord);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tete b{font:700 23px/1.1 "Barlow Condensed",sans-serif;color:#fff}.tete b i{font-style:normal;color:var(--jaune)}.tete span{font:400 14px/1.2 "Special Elite",monospace;color:var(--doux);white-space:nowrap}
+#j_aide{text-align:center;min-height:2.7em}
+#buzz{flex:1;min-height:210px;max-height:min(56dvh,84vw);align-self:center;aspect-ratio:1;border-radius:50%;border:0;margin:auto 0;font:400 76px/1 "Bebas Neue",sans-serif;letter-spacing:.04em;color:#fff;
+  background:radial-gradient(circle at 36% 28%,#ff6a55,#d42a20 46%,#8d130f 100%);box-shadow:0 0 0 10px #1b1b1b,0 0 0 14px #3a3a3a,0 16px 0 10px #0a0a0a,0 26px 30px rgba(0,0,0,.6);transition:transform .05s,box-shadow .05s}
+#buzz:active,#buzz.enfonce{transform:translateY(10px);box-shadow:0 0 0 10px #1b1b1b,0 0 0 14px #3a3a3a,0 6px 0 10px #0a0a0a,0 12px 18px rgba(0,0,0,.6)}
+#buzz[disabled]{filter:grayscale(.9) brightness(.55);font-size:30px;line-height:1.1;padding:0 20px}
+#j_vote,#j_res,#g_cas{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center;align-items:center;text-align:center}
+.verdicts{display:grid;gap:12px;width:100%}
+.verdicts button{min-height:96px;border-radius:16px;border:3px solid transparent;font:400 44px/1 "Bebas Neue",sans-serif;letter-spacing:.04em;color:#fff}
+#v_c{background:var(--rouge)}#v_n{background:#1b7f47}.verdicts button.choisi{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}.verdicts button.autre{opacity:.4}.verdicts button[disabled]{opacity:.35}
+.tampon{display:inline-block;font:400 52px/1 "Bebas Neue",sans-serif;letter-spacing:.04em;padding:10px 18px 4px;border:5px solid;border-radius:10px;transform:rotate(-6deg);margin:10px 0}
+.tampon.c{color:#ff5a4d;border-color:#ff5a4d}.tampon.n{color:#4fd98a;border-color:#4fd98a;font-size:40px}
+.gain{font:400 54px/1 "Bebas Neue",sans-serif;color:var(--jaune)}.gain.moins{color:#ff7a70}
+/* sur le gril */
+#g_avant,#g_direct{display:flex;flex-direction:column;gap:13px;flex:1;align-items:center;text-align:center;justify-content:safe center}
+#g_avant ol{margin:0;padding:0 0 0 24px;text-align:left;display:grid;gap:7px;font-size:17px}
+.rec{display:inline-flex;align-items:center;gap:8px;font:400 15px/1 "Special Elite",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}.rec i{width:13px;height:13px;border-radius:50%;background:#4a4a4a}.rec.on{color:#ff8a7d}.rec.on i{background:#ff3b2e;box-shadow:0 0 12px #ff3b2e;animation:bat 1s infinite}
+@keyframes bat{50%{opacity:.35}}
+.jauge{width:100%;max-width:340px;height:22px;border-radius:11px;background:#08100b;border:2px solid var(--bord);overflow:hidden}.jauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#23a35a,#ffd23a 70%,#ff3b2e);transition:width .09s}
+#g_titre{font-size:54px}#g_cd{font:400 86px/1 "Bebas Neue",sans-serif;color:var(--jaune)}
+#avoue{margin-top:auto}
+/* bilan, classement */
+#b_g{font:400 78px/1 "Bebas Neue",sans-serif;color:var(--jaune)}
+.table{width:100%;display:grid;gap:4px}.table div{display:grid;grid-template-columns:1.4em 1fr 3em;gap:8px;font-size:19px;text-align:left;padding:6px 10px;border-radius:8px;background:var(--carte)}.table .moi{background:var(--creme);color:#15201a}.table div :last-child{text-align:right}
+#gage{background:#3a1512;border:2px solid var(--rouge);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+#titres{display:grid;gap:4px}#titres span{font:700 21px/1.15 "Barlow Condensed",sans-serif;color:var(--jaune)}
+#etat{position:fixed;left:0;right:0;bottom:2px;text-align:center;font-size:13px;color:var(--doux);pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<section class="ecran centre on" id="accueil">
+  <p class="mach">Interrogatoire sous la lampe</p>
+  <h1>Ni <span style="color:#ff5a4d">oui</span> ni <span style="color:#ff5a4d">non</span></h1>
+  <p class="petit">Chacun passe sur le gril. Les autres buzzent au premier mot interdit.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">J’entre</button>
+  <p class="petit" id="pascode"></p>
+  <p class="petit">Ton micro ne servira que pendant ton propre passage, pour réécouter tes réponses sur l’écran du jeu. Rien n’est gardé.</p>
+</section>
+<section class="ecran centre" id="attente">
+  <div class="logo">NI <b>OUI</b> NI <b>NON</b></div>
+  <h1 id="a_titre">Connexion…</h1>
+  <p id="a_texte">On cherche la salle d’interrogatoire.</p>
+  <div class="reg" id="reg" hidden></div>
+  <button class="gros" id="commence" hidden>Lancer la partie</button>
+</section>
+<section class="ecran" id="jury">
+  <div class="tete"><b id="j_etat"></b><span id="j_q"></span></div>
+  <p class="mach" style="text-align:center">Mots interdits</p>
+  <div class="mots" id="j_mots"></div>
+  <p id="j_aide"></p>
+  <button id="buzz">BUZZ</button>
+  <div id="j_vote" hidden>
+    <h2 id="v_titre"></h2>
+    <div class="verdicts"><button id="v_c">COUPABLE</button><button id="v_n">NON COUPABLE</button></div>
+    <button class="gros bis" id="v_re">Réécouter la bande</button>
+    <p class="petit" id="v_etat"></p>
+  </div>
+  <div id="j_res" hidden><h2 id="r_titre"></h2><div class="tampon" id="r_tampon"></div><p id="r_texte"></p><div class="gain" id="r_gain"></div></div>
+</section>
+<section class="ecran" id="gril">
+  <div id="g_avant">
+    <p class="mach">C’est ton tour</p>
+    <h1>Sur le gril !</h1>
+    <ol><li><b>Lève-toi</b>, <span id="g_ou">place-toi près de l’écran</span>, face au jury.</li><li>Tiens ton téléphone <b>comme un micro</b>, près de la bouche.</li><li>Réponds vite et fort à chaque question de l’écran, <b>sans jamais dire</b> :</li></ol>
+    <div class="mots" id="g_mots0"></div>
+    <button class="gros" id="pret">Je suis prêt</button>
+    <p class="petit" id="g_mic">Ton téléphone va demander le micro : accepte, c’est lui qui permet de réécouter tes réponses. Il se coupe à la fin de ton passage.</p>
+    <button class="gros bis" id="passe">Je passe mon tour</button>
+  </div>
+  <div id="g_direct" hidden>
+    <div class="rec" id="g_rec"><i></i><span>Micro coupé</span></div>
+    <h1 id="g_titre">Réponds à voix haute !</h1>
+    <div id="g_cd"></div>
+    <div class="jauge" id="g_jauge"><i></i></div>
+    <p class="petit" id="g_aide"></p>
+    <div class="mots" id="g_mots"></div>
+    <button class="gros bis" id="micro" hidden>Rouvrir le micro</button>
+    <button class="gros bis" id="avoue">J’avoue : j’ai dit un mot interdit</button>
+  </div>
+  <div id="g_cas" hidden><h1 id="c_titre"></h1><div class="tampon" id="c_tampon" hidden></div><p id="c_texte"></p><div class="gain" id="c_gain"></div></div>
+</section>
+<section class="ecran centre" id="bilan">
+  <p class="mach" id="b_m"></p>
+  <h1 id="b_t"></h1><div id="b_g"></div><p id="b_p"></p>
+  <div id="titres"></div>
+  <div id="gage" hidden></div>
+  <div class="table" id="b_l"></div>
+  <button class="gros" id="rejouer" hidden>Rejouer</button>
+</section>
+<div id="etat" role="status"></div>
+<script>window.JEU_SUJET="jeuxausol-ouinon-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
