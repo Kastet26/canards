@@ -7,14 +7,14 @@
    arrive pendant le premier morceau), OUBLI=1 (le dernier téléphone ne valide pas son dernier son), BRUIT=0.02 (bruit de la pièce dans les
    micros ; 0.003 sans rien dire), FICHIER=1 (calcule aussi le fichier du morceau), DSF=2 (captures deux fois plus fines), PERTE=0.35 (avec SANS_DIRECT : le relais perd cette part
    des morceaux de son, pour vérifier que les renvois les complètent), MUET=1 (la liaison directe s'ouvre mais ne transmet rien : le relais doit
-   prendre la suite), FAIBLE=0.02 (micros très faibles : tout est divisé par 50), CLIC=1 (un claquement plus fort que la voix dans les sons
+   prendre la suite), DORT=k (le micro du téléphone k ne livre plus que du silence à sa première prise : il doit le dire et se rouvrir), FAIBLE=0.02 (micros très faibles : tout est divisé par 50), CLIC=1 (un claquement plus fort que la voix dans les sons
    chantés et parlés : la voix doit rester aussi forte), CAP=dossier des captures.
    La ligne « pistes » donne pour chaque piste : rôle, joueur, reçu, durée, note, niveau reçu, force du son préparé (valeur efficace).
    Le faux micro fabrique un son de bouche (un « poum », un souffle, une note tenue…) à chaque prise : on vérifie que l'écran reçoit
    bien un son par piste, découpé, avec la bonne note pour les sons chantés. */
 import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 import fs from 'fs';
-const E=process.env,NT=+(E.NT||3),NM=+(E.NM||1),VW=+(E.VW||1280),VH=+(E.VH||720),CAP=E.CAP||'/tmp/ry/cap',SITE=E.SITE||'http://127.0.0.1:8800/rythmes/',REL='ws://127.0.0.1:8899',COURT=+(E.COURT||0),VIDE=E.VIDE===undefined?-1:+E.VIDE;
+const E=process.env,NT=+(E.NT||3),NM=+(E.NM||1),VW=+(E.VW||1280),VH=+(E.VH||720),CAP=E.CAP||'/tmp/ry/cap',SITE=E.SITE||'http://127.0.0.1:8800/rythmes/',REL='ws://127.0.0.1:8899',COURT=+(E.COURT||0),VIDE=E.VIDE===undefined?-1:+E.VIDE,DORT=E.DORT===undefined?-1:+E.DORT;
 fs.mkdirSync(CAP,{recursive:true});
 const DSF=+(E.DSF||1),b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});
 const erreurs=[];const suit=(p,n)=>{p.on('pageerror',e=>{erreurs.push(n+' : '+e.message);console.log('ERREUR',n,e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|Failed to load resource/.test(m.text())){erreurs.push(n+' : '+m.text());console.log('console',n,m.text())}})};
@@ -56,14 +56,14 @@ await cap('1-accueil');await capT(0,'t1-accueil');
 await ecran.evaluate(()=>{window.__charge=[];const c=MACHINE.ouvre();if(c.renderCapacity){c.renderCapacity.addEventListener('update',e=>__charge.push([+e.averageLoad.toFixed(3),+e.peakLoad.toFixed(3),+e.underrunRatio.toFixed(3)]));c.renderCapacity.start({updateInterval:1})}});
 await tels[0].click('#action');
 /* un téléphone enregistre tous ses sons */
-async function enregistre(p,k,m){let n=0,refait=false;
+async function enregistre(p,k,m){let n=0,refait=false,dortFait=false;
   for(;;){const st=await p.evaluate(()=>{const t=__tel,i=t.cur();return{ph:t.S&&t.S.ph,i,role:i===undefined?null:ROLES[i],etat:i===undefined?null:t.PR.get(i).etat,reste:t.mes.filter(j=>t.PR.get(j).etat!=='garde').length,prise:t.PRISE.on}});
     if(st.ph!=='enregistre'||st.i===undefined)break;
     if(st.prise){await dort(60);continue}
-    if(st.etat==='vide'){if(k===0&&n===0)await capT(0,'t'+m+'-2-studio');await p.click('#rec');const muet=k===VIDE&&n===0;if(!muet)await p.evaluate(r=>__son(r),st.role);n++;
+    if(st.etat==='vide'){if(k===0&&n===0)await capT(0,'t'+m+'-2-studio');const endort=k===DORT&&!dortFait&&m===1;if(endort){dortFait=true;await p.evaluate(()=>__tel.MIC.flux.getTracks().forEach(t=>t.enabled=false))}await p.click('#rec');const muet=(k===VIDE&&n===0)||endort;if(!muet)await p.evaluate(r=>__son(r),st.role);n++;
       if(k===0&&n===1){await dort(900);await capT(0,'t'+m+'-2-prise')}
       await p.waitForFunction(()=>!__tel.PRISE.on,null,{timeout:9000,polling:40});
-      if(muet){await dort(150);await capT(k,'t'+m+'-2-rien')}continue}
+      if(muet){await dort(150);await capT(k,'t'+m+(endort?'-2-endormi':'-2-rien'))}continue}
     if(st.etat==='ecoute'){if(k===0&&n===1){await dort(150);await capT(0,'t'+m+'-3-ecoute')}
       if(k===1&&!refait){refait=true;await p.click('#reecoute');await dort(250);await p.click('#refaire');continue}
       /* le dernier téléphone ne valide pas son dernier son : il doit partir tout seul à la fin du temps */
@@ -80,6 +80,7 @@ for(let m=1;m<=NM;m++){
   await attend('morceau',20000);
   if(+E.PERTE)console.log(' morceaux de son perdus par le relais :',(await Promise.all(tels.slice(0,NT).map(p=>p.evaluate(()=>window.__perdus||0)))).join(' '));
   console.log(' pistes',JSON.stringify(await ecran.evaluate(()=>JEU.mor.P.map(q=>[q.role,q.n,q.ok?1:0,q.son?+q.son.duree.toFixed(2):null,q.son&&q.son.f0?Math.round(q.son.f0):0,q.son?+q.son.niveau.toFixed(2):null,q.son?+Math.sqrt(q.son.x.reduce((s,v)=>s+v*v,0)/q.son.x.length).toFixed(3):null]))));
+  if(DORT>=0)console.log(' micros réveillés',JSON.stringify(await Promise.all(tels.map(p=>p.evaluate(()=>__tel.MIC.reveils||0)))));
   console.log(' liaisons',JSON.stringify(await Promise.all(tels.map(p=>p.evaluate(()=>(__tel.direct?'directe':'relais')+(window.__muets?' ('+window.__muets+' envois directs perdus)':''))))));
   const S=await ecran.evaluate(()=>{const P=JEU.mor.part;return{duree:P.duree,sec:P.sections.map(q=>[q.c,+P.t(q.m*16).toFixed(2),+P.t((q.m+q.n)*16).toFixed(2)])}});console.log(' sections',JSON.stringify(S));
   /* l'horloge du son doit avancer comme celle de l'ordinateur (sinon le calcul du son ne suit pas), et l'image rester fluide */
