@@ -1,14 +1,14 @@
 /* Le traducteur en direct : l'écran, pour le mur ou la télé. La salle d'un grand sommet : le mur d'images en haut, le pupitre à gauche,
    la cabine de l'interprète à droite. À chaque discours, un joueur est l'invité d'un pays inventé et parle sa langue (du charabia),
    un autre le traduit phrase par phrase, très sérieusement. Les autres imposent des mots à l'interprète et des consignes secrètes à
-   l'orateur, réagissent, votent ; puis « le journal du soir » rediffuse le moment culte, la traduction par-dessus la voix d'origine.
+   l'orateur, réagissent, votent ; puis « le journal du soir » rediffuse le moment culte : la phrase d'origine, puis sa traduction.
    Les deux joueurs se tiennent debout à côté de l'écran, téléphone en main comme un micro. Personne à l'ordinateur.
    Pendant qu'on parle, l'écran se tait. */
 {
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
 const T_PREPA=45,/* choix des mots et des consignes, lecture des rôles : écourté dès que tout le monde est prêt */T_ENTREE=7.5,/* hymne */
   T_PARLE=24,T_TRAD=50,/* durées maximales d'une phrase et de sa traduction */MIN_TOUR=1.5,T_BRAVO=3.6,T_VOTE=26,T_NOTES=9,
-  T_INTRO=3.4,/* indicatif du journal */ATT_PRISES=5,/* attente des voix avant la rediffusion */T_REDIF=32,/* la rediffusion est coupée au-delà */T_FIN=90,AUTO=30,/* départ tout seul, après le deuxième téléphone */MAX=12,
+  T_INTRO=3.4,/* indicatif du journal */ATT_PRISES=5,/* attente des voix avant la rediffusion */ATT_MAX=14,/* … quand une voix est en train d'arriver */SOURD=4,/* sans une syllabe entendue, l'écran écrit la phrase lui-même */T_REDIF=38,/* la rediffusion est coupée au-delà */T_FIN=90,AUTO=30,/* départ tout seul, après le deuxième téléphone */MAX=12,
   BONUS=15;/* points pour l'auteur du mot ou de la consigne du moment culte */
 const REG={discours:0,phrases:4,mots:1,consignes:1,journal:1,lecture:1};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
@@ -42,7 +42,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     p={id:m.id,c,mic:false,niv:0,tNiv:-9,syl:-1,pret:false,pts:0,nO:[],nI:[],bonus:0,roles:0,tRe:-9,fait:new Map(),pc:null,dc:null,direct:false,cle:null,pub:'',tCle:-9,morc:new Map(),arrive:now()};J.set(m.id,p);SON.UI.entree();if(presents().length<2)auto=0}
   p.vu=now();const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id)}
   if(t.includes('/j/')){const mic=!!m.mi;if(mic!==p.mic){p.mic=mic;diffuse(true)}
-    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
     if(!m.ck&&mesCles&&now()-p.tCle>1.5){p.tCle=now();publie('/r/'+p.id,{cle:mesCles.pub})}}
   if(t.includes('/a/')&&typeof m.k==='string'&&m.k.length<20){if(!p.fait.has(m.k)){p.fait.set(m.k,1);if(p.fait.size>40)p.fait.delete(p.fait.keys().next().value);ACTIONS[m.t]?.(p,m);diffuse(true)}publie('/r/'+p.id,{k:m.k})}}
 const ACTIONS={
@@ -62,18 +62,26 @@ const ACTIONS={
 
 /* ---------- messages vifs : niveau du micro et syllabes, réactions, morceaux de prise chiffrés ---------- */
 function vif(p,m,direct){
+  if(m.ping){if(direct)repond(p,{pong:1},true);return}
   if(typeof m.nv==='number'){p.niv=clamp(m.nv,0,9)/9;p.tNiv=now();
-    if(typeof m.sy==='number'){const n=m.sy|0;if(p.syl>=0&&n>p.syl&&ph==='parle'&&disc&&p.id===disc.o)entend(Math.min(6,n-p.syl));p.syl=n}return}
+    if(typeof m.sy==='number'){const n=m.sy|0;if(p.syl>=0&&n>p.syl&&ph==='parle'&&disc&&p.id===disc.o){const V=disc.vo[disc.x];if(V)V.reel=true;entend(Math.min(6,n-p.syl))}p.syl=n}return}
   if(typeof m.re==='number')return reaction(p,m.re|0);
   if(Array.isArray(m.v)&&m.v.length===5){const[u,i,j,nm,d]=m.v;if(typeof u!=='string'||u.length>12||!(nm>0&&nm<=90)||!(j>=0&&j<nm)||typeof d!=='string'||d.length>9200||!p.cle)return;
-    const k=u+'|'+(i|0);let q=p.morc.get(k);if(!q||q.nm!==nm){if(p.morc.size>60)p.morc.clear();q={nm,L:[],n:0};p.morc.set(k,q)}
-    if(q.L[j]===undefined){q.L[j]=d;q.n++}
+    if(window.__perte&&Math.random()<window.__perte)return;/* pour les essais : un relais qui perd des messages */
+    const k=u+'|'+(i|0);let q=p.morc.get(k);if(!q||q.nm!==nm){if(p.morc.size>60)p.morc.clear();q={nm,L:[],n:0,u,i:i|0,t:0,dem:0};p.morc.set(k,q)}
+    if(q.L[j]===undefined){q.L[j]=d;q.n++}p.tVol=q.t=now();
+    /* la fin de la prise est là mais il y a des trous : on réclame tout de suite ces morceaux-là au téléphone */
+    if(q.n<nm&&j===nm-1)reclame(p,q);
     if(q.n===nm){p.morc.delete(k);let o;try{const B=q.L.map(VOIE.deb64),t=B.reduce((a,b)=>a+b.length,0);o=new Uint8Array(t);let x=0;for(const b of B){o.set(b,x);x+=b.length}}catch(e){return}
       VOIE.dechiffre(p.cle,o).then(c=>extrait(p,VOIE.ouvre(c),false)).catch(()=>{})}}}
+/* une prise à trous : l'écran réclame au téléphone les morceaux qui manquent (ils sont les mêmes à chaque envoi). Sans attendre
+   le renvoi complet : dès que plus rien n'arrive depuis une seconde, et au plus toutes les deux secondes et demie. */
+function reclame(p,q){const M=[];for(let x=0;x<q.nm&&M.length<40;x++)if(q.L[x]===undefined)M.push(x);q.dem=now();if(M.length)repond(p,{mq:[q.u,q.i,M]},false)}
+setInterval(()=>{const T=now();for(const p of J.values())for(const q of p.morc.values())if(q.n<q.nm&&T-q.t>1&&T-q.dem>2.5&&T-q.t<40)reclame(p,q)},400);
 function fermeDirect(p){p.direct=false;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}p.pc=p.dc=null}
 async function signal(p,m){if(!VOIE.directOk||typeof m.sdp!=='string'||m.sdp.length>9000||p.sigK===m.k)return;p.sigK=m.k;fermeDirect(p);
   try{const o=await directRepond(m.sdp,dc=>{if(p.sigK!==m.k)return;p.dc=dc;dc.binaryType='arraybuffer';const colle=VOIE.recolle(),ouvert=()=>{if(p.dc===dc){p.direct=true;diffuse(true)}};dc.onopen=ouvert;if(dc.readyState==='open')ouvert();dc.onclose=()=>{if(p.dc===dc){p.direct=false;diffuse(true)}};
-      dc.onmessage=e=>{if(J.get(p.id)!==p)return;p.vu=now();if(typeof e.data==='string'){let q;try{q=JSON.parse(e.data)}catch(_){return}if(q)vif(p,q,true)}else{const o=colle(e.data);if(o)extrait(p,VOIE.ouvre(o),true)}}});
+      dc.onmessage=e=>{if(J.get(p.id)!==p)return;p.vu=now();if(typeof e.data==='string'){let q;try{q=JSON.parse(e.data)}catch(_){return}if(q)vif(p,q,true)}else{p.tVol=now();const o=colle(e.data);if(o)extrait(p,VOIE.ouvre(o),true)}}});
     if(p.sigK!==m.k){o.pc.close();return}p.pc=o.pc;publie('/r/'+p.id,{sdp:o.sdp,kd:m.k})}catch(e){}}
 /* le public réagit pendant le discours : 0 bravo, 1 rire, 2 photo (un flash dans la salle) */
 const REAC=[],MOTS_REAC=['Bravo !','Ha ha !','Clic !'];let tFlash=-9,fFlash=0;
@@ -92,7 +100,8 @@ function entend(k){const V=disc.vo[disc.x],P=PAYS[disc.p];if(!V)return;const T=n
     V.t+=V.deb?maj(s):s;V.deb=false;V.n++;V.tDer=T;V.tPop=T}
   if(V.t.length>420)V.t='…'+V.t.slice(-300).replace(/^\S*\s/,'')}
 function finVO(){const V=disc.vo[disc.x];if(V&&V.t&&!/[.!?…]$/.test(V.t))V.t+=ponct(PAYS[disc.p],V)}
-/* un orateur sans micro : l'écran invente le rythme de sa phrase (par bouffées), pour que le mur vive quand même */
+/* un orateur sans micro, ou dont le micro n'a fait entendre aucune syllabe au bout de SOURD secondes (micro presque muet) :
+   l'écran invente le rythme de sa phrase (par bouffées), pour que le mur vive quand même. Dès qu'une vraie syllabe arrive, il s'arrête. */
 function faux(p,parle){const V=disc.vo[disc.x]||{};if(!V.fx)V.fx={on:true,fin:now()+.6+Math.random()*1.4};const F=V.fx,T=now();
   if(T>F.fin){F.on=!F.on;F.fin=T+(F.on?.7+Math.random()*1.8:.35+Math.random()*.7)}
   p.niv=F.on?.35+Math.random()*.6:0;p.tNiv=T;if(parle&&F.on&&Math.random()<.5)entend(1)}
@@ -130,7 +139,7 @@ const public_=()=>presents().filter(p=>p.id!==disc.o&&p.id!==disc.i);
 function vote(){if(!public_().length)return resultat();phase('vote',T_VOTE)}
 /* une prise arrive d'un téléphone : on accuse réception, on la nettoie (hors de l'image en cours) et on la range */
 function extrait(p,r,direct){if(!r||!disc)return;const e=r.e,D=disc;if(e.u!==D.u)return;const k=e.i|0;if(k<0||k>=D.N*2||(k%2?p.id!==D.i:p.id!==D.o))return;repond(p,{vu:[e.u,e.i]},direct);
-  if(D.clips[k]!==undefined)return;D.clips[k]=null;enTraitement++;setTimeout(()=>{try{D.clips[k]=SON.traite(r.x,e.fe)}catch(_){}enTraitement--},0)}
+  if(D.clips[k]!==undefined)return;D.clips[k]=null;enTraitement++;setTimeout(()=>{try{D.clips[k]=SON.traite(r.x,e.fe,!!e.q)}catch(_){}enTraitement--},0)}
 function resultat(){const D=disc,S=[...D.votes.entries()],sp=S.filter(([,v])=>v.o),moy=k=>sp.length?sp.reduce((a,[,v])=>a+v[k],0)/sp.length:0,cm=Array(D.N).fill(0);for(const[,v]of S)cm[v.m]++;
   /* le moment culte : le plus de voix, puis le plus de réactions, puis la plus longue traduction */
   const score=i=>cm[i]*1000+(D.reac[i]||0)*10+(D.dur[2*i+1]||0)/100;let m=0;for(let i=1;i<D.N;i++)if(score(i)>score(m))m=i;
@@ -145,7 +154,7 @@ function resultat(){const D=disc,S=[...D.votes.entries()],sp=S.filter(([,v])=>v.
   D.titre=fill(hasard(D.w[m]?TITRES_MOT:TITRES_SANS));D.titre=D.titre.charAt(0).toUpperCase()+D.titre.slice(1);D.bref=melange(BANDEAU).map(typo).join('   ●   ');
   if(sp.length){SON.roulement(1.5);phase('notes',T_NOTES)}else journal()}
 /* le journal du soir : l'indicatif, puis la rediffusion du moment culte dès que les deux prises sont là */
-function journal(){const D=disc;if(!REG.journal)return apres();SON.indicatif();D.jr=null;D.jrVu=false;phase('journal',T_INTRO+ATT_PRISES+1)}
+function journal(){const D=disc;if(!REG.journal)return apres();SON.indicatif();D.jr=null;D.jrVu=false;phase('journal',T_INTRO+ATT_MAX+1)}
 function apres(){coupeJournal();if(disc.no<tot&&presents().length)prepare(disc.k+1);else finale()}
 function finale(){const L=presents(),joue=L.some(p=>p.pts>0);palmares=L.sort((a,b)=>b.pts-a.pts).map(p=>[p.id,p.pts]);prix=[];
   const meilleur=k=>{let b=null,v=0;for(const p of L){if(!p[k].length)continue;const m=p[k].reduce((a,x)=>a+x,0)/p[k].length;if(m>v){v=m;b=p}}return b?[b.id,v.toFixed(1).replace('.',',')+' sur 5']:null};
@@ -166,13 +175,15 @@ function tick(){const T=now(),e=T-t0,r=fin-e,D=disc;
   if(ph==='attente'){const n=presents().length;if(n>=2){if(!auto)auto=T+AUTO}else auto=0;if(depart&&T>=depart)lance();else if(!depart&&auto&&T>=auto)lance()}
   else if(ph==='prepa'){const Sp=public_(),duo=[D.o,D.i].every(id=>J.get(id)?.pret);if(r<=0||(e>3&&duo&&Sp.every(p=>!D.mi[p.id]||D.choix.has(p.id))))ouverture()}
   else if(ph==='entree'){if(r<=0)parle()}
-  else if(ph==='parle'){const p=J.get(D.o);if(p&&!p.mic)faux(p,true);if(r<=0)traduit()}
+  else if(ph==='parle'){const p=J.get(D.o),V=D.vo[D.x];if(p&&(!p.mic||(V&&!V.reel&&e>SOURD)))faux(p,true);if(r<=0)traduit()}
   else if(ph==='traduit'){const p=J.get(D.i);if(p&&!p.mic)faux(p,false);if(r<=0)suivante()}
   else if(ph==='bravo'){if(r<=0)vote()}
   else if(ph==='vote'){const L=presents();if(r<=0||(e>2.5&&tous(L,p=>D.votes.has(p.id))))resultat()}
   else if(ph==='notes'){if(r<=0)journal()}
-  else if(ph==='journal'){const m=D.res.m,a=D.clips[2*m],b=D.clips[2*m+1],la_=x=>x&&x.x,recue=(id,x)=>!J.get(id)?.mic||(x!==undefined&&x!==null);
-    if(!D.jr&&!D.jrVu&&e>=T_INTRO&&((!enTraitement&&recue(D.o,a)&&recue(D.i,b))||e>=T_INTRO+ATT_PRISES)){D.jrVu=true;
+  else if(ph==='journal'){const m=D.res.m,a=D.clips[2*m],b=D.clips[2*m+1],la_=x=>x&&x.x,recue=(id,x)=>!J.get(id)?.mic||(x!==undefined&&x!==null),
+      /* une voix du moment culte est-elle en route (morceaux déjà là, ou envoi en cours il y a un instant) ? */
+      vol=(id,k,x)=>{const p=J.get(id);return!!p&&(x===undefined||x===null)&&(p.morc.has(D.u+'|'+k)||T-(p.tVol||-9)<1.5)},att=enTraitement||vol(D.o,2*m,a)||vol(D.i,2*m+1,b)?ATT_MAX:ATT_PRISES;
+    if(!D.jr&&!D.jrVu&&e>=T_INTRO&&((!enTraitement&&recue(D.o,a)&&recue(D.i,b))||e>=T_INTRO+att)){D.jrVu=true;
       if(la_(a)||la_(b)){SON.ouvre();D.jr=SON.rejoue(a,b);D.jrT=T;fin=e+Math.min(D.jr.duree,T_REDIF)+2.2;diffuse(true)}else fin=e+4.5}
     if(D.jrVu&&r<=0)apres()}
   else if(ph==='fin'){if(r<=0)accueil()}

@@ -26,7 +26,11 @@ Il faut le site sur le port 8800 (`python3 -m http.server 8800` à la racine du 
     NT=3 SANS_MICRO=1 node tel.mjs                     # l'orateur du premier discours n'a pas de micro
     NT=3 PASSE=1 node tel.mjs                          # personne ne touche « J'ai fini » : les durées maximales font avancer
     NT=6 DEPART=1 node tel.mjs                         # un téléphone s'en va pendant le deuxième discours
+    NT=3 SANS_DIRECT=1 PERTE=0.25 node tel.mjs         # le relais perd un quart des morceaux de voix : tout doit arriver quand même
+    NT=3 FAIBLE=0.02 node tel.mjs                      # micros 50 fois plus faibles : voix au même niveau, sous-titres corrects
+    NT=3 DIRECT_MUET=1 node tel.mjs                    # liaison directe ouverte mais muette : les voix repassent par le relais
 
 Le faux micro « parle » par syllabes (des bouffées de son groupées en mots) : le banc affiche la transcription que l'écran en
-tire, les prises reçues et leur durée, les notes, le titre du journal. Les captures vont dans `/tmp/tr` (ou `CAP=dossier`).
+tire, les prises reçues avec leur durée et leur niveau (« niv », autour de 0,07 quand tout va bien ; « vide » ou « - » = prise
+perdue), les notes, le titre du journal. Les captures vont dans `/tmp/tr` (ou `CAP=dossier`).
 Autres variables : `DISCOURS`, `PHRASES`, `MOTS=0`, `CONSIGNES=0`, `JOURNAL=0`, `ECRAN=mur|sol`, `VW`, `VH`, `DPR`, `REJOUE=1`.

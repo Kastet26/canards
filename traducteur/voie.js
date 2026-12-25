@@ -37,12 +37,13 @@ function vers16(x){const n=Math.floor(x.length*2/3),y=new Int16Array(n),g=i=>x[i
   for(let i=0;i<n;i++){const p=i*1.5,j=Math.floor(p),f=p-j,a=(g(j-1)+2*g(j)+g(j+1))/4,b=(g(j)+2*g(j+1)+g(j+2))/4;y[i]=a+(b-a)*f}return y}
 
 /* ---------- un extrait de prise : en-tête + échantillons ---------- */
-/* en-tête {u: discours, i: numéro (2 × phrase pour l'orateur, + 1 pour l'interprète), n: nombre d'extraits, a: 0, fe, c: 'pcm' ou 'adpcm', nb: échantillons} */
+/* en-tête {u: discours, i: numéro (2 × phrase pour l'orateur, + 1 pour l'interprète), n: nombre d'extraits, a: 0, fe, c: 'pcm' ou 'adpcm', nb: échantillons,
+   h: 1 si l'ADPCM est resté à 24 000 échantillons par seconde (liaison directe lente), q: 1 si la prise est vide} */
 function paquet(e,donnees){const j=new TextEncoder().encode(JSON.stringify(e)),o=new Uint8Array(2+j.length+donnees.byteLength);o[0]=j.length&255;o[1]=j.length>>8;o.set(j,2);o.set(new Uint8Array(donnees.buffer,donnees.byteOffset,donnees.byteLength),2+j.length);return o}
 function ouvre(o){if(o.length<2)return null;const l=o[0]|(o[1]<<8);if(l>600||o.length<2+l)return null;let e;try{e=JSON.parse(new TextDecoder().decode(o.subarray(2,2+l)))}catch(_){return null}
   if(!e||typeof e.u!=='string'||!(e.nb>=0&&e.nb<=FE*60)||!(e.i>=0&&e.i<40)||!(e.n>0&&e.n<=40)||typeof e.a!=='number')return null;
   const d=o.subarray(2+l);let x;
-  if(e.c==='adpcm'){if(d.length<3+Math.ceil(e.nb/2))return null;x=desadpcm(d,e.nb);e.fe=FE_RELAIS}
+  if(e.c==='adpcm'){if(d.length<3+Math.ceil(e.nb/2))return null;x=desadpcm(d,e.nb);e.fe=e.h?FE:FE_RELAIS}
   else{if(d.length<e.nb*2)return null;x=new Int16Array(e.nb);const v=new DataView(d.buffer,d.byteOffset,e.nb*2);for(let i=0;i<e.nb;i++)x[i]=v.getInt16(i*2,true);e.fe=FE}
   const f=new Float32Array(e.nb);for(let i=0;i<e.nb;i++)f[i]=x[i]/32768;return{e,x:f}}
 function pcm(x){const o=new Uint8Array(x.length*2),v=new DataView(o.buffer);for(let i=0;i<x.length;i++)v.setInt16(i*2,x[i],true);return o}
