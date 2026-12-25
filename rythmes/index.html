@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>La boîte à rythmes</title>
+<meta name="description" content="Jeu pour le mur, la télé ou le sol, avec les téléphones : chacun enregistre un « poum », un « tss » ou un « clac » avec sa bouche, et la machine en fait un morceau pour danser.">
+<style>
+@font-face{font-family:"Bebas Neue";src:url(polices/bebas-neue.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:700;src:url(polices/kalam-700.woff2) format("woff2")}
+@font-face{font-family:"DSEG7";src:url(polices/dseg7.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0d0906;overflow:hidden}
+body{color:#f4ecdc;font:600 16px/1.45 "Barlow Semi",system-ui,sans-serif}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barre{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;transition:opacity .4s}
+button[hidden],#panneau[hidden]{display:none}
+button{font:600 15px "Barlow Semi",system-ui,sans-serif;padding:10px 17px;border-radius:8px;border:0;background:#2e2a27;color:#f4ecdc;cursor:pointer;white-space:nowrap}
+button:hover{background:#45403b}
+button:focus-visible{outline:3px solid #ffb03a;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.vif{background:#ffb03a;color:#1d1206}button.vif:hover{background:#ffc467}
+body.calme #barre{opacity:0;pointer-events:none}
+#panneau{position:fixed;inset:0;margin:auto;width:min(760px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#191614;border:2px solid #8a6a2e;border-radius:12px;padding:24px 30px}
+h1{margin:0 0 12px;font:400 40px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em;color:#ffb03a}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:#0a0908}
+.choix button{background:none}.choix button[aria-pressed=true]{background:#f4ecdc;color:#1d1206}
+.note{color:#c4b69c;font-size:14.5px;margin:14px 0 0;max-width:62em}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="garder" hidden>Garder le morceau</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image au sol</button></div>
+<div id="panneau" role="dialog" aria-label="Réglages de la boîte à rythmes" hidden>
+  <h1>Réglages</h1>
+  <div class="ligne"><span>Morceaux par session</span><div class="choix" data-k="morceaux"><button type="button" data-v="2">Deux</button><button type="button" data-v="3">Trois</button><button type="button" data-v="4">Quatre</button><button type="button" data-v="6">Six</button></div></div>
+  <div class="ligne"><span>La machine accompagne</span><div class="choix" data-k="acc"><button type="button" data-v="2">Basses et accords</button><button type="button" data-v="1">Basses seulement</button><button type="button" data-v="0">Non : vos voix seules</button></div></div>
+  <div class="ligne"><span>Durée d’un morceau</span><div class="choix" data-k="long"><button type="button" data-v="0">Une minute et quart</button><button type="button" data-v="1">Deux minutes</button></div></div>
+  <div class="ligne"><span>Le bœuf (on tape sur son téléphone)</span><div class="choix" data-k="boeuf"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
+  <div class="ligne"><span>Temps pour enregistrer</span><div class="choix" data-k="lecture"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.5">Long</button><button type="button" data-v="2">Très long</button></div></div>
+  <p class="note">Les sons vont directement des téléphones à cet ordinateur. Ils restent dans la mémoire de cette page le temps de la session : rien n’est gardé sur Internet, et fermer la page efface tout. « Garder le morceau » enregistre un fichier son sur cet ordinateur seulement.</p>
+  <div class="ligne"><button type="button" id="zero">Nouvelle soirée (nouveau code)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-rythmes-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="img/reperes.js"></script>
+<script src="morceaux.js"></script>
+<script src="machine.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
