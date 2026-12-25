@@ -2,14 +2,14 @@
    Site servi sur le port 8800 depuis la racine du dépôt, relais MQTT local en websocket sur le port 8899.
      NT=3 node tel.mjs                    trois téléphones, une manche
    Variables : NT (téléphones), MANCHES (1), DUREE (secondes par message, 15), APPELS (messages par manche, 5), NIVEAU (niveau de
-   départ, 1 à 4), PANNES=0, VW, VH (taille de l'écran), ECRAN=mur|sol, SANS_DIRECT=1 (force le relais chiffré), SANS_MICRO=k (le
+   départ, 1 à 4), PANNES=1 (voix déformées aux niveaux 3 et 4), PERTE=0.15 (part des morceaux de voix perdus par le relais), LOIN=1 (liaison directe comme par Internet : son allégé), VW, VH (taille de l'écran), ECRAN=mur|sol, SANS_DIRECT=1 (force le relais chiffré), SANS_MICRO=k (le
    téléphone k refuse le micro), MUET=k (le téléphone k ne dit rien), TARD=1 (un téléphone arrive pendant la partie), CAP=dossier des captures.
    Le faux micro émet un bip bref à chaque demi-seconde de l'heure de l'ordinateur : on retrouve ces bips dans les messages reçus
    par l'écran, ce qui mesure le décalage entre l'horloge de l'écran et celle des téléphones (colonne « écart »). */
 import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 import fs from 'fs';
 const E=process.env,NT=+(E.NT||3),VW=+(E.VW||1280),VH=+(E.VH||720),CAP=E.CAP||'/tmp/rp/cap',SITE=E.SITE||'http://127.0.0.1:8800/repondeur/',REL='ws://127.0.0.1:8899';
-const REG={duree:+(E.DUREE||15),manches:+(E.MANCHES||1),appels:+(E.APPELS||5),lecture:1,pannes:+(E.PANNES??1)};
+const REG={duree:+(E.DUREE||15),manches:+(E.MANCHES||1),appels:+(E.APPELS||5),lecture:1,pannes:+(E.PANNES??0)};
 fs.mkdirSync(CAP,{recursive:true});
 const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required']});
 const erreurs=[];const suit=(p,n)=>{p.on('pageerror',e=>{erreurs.push(n+' : '+e.message);console.log('ERREUR',n,e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|Failed to load resource/.test(m.text())){erreurs.push(n+' : '+m.text());console.log('console',n,m.text())}})};
@@ -25,13 +25,16 @@ const fauxMicro=([sansDirect,refuse,muet])=>{
   navigator.mediaDevices.getUserMedia=async c=>{if(refuse)throw new DOMException('refusé','NotAllowedError');
     const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination(),g=ctx.createGain();g.gain.value=0;g.connect(dest);const o=ctx.createOscillator();o.frequency.value=700;o.connect(g);o.start();
     /* un peu de bruit de fond, comme une pièce */
-    const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*.003;const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;ns.connect(dest);ns.start();
+    const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(muet?.0004:.003);const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;ns.connect(dest);ns.start();
     let prochain=Math.ceil((performance.timeOrigin+performance.now())/500)*500;
     if(!muet)setInterval(()=>{const mur=performance.timeOrigin+performance.now();while(prochain<mur+300){const t=ctx.currentTime+(prochain-mur)/1000;if(t>ctx.currentTime){g.gain.setValueAtTime(.4,t);g.gain.setValueAtTime(0,t+.12)}prochain+=500}},50);
     window.__faux=1;return dest.stream}};
 const NOMS=['Léa','Tom','Inès','Hugo','Manon','Paul','Zoé','Louis','Jade','Noé','Mamie','Papy'],tels=[];
 async function entre(i){const c=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await c.newPage();suit(p,'tél '+i);
   await p.addInitScript(fauxMicro,[!!E.SANS_DIRECT,E.SANS_MICRO!==undefined&&+E.SANS_MICRO===i,E.MUET!==undefined&&+E.MUET===i]);await p.goto(SITE+'m.html?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:'')+'#'+code+'-0');
+  /* un relais qui perd des morceaux de voix : le téléphone doit les renvoyer jusqu'à ce que le message soit complet */
+  if(E.LOIN)await p.evaluate(()=>{MANETTE.loin=true});
+  if(E.PERTE)await p.evaluate(perte=>{const f=window.brancheRelais;window.brancheRelais=(...a)=>{const c=f(...a),pub=c.publish.bind(c);c.publish=(t,m,o,cb)=>{if(typeof m==='string'&&m.includes('"v":[')&&Math.random()<perte)return c;return pub(t,m,o,cb)};return c}},+E.PERTE);
   await p.fill('#nom',NOMS[i]);await p.click('#go');tels.push(p);return p}
 const N0=E.TARD?NT-1:NT;for(let i=0;i<N0;i++)await entre(i);
 const ph=()=>ecran.evaluate(()=>JEU.ph),attend=async(n,ms=60000)=>{await ecran.waitForFunction(x=>[].concat(x).includes(JEU.ph),n,{timeout:ms,polling:100})},dort=ms=>new Promise(r=>setTimeout(r,ms));
@@ -73,6 +76,9 @@ for(let m=1;;m++){
     else if(etat==='vide'){await dort(400);await cap(m+'-6-ecoute-'+(k+1)+'-vide')}}
   if(await ph()==='vote'){await dort(1200);await cap(m+'-7-vote');for(let i=0;i<tels.length;i++){const bs=await tels[i].$$('#choix button');if(bs.length)await bs[(i*7+m)%bs.length].click();if(i===0){await dort(300);await capT(0,'t'+m+'-7-vote')}}await dort(1200);await cap(m+'-7-vote-b')}
   await attend('resultat',40000);await dort(1300+REG.appels*800);await cap(m+'-8-verdict');await dort(1500);await capT(k0,'t'+m+'-8-verdict');
+  /* les envois : combien d'essais par téléphone, et ce que l'écran a fini par recevoir */
+  {const L=[];for(const p of tels)L.push(await p.evaluate(()=>(MANETTE.ENVOI.essais||0)+(MANETTE.ENVOI.recu?' reçu':' PAS REÇU')));
+    console.log("  essais d'envoi :",L.join(' | '),"| à l'écran :",(await ecran.evaluate(()=>JEU.M.ap.map(a=>a.clip?(a.clip.x?'ok':'vide'):a.recu?'traitement':'MANQUE'))).join(' '))}
   console.log('  verdict :',await ecran.evaluate(()=>JEU.M.ap.map(a=>JEU.J.get(a.id).n+' '+a.ok.map(Number).join('')+' voix '+a.voix+' +'+a.pts+' « '+a.tampon+' »').join(' | ')));
   for(const p of tels)await clic(p)}
 if(await ph()==='rappel'){await dort(1500);await cap('9-rappel-a');await dort(3500);await cap('9-rappel-b');await capT(0,'t9-rappel');await attend('fin',90000)}

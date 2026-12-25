@@ -98,7 +98,8 @@ lieu:["Ouagadougou","Kuala Lumpur","Kilimandjaro","Vladivostok","arrière-cuisin
 /* Les tons imposés (à partir du deuxième niveau). Ils complètent « Message à laisser… » */
 const TONS=["en chuchotant","comme un commentateur de foot","en pleurant à chaudes larmes","très, très lentement","le plus vite possible","comme un robot","avec un gros rhume","en chantant","comme au téléachat","comme une sorcière","en étant mort de rire","comme un pirate","complètement terrorisé","comme une déclaration d'amour","comme un général en colère","comme un GPS","en bâillant","comme un bébé","comme à l'opéra","essoufflé, en plein jogging","comme un agent secret","très zen, en plein yoga","comme un vieux sage","furieux, mais très poli","comme un commissaire-priseur","avec le hoquet","comme dans un film d'horreur","comme une hôtesse de l'air","en parlant du nez","comme le bulletin météo","en rappant","comme un conte pour enfants"];
 
-/* Les caprices du répondeur à l'écoute (troisième niveau). k : la clé lue par son.js */
+/* Les caprices du répondeur à l'écoute : seulement si le réglage « Le répondeur déforme les voix » est sur Oui (Non par défaut :
+   on doit d'abord comprendre les messages), et à partir du troisième niveau. k : la clé lue par son.js */
 const PANNES=[
 {k:"vite",n:"La bande s'emballe",d:"voix de souris"},
 {k:"lent",n:"Les piles sont à plat",d:"voix d'ogre"},
@@ -110,9 +111,11 @@ const PANNES=[
 const NIVEAUX=[
 {n:"Trois mots",r:"Votre téléphone vous donne trois mots. Glissez-les dans votre message d'excuse !"},
 {n:"Trois mots et un ton",r:"Trois mots à placer… et un ton imposé pour tout le message."},
-{n:"La bande s'emmêle",r:"Un des trois mots est tordu. Et le vieux répondeur déforme les voix !"},
-{n:"Le grand n'importe quoi",r:"Un mot tordu, un ton imposé, et un répondeur qui déraille."}
+{n:"Le mot tordu",r:"Un des trois mots est tordu. Bon courage pour le glisser l'air de rien !"},
+{n:"Le grand n'importe quoi",r:"Un mot tordu à placer, et un ton imposé pour tout le message."}
 ];
+/* La phrase ajoutée aux niveaux 3 et 4 quand le réglage « Le répondeur déforme les voix » est sur Oui */
+const NIVEAU_PANNE="Et le vieux répondeur déforme les voix !";
 
 /* Le tampon du message préféré, et ceux des autres */
 const ACCEPTE="EXCUSE ACCEPTÉE";

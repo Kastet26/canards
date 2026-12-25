@@ -21,25 +21,30 @@ if(!code){$('avis').textContent='Scanne le QR code du jeu pour entrer.';$('go').
 $('go').onclick=()=>{const n=$('nom').value.trim().slice(0,12);if(!n){$('nom').focus();$('avis').textContent='Écris ton prénom : il s’affichera sur le grand écran.';return}moi.n=n;ls('cn_nom',n);ls('cn_coul',moi.c);entre=true;
   ouvreMicro();$('accueil').classList.remove('on');$('jeu').classList.add('on');scrollTo(0,0);connecte(pref,0);suit();eveil()};
 async function eveil(){try{if('wakeLock'in navigator&&entre)await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil();if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil();reveilMicro()}});
 
 /* ---------- le micro ---------- */
 const MIC={ctx:null,flux:null,ok:false,refus:false,niv:0,fe:48000,cal:null,cals:[]};
 /* PRISE : ce que le micro capte depuis la sonnerie. Seule la partie qui suit le bip sera gardée et envoyée. */
 const PRISE={on:false,u:'',blocs:[],n:0,f0:null,a:0,acc:0};
-async function ouvreMicro(){if(MIC.ok)return;MIC.refus=false;
+async function ouvreMicro(){if(MIC.ok||MIC.ouvre)return;MIC.ouvre=true;MIC.refus=false;
   try{if(!MIC.ctx){const A=window.AudioContext||window.webkitAudioContext;MIC.ctx=new A({latencyHint:'interactive'})}MIC.ctx.resume().catch(()=>{});
-    MIC.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
+    /* de la parole seulement : on laisse le téléphone remonter une voix faible et atténuer le bruit de la pièce */
+    MIC.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
     const ctx=MIC.ctx,src=ctx.createMediaStreamSource(MIC.flux),muet=ctx.createGain();muet.gain.value=0;MIC.fe=ctx.sampleRate;let n;
-    try{await ctx.audioWorklet.addModule('capte.js');n=new AudioWorkletNode(ctx,'capte',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});n.port.onmessage=e=>bloc(e.data.s,e.data.f)}
+    try{MIC.src&&MIC.src.disconnect();MIC.noeud&&MIC.noeud.disconnect()}catch(e){}
+    try{if(!MIC.module){await ctx.audioWorklet.addModule('capte.js');MIC.module=true}n=new AudioWorkletNode(ctx,'capte',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});n.port.onmessage=e=>bloc(e.data.s,e.data.f)}
     catch(e){/* vieux navigateur : même travail dans la page */let f=null;n=ctx.createScriptProcessor(2048,1,1);n.onaudioprocess=ev=>{const s=new Float32Array(ev.inputBuffer.getChannelData(0));if(f===null)f=Math.round(ctx.currentTime*ctx.sampleRate);bloc(s,f);f+=s.length}}
-    src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.ok=true;MIC.src=src;MIC.noeud=n;
-    for(const t of MIC.flux.getTracks())t.onended=()=>{MIC.ok=false;coucou();suit()}}
+    src.connect(n);n.connect(muet);muet.connect(ctx.destination);MIC.ok=true;MIC.perdu=false;MIC.src=src;MIC.noeud=n;
+    /* le micro coupé par le téléphone (un appel, la page mise de côté) : on le rouvre au premier toucher ou au retour sur la page */
+    const flux=MIC.flux;for(const t of flux.getTracks())t.onended=()=>{if(MIC.flux!==flux)return;MIC.ok=false;MIC.perdu=true;coucou();suit()}}
   catch(e){MIC.ok=false;MIC.refus=true}
-  coucou();suit()}
+  MIC.ouvre=false;coucou();suit()}
+const reveilMicro=()=>{if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{});if(MIC.perdu&&!MIC.ok)ouvreMicro()};
+addEventListener('pointerdown',reveilMicro,{passive:true});
 $('microOui').onclick=ouvreMicro;
 /* un bloc d'échantillons du micro (f = numéro du premier, dans l'horloge audio) */
-function bloc(s,f){const fe=MIC.fe,d=now()-(f+s.length)/fe;MIC.cals.push(d);if(MIC.cals.length>120)MIC.cals.shift();MIC.cal=Math.min(...MIC.cals);
+function bloc(s,f){MIC.tBloc=now();const fe=MIC.fe,d=now()-(f+s.length)/fe;MIC.cals.push(d);if(MIC.cals.length>120)MIC.cals.shift();MIC.cal=Math.min(...MIC.cals);
   let q=0;for(let i=0;i<s.length;i+=4)q+=s[i]*s[i];const db=10*Math.log10(q/(s.length/4)+1e-10),v=clamp((db+52)/42,0,1);MIC.niv=v>MIC.niv?v:MIC.niv*.8+v*.2;
   if(!PRISE.on||PRISE.n>VOIE.FE*75)return;if(PRISE.f0===null){PRISE.f0=f;PRISE.a=0;PRISE.acc=0}
   /* ramené à 24 000 échantillons par seconde : chaque échantillon gardé est la moyenne de ceux qu'il recouvre */
@@ -81,7 +86,7 @@ const decalage=()=>dec??decGros??0;
 
 /* ---------- mon message ---------- */
 const monAppel=()=>S&&S.r?S.r.ap.find(a=>a.i===moi.id):null;
-const ENVOI={u:'',x:null,recu:false,cours:false,dur:0};
+const ENVOI={u:'',x:null,recu:false,cours:false,dur:0,essais:0,t0:0},ESSAIS=9;/* dix envois au plus par message */
 function debutePrise(a){PRISE.on=true;PRISE.u=a.u;PRISE.blocs=[];PRISE.n=0;PRISE.f0=null;PRISE.deb=null;PRISE.fin=null;if(MIC.ctx&&MIC.ctx.state!=='running')MIC.ctx.resume().catch(()=>{})}
 function abandonne(){PRISE.on=false;PRISE.blocs=[];PRISE.n=0}
 /* on raccroche : on ne garde que ce qui a été dit entre le bip (deb) et maintenant, puis on l'envoie */
@@ -89,32 +94,53 @@ function finPrise(){if(!PRISE.on)return;PRISE.on=false;const u=PRISE.u,FE=VOIE.F
   if(PRISE.f0!==null&&PRISE.n&&PRISE.deb!==null){const tout=new Int16Array(PRISE.n);let p=0;for(const b of PRISE.blocs){tout.set(b,p);p+=b.length}
     const t0=PRISE.f0/MIC.fe+(MIC.cal??0)-RETARD_MICRO,/* instant, à ma montre, du premier échantillon */i0=clamp(Math.round((PRISE.deb-AVANCE-t0)*FE),0,tout.length),i1=clamp(Math.round(((PRISE.fin??now())-t0)*FE),i0,tout.length);
     if(i1-i0>FE*.2)x=tout.slice(i0,Math.min(i1,i0+FE*58))}
-  PRISE.blocs=[];PRISE.n=0;ENVOI.u=u;ENVOI.x=x;ENVOI.recu=false;ENVOI.dur=x.length/FE;envoie(0)}
-async function envoie(tour){if(ENVOI.cours||ENVOI.recu||!ENVOI.x)return;ENVOI.cours=true;const u=ENVOI.u,c=ENVOI.x,e={u,i:0,n:1,a:0};
-  try{let parti=false;
-    if(direct_()){try{await VOIE.envoieDirect(dc,VOIE.paquet({...e,c:'pcm',nb:c.length},VOIE.pcm(c)));parti=true}catch(_){}}
-    if(!parti&&secret&&client&&ok){const x=VOIE.vers16(c),o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x))),T=6600,nm=Math.ceil(o.length/T);
+  PRISE.blocs=[];PRISE.n=0;ENVOI.u=u;ENVOI.x=x;ENVOI.recu=false;ENVOI.essais=0;ENVOI.t0=now();ENVOI.dur=x.length/FE;envoie(0)}
+/* Par le relais, le message est chiffré UNE fois puis découpé : un morceau perdu est comblé par le renvoi suivant (les morceaux de
+   deux chiffrements différents ne se recollent pas). Si la liaison directe a pris le message sans que l'écran accuse réception,
+   l'essai suivant passe par le relais, et ainsi de suite en alternant. */
+async function envoie(tour){if(ENVOI.cours||ENVOI.recu||!ENVOI.x)return;ENVOI.cours=true;const u=ENVOI.u,c=ENVOI.x,e={u,i:0,n:1,a:0};let fait=false;
+  try{
+    /* liaison directe : le son tel quel si l'écran est tout près (même réseau), allégé quatre fois si la liaison passe par Internet
+       (téléphone en 4G) : sinon un long message mettrait trop de temps à arriver */
+    if(direct_()&&(tour%2===0||!secret)){const loin=window.MANETTE.loin??(!pings.length||Math.min(...pings.map(p=>p.rtt))>.035);
+      try{await VOIE.envoieDirect(dc,loin?VOIE.paquet({...e,c:'adpcm',h:1,nb:c.length},VOIE.adpcm(c)):VOIE.paquet({...e,c:'pcm',nb:c.length},VOIE.pcm(c)));fait=true}catch(_){}}
+    if(!fait&&secret&&client&&ok){if(!ENVOI.o||ENVOI.oU!==u||ENVOI.oCle!==pubEcran){const x=VOIE.vers16(c);ENVOI.o=await VOIE.chiffre(secret,VOIE.paquet({...e,c:'adpcm',nb:x.length},VOIE.adpcm(x)));ENVOI.oU=u;ENVOI.oCle=pubEcran}
+      const o=ENVOI.o,T=6600,nm=Math.ceil(o.length/T);fait=true;
       for(let j=0;j<nm&&ENVOI.u===u&&!ENVOI.recu;j++){client.publish(SUJET+code+'/d/'+moi.id,JSON.stringify({id:moi.id,v:[u,0,j,nm,VOIE.b64(o.subarray(j*T,(j+1)*T))]}),{qos:0});await new Promise(r=>setTimeout(r,35))}}}
   catch(_){}finally{ENVOI.cours=false}
-  /* ce qui n'a pas été reçu repart, trois fois au plus, tant que l'écran l'attend encore */
-  setTimeout(()=>{const a=monAppel();if(ENVOI.u===u&&!ENVOI.recu&&tour<3&&a&&a.u===u&&['prise','envoi'].includes(S.ph))envoie(tour+1)},2600);suit()}
-/* la surveillance de la prise, image par image */
-function veille(){requestAnimationFrame(veille);if(!entre)return;if(S&&S.ph==='attente'&&MIC.ok)$('jauge').firstElementChild.style.width=Math.round(MIC.niv*100)+'%';
-  const a=monAppel(),ph=S&&now()-vu<12?S.ph:'';
+  if(fait)ENVOI.essais=(ENVOI.essais||0)+1;
+  /* ce qui n'a pas été reçu repart, tant que l'écran peut encore le passer (il écoute d'abord les messages déjà arrivés). Un essai
+     qui n'a rien pu envoyer, liaison coupée, ne compte pas : on réessaie vite. */
+  setTimeout(()=>{const a=monAppel();if(ENVOI.u===u&&!ENVOI.recu&&tour<ESSAIS&&now()-ENVOI.t0<90&&a&&a.u===u&&['prise','envoi','ecoute'].includes(S.ph))envoie(fait?tour+1:tour)},fait?2600:900);suit()}
+/* La surveillance tourne à chaque image, et deux fois par seconde même si le téléphone n'affiche plus rien.
+   frais : l'écran a donné de ses nouvelles il y a moins de 12 s. Si la liaison flanche pendant qu'on parle, on continue d'enregistrer
+   jusqu'à la fin du temps : le message partira dès qu'elle reviendra. */
+function veille(){requestAnimationFrame(veille);garde()}
+setInterval(()=>garde(),500);
+function garde(){if(!entre)return;if(S&&S.ph==='attente'&&MIC.ok)$('jauge').firstElementChild.style.width=Math.round(MIC.niv*100)+'%';
+  const a=monAppel(),frais=!!S&&now()-vu<12,ph=S?S.ph:'';
+  /* le micro s'est endormi (plus rien depuis une seconde) : on le réveille */
+  if(MIC.ok&&MIC.ctx&&MIC.ctx.state!=='running'&&now()-(MIC.tBloc??-9)>1&&now()-(MIC.tRev??-9)>1){MIC.tRev=now();MIC.ctx.resume().catch(()=>{})}
   /* le micro tourne dès la sonnerie, mais rien n'est gardé avant le bip */
-  if(a&&MIC.ok&&!PRISE.on&&PRISE.u!==a.u&&(ph==='sonne'||(ph==='prise'&&tRef-now()>2)))debutePrise(a);
+  if(a&&frais&&MIC.ok&&!PRISE.on&&PRISE.u!==a.u&&(ph==='sonne'||(ph==='prise'&&tRef-now()>2)))debutePrise(a);
   if(!PRISE.on)return;
   if(!a||a.u!==PRISE.u||!['sonne','prise','envoi'].includes(ph))return abandonne();
-  if(ph==='sonne')return;
-  /* le début officiel de l'enregistrement, à ma montre : l'heure de l'écran au moment où le temps a commencé à filer */
-  if(PRISE.deb===null)PRISE.deb=ph==='prise'&&typeof S.r.T0==='number'?Math.min(now(),S.r.T0-decalage()):now();
+  if(ph==='sonne'){if(now()-vu>45)abandonne();return}
+  /* On n'a jamais su quand le bip a sonné (la liaison est revenue après la fin) : on garde la fin de ce que le micro a pris. */
+  if(ph==='envoi'&&PRISE.deb===null)PRISE.deb=now()-S.r.d-1;
+  /* Le début officiel de l'enregistrement, à ma montre. Deux façons de le connaître : l'heure du bip donnée par l'écran (précise si
+     les deux horloges sont bien calées) et le temps restant qu'il annonce (juste à un délai de réseau près). Si elles ne sont pas
+     d'accord à une seconde près, les horloges sont mal calées : on croit le temps restant. Un téléphone qui l'apprend en retard
+     remonte ainsi jusqu'au bip au lieu de perdre le début du message. */
+  if(PRISE.deb===null){const T0=typeof S.r.T0==='number'?S.r.T0-decalage():null,est=tRef-S.r.d-.1;PRISE.deb=Math.min(now(),T0!==null&&Math.abs(T0-est)<1?T0:est)}
   if(ph==='envoi'){PRISE.fin=Math.min(now(),PRISE.deb+S.r.d);return finPrise()}
   const reste=tRef-now();$('duree').firstElementChild.style.width=clamp(reste/S.r.d,0,1)*100+'%';
   if(reste<=0)finPrise()}
 veille();
 
 /* ---------- l'affichage ---------- */
-$('action').onclick=()=>{vib(25);const ph=S&&S.ph;
+/* jamais de vibreur pendant qu'on enregistre : il s'entend dans le micro */
+$('action').onclick=()=>{const ph=S&&S.ph;if(ph!=='prise')vib(25);
   if(ph==='attente'){lance=true;agit({t:'go'})}else if(ph==='situation'){pret=true;agit({t:'pret'})}
   else if(ph==='prise'){if(PRISE.on&&PRISE.deb!==null){raccroche=true;PRISE.fin=now();agit({t:'fini'});finPrise()}}
   else if(ph==='resultat'){suivant=true;agit({t:'suite'})}else if(ph==='fin'){agit({t:'rejoue'})}suit()};
@@ -188,5 +214,5 @@ let dNiv=-1;setInterval(()=>{if(!entre||!S||!MIC.ok)return;if(!(S.ph==='attente'
 setInterval(()=>{if(entre)suit()},400);
 addEventListener('pagehide',()=>{if(entre)publie('/a/',{t:'quitte',k:'q'+Date.now()})});
 /* pour les essais */
-window.MANETTE={MIC,PRISE,ENVOI,get S(){return S},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret},get appel(){return monAppel()}};
+window.MANETTE={loin:null,/* pour le banc : true force le son allégé sur la liaison directe */MIC,PRISE,ENVOI,get S(){return S},get dec(){return dec},get direct(){return direct_()},get secret(){return!!secret},get appel(){return monAppel()}};
 }

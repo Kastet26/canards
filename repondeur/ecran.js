@@ -6,10 +6,10 @@
 {
 const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages à retoucher après essai (secondes, points) ---------- */
-const PREP=22,/* pour préparer son excuse */ENVOI=8,/* attente des messages après la fin de l'enregistrement */CARTE=3.4,/* la fiche avant chaque message */
+const PREP=22,/* pour préparer son excuse */ENVOI=8,/* attente des messages après la fin de l'enregistrement */RAB=8,/* en plus, pour un message dont les morceaux sont en train d'arriver */CARTE=3.4,/* la fiche avant chaque message */
   APRES=4,/* après chaque message, pour toucher les derniers mots */VIDE=3,VOTE=22,RESULTAT=9,RAPPEL=3.4,FIN=80,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12,
   PART=.4,/* part des auditeurs qui doivent avoir entendu un mot pour qu'il compte */PTS_MOT=10,PTS_TROIS=20,PTS_VOIX=30;
-const REG={duree:20,manches:3,appels:5,lecture:1,pannes:1};
+const REG={duree:20,manches:3,appels:5,lecture:1,pannes:0};/* pannes : le répondeur déforme les voix aux niveaux 3 et 4 (Non par défaut : on doit d'abord comprendre les messages) */
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},uid=()=>Math.random().toString(36).slice(2,8),
   S=(a,b,t)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -40,7 +40,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     p={id:m.id,c,mic:false,niv:0,tNiv:-9,pret:false,fini:false,pts:0,voix:0,mots:0,faits:ph==='attente'||!autres.length?0:Math.min(...autres.map(q=>q.faits)),rang:Math.random(),fait:new Map(),pc:null,dc:null,direct:false,cle:null,pub:'',tCle:-9,morc:new Map(),arrive:now()};J.set(m.id,p);SON.UI.entree();if(micros().length<2)auto=0}
   p.vu=now();const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id)}
   if(t.includes('/j/')){const mic=!!m.mi;if(mic!==p.mic){p.mic=mic;diffuse(true)}
-    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();/* nouvelle clé : les morceaux déjà reçus ne se recolleront plus */VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
     if(!m.ck&&mesCles&&now()-p.tCle>1.5){p.tCle=now();publie('/r/'+p.id,{cle:mesCles.pub})}}
   if(t.includes('/a/')&&typeof m.k==='string'&&m.k.length<20){if(!p.fait.has(m.k)){p.fait.set(m.k,1);if(p.fait.size>60)p.fait.delete(p.fait.keys().next().value);ACTIONS[m.t]?.(p,m);diffuse(true)}publie('/r/'+p.id,{k:m.k})}}
 const appelDe=id=>M&&M.ap.find(a=>a.id===id);
@@ -58,18 +58,21 @@ const ACTIONS={
 function vif(p,m,direct){
   if(typeof m.y==='number')return repond(p,{z:m.y,s:now()},direct);
   if(typeof m.nv==='number'){p.niv=clamp(m.nv,0,9)/9;p.tNiv=now();return}
-  if(Array.isArray(m.v)&&m.v.length===5){const[u,i,j,nm,d]=m.v;if(typeof u!=='string'||u.length>12||!(nm>0&&nm<=90)||!(j>=0&&j<nm)||typeof d!=='string'||d.length>9200||!p.cle)return;
-    const k=u+'|'+(i|0);let q=p.morc.get(k);if(!q||q.nm!==nm){if(p.morc.size>60)p.morc.clear();q={nm,L:[],n:0};p.morc.set(k,q)}
+  if(Array.isArray(m.v)&&m.v.length===5){const[u,i,j,nm,d]=m.v;if(typeof u!=='string'||u.length>12||!(nm>0&&nm<=90)||!(j>=0&&j<nm)||typeof d!=='string'||d.length>9200||!p.cle)return;p.tMorc=now();
+    const k=u+'|'+(i|0);
+    /* déjà reçu en entier : l'accusé de réception s'est perdu, on le redit (une fois par seconde au plus) */
+    if(p.recus&&p.recus.has(k)){if(now()-(p.tVu||0)>.8){p.tVu=now();repond(p,{vu:[u,i|0]},false)}return}
+    let q=p.morc.get(k);if(!q||q.nm!==nm){if(p.morc.size>60)p.morc.clear();q={nm,L:[],n:0};p.morc.set(k,q)}
     if(q.L[j]===undefined){q.L[j]=d;q.n++}
     if(q.n===nm){p.morc.delete(k);let o;try{const B=q.L.map(VOIE.deb64),t=B.reduce((a,b)=>a+b.length,0);o=new Uint8Array(t);let x=0;for(const b of B){o.set(b,x);x+=b.length}}catch(e){return}
       VOIE.dechiffre(p.cle,o).then(c=>extrait(p,VOIE.ouvre(c),false)).catch(()=>{})}}}
 function fermeDirect(p){p.direct=false;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}p.pc=p.dc=null}
 async function signal(p,m){if(!VOIE.directOk||typeof m.sdp!=='string'||m.sdp.length>9000||p.sigK===m.k)return;p.sigK=m.k;fermeDirect(p);
   try{const o=await directRepond(m.sdp,dc=>{if(p.sigK!==m.k)return;p.dc=dc;dc.binaryType='arraybuffer';const colle=VOIE.recolle(),ouvert=()=>{if(p.dc===dc){p.direct=true;diffuse(true)}};dc.onopen=ouvert;if(dc.readyState==='open')ouvert();dc.onclose=()=>{if(p.dc===dc){p.direct=false;diffuse(true)}};
-      dc.onmessage=e=>{if(J.get(p.id)!==p)return;p.vu=now();if(typeof e.data==='string'){let q;try{q=JSON.parse(e.data)}catch(_){return}if(q)vif(p,q,true)}else{const o=colle(e.data);if(o)extrait(p,VOIE.ouvre(o),true)}}});
+      dc.onmessage=e=>{if(J.get(p.id)!==p)return;p.vu=now();if(typeof e.data==='string'){let q;try{q=JSON.parse(e.data)}catch(_){return}if(q)vif(p,q,true)}else{p.tMorc=now();const o=colle(e.data);if(o)extrait(p,VOIE.ouvre(o),true)}}});
     if(p.sigK!==m.k){o.pc.close();return}p.pc=o.pc;publie('/r/'+p.id,{sdp:o.sdp,kd:m.k})}catch(e){}}
 /* un message arrive d'un téléphone : on accuse réception, puis on le nettoie hors de l'image en cours */
-function extrait(p,r,direct){if(!r)return;const e=r.e;repond(p,{vu:[e.u,e.i]},direct);const a=M&&M.ap.find(a=>a.u===e.u&&a.id===p.id);if(!a||a.recu)return;a.recu=true;
+function extrait(p,r,direct){if(!r)return;const e=r.e;(p.recus||(p.recus=new Set())).add(e.u+'|'+(e.i|0));if(p.recus.size>40)p.recus=new Set([e.u+'|'+(e.i|0)]);repond(p,{vu:[e.u,e.i]},direct);const a=M&&M.ap.find(a=>a.u===e.u&&a.id===p.id);if(!a||a.recu)return;a.recu=true;
   enTraitement++;setTimeout(()=>{try{a.clip=SON.traite(r.x,e.fe)}catch(_){a.clip=null}enTraitement--;diffuse(true)},0);diffuse(true)}
 
 /* ---------- la partie ---------- */
@@ -91,14 +94,20 @@ function manche(){arrete();ec=null;if(!micros().length)return finale();
   const nm=Math.max(Math.ceil(besoin/REG.appels),...reste.map(p=>quota-p.faits)),A=reste.slice(0,Math.min(reste.length,Math.ceil(besoin/nm))),niv=clamp(nivDep+faites,1,NIVEAUX.length),si=tireSituation(),tons=melange(TONS.map((_,i)=>i)),pannes=melange(PANNES.map(p=>p.k));
   M={no:faites+1,tot:faites+nm,niv,si,S:SITUATIONS[si],votes:new Map(),tamp:0,
     ap:A.map((p,i)=>{p.faits++;return{id:p.id,u:uid(),mots:tireMots(niv),ton:niv===2||niv===4?tons[i%tons.length]:-1,panne:niv>=3&&REG.pannes?pannes[i%pannes.length]:'',clip:null,recu:false,fini:false,taps:[new Set(),new Set(),new Set()],ok:[false,false,false],tOk:[0,0,0],voix:0,pts:0,tampon:'',gagne:false}})};
-  M.ordre=melange(M.ap.map((_,i)=>i));faites++;SON.UI.manche();phase('manche',GEOGAME.annonce(NIVEAUX[niv-1].n+' '+NIVEAUX[niv-1].r,REG.lecture))}
+  M.ordre=melange(M.ap.map((_,i)=>i));faites++;SON.UI.manche();phase('manche',GEOGAME.annonce(NIVEAUX[niv-1].n+' '+regle(niv),REG.lecture))}
+const regle=niv=>NIVEAUX[niv-1].r+(niv>=3&&REG.pannes?' '+NIVEAU_PANNE:'');
 function situation(){phase('situation',PREP*REG.lecture)}
 /* ça sonne deux fois, le répondeur décroche, son annonce s'affiche, puis le bip */
 function sonne(){M.tDec=3.1;M.tBip=M.tDec+.2+GEOGAME.annonce(M.S.a,REG.lecture);M.sons=0;phase('sonne',M.tBip+.95)}
 function prise(){phase('prise',REG.duree)}
 function envoi(){M.sons=0;phase('envoi',ENVOI)}
-function ecoute(k){arrete();if(!M||k>=M.ordre.length)return apresEcoute();const a=M.ap[M.ordre[k]];ec={a,k,etat:'carte',j:null,tj:0,ta:0,clac:false};phase('ecoute',0)}
+function ecoute(k){arrete();if(!M||k>=M.ordre.length)return apresEcoute();
+  /* un message pas encore arrivé passe son tour : on écoute d'abord ceux qui sont là, il a ainsi jusqu'à la fin de l'écoute pour arriver */
+  const R=M.ordre.slice(k);M.ordre.splice(k,R.length,...R.filter(i=>dit(M.ap[i])),...R.filter(i=>!dit(M.ap[i])));
+  const a=M.ap[M.ordre[k]];ec={a,k,etat:'carte',j:null,tj:0,ta:0,clac:false};phase('ecoute',0)}
 const dit=a=>!!(a.clip&&a.clip.x);
+/* des morceaux de ce message sont arrivés il y a moins de trois secondes : il est en route */
+const enRoute=a=>{const p=J.get(a.id);return!!p&&!a.recu&&now()-(p.tMorc??-9)<3};
 /* ceux qui écoutent un message : tout le monde sauf son auteur (seul, l'auteur juge lui-même : c'est un essai) */
 const auditeurs=a=>{const L=presents().filter(p=>p.id!==a.id);return L.length?L:presents().filter(p=>p.id===a.id)};
 function valide(a){const E=auditeurs(a),seuil=Math.max(1,Math.ceil(E.length*PART));a.ok.forEach((o,i)=>{if(o)return;let n=0;for(const id of a.taps[i])if(E.some(q=>q.id===id))n++;if(n>=seuil){a.ok[i]=true;a.tOk[i]=now();SON.UI.mot()}})}
@@ -127,10 +136,12 @@ function tick(){const T=now(),e=T-t0,r=fin-e;
   else if(ph==='situation'){const L=M.ap.filter(a=>la(a.id));if(!micros().length)return accueil();if(!L.length)return manche();if(!M.num&&e>.5){M.num=1;SON.UI.numero()}if(r<=0||(e>3&&L.every(a=>J.get(a.id).pret)))sonne()}
   else if(ph==='sonne'){auTemps(e,[[.15,()=>SON.UI.sonnerie()],[M.tDec,()=>SON.UI.decroche()],[M.tBip,()=>SON.UI.bip(0,.7)]]);if(r<=0)prise()}
   else if(ph==='prise'){const L=M.ap.filter(a=>la(a.id));if(r<=0||(e>3&&L.length&&L.every(a=>a.fini||a.recu))||(!L.length&&e>2))envoi()}
-  else if(ph==='envoi'){auTemps(e,[[.7,()=>SON.UI.rembobine(1.7)]]);const L=M.ap.filter(a=>la(a.id)&&J.get(a.id).mic);if(e>2.7&&!enTraitement&&(r<=0||L.every(a=>a.recu)))ecoute(0)}
+  else if(ph==='envoi'){auTemps(e,[[.7,()=>SON.UI.rembobine(1.7)]]);const L=M.ap.filter(a=>la(a.id)&&J.get(a.id).mic);if(e>2.7&&!enTraitement&&(L.every(a=>a.recu)||(r<=0&&(e>ENVOI+RAB||!L.some(enRoute)))))ecoute(0)}
   else if(ph==='ecoute'){const a=ec.a;
-    if(ec.etat==='carte'){if(!ec.clac&&e>=CARTE-.85){ec.clac=true;if(dit(a)){SON.UI.clac();SON.UI.bip(.2,.4)}else SON.UI.vide()}
-      if(e>=CARTE){if(dit(a)){ec.j=SON.joue(a.clip,{panne:a.panne});ec.tj=T;ec.etat='joue'}else{ec.etat='vide';ec.ta=T}diffuse(true)}}
+    if(ec.etat==='carte'){/* son message est en train d'arriver : on l'attend quelques secondes de plus */
+      const patience=!dit(a)&&e<CARTE+RAB&&(enRoute(a)||enTraitement>0);
+      if(!patience&&!ec.clac&&e>=CARTE-.85){ec.clac=true;ec.tc=T;if(dit(a)){SON.UI.clac();SON.UI.bip(.2,.4)}else SON.UI.vide()}
+      if(!patience&&ec.clac&&e>=CARTE&&T-ec.tc>=.85){if(dit(a)){ec.j=SON.joue(a.clip,{panne:a.panne});ec.tj=T;ec.etat='joue'}else{ec.etat='vide';ec.ta=T}diffuse(true)}}
     else if(ec.etat==='joue'){if(T-ec.tj>=ec.j.dur+.25){ec.etat='apres';ec.ta=T;SON.UI.clac();diffuse(true)}}
     else if(ec.etat==='apres'){const d=T-ec.ta;if(d>=APRES||(d>1.4&&a.ok.every(Boolean)&&T-Math.max(...a.tOk)>2.2))ecoute(ec.k+1)}
     else if(T-ec.ta>=VIDE-.85)ecoute(ec.k+1)}
@@ -146,7 +157,7 @@ function diffuse(force){const T=now();if(!force&&T-derDiff<1)return;derDiff=T;co
   const m={ph,k:partie,t:+r.toFixed(2),h:+T.toFixed(3),dep:depart?1:0,jo:presents().map(p=>[p.id,p.n,p.c,p.mic?1:0,p.pret||p.fini?1:0,p.direct?1:0,p.pts])};
   if(M&&!['attente','rappel','fin'].includes(ph)){m.r={no:M.no,tot:M.tot,nv:M.niv,s:M.si,d:REG.duree,ap:M.ap.map(a=>({i:a.id,u:a.u,m:a.mots,t:a.ton,p:a.panne,f:a.fini||a.recu?1:0,c:a.clip?(a.clip.x?1:0):a.recu?1:-1,o:a.ok.map(Number),v:a.voix,x:a.pts,g:a.gagne?1:0,b:ph==='resultat'?a.tampon:''}))};
     if(ph==='ecoute'&&ec)m.r.e={k:ec.k,n:M.ordre.length,i:ec.a.id,u:ec.a.u,st:ec.etat};
-    if(ph==='vote')m.r.vo=[...M.votes.keys()];if(ph==='prise')m.r.T0=+t0.toFixed(3)}
+    if(ph==='vote')m.r.vo=[...M.votes.keys()];if(ph==='prise')m.r.T0=+t0.toFixed(3)}/* T0 : l'instant du bip, à l'heure de l'écran */
   if(ph==='rappel'&&top)m.top=top.a.id;
   if(ph==='fin'){m.pal=palmares;if(gage)m.gage=gage}
   publie('/e',m)}
@@ -255,7 +266,7 @@ function image(T,e,dt){const clign=Math.floor(T*1.6)%2;
   if(!M)return fond('large',{});
   const Sit=M.S,A=M.ap;
   if(ph==='manche'){fond('large',{txt:String(M.no).padStart(2,'0'),vert:1});const N=NIVEAUX[M.niv-1];
-    feuille(960,300,1040,400,-.006,{filet:96},()=>{ecrit('MANCHE '+M.no+' SUR '+M.tot,0,-138,46,ROUGE,{f:ETQ,g:700});ecrit(typo(N.n),0,-46,88,ENCRE,{f:FICHE,g:400,max:960});bloc(typo(N.r),0,82,40,940,2,BLEU,{f:MAIN,g:700})});
+    feuille(960,300,1040,400,-.006,{filet:96},()=>{ecrit('MANCHE '+M.no+' SUR '+M.tot,0,-138,46,ROUGE,{f:ETQ,g:700});ecrit(typo(N.n),0,-46,88,ENCRE,{f:FICHE,g:400,max:960});bloc(typo(regle(M.niv)),0,82,40,940,2,BLEU,{f:MAIN,g:700})});
     ruban('PRÉPAREZ VOS TÉLÉPHONES',960,Y_RUBAN,40);return}
   if(ph==='situation'){fond('large',{txt:'--',vert:1});
     feuille(730,326,826,486,-.01,{lignes:[223,58],filet:165},()=>{ecrit('VOUS APPELEZ',-375,-198,36,ROUGE,{f:ETQ,g:700,al:'left'});ecrit(typo(Sit.q),-375,-128,70,BLEU,{f:MAIN,g:700,al:'left',max:750});

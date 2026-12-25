@@ -1,9 +1,11 @@
 /* Le répondeur catastrophe : le son de l'écran. Aucune voix fabriquée : des tonalités de téléphone, le bip, le moteur de la cassette,
-   et surtout les messages des joueurs, repassés avec le grain d'un vieux répondeur.
+   et surtout les messages des joueurs, repassés tels quels : on doit comprendre chaque mot. Les voix ne sont déformées que si le
+   réglage « Le répondeur déforme les voix » est mis sur Oui.
    Pendant que les joueurs parlent dans leur téléphone, l'écran se tait (sinon les micros l'enregistreraient).
-   Réglages à retoucher après essai : NIVEAU (volume visé pour les voix), PORTE (sous ce niveau, un message est compté vide). */
+   Réglages à retoucher après essai : NIVEAU (volume moyen visé pour les voix), PORTE (sous ce niveau, un message est compté vide),
+   GAIN_MAX (jusqu'où l'on remonte une voix prise de loin). */
 const SON=(()=>{
-const NIVEAU=.17,PORTE=.006,GAIN_MAX=7;
+const NIVEAU=.1,PORTE=.0015,GAIN_MAX=40;
 let ctx=null,sortie=null,comp=null;
 function ouvre(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
     comp=ctx.createDynamicsCompressor();comp.threshold.value=-13;comp.knee.value=9;comp.ratio.value=7;comp.attack.value=.004;comp.release.value=.22;
@@ -44,37 +46,49 @@ const UI={
   palmares(){[392,523,659,784,659,784,1047].forEach((f,i)=>note(f,i*.16,.6,.15,'triangle'));[196,262].forEach((f,i)=>note(f,i*.5,1.2,.1,'sawtooth'))}};
 
 /* ---------- un message reçu d'un téléphone ---------- */
-/* On coupe le grave inutile, on mesure le niveau, on baisse ce qui traîne entre les mots (les voisins, captés de loin), on retire
-   le silence du début et de la fin, et on met tout le monde au même volume. Rend {x, fe, f, dur} ou x = null si personne n'a parlé.
-   f : la force de la voix, cinquante fois par seconde, de 0 à 1 (pour la rampe de voyants). */
-function traite(x,fe){const n=x.length,y=new Float32Array(n),a=Math.exp(-2*Math.PI*95/fe);let px=0,py=0;
+/* On coupe le grave inutile, on retire le silence du début et de la fin, et on met tout le monde au même volume. Rien n'est jeté à
+   l'intérieur du message : un mot dit doucement doit rester, il est même un peu remonté. Le volume se règle sur le niveau HABITUEL
+   de la voix (la médiane de ses moments parlés) et pas sur son éclat le plus fort : un rire ou un « p » trop près du micro ne doit
+   pas rendre le reste inaudible. Ce qui reste au niveau du bruit de fond, entre les mots, est seulement baissé de moitié.
+   Rend {x, fe, f, dur} ou x = null si le micro n'a rien entendu. f : la force de la voix, cinquante fois par seconde, de 0 à 1. */
+function traite(x,fe){const n=x.length,y=new Float32Array(n),a=Math.exp(-2*Math.PI*95/fe),vide=niveau=>({x:null,fe,f:new Float32Array(0),dur:0,niveau});let px=0,py=0;
   for(let i=0;i<n;i++){py=a*(py+x[i]-px);px=x[i];y[i]=py}
   const env=new Float32Array(n),up=1-Math.exp(-1/(fe*.004)),dn=1-Math.exp(-1/(fe*.13));let e=0,max=0;
   for(let i=0;i<n;i++){const v=Math.abs(y[i]);e+=(v-e)*(v>e?up:dn);env[i]=e;if(e>max)max=e}
-  if(max<PORTE)return{x:null,fe,f:new Float32Array(0),dur:0,niveau:max};
-  const seuil=max*.1;let i0=0,i1=n-1;while(i0<n&&env[i0]<seuil*1.4)i0++;while(i1>i0&&env[i1]<seuil*1.4)i1--;
-  i0=Math.max(0,i0-(fe*.15|0));i1=Math.min(n,i1+(fe*.3|0));const m=i1-i0;if(m<fe*.25)return{x:null,fe,f:new Float32Array(0),dur:0,niveau:max};
-  const z=new Float32Array(m),g=Math.min(GAIN_MAX,NIVEAU/max),bord=Math.min(m>>1,fe*.03|0);
-  for(let i=0;i<m;i++){const v=env[i0+i],d=v<seuil?Math.pow(v/seuil,1.3):1;z[i]=y[i0+i]*g*(.14+.86*d)*(i<bord?i/bord:1)*(m-i<=bord?(m-i)/bord:1)}
-  const pas=fe/50,nf=Math.ceil(m/pas),f=new Float32Array(nf);for(let k=0;k<nf;k++){let s=0,c=0;for(let i=k*pas|0;i<Math.min(m,(k+1)*pas|0);i++){s+=z[i]*z[i];c++}f[k]=Math.min(1,Math.sqrt(s/Math.max(1,c))/(NIVEAU*.5))}
-  return{x:z,fe,f,dur:m/fe,niveau:max}}
+  if(max<PORTE)return vide(max);
+  /* par tranches de 20 ms : le bruit de fond est le niveau du dixième le plus calme ; la voix, tout ce qui le dépasse nettement */
+  const tr=Math.max(1,fe*.02|0),nt=Math.floor(n/tr),E=new Float32Array(nt);for(let k=0;k<nt;k++){let s=0;for(let i=k*tr;i<(k+1)*tr;i++)s+=env[i];E[k]=s/tr}
+  const tri=Float32Array.from(E).sort(),bruit=nt?tri[nt*.1|0]:0,seuil=Math.max(bruit*2.2,PORTE*.5),V=tri.filter(v=>v>=seuil);
+  if(V.length<6)return vide(max);
+  const voix=V[V.length*.6|0];let k0=0,k1=nt-1;while(E[k0]<seuil)k0++;while(E[k1]<seuil)k1--;
+  const i0=Math.max(0,k0*tr-(fe*.25|0)),i1=Math.min(n,(k1+1)*tr+(fe*.4|0)),m=i1-i0,g=Math.min(GAIN_MAX,NIVEAU*1.3/voix);
+  /* le niveau autour de chaque tranche (le plus fort à 0,2 s près) : un passage dit tout bas est remonté, à moitié, vers le niveau habituel */
+  const L=new Float32Array(nt);for(let k=0;k<nt;k++){let v=0;for(let q=Math.max(0,k-10);q<=Math.min(nt-1,k+10);q++)if(E[q]>v)v=E[q];L[k]=v>=seuil?Math.min(3,Math.max(.6,Math.sqrt(voix/v))):1}
+  const z=new Float32Array(m),bord=Math.min(m>>1,fe*.03|0);
+  for(let i=0;i<m;i++){const p=(i0+i)/tr-.5,ka=Math.max(0,Math.min(nt-1,Math.floor(p))),kb=Math.min(nt-1,ka+1),u=Math.max(0,Math.min(1,p-ka)),gl=L[ka]+(L[kb]-L[ka])*u,v=env[i0+i],d=v<seuil?Math.pow(v/seuil,1.2):1;
+    let s=y[i0+i]*g*gl*(.5+.5*d)*(i<bord?i/bord:1)*(m-i<=bord?(m-i)/bord:1);
+    /* un éclat trop fort est arrondi, jamais écrêté net */
+    const av=Math.abs(s);if(av>.7)s=Math.sign(s)*(.7+.29*Math.tanh((av-.7)/.29));z[i]=s}
+  const pas=fe/50,nf=Math.ceil(m/pas),f=new Float32Array(nf);for(let k=0;k<nf;k++){let s=0,c=0;for(let i=k*pas|0;i<Math.min(m,(k+1)*pas|0);i++){s+=z[i]*z[i];c++}f[k]=Math.min(1,Math.sqrt(s/Math.max(1,c))/(NIVEAU*1.1))}
+  return{x:z,fe,f,dur:m/fe,niveau:max,gain:g}}
 
 /* ---------- l'écoute ---------- */
 /* Les caprices de la bande : vitesse de lecture (v), tremblement (a = ampleur, hz), écho. */
 const PANNE={vite:{v:1.36},lent:{v:.74},gondole:{a:.075,hz:4.4},yoyo:{a:.26,hz:.42},puits:{echo:1}};
-/* Joue un message traité, avec le son d'un répondeur : bande étroite du téléphone, léger grain, souffle de la cassette.
+/* Joue un message traité. La voix passe claire (un peu de présence, pas de grave qui bourdonne) avec juste un souffle de cassette
+   derrière ; les caprices de la bande ne s'ajoutent que si l'écran les demande (opts.panne).
    Rend {dur: durée à l'écoute, temps(): secondes depuis le début, niveau(): force de la voix à cet instant, fin()}. */
 function joue(s,opts={}){ouvre();const P=PANNE[opts.panne]||{},v=P.v||1,T=ctx.currentTime+.06,N=[];
   const b=ctx.createBuffer(1,s.x.length,s.fe);b.copyToChannel(s.x,0);const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=v;
   let om=0;if(P.a){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=P.hz;g.gain.value=P.a;o.connect(g);g.connect(src.playbackRate);o.start(T);N.push(o);om=2*Math.PI*P.hz}
-  const hp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),ws=ctx.createWaveShaper(),g=ctx.createGain(),bus=ctx.createGain();
-  hp.type='highpass';hp.frequency.value=270;pk.type='peaking';pk.frequency.value=1900;pk.Q.value=.8;pk.gain.value=4;lp.type='lowpass';lp.frequency.value=3700;lp.Q.value=.6;
-  const c=new Float32Array(257);for(let i=0;i<257;i++){const u=i/128-1;c[i]=Math.tanh(u*1.9)/Math.tanh(1.9)}ws.curve=c;g.gain.value=1.75*(opts.volume??1);
-  src.connect(hp);hp.connect(pk);pk.connect(ws);ws.connect(lp);lp.connect(g);g.connect(bus);bus.connect(comp);
+  const hp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),g=ctx.createGain(),bus=ctx.createGain();
+  hp.type='highpass';hp.frequency.value=130;pk.type='peaking';pk.frequency.value=2800;pk.Q.value=.7;pk.gain.value=2.5;lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=.5;
+  g.gain.value=1.7*(opts.volume??1);
+  src.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(g);g.connect(bus);bus.connect(comp);
   let queue=0;if(P.echo){const d=ctx.createDelay(1),fb=ctx.createGain(),f2=ctx.createBiquadFilter();d.delayTime.value=.29;fb.gain.value=.5;f2.type='lowpass';f2.frequency.value=1700;g.connect(d);d.connect(f2);f2.connect(fb);fb.connect(d);f2.connect(bus);queue=1.3;N.push({stop(){try{fb.gain.value=0}catch(e){}}})}
   const dur=s.dur/v+queue;
   /* le souffle de la cassette, tant que le message passe */
-  const h=ctx.createBufferSource(),hf=ctx.createBiquadFilter(),hg=ctx.createGain();h.buffer=bruitBlanc(2);h.loop=true;hf.type='bandpass';hf.frequency.value=3800;hf.Q.value=.4;hg.gain.setValueAtTime(0,T-.05);hg.gain.linearRampToValueAtTime(.011,T+.05);hg.gain.setValueAtTime(.011,T+dur);hg.gain.linearRampToValueAtTime(0,T+dur+.2);h.connect(hf);hf.connect(hg);hg.connect(bus);h.start(T-.05);h.stop(T+dur+.3);N.push(h);
+  const h=ctx.createBufferSource(),hf=ctx.createBiquadFilter(),hg=ctx.createGain();h.buffer=bruitBlanc(2);h.loop=true;hf.type='bandpass';hf.frequency.value=3800;hf.Q.value=.4;hg.gain.setValueAtTime(0,T-.05);hg.gain.linearRampToValueAtTime(.005,T+.05);hg.gain.setValueAtTime(.005,T+dur);hg.gain.linearRampToValueAtTime(0,T+dur+.2);h.connect(hf);hf.connect(hg);hg.connect(bus);h.start(T-.05);h.stop(T+dur+.3);N.push(h);
   src.start(T);N.push(src);
   /* où en est la bande à l'instant t de l'écoute */
   const lu=t=>P.a?t+P.a/om*(1-Math.cos(om*t)):t*v;

@@ -28,13 +28,18 @@ Si l'on déplace la caméra ou la machine dans `entree.py`, il faut tout recalcu
 Il faut le site sur le port 8800 (`python3 -m http.server 8800` à la racine du dépôt) et un relais MQTT local sur 8899 (aedes en websocket). Playwright ouvre l'écran et de vraies pages téléphone, avec un faux micro.
 
     NT=3 node tel.mjs                                 # une manche à trois téléphones
-    NT=6 NIVEAU=3 APPELS=6 ECRAN=mur node tel.mjs     # six messages, mots tordus et bande déformée
+    NT=6 NIVEAU=3 APPELS=6 ECRAN=mur node tel.mjs     # six messages, mots tordus
+    NT=3 NIVEAU=3 PANNES=1 node tel.mjs               # avec le réglage « Le répondeur déforme les voix »
+    NT=4 SANS_DIRECT=1 PERTE=0.4 node tel.mjs         # un relais qui perd 40 % des morceaux de voix : tout doit arriver quand même
+    NT=3 LOIN=1 node tel.mjs                          # liaison directe « par Internet » : son allégé (ADPCM à 24 kHz)
     NT=12 MANCHES=1 APPELS=6 SANS_DIRECT=1 node tel.mjs  # les voix passent par le relais, chiffrées
     NT=4 SANS_MICRO=3 MUET=1 TARD=1 node tel.mjs      # un téléphone sans micro, un micro muet, un retardataire
     NT=1 node tel.mjs                                 # seul : l'auteur juge lui-même ses mots
 
-Variables : `NT`, `MANCHES`, `DUREE`, `APPELS`, `NIVEAU`, `PANNES`, `VW` et `VH` (taille de l'écran), `ECRAN=mur|sol`, `SANS_DIRECT`, `SANS_MICRO=k`, `MUET=k`, `TARD`, `CAP` (dossier des captures, `/tmp/rp/cap` par défaut).
+Variables : `NT`, `MANCHES`, `DUREE`, `APPELS`, `NIVEAU`, `PANNES` (0 par défaut), `PERTE`, `LOIN`, `VW` et `VH` (taille de l'écran), `ECRAN=mur|sol`, `SANS_DIRECT`, `SANS_MICRO=k`, `MUET=k`, `TARD`, `CAP` (dossier des captures, `/tmp/rp/cap` par défaut).
 
 Le faux micro émet un bip à chaque demi-seconde de l'heure de l'ordinateur. `tel.mjs` retrouve ces bips dans les messages reçus par l'écran, ce qui mesure le décalage entre le début officiel de l'enregistrement (la fin du bip du répondeur) et ce que le téléphone a gardé : une trentaine de millisecondes au banc. Un téléphone sur deux raccroche avant la fin, pour essayer les deux fins d'enregistrement.
+
+Le banc affiche aussi, pour chaque téléphone, le nombre d'envois qu'il a fallu (« essais d'envoi ») et ce que l'écran a fini par recevoir.
 
 Ce que le banc ne dit pas : le micro d'un vrai téléphone (autorisation, niveau), l'écho de la pièce quand tout le monde parle en même temps, le rendu des voix dans les enceintes.
