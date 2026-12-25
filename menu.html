@@ -527,6 +527,15 @@
         <span class="lancer">Lancer le jeu</span>
       </div>
     </a>
+    <a class="jeu" href="bazar/" data-rayon="quiz">
+      <img src="apercus/bazar.jpg" alt="Boutique de nuit au rideau vert : un rouleau de papier toilette en or posé sur un présentoir de velours rouge, son nom et sa notice en haut, une étiquette « entre 10 000 et 80 000 € » et les étiquettes des cinq joueurs en bas" loading="lazy">
+      <div class="corps">
+        <h2>Le bazar de minuit</h2>
+        <p>La boutique qui vend les objets les plus inutiles du monde ouvre à minuit : la tasse à deux anses, le caillou de compagnie, le cornichon millésimé… Devinez leur prix sur votre téléphone, sans jamais dépasser le vrai. Cinq manches : au jugé, plus cher ou moins cher, les étiquettes envolées, les soldes où le prix dégringole, et le grand lot à estimer d'un seul chiffre.</p>
+        <div class="infos"><span>1 à 12 joueurs</span><span>5 à 12 minutes</span><span>Jeu des prix</span></div>
+        <span class="lancer">Lancer le jeu</span>
+      </div>
+    </a>
   </div>
   <h2 class="section">Jeux avec Spotify</h2>
   <p class="sous">Sans téléphone : tout se passe sur la piste. Ces jeux coupent et relancent tout seuls ta playlist Spotify, avec une seule connexion pour tous.</p>
@@ -1173,7 +1182,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','mensonge/','ouinon/','journal/','bruitages/','traducteur/','rythmes/','blindtest/','hypno/','preferes/',
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','mensonge/','ouinon/','journal/','bruitages/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
 const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],

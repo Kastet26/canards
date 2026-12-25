@@ -41,7 +41,9 @@ function pave(zone,aff,bouton,max,change){const z=$(zone);let v='';const o={bloq
 
 /* ---------- ce que dit l'écran ---------- */
 let finT=0,duree=1,cle='',repVu='';
-function recoit(m){if(!m||!m.ph)return;const t=reel();vu=t;etat('');cale(m,t);if(m.ack)file=file.filter(f=>f[0]>m.ack);if(m.co!==undefined&&m.co!==moi.c){moi.c=m.co;peint()}
+/* les vignettes de la partie sont chargées d'avance, pendant le générique et les annonces */
+const PRE={};function avance(L){for(const id of L)if(!PRE[id]&&/^[a-z0-9_-]+$/.test(id)){PRE[id]=new Image();PRE[id].src='img/v/'+id+'.webp'}}
+function recoit(m){if(!m||!m.ph)return;const t=reel();vu=t;etat('');cale(m,t);if(Array.isArray(m.pre))avance(m.pre);if(m.ack)file=file.filter(f=>f[0]>m.ack);if(m.co!==undefined&&m.co!==moi.c){moi.c=m.co;peint()}
   if(m.ac)document.documentElement.style.setProperty('--a',m.ac);tx('t_n',moi.n);if(m.sc!==undefined){tx('t_s',m.ph==='att'?'':nb(m.sc));tx('t_r',m.ph==='att'||m.nj<2?'':m.rg===1?'1er':m.rg+'e')}
   const av=S;S=m;if(m.re!==undefined){finT=t+m.re;duree=m.D||duree}
   const neuf=!av||av.k!==m.k||av.ph!==m.ph;if(neuf){cle='';attend={}}

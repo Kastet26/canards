@@ -1,5 +1,5 @@
 /* Le bazar de minuit : planche de captures de l'écran, sans téléphone (des joueurs factices répondent à la place).
-   node vue.mjs   (CAP=dossier des captures  NJ=nombre de joueurs  ECRAN=mur|sol  VW/VH taille de l'écran  DPR=finesse  QUOI=liste de vues, ex. "juge,jugerev")
+   node vue.mjs   (CAP=dossier des captures  NJ=nombre de joueurs  ECRAN=mur|sol  VW/VH taille de l'écran  DPR=finesse  QUOI=liste de vues, ex. "juge,jugerev"  OBJ=objet de la première manche, ex. rouleau)
    Site servi sur 8800 (python3 -m http.server 8800 à la racine du dépôt). Sort en erreur si la page plante. */
 import {createRequire} from'module';const require=createRequire(import.meta.url);const{chromium}=require('playwright');
 const E=process.env,CAP=E.CAP||'/tmp/bazar-vues',NJ=+(E.NJ||5),B='http://127.0.0.1:8800/bazar/',R='ws://127.0.0.1:8899',err=[],dort=t=>new Promise(r=>setTimeout(r,t)),QUOI=(E.QUOI||'').split(',').filter(Boolean);
@@ -21,6 +21,7 @@ const ev=f=>p.evaluate(f);
 await ev(()=>{for(let i=0;i<nj-1;i++)j(i,'P',1)});await photo('attente');
 await ev(()=>{__ecran.emission();av(2.2)});await photo('generique');
 await ev(()=>va('annonce',1.5));await photo('annonce');
+if(E.OBJ)await p.evaluate(id=>{const o=CATALOGUE.find(x=>x[0]===id),e=__ecran.S.R.find(x=>x.ph==='juge');if(o&&e){e.o=__ecran.duSoir(o);__ecran.image(id)}},E.OBJ);
 await ev(()=>va('juge',1.2));await dort(600);await ev(()=>av(1.5));await photo('juge-lecture');
 await ev(()=>{const X=__ecran,P=X.S.d.o.p;av(X.S.d.lu+6);[.8,1.3,.45,.97,5][0];for(let i=0;i<nj-1;i++)j(i,'M',[Math.max(1,Math.round(P*[.8,1.3,.45,.97,5,.6,1.05,.2,.9,1.6,.7,.99][i])),1])});await photo('juge');
 await ev(()=>{const X=__ecran;j(nj-1,'M',[Math.max(1,Math.round(X.S.d.o.p*.66)),1]);X.suite();av(X.S.d.t1+X.S.d.dur*.55)});await photo('jugerev-monte');

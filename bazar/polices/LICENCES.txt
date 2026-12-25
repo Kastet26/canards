@@ -9,5 +9,5 @@ Sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans 
 Fichiers repris des paquets @fontsource (sous-ensemble latin).
 La boutique et les 56 objets sont des images calculées par outils/boutique.py et outils/objets.py (Blender) ;
 la musique et les bruitages sont écrits par outils/musique.py et rendus avec FluidSynth et la banque de sons
-FluidR3_GM (licence MIT). La boutique, ses objets, leurs prix et leurs notices sont inventés.
+FluidR3_GM, Copyright (c) 2000-2002, 2008 Frank Wen (licence MIT, texte dans ../../licences/MIT.txt). La boutique, ses objets, leurs prix et leurs notices sont inventés.
 Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.
