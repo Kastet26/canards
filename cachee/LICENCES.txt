@@ -1,0 +1,21 @@
+L'image cachée : ce qui vient d'ailleurs
+
+Photos à deviner (dossier photos/) : photos publiées sur Flickr par leurs auteurs sous licence Creative Commons Attribution 2.0
+(CC BY 2.0, https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images. Elles ont été recadrées au
+format 3:2 et réduites à 960 × 640 points. Le nom de chaque auteur s'affiche à l'écran quand la photo est dévoilée ; la liste complète
+(titre d'origine, auteur, adresse de la photo) est dans photos/AUTEURS.md. Les auteurs ne sont pas associés à ce jeu et ne le cautionnent pas.
+
+Police (dossier polices/), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../licences/OFL-1.1.txt) :
+- Outfit (600 et 800), Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+Sous-ensembles latins distribués par Fontsource (@fontsource/outfit).
+
+Musique et jingles (dossier son/) : partitions composées pour ce jeu (outils/musique.py), jouées par FluidSynth avec la banque de sons
+FluidR3 GM, © 2000-2002, 2008 Frank Wen, licence MIT :
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+  (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+  publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+  subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+  substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+Bruits du mur d'images (case, pixel, pièce qui glisse) : calculés par outils/musique.py. Buzzers : fabriqués par le navigateur (sons.js).
+
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.

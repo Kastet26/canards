@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<link rel="icon" href="data:,">
+<title>L'image cachée : mon buzzer</title>
+<style>
+@font-face{font-family:Outfit;font-weight:600;src:url(polices/outfit-600.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:800;src:url(polices/outfit-800.woff2) format("woff2")}
+:root{--c:#ffd23a;--a:#ffb020;--or:#ffb020;--vert:#3ddc84;--rouge:#ff4b3e;--fond:#06080f;--carte:#141829;--bord:#3a4260;--doux:#aab3c8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(130% 62% at 50% -10%,color-mix(in srgb,var(--a) 30%,#06080f),#06080f 70%);color:#fff;font:600 18px/1.28 Outfit,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .3s}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}.avec{padding-top:calc(max(12px,env(safe-area-inset-top)) + 56px)}
+.centre{justify-content:safe center;text-align:center}
+h1,.gros,.titre{font-weight:800}
+h1{margin:0;font-size:40px;line-height:1.02;text-wrap:balance}
+p{margin:0;max-width:26em;text-wrap:pretty}.petit{font-size:16px;color:var(--doux)}
+[hidden]{display:none!important}
+input[type=text]{font:600 24px Outfit,system-ui,sans-serif;width:min(84vw,340px);padding:12px 16px;border-radius:12px;border:2px solid var(--bord);text-align:center;color:#fff;background:#0c0f1c}
+input[type=text]:focus{outline:3px solid var(--or);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #262c44;padding:0}.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 6px #fff}
+.gros{font-family:Outfit,system-ui,sans-serif;font-size:25px;line-height:1.05;padding:15px 30px;border-radius:14px;border:0;background:var(--or);color:#221300;min-width:230px;box-shadow:0 5px 0 #a86a05;touch-action:manipulation}
+.gros:active{transform:translateY(4px);box-shadow:0 1px 0 #a86a05}.gros[disabled]{opacity:.5}.gros.fait{background:var(--vert);color:#04250f;box-shadow:0 5px 0 #178347}
+.sec{background:#232a45;color:#fff;box-shadow:0 5px 0 #0c0f1c}.sec:active{box-shadow:0 1px 0 #0c0f1c}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* le logo : six cases */
+.logo{display:flex;gap:5px;justify-content:center}.logo b{width:42px;height:46px;border-radius:7px;display:grid;place-items:center;font:800 30px Outfit;background:linear-gradient(#ffc54a,#f08a00);color:#1a0f00}.logo b:nth-child(4){background:linear-gradient(#232c4e,#10152b);color:var(--or);border:1.5px solid #ffffff40}
+/* l'en-tête : qui je suis, mes points */
+#tete{position:fixed;z-index:3;left:0;right:0;top:0;display:none;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 8px;background:linear-gradient(#06080ff2,#06080f00)}#tete.on{display:flex}
+#t_c{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #ffffff55}#t_n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}#t_s{font:800 24px Outfit;color:var(--or)}#t_r{font-size:15px;color:var(--doux)}
+.barre{flex:none;width:100%;height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}.barre i{display:block;height:100%;background:var(--or);transform-origin:0 0}.barre.fin i{background:var(--rouge)}
+.regl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:400px}.regl button{font:600 17px/1.15 Outfit;color:#fff;background:var(--carte);border:1.5px solid var(--bord);border-radius:12px;padding:9px 4px;min-height:60px}.regl small{display:block;font-size:14px;color:var(--doux)}
+/* la partie : la cagnotte, le buzzer, les réponses, le pari */
+#j_h{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--doux)}#j_x2{background:var(--rouge);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800}
+#j_pot{flex:none;width:100%;border-radius:16px;background:linear-gradient(#171c30,#0b0e1b);border:1.5px solid color-mix(in srgb,var(--a) 55%,#000);padding:8px 14px 10px;text-align:center}
+#j_pot small{display:block;font-size:15px;color:var(--a);letter-spacing:.08em;text-transform:uppercase}#j_v{display:block;font:800 min(17vw,66px)/1 Outfit;font-variant-numeric:tabular-nums}#j_pot.jeu #j_v{color:var(--a)}#j_e{color:#ff9c92!important;letter-spacing:0!important;text-transform:none!important}
+#buzzer{flex:1;min-height:0;width:100%;border:0;background:none;padding:0;display:grid;place-items:center;touch-action:none;container-type:size}
+#buzzer i{display:grid;place-items:center;width:min(74vw,42vh,330px);width:min(74vw,78cqh,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 28%,#ffb7aa 0,#ff4e3b 20%,#cf1610 62%,#6e0505 100%);box-shadow:0 0 0 14px #262a38,0 0 0 18px #8790a5,0 22px 0 18px #12151f,0 0 60px 20px #ff3a2a55;transition:transform .05s,box-shadow .05s,filter .2s;font:800 min(13vw,56px) Outfit;font-style:normal;color:#fff;text-shadow:0 3px 0 #6e0505}
+#buzzer.bas i{transform:translateY(16px);box-shadow:0 0 0 14px #262a38,0 0 0 18px #8790a5,0 5px 0 18px #12151f,0 0 70px 30px #ff3a2a88}#buzzer.mort i{filter:saturate(.12) brightness(.55)}
+#j_t{flex:none;font-size:19px;text-align:center;min-height:2.5em;text-wrap:balance}
+#j_o{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:9px}#j_q{flex:none;font:800 22px/1.1 Outfit;text-align:center;margin:0 auto}
+#j_z{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(34px,88px);align-content:start;gap:8px;overflow-y:auto}
+.rep{min-height:34px;width:100%;border-radius:13px;border:2px solid color-mix(in srgb,var(--a) 70%,#fff 10%);background:linear-gradient(180deg,#1c2238,#0d101e);color:#fff;font:600 min(22px,5.8vw)/1.08 Outfit;display:flex;align-items:center;gap:12px;padding:5px 14px 5px 7px;text-align:left;touch-action:manipulation;box-shadow:0 4px 0 #03040a}
+.rep b{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:var(--a);color:#14100a;font:800 23px Outfit}.rep span{flex:1;text-wrap:balance}
+.rep:active{transform:translateY(3px);box-shadow:0 1px 0 #03040a}.rep.mien{background:linear-gradient(180deg,#ffd27a,#f09a10);color:#221300;border-color:#fff}.rep.mien b{background:#221300;color:#ffd27a}#j_z.fini .rep:not(.mien){opacity:.35}
+#joker{flex:none;font:800 18px Outfit;color:#fff;background:#3a1f6e;border:1.5px solid #a47bff;border-radius:12px;padding:10px;touch-action:manipulation}#joker:active{transform:translateY(2px)}
+#j_p{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:12px;justify-content:center;text-align:center}#p_ti{font:800 26px/1.1 Outfit;margin:0 auto;text-wrap:balance}
+.duo{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.duo button{font:800 25px/1.05 Outfit;border:3px solid transparent;border-radius:18px;height:min(26vh,170px);color:#fff;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#p_o{background:#168a4d;box-shadow:0 7px 0 #0a5a30}#p_n{background:#c92b20;box-shadow:0 7px 0 #7e120b}.duo button:active{transform:translateY(5px);box-shadow:none}.duo .mien{border-color:#fff;box-shadow:0 0 0 4px #ffffff55}.duo .moins{opacity:.4}
+.duo svg,#r_ic svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+/* résultat */
+#r_ic{flex:none;width:min(34vw,18vh,140px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#232a45}#r_ic svg{width:56%;height:56%}#rep.oui #r_ic{background:var(--vert);color:#04250f}#rep.non #r_ic{background:var(--rouge)}
+#r_br{font:800 min(11vw,46px)/1.02 Outfit;color:var(--or);text-wrap:balance}
+#r_g{font:800 40px/1 Outfit}#rep.oui #r_g{color:var(--vert)}#rep.non #r_g{color:#ff8f85}
+#gage{background:linear-gradient(180deg,#fff6df,#f0d9a4);color:#2a1a08;border-radius:18px;padding:16px 18px;max-width:420px}#gage b{display:block;font:800 26px/1.05 Outfit;color:#a11019;margin-bottom:6px}
+.enorme{font:800 min(16vw,68px)/1 Outfit;color:var(--or)}
+#msg{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-150%);opacity:0;width:max-content;max-width:92vw;padding:12px 22px;border-radius:14px;font:800 21px/1.1 Outfit;text-align:center;pointer-events:none;transition:transform .18s,opacity .18s;background:var(--or);color:#221300;z-index:6}#msg.on{transform:translate(-50%,0);opacity:1}#msg.mal{background:var(--rouge);color:#fff}
+#etat{position:fixed;left:0;right:0;bottom:max(3px,env(safe-area-inset-bottom));font-size:13px;color:#8791ad;text-align:center;pointer-events:none;z-index:6}
+@media (max-height:700px){.rep{padding:2px 12px 2px 5px;font-size:min(20px,5.4vw)}.rep b{width:30px;height:30px;font-size:19px}#j_z{gap:6px}#j_o{gap:7px}#j_pot{padding:5px 14px 7px}#j_v{font-size:50px}#j_q{font-size:20px}#joker{padding:7px;font-size:16px}}
+@media (max-height:620px){.gros{font-size:22px;padding:12px 22px}.enorme{font-size:44px}#gage{padding:11px 14px}#gage b{font-size:22px}.ecran{gap:9px}h1{font-size:32px}#j_v{font-size:44px}#j_q{font-size:18px}.couleurs{grid-template-columns:repeat(6,38px);gap:8px}.couleurs button{width:38px;height:38px}.logo b{width:36px;height:40px;font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="tete"><div id="t_c"></div><div id="t_n"></div><div id="t_r"></div><div id="t_s"></div></div>
+<section class="ecran centre on" id="accueil">
+  <h1>L’image</h1><div class="logo" aria-label="cachée"><b>C</b><b>A</b><b>C</b><b>?</b><b>É</b><b>E</b></div>
+  <p class="petit">Une photo se dévoile sur le grand écran. Ton téléphone, c’est ton buzzer.</p>
+  <input id="nom" type="text" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">J’entre dans le jeu</button>
+  <p class="petit" id="pascode"></p>
+</section>
+<section class="ecran centre avec" id="att">
+  <h1 id="a_ti">Connexion…</h1><p id="a_tx">On cherche l’écran.</p>
+  <button class="gros" id="pret" hidden>Je suis prêt</button>
+  <div class="regl" id="regl" hidden><button data-r="m"></button><button data-r="d"></button><button data-r="n"></button></div>
+  <p class="petit" id="a_r" hidden>Buzze dès que tu reconnais la photo&nbsp;: plus tôt, plus ça rapporte. Mais une erreur coûte la moitié de la cagnotte.</p>
+</section>
+<section class="ecran centre avec" id="clap">
+  <p class="enorme" id="c_gr"></p><h1 id="c_ti"></h1><p id="c_tx"></p>
+  <button class="gros sec" data-suite hidden>Suite</button>
+</section>
+<section class="ecran avec" id="jeu">
+  <div id="j_h"><span id="j_i"></span><span id="j_x2" hidden>Points doublés</span></div>
+  <div id="j_pot"><small id="j_l">Cagnotte</small><b id="j_v"></b><small id="j_e"></small></div>
+  <button id="buzzer" aria-label="Buzzer"><i>BUZZ</i></button>
+  <div id="j_o" hidden><div class="barre"><i></i></div><p id="j_q">Qu’est-ce que c’est&nbsp;?</p><div id="j_z"></div><button id="joker" hidden>Moitié-moitié&nbsp;: enlever 3 réponses</button></div>
+  <div id="j_p" hidden><p id="p_ti"></p><div class="duo"><button id="p_o"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L33 10"/></svg>J’y crois</button><button id="p_n"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9l22 22M31 9 9 31"/></svg>Pas du tout</button></div><p class="petit" style="margin:0 auto">Bien deviné&nbsp;: +50 points. Mal deviné&nbsp;: rien de perdu.</p></div>
+  <div id="j_t"></div>
+</section>
+<section class="ecran centre avec" id="rep"><div id="r_ic"></div><h1 id="r_ti"></h1><div id="r_br"></div><div id="r_g"></div><p id="r_tx"></p>
+  <button class="gros sec" data-suite hidden>Suite</button></section>
+<section class="ecran centre avec" id="fin"><p class="enorme" id="f_gr"></p><h1 id="f_ti"></h1><p id="f_tx"></p><div id="gage" hidden></div><button class="gros" id="encore">Nouvelle partie</button></section>
+<div id="msg" role="status"></div><div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-cachee-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
