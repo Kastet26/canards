@@ -5,8 +5,8 @@
 {
 const MUR=!!(window.ECRAN&&ECRAN.mur);
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
-const AFFICHE=11,/* temps pour lire son rôle */CLAP=4.4,/* du clap à la première image */ENVOI=8,/* attente des prises après « Coupez » */BRAVO=20,FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
-const REG={films:3,texte:'mix',ton:1,repet:0,effets:1,lecture:1,rythme:1.3};
+const AFFICHE=11,/* temps pour lire son rôle */CLAP=4.4,/* du clap à la première image */ENVOI=13,/* attente des prises après « Coupez », au plus */BRAVO=20,FIN=75,AUTO=30,/* départ tout seul, après le deuxième micro */MAX=12;
+const REG={films:3,texte:'mix',ton:1,repet:0,lecture:1,rythme:1.3};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000+saut,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},uid=()=>Math.random().toString(36).slice(2,8),
   S=(a,b,t)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -38,7 +38,7 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     p={id:m.id,c,mic:false,niv:0,tNiv:-9,pret:false,fini:false,coeurs:0,fait:new Map(),pc:null,dc:null,direct:false,cle:null,pub:'',tCle:-9,morc:new Map(),arrive:now(),e:0};J.set(m.id,p);SON.UI.entree();if(micros().length<2)auto=0}
   p.vu=now();const n=nettoie(m.n);if(p.brut!==n){p.brut=n;p.n=nomLibre(n,p.id)}
   if(t.includes('/j/')){const mic=!!m.mi;if(mic!==p.mic){p.mic=mic;diffuse(true)}
-    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
+    if(typeof m.pub==='string'&&m.pub.length>40&&m.pub.length<200&&m.pub!==p.pub&&mesCles){p.pub=m.pub;p.cle=null;p.morc.clear();VOIE.secret(mesCles.prive,m.pub).then(k=>{if(p.pub===m.pub)p.cle=k}).catch(()=>{})}
     if(!m.ck&&mesCles&&now()-p.tCle>1.5){p.tCle=now();publie('/r/'+p.id,{cle:mesCles.pub})}}
   if(t.includes('/a/')&&typeof m.k==='string'&&m.k.length<20){if(!p.fait.has(m.k)){p.fait.set(m.k,1);if(p.fait.size>40)p.fait.delete(p.fait.keys().next().value);ACTIONS[m.t]?.(p,m);diffuse(true)}publie('/r/'+p.id,{k:m.k})}}
 const ACTIONS={
@@ -87,14 +87,16 @@ function tourne(k){const q=prog[k];if(!q)return finale();if(!micros().length)ret
   film={i:q.i,v:q.v,no:k+1,u:uid(),T0:0,rep:0,ro:distribue(F,k+partie),clips:[],stats:{},recus:new Map(),votes:new Map(),revus:0,k};SON.UI.affiche();phase('affiche',AFFICHE*REG.lecture)}
 function clap(rep){film.rep=rep?1:0;film.u=uid();film.T0=now()+CLAP;film.bips=0;phase('clap',CLAP)}
 function prise(){phase('prise',FILMS[film.i].duree)}
-function coupez(){if(film.rep)return clap(false);SON.UI.coupe();phase('coupe',ENVOI)}
+/* les micros gardent encore APRES_FILM secondes pour celui qui finit sa réplique en retard : le jingle attend */
+function coupez(){if(film.rep)return clap(false);const u=film.u;setTimeout(()=>{if(ph==='coupe'&&film&&film.u===u)SON.UI.coupe()},(APRES_FILM+.25)*1000);phase('coupe',ENVOI)}
 /* un extrait arrive d'un téléphone : on accuse réception, on le traite (hors de l'image en cours) et on le range dans le film */
 function extrait(p,r,direct){if(!r)return;const e=r.e,f=film&&film.u===e.u?film:seance.find(s=>s.u===e.u);if(!f||!f.ro[p.id])return;repond(p,{vu:[e.u,e.i]},direct);
   let q=f.recus.get(p.id);if(!q){q={n:e.n,ok:new Set()};f.recus.set(p.id,q)}if(q.ok.has(e.i))return;q.ok.add(e.i);
   const F=FILMS[f.i],ro=f.ro[p.id],d=e.nb/e.fe,voix=F.repliques.find(x=>ro.v.includes(x.q)&&x.t<e.a+d&&x.t+x.d>e.a),renforts=voix?1:Math.max(1,Object.values(f.ro).filter(o=>o.p.some(k=>ro.p.includes(k))).length);
-  enTraitement++;setTimeout(()=>{try{const s=SON.traite(r.x,e.fe,voix?F.voix[voix.q].effet:null);f.clips.push({id:p.id,type:voix?'voix':'bruit',q:voix?voix.q:null,a:e.a,s,vol:voix?1:.92/Math.sqrt(renforts)});mesure(f,F,p.id,ro,e,s,voix)}catch(_){}enTraitement--},0);diffuse(true)}
+  enTraitement++;setTimeout(()=>{try{const s=SON.traite(r.x,e.fe),c={id:p.id,type:voix?'voix':'bruit',q:voix?voix.q:null,a:e.a,s,vol:voix?1:.92/Math.sqrt(renforts)};f.clips.push(c);mesure(f,F,p.id,ro,e,s,voix);
+      /* un extrait arrivé en retard entre dans la projection en cours */if(proj&&film===f&&ph==='projection')proj.ajoute(c)}catch(_){}enTraitement--},0);diffuse(true)}
 /* ce qu'on retient de chaque prise pour les trophées : sa force, son retard sur l'image, le temps de parole */
-function mesure(f,F,id,ro,e,s,voix){const st=f.stats[id]=f.stats[id]||{niv:[],ret:[],parle:0};st.niv.push(s.niveau||0);if(!s.x)return;let k0=-1,d=0;for(let k=0;k<s.f.length;k++)if(s.f[k]>.22){if(k0<0)k0=k;d++}
+function mesure(f,F,id,ro,e,s,voix){const st=f.stats[id]=f.stats[id]||{niv:[],ret:[],parle:0};st.niv.push(s.niveau||0);if(!s.x)return;let k0=-1,d=0;for(let k=0;k<s.r.length;k++)if(s.r[k]>.3*s.niveau){if(k0<0)k0=k;d++}
   if(voix)st.parle+=d/50;let cible=voix?voix.t:1e9;if(!voix)for(const b of F.bruits)if(ro.p.includes(b.p)&&Math.abs(b.t-e.a)<Math.abs(cible-e.a))cible=b.t;if(k0>=0&&cible<1e8)st.ret.push(e.a+k0/50-cible)}
 const moy=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0;
 function trophees(){const P=[...J.values()].filter(p=>p.n&&seance.some(f=>f.ro[p.id])),st={},T={},pris=new Set();
@@ -109,7 +111,7 @@ function trophees(){const P=[...J.values()].filter(p=>p.n&&seance.some(f=>f.ro[p
   const reste=['Révélation de l’année','Second rôle en or','Espoir du cinéma','Figurant de luxe','Star de demain','Doublure officielle'];let k=0;for(const p of P)if(!pris.has(p.id))T[p.id]=reste[k++%reste.length];return T}
 const attendus=()=>Object.keys(film.ro).filter(id=>la(id)&&partition(FILMS[film.i],film.ro[id],film.v).F.length),
   arrives=()=>attendus().filter(id=>{const q=film.recus.get(id);return q&&q.ok.size>=q.n});
-function projection(f,apres){if(proj)proj.fin();apresProj=apres;film=f;const F=FILMS[f.i];SON.ouvre();proj=SON.projette(F.cle,F.duree,f.clips,{effets:!!REG.effets});proj.depart=now()+.35;proj.vu=new Set();phase('projection',F.duree+1.4)}
+function projection(f,apres){if(proj)proj.fin();apresProj=apres;film=f;const F=FILMS[f.i];SON.ouvre();proj=SON.projette(F.cle,F.duree,f.clips);proj.depart=now()+.35;proj.vu=new Set();phase('projection',F.duree+1.4)}
 function bravo(){if(proj){proj.fin();proj=null}if(!seance.includes(film))seance.push(film);SON.UI.bravo();phase('bravo',BRAVO)}
 function compte(){for(const q of film.votes.values()){const p=J.get(q);if(p)p.coeurs++}film.votes=new Map(film.votes);film.compte=true}
 function suivant(){if(!film.compte)compte();tourne(film.k+1)}
@@ -125,7 +127,7 @@ function tick(){const T=now(),e=T-t0,r=fin-e;
   else if(ph==='clap'){const av=film.T0-T;/* trois bips puis le clap, une seconde avant la première image : ensuite, silence */
     for(const[k,q]of[[0,3.4],[1,2.4]])if(film.bips===k&&av<=q){film.bips++;SON.UI.bip()}if(film.bips===2&&av<=1.25){film.bips++;SON.UI.clap()}if(av<=0)prise()}
   else if(ph==='prise'){if(T-film.T0>=FILMS[film.i].duree)coupez()}
-  else if(ph==='coupe'){const A=attendus();if(e>1.6&&!enTraitement&&(r<=0||arrives().length>=A.length))projection(film,'bravo')}
+  else if(ph==='coupe'){const A=attendus();if(e>APRES_FILM+1.3&&!enTraitement&&(r<=0||arrives().length>=A.length))projection(film,'bravo')}
   else if(ph==='projection'){if(r<=0)apresProj==='bravo'?bravo():finale()}
   else if(ph==='bravo'){const L=presents();if(r<=0||(e>4&&tous(L,p=>p.fini||(film.votes.has(p.id)&&e>8))))suivant()}
   else if(ph==='fin'){if(r<=0)accueil()}

@@ -52,6 +52,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offse
 /* pendant la prise */
 #rec{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;letter-spacing:.06em;color:#8d7d68;min-height:34px}
 #rec i{width:18px;height:18px;border-radius:50%;background:#5a4a40}
+/* la petite jauge : le micro m'entend */
+#rec::after{content:'';width:64px;height:8px;border-radius:4px;background:linear-gradient(90deg,#6fe08a calc(var(--niv,0)*100%),rgba(255,255,255,.14) 0)}
 #rec.on{color:#ff6a55}#rec.on i{background:#ff3b28;box-shadow:0 0 0 0 rgba(255,59,40,.7);animation:bat 1s infinite}
 @keyframes bat{to{box-shadow:0 0 0 16px rgba(255,59,40,0)}}
 #replique{position:relative;min-height:230px;border-radius:16px;background:#f3e8cd;color:#241a12;padding:18px 16px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:5px solid transparent;transition:border-color .15s,background .15s}
