@@ -1,4 +1,5 @@
 /* Le téléphone du « journal télévisé fou » : le prompteur du présentateur, ou le pupitre de la régie pour tous les autres.
+   Avant chaque journal, la régie écrit ses mots puis touche « J'ai fini » ; pendant le direct, elle n'a plus qu'à regarder et à signaler les rires.
    Il renvoie sans cesse tout son état (mots choisis, phrase en cours, gestes datés) : un message perdu est rattrapé par le suivant.
    Le présentateur ne reçoit que la phrase en cours et la suivante, déjà figées : rien ne change sous ses yeux et il ne voit rien venir. */
 {
@@ -34,7 +35,7 @@ function recoit(m){if(!m||!m.ph)return;const t=reel();vu=t;etat('');if(m.co!==un
   if(m.k&&m.k!==A.k){A.k=m.k;A.pos=-1;A.mots={};A.vo=null;textes={};garde();$('mots').dataset.k=''}
   if(m.ph==='plein'){montre('attente');met($('a_titre'),'Le plateau est complet');met($('a_texte'),'Douze invités jouent déjà. Regarde l’écran !');$('reg').hidden=$('commence').hidden=true}
   else if(m.ph==='attente'){montre('attente');met($('a_titre'),m.cd?'À l’antenne dans '+m.cd+'…':'Bienvenue, '+m.n+' !');met($('a_texte'),m.np>1?m.np+' invités sont sur le plateau. Quand tout le monde est là, lancez le journal.':'Tu es seul sur le plateau : la régie changera les mots à ta place. À plusieurs, c’est plus drôle !');$('reg').hidden=$('commence').hidden=!!m.cd;reglages(m.rg)}
-  else if(m.ph==='generique'||m.ph==='antenne')m.ro?presentateur(m,neuve):regie(m,neuve);
+  else if(m.ph==='redac'||m.ph==='generique'||m.ph==='antenne')m.ro?presentateur(m,neuve):regie(m,neuve);
   else if(m.ph==='vote')vote(m,neuve);
   else if(m.ph==='bilan'||m.ph==='fin')bilan(m,neuve)}
 /* réglages de la partie, ouverts à tous avant le départ */
@@ -43,12 +44,16 @@ REG.forEach((L,i)=>{const d=el('div');for(const[x,v]of L){const b=el('button',''
 function reglages(v){[...$('reg').children].forEach((d,i)=>[...d.children].forEach(b=>b.classList.toggle('oui',!!v&&v[i]===+b.dataset.v)))}
 $('commence').onclick=()=>{A.go=neuf();envoie(true);vib(20)};
 function horloge(){if(!S)return;const r=Math.max(0,Math.ceil(fin-reel()));
-  if(page==='pres'&&S.ph==='generique')met($('p_cd'),String(r));
-  if(page==='regie'&&S.ph==='generique')met($('r_etat'),'Antenne dans '+r+' s · '+S.pr[1]+' présente')}
+  const mmss=r>=60?Math.floor(r/60)+' min '+String(r%60).padStart(2,'0'):r+' s';
+  if(page==='pres')met($('p_cd'),S.ph==='generique'?String(r):'');
+  if(page==='regie'&&S.ph==='generique')met($('r_etat'),'Antenne dans '+r+' s · '+S.pr[1]+' présente');
+  if(page==='regie'&&S.ph==='redac')met($('r_etat'),'Rédaction · journal de '+S.pr[1]+' · encore '+mmss)}
 
 /* ---------- le présentateur : son prompteur ---------- */
 function presentateur(m,neuve){montre('pres');const direct=m.ph==='antenne';$('p_avant').hidden=direct;$('p_direct').hidden=!direct;
-  if(!direct){if(neuve)vib([120,60,120]);met($('p_ou'),m.tele?'Lis chaque phrase à voix haute sur l’écran (ou sur ton téléphone), puis touche « Suite ».':'Ton téléphone est ton prompteur : lis chaque phrase à voix haute, puis touche « Suite ».');$('pret').disabled=!!A.pret&&A.pretK===m.k;return}
+  if(!direct){if(neuve)vib([120,60,120]);met($('p_ou'),m.tele?'Lis chaque phrase à voix haute sur l’écran (ou sur ton téléphone), puis touche « Suite ».':'Ton téléphone est ton prompteur : lis chaque phrase à voix haute, puis touche « Suite ».');
+    const gen=m.ph==='generique',[f,n]=m.at||[0,0];$('passe').hidden=gen;
+    met($('p_att'),gen?'À l’antenne dans…':n?(f>=n?'La régie a fini : générique !':'La régie prépare tes mots : '+f+' sur '+n+(f>1?' ont fini.':' a fini.')+' Le journal démarre dès qu’ils sont prêts.'):'La régie prépare tes mots…');return}
   for(const k in m.pg)if(!textes[k])textes[k]=m.pg[k];
   if(m.pos>A.pos&&textes[m.pos]){A.pos=m.pos;tTourne=reel();garde()}                       // l'écran a avancé (touche →) ou la page a été rechargée
   if(veut&&reel()-veut<2.5)tourne();
@@ -62,13 +67,13 @@ function tourne(){if(!S||S.ph!=='antenne'||!S.ro)return;const t=reel(),N=S.nb;if
   if(!textes[A.pos+1]){veut=t;envoie(true);return}                                           // la phrase suivante n'est pas encore arrivée : elle s'affichera dès qu'elle est là
   A.pos++;tTourne=t;veut=0;garde();envoie(true);vib(15);affiche(S)}
 $('p_suite').onclick=tourne;
-$('pret').onclick=()=>{A.pret=neuf();A.pretK=S&&S.k;$('pret').disabled=true;envoie(true);vib(20)};
 $('passe').onclick=()=>{A.passe=neuf();envoie(true);vib(20)};
 
 /* ---------- la régie : les mots à changer, la carte, le bouton « Il a ri ! » ---------- */
 function regie(m,neuve){montre('regie');const direct=m.ph==='antenne',M=m.mes||[];
   if(direct)$('r_etat').replaceChildren(el('span','direct','DIRECT'),document.createTextNode(m.pr[1]+' · phrase '+Math.min(m.nb,m.pos+1)+' / '+m.nb));
-  met($('r_aide'),M.length?(direct?'Tu peux encore changer tes mots, jusqu’à la phrase d’avant.':'Remplace les mots en jaune. '+m.pr[1]+' ne voit rien venir !'):'Tu es arrivé en cours de journal : écoute bien, et touche « Il a ri ! » si '+m.pr[1]+' craque. Tu auras des mots au prochain journal.');
+  met($('r_aide'),direct?(M.length?'Regarde '+m.pr[1]+' ! Tes mots arrivent. Si '+m.pr[1]+' rit, touche « Il a ri ! ».':'Tu es arrivé en cours de journal : regarde bien, et touche « Il a ri ! » si '+m.pr[1]+' craque. Tu auras des mots au prochain journal.')
+    :M.length?'Prends ton temps : remplace les mots en jaune, puis touche « J’ai fini ». '+m.pr[1]+' ne voit rien venir !':'Pas de mot pour toi cette fois : regarde l’écran, le journal arrive.');
   /* les cartes sont créées une fois par journal, jamais refaites pendant qu'on écrit */
   const Z=$('mots');if(Z.dataset.k!==m.k+'/'+M.length){Z.dataset.k=m.k+'/'+M.length;Z.replaceChildren();
     M.forEach(([i,pg,aide,av,ap,orig,val,et,sug],n)=>{if(val&&A.mots[i]===undefined&&!et)A.mots[i]=val;
@@ -80,15 +85,18 @@ function regie(m,neuve){montre('regie');const direct=m.ph==='antenne',M=m.mes||[
       d.append(q,p,a,P,e);Z.append(d);marque(d,i)});if(neuve||M.length)vib(40)}
   /* l'état de chaque mot : libre, figé (il part à l'antenne), lu */
   for(const[i,pg,,,,orig,val,et]of M){const d=Z.querySelector('[data-i="'+i+'"]');if(!d)continue;const reste=pg-m.pos,b=d.querySelector('b'),mk=d.querySelector('mark');
-    d.classList.toggle('fige',et===1);d.classList.toggle('lu',et===2);d.classList.toggle('vite',!et&&direct&&reste<=3);
+    d.classList.toggle('fige',et===1);d.classList.toggle('lu',et===2);d.classList.toggle('vite',et===1&&reste<=1);
     if(et){met(mk,val);mk.classList.add('neuf');const e=d.querySelector('input');if(document.activeElement===e)e.blur()}
-    met(b,et===2?'lu à l’antenne':et===1?'c’est parti, plus de retouche':!direct?'':reste<=2?'vite, c’est bientôt !':'dans '+(reste-1)+' phrases')}
+    met(b,et===2?'lu à l’antenne':et===1?(reste<=1?'c’est la phrase suivante !':'dans '+reste+' phrases'):'')}
+  /* « J'ai fini » : le journal démarre quand toute la régie l'a touché */
+  const f=$('fini'),[nf,nt]=m.at||[0,0];f.hidden=direct||!M.length;if(!f.hidden){const gen=m.ph==='generique';f.classList.toggle('dit',!!m.fi||gen);f.disabled=gen;met(f,gen?'C’EST PARTI !':m.fi?(nf>=nt?'TOUT LE MONDE A FINI !':'C’EST NOTÉ · on attend '+(nt-nf)+(nt-nf>1?' invités':' invité')):'J’AI FINI')}
   /* la carte de régie : imposer une façon de lire la prochaine dépêche */
   const C=m.ct||[];$('cartes').hidden=!C.length;if(C.length){const jouee=m.cj>0,trop=!jouee&&m.cr&&m.cr===A.ca[1];
     met($('c_titre'),jouee?'Carte jouée !':'Ta carte de régie');met($('c_aide'),jouee?m.pr[1]+' devra lire le sujet n° '+m.cj+' '+(C.find(x=>x[0]===A.ca[0])||C[0])[2]+'.':trop?'Trop tard pour ce journal : tous les sujets restants ont déjà leur consigne.':'Impose une façon de lire le prochain sujet (une seule carte par journal) :');
     const X=$('c_choix');X.hidden=jouee||!!trop;if(X.dataset.k!==m.k){X.dataset.k=m.k;X.replaceChildren(...C.map(([i,e,t])=>{const b=el('button','',e+'  '+t);b.onclick=()=>{A.ca=[i,neuf()];envoie(true);vib(30)};return b}))}}
   const r=$('rire');r.hidden=!direct;if(direct){const[nb,ac,se,dit]=m.ri||[0,0,1,0];r.classList.toggle('dit',!!dit);met(r,dit?'SIGNALÉ ! '+ac+' / '+se:'IL A RI !')}}
 function marque(d,i){const v=(A.mots[i]||'').trim();for(const b of d.querySelectorAll('.puces button'))b.classList.toggle('oui',b.textContent===v)}
+$('fini').onclick=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();A.pret=neuf();envoie(true);vib([30,40,30])};
 let tRire=0;$('rire').onclick=()=>{const t=reel();if(t-tRire<1.2)return;tRire=t;A.rire=neuf();envoie(true);vib([40,40,40])};
 
 /* ---------- le vote : la perle du journal ---------- */
