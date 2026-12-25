@@ -25,12 +25,17 @@ function hauteur(x,fe){const n=x.length,tmin=Math.floor(fe/620),tmax=Math.ceil(f
     const a=dn[t-1],b=dn[t],c=dn[t+1],q=a-2*b+c,dx=q?clamp((a-c)/(2*q),-1,1):0;R.push(fe/(t+dx))}
   if(R.length<3)return 0;R.sort((a,b)=>a-b);return R[R.length>>1]}
 /* x : la prise brute (Float32 de -1 à 1). Rend {x, fe, f0, midi, duree, niveau} ou rien si on n'entend rien. */
-function prepare(x,fe,role){const G=ROLE[role],D=decoupe(x,fe,G.garde);if(D.max<.004||D.fin-D.deb<fe*.03)return null;
+function prepare(x,fe,role){const G=ROLE[role],D=decoupe(x,fe,G.garde);if(D.max<.0008||D.fin-D.deb<fe*.03)return null;
   const n=D.fin-D.deb,y=new Float32Array(n),a=Math.exp(-TAU*(role==='poum'||role==='basse'?42:85)/fe);let p=0,q=0,max=0;
   for(let i=0;i<n;i++){const v=x[D.deb+i];q=a*(q+v-p);p=v;y[i]=q;if(Math.abs(q)>max)max=Math.abs(q)}
-  if(max<.003)return null;
-  const g=.92/max,sec=SEC.includes(role),k=1.7,nk=Math.tanh(k),d0=Math.min(n>>2,Math.round(fe*.002)),d1=Math.min(n>>1,Math.round(fe*(role==='tss'?.012:.03)));
-  for(let i=0;i<n;i++){let v=y[i]*g;if(sec)v=Math.tanh(v*k)/nk*.92;y[i]=v*(i<d0?i/d0:1)*(n-i<=d1?(n-i)/d1:1)}
+  if(max<.0006)return null;
+  /* le niveau : sur la crête pour un son sec. Pour une voix, un claquement (un doigt sur le téléphone, un « p ») ferait baisser toute la phrase :
+     on se règle alors sur son passage le plus fort de 120 ms, et la crête qui dépasse est arrondie */
+  const sec=SEC.includes(role);let g=.92/max,arrondi=false;
+  if(!sec){const w=Math.round(fe*.12),h=Math.round(fe*.03);let fort=0;for(let i=0;i+w<=n;i+=h){let s=0;for(let j=i;j<i+w;j++)s+=y[j]*y[j];if(s>fort)fort=s}
+    const eff=Math.sqrt(fort/w);if(eff>0){const gv=Math.min(.26/eff,3.7/max);if(gv>g*1.02){g=gv;arrondi=true}}}
+  const k=1.7,nk=Math.tanh(k),d0=Math.min(n>>2,Math.round(fe*.002)),d1=Math.min(n>>1,Math.round(fe*(role==='tss'?.012:.03)));
+  for(let i=0;i<n;i++){let v=y[i]*g;if(sec)v=Math.tanh(v*k)/nk*.92;else if(arrondi){const u=Math.abs(v);if(u>.7)v=Math.sign(v)*(.7+.25*Math.tanh((u-.7)/.25))}y[i]=v*(i<d0?i/d0:1)*(n-i<=d1?(n-i)/d1:1)}
   const f0=G.note?hauteur(y,fe):0;return{x:y,fe,f0,midi:f0?69+12*Math.log2(f0/440):0,duree:n/fe,niveau:D.max}}
 
 /* ---------- 2. les sons d'usine : ce que la machine joue quand une prise manque ---------- */
