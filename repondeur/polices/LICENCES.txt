@@ -1,0 +1,10 @@
+Polices du répondeur catastrophe. Les textes complets des licences sont dans le dossier licences/ à la racine du dépôt.
+
+- Special Elite : Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). Licence Apache 2.0
+  (http://www.apache.org/licenses/LICENSE-2.0). Les fiches tapées à la machine.
+- Kalam : Copyright (c) 2014 Indian Type Foundry. SIL Open Font License 1.1 (https://openfontlicense.org).
+  Les mots écrits à la main.
+- Saira Stencil One : Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira).
+  SIL Open Font License 1.1. Les tampons.
+- Barlow Condensed et Barlow Semi Condensed : Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow).
+  SIL Open Font License 1.1. Les autres textes.

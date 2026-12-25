@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16282c">
+<link rel="icon" href="data:,">
+<title>Le répondeur catastrophe : mon téléphone</title>
+<style>
+@font-face{font-family:"Special Elite";src:url(polices/special-elite.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:700;src:url(polices/kalam-700.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{--moi:#ffd23a;background:radial-gradient(ellipse 130% 60% at 50% 0,#2f5d66 0,#1b3439 55%,#0f1d20 100%) fixed;color:#f4eedd;font:600 18px/1.4 "Barlow Semi",system-ui,sans-serif;overflow-wrap:break-word}
+.page{display:none;min-height:100%;max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.page.on{display:flex}
+#jeu{justify-content:flex-start}
+h1{font:400 29px/1.12 "Special Elite","Courier New",monospace;margin:0;color:#ffe2a6;text-wrap:balance}
+p{margin:0;max-width:27em;text-wrap:pretty}
+.doux{color:#bcd0cf;font-size:16px}
+input{font:600 22px "Barlow Semi",system-ui,sans-serif;width:100%;max-width:320px;padding:13px 16px;border-radius:10px;border:2px solid #c9a35a;color:#1c140c;background:#f6edd5;text-align:center}
+button{font:600 18px/1.25 "Barlow Semi",system-ui,sans-serif;border:0;border-radius:12px;padding:13px 16px;min-height:52px;background:#24444b;color:#f4eedd;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #fff3d0;outline-offset:3px}
+.gros{font-size:22px;padding:17px 30px;background:linear-gradient(#ffd067,#e59a2c);color:#22150a;box-shadow:0 5px 0 #7c4f10;width:100%;max-width:340px}
+.gros:disabled{box-shadow:none}
+.rouge{background:linear-gradient(#f0604a,#c5321f);color:#fff;box-shadow:0 5px 0 #6e170c}
+.grille{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;width:100%;max-width:330px}
+.grille button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
+.grille button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0f1d20,0 0 0 6px #ffcf6a}
+/* bandeau : prénom, liaison, temps */
+#bandeau{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font-size:16px}
+#pastille{width:16px;height:16px;border-radius:50%;background:var(--moi);flex:none}
+#bNom{flex:1;text-align:left;color:#e3ecea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bLien{font-size:14px;color:#9db6b5}
+#temps{font:400 30px/1 "Special Elite","Courier New",monospace;color:#ffe2a6;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+#jeu>div,#jeu>ol,#jeu>ul{width:100%}
+.pile{display:grid;gap:10px}
+/* la fiche de la situation : une feuille de bloc-notes */
+.fiche{background:#f4ecd8;color:#231b14;border-radius:6px;padding:12px 16px 14px;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.35);border-top:7px solid #b3261c}
+.fiche small{display:block;font:700 15px/1.2 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b3261c;margin-top:6px}
+.fiche small:first-child{margin-top:0}
+.fiche b{display:block;font:700 27px/1.15 "Kalam","Comic Sans MS",cursive;color:#1d3f8f}
+.fiche span{display:block;font:400 18px/1.35 "Special Elite","Courier New",monospace}
+.ton{background:#7c1f18;border:2px solid #e2685a;border-radius:10px;padding:9px 14px;text-align:left}
+.ton small{display:block;font:700 15px/1.2 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffc9b8}
+.ton b{font-size:20px;color:#fff3e0}
+/* les trois mots : des papillons de couleur. Ce sont des boutons pendant l'écoute. */
+.mots{display:grid;gap:9px}
+.mots>small{font:700 15px/1.2 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffe2a6}
+.mot{position:relative;display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:4px;padding:8px 46px;color:#231b14;font:700 28px/1.08 "Kalam","Comic Sans MS",cursive;text-transform:uppercase;box-shadow:0 5px 10px rgba(0,0,0,.35);border:4px solid transparent;text-wrap:balance}
+.mot:nth-child(4n+2){background:#ffe36a;rotate:-.6deg}.mot:nth-child(4n+3){background:#ff9fc4;rotate:.5deg}.mot:nth-child(4n){background:#8fd2ff;rotate:-.3deg}.mot:nth-child(4n+1){background:#b7ea8c}
+.mot.dit{opacity:.62;text-decoration:line-through;text-decoration-thickness:3px}
+.mot[aria-pressed=true]{border-color:#1f7a3d}
+.mot.ok::after,.mot[aria-pressed=true]::after{content:"";position:absolute;right:16px;top:50%;width:13px;height:24px;margin-top:-17px;border:solid #1f7a3d;border-width:0 6px 6px 0;rotate:42deg}
+.mot:disabled{opacity:.55}
+/* la jauge du micro */
+#jauge{height:26px;border-radius:999px;background:#0c1719;border:2px solid #3b6068;overflow:hidden}
+#jauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#45c46a,#e8d04a 70%,#ef5a3a);border-radius:999px;transition:width .08s linear}
+/* pendant l'enregistrement */
+#rec{display:flex;align-items:center;justify-content:center;gap:10px;font:700 21px/1 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#93aaa9;min-height:40px}
+#rec i{width:20px;height:20px;border-radius:50%;background:#48686c}
+#rec.on{color:#ff8572}#rec.on i{background:#ff3b28;box-shadow:0 0 0 0 rgba(255,59,40,.7);animation:bat 1s infinite}
+@keyframes bat{to{box-shadow:0 0 0 16px rgba(255,59,40,0)}}
+#duree{height:12px;border-radius:999px;background:#0c1719;overflow:hidden}#duree i{display:block;height:100%;width:100%;background:#ff5a43}
+#envoi{height:12px;border-radius:999px;background:#0c1719;overflow:hidden}#envoi i{display:block;height:100%;width:0;background:#ffcf6a;transition:width .2s}
+/* le vote */
+#choix{display:grid;gap:10px}
+#choix button{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid transparent;background:#f4ecd8;color:#231b14;border-radius:6px}
+#choix button i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.3)}
+#choix button span{flex:1;font:700 23px/1.15 "Kalam","Comic Sans MS",cursive;color:#1d3f8f}
+#choix button small{display:block;font:700 15px/1.25 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#4a3d30}
+#choix button[aria-pressed=true]{border-color:#ffcf6a;background:#fff6c9;box-shadow:0 0 0 3px #ffcf6a}
+/* le verdict et le palmarès */
+#bilan{background:#f4ecd8;color:#231b14;border-radius:6px;padding:12px 16px;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#bilan .tampon{display:inline-block;font:700 21px/1 "Barlow Condensed","Barlow Semi",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b3261c;border:3px solid #b3261c;border-radius:6px;padding:6px 10px;rotate:-3deg;margin:2px 0 8px}
+#bilan .tampon.oui{color:#1f7a3d;border-color:#1f7a3d}
+#bilan ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#bilan li{display:flex;justify-content:space-between;gap:10px}#bilan li b{font-variant-numeric:tabular-nums}
+#bilan li.total{border-top:2px solid #231b14;padding-top:5px;margin-top:3px;font-size:20px}
+#rang{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#rang li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border-radius:8px;padding:7px 14px 7px 10px;text-align:left}
+#rang li i{width:16px;height:16px;border-radius:50%;flex:none}#rang span{flex:1;min-width:0}#rang b{color:#ffe2a6}
+#rang li.je{outline:2px solid #ffcf6a}
+@media (max-height:640px){h1{font-size:25px}.mot{min-height:52px;font-size:25px}.page{gap:10px}}
+@media (prefers-reduced-motion:reduce){#rec.on i{animation:none}}
+</style>
+</head>
+<body>
+<section class="page on" id="accueil">
+  <h1>Le répondeur catastrophe</h1>
+  <p>Tu as fait une bêtise. Tu laisses un message d’excuse sur un répondeur… en y glissant trois mots imposés. Ensuite, on écoute tout, tous ensemble.</p>
+  <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="grille" id="couleurs"></div>
+  <button type="button" class="gros" id="go">Je décroche</button>
+  <p class="doux" id="avis" role="status">Ton téléphone va demander l’accès au micro : réponds « Autoriser ». Seul ton message après le bip est gardé, voyant rouge allumé, et ta voix ne va que sur l’écran du jeu.</p>
+</section>
+<main class="page" id="jeu">
+  <div id="bandeau"><i id="pastille"></i><span id="bNom"></span><span id="bLien"></span><b id="temps"></b></div>
+  <h1 id="titre" aria-live="polite"></h1>
+  <p id="texte"></p>
+  <div id="micro" class="pile" hidden><div id="jauge" role="meter" aria-label="Niveau du micro"><i></i></div><p class="doux" id="microAvis"></p><button type="button" id="microOui" hidden>Activer mon micro</button></div>
+  <div id="rec" hidden><i></i><span></span></div>
+  <div id="duree" hidden><i></i></div>
+  <div id="fiche" class="fiche" hidden></div>
+  <div id="mots" class="mots" hidden></div>
+  <div id="ton" class="ton" hidden></div>
+  <div id="envoi" hidden><i></i></div>
+  <div id="choix" hidden></div>
+  <div id="bilan" hidden></div>
+  <ol id="rang" hidden></ol>
+  <p id="note" class="doux" hidden></p>
+  <button type="button" class="gros" id="action" hidden></button>
+</main>
+<script>window.JEU_SUJET="jeuxausol-repondeur-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="../serveur/direct.js"></script>
+<script src="voie.js"></script>
+<script src="textes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
