@@ -23,6 +23,8 @@ Il faut le site sur le port 8800 (`python3 -m http.server 8800` à la racine du 
     NT=6 FILMS=1 FILM=1 node tel.mjs                 # une séance entière avec six faux téléphones
     NT=2 SANS_DIRECT=1 node tel.mjs                  # les voix passent par le relais, chiffrées
     NT=3 SANS_MICRO=1 ECRAN=mur TEXTE=libre node tel.mjs
+    NT=3 RYTHME=1 node tel.mjs                       # le rythme rapide (1,3 par défaut)
+    node debit.mjs                                   # lettres par seconde de chaque réplique : rien au-dessus de 11,5
 
 Le faux micro de Chromium émet un bip à chaque demi-seconde : `tel.mjs` retrouve ces bips dans les prises reçues par l'écran
 et affiche l'écart entre l'image et le son. Les captures vont dans `/tmp/br` (ou `CAP=dossier`).

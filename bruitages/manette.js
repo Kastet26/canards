@@ -49,7 +49,7 @@ function bloc(s,f){const fe=MIC.fe,d=now()-(f+s.length)/fe;MIC.cals.push(d);if(M
 let client=null,ok=false,mesCles=null,secret=null,pubEcran='';const attente=new Map();
 if(VOIE.sur)VOIE.cles().then(k=>{mesCles=k;coucou()}).catch(()=>{});
 function connecte(i,essai){const L=listeRelais(),url=L[i%L.length];ok=false;
-  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){S=m;vu=now();tRef=now()+m.t;if(m.jo.some(j=>j[0]===moi.id))plein=false;if(dec===null&&typeof m.h==='number')decGros=m.h-now();suit()}else recoit(m)},e=>{if(c!==client)return;if(e==='ok'){ok=true;coucou()}else ok=false});
+  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){if(m.f&&m.f.k)rythme(m.f.k);S=m;vu=now();tRef=now()+m.t;if(m.jo.some(j=>j[0]===moi.id))plein=false;if(dec===null&&typeof m.h==='number')decGros=m.h-now();suit()}else recoit(m)},e=>{if(c!==client)return;if(e==='ok'){ok=true;coucou()}else ok=false});
   if(client)try{client.end(true)}catch(e){}client=c;setTimeout(()=>{if(client===c&&!ok&&essai<L.length*4)connecte(i+1,essai+1)},8000)}
 function recoit(m){if(m.plein)plein=true;if(m.k)attente.delete(m.k);
   if(m.sdp&&pc&&m.kd===kSig)pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{});
@@ -142,7 +142,7 @@ function prompteur(){requestAnimationFrame(prompteur);if(!entre)return;if(S&&S.p
   const dans=!f.rep&&PRISE.on&&P.F.some(([a,b])=>t>=a&&t<=b);rec.className=dans?'on':'';rec.lastElementChild.textContent=f.rep?'Répétition : rien n’est enregistré':dans?'Ça enregistre':t<0?'Le micro s’allume à ton tour':'Micro en attente';
   /* la réplique en cours, sinon la prochaine */
   const C=P.C;let i=C.findIndex(c=>t<c.t+c.d+.15);if(i<0){R.className='vide';$('rQuand').textContent='';$('rTexte').className='';$('rTexte').textContent=typo('C’est dans la boîte !');$('rAide').textContent='';$('rBarre').style.width='0';$('suivant').textContent='';return}
-  const c=C[i],av=c.t-t,go=av<=0;if(go&&!c.vu){c.vu=1;vib(c.type==='voix'?40:[30,40,30])}
+  const c=C[i],av=c.t-t,go=av<=0;/* un petit coup de vibreur une seconde avant (hors de la fenêtre enregistrée), un autre au départ */if(av<=1.05&&av>.7&&!c.pre){c.pre=1;vib(25)}if(go&&!c.vu){c.vu=1;vib(c.type==='voix'?40:[30,40,30])}
   R.className=go?'go':av<1.2?'':'attend';$('rQuand').textContent=go?(c.type==='voix'?'À toi, parle !':'Maintenant !'):av>9?'Ton tour arrive plus tard':'Dans '+Math.ceil(av)+' s';
   const T=$('rTexte'),txt=typo(fmt(c));if(T.textContent!==txt){T.textContent=txt;T.className=c.type==='bruit'?'bruit':''}
   const ton=S.ro[moi.id].ton;$('rAide').textContent=typo(c.type==='bruit'?c.a:ton>=0?'Ton imposé : '+TONS[ton]:film.voix[c.q].nom);
