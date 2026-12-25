@@ -99,8 +99,9 @@ async function envoie(tour){if(ENVOI.cours)return;ENVOI.cours=true;const u=ENVOI
 /* ---------- l'affichage ---------- */
 $('action').onclick=()=>{vib(25);const ph=S&&S.ph;
   if(ph==='attente'){lance=true;agit({t:'go'})}else if(ph==='affiche'){pret=true;agit({t:'pret'})}else if(ph==='bravo'){fini=true;agit({t:'suite'})}else if(ph==='fin'){agit({t:'rejoue'})}suit()};
+let tReac=0;for(const b of $('reac').children)b.onclick=()=>{if(!S||S.ph!=='projection'||now()-tReac<.25)return;tReac=now();vib(15);vif({re:+b.dataset.r});b.classList.remove('pouf');void b.offsetWidth;b.classList.add('pouf')};
 $('autre').onclick=()=>{const ph=S&&S.ph;if(ph==='bravo'||ph==='fin')agit({t:'revoir',i:-1});suit()};
-const montre=(...ids)=>{for(const i of['micro','role','liste','prise','envoi','choix','rang','action','autre'])$(i).hidden=!ids.includes(i)};
+const montre=(...ids)=>{for(const i of['micro','role','liste','prise','envoi','reac','choix','rang','action','autre'])$(i).hidden=!ids.includes(i)};
 const nomDe=id=>{const j=S.jo.find(j=>j[0]===id);return j?j[1]:'?'},coulDe=id=>{const j=S.jo.find(j=>j[0]===id);return COULEURS[j?j[2]:0][1]};
 let part=null,cleRole='';
 function monRole(){const f=S.f,k=f?f.u+'|'+JSON.stringify(S.ro[moi.id]||0):'';if(k!==cleRole){cleRole=k;part=f?partition(FILMS[f.i],S.ro[moi.id],f.v):null}return part}
@@ -122,12 +123,12 @@ function suit(){if(!entre)return;const B=$('bandeau');B.hidden=false;$('bNom').t
   if(ph==='affiche'){$('titre').textContent=film.titre;$('texte').textContent='Film '+f.no+' sur '+f.tot+(f.rep?' · d’abord une répétition':'')+'. Voici ton rôle :';decritRole();A.textContent=pret?'Prêt !':'Je suis prêt';A.disabled=pret;montre('role','liste','action');return}
   if(ph==='clap'||ph==='prise'){$('titre').textContent=f.rep?'Répétition':ph==='clap'?'Silence, on tourne !':film.titre;$('texte').textContent='';montre('prise');return}
   if(ph==='coupe'){$('titre').textContent='Coupez !';const n=ENVOI.u===f.u?ENVOI.n:0,fait=ENVOI.u===f.u?ENVOI.ok.size:0;$('texte').textContent=!S.ro[moi.id]?'On prépare la projection…':n?(fait>=n?'Ta prise est arrivée. Projection dans un instant…':'Envoi de ta prise à l’écran…'):'On prépare la projection…';$('envoi').firstElementChild.style.width=(n?fait/n*100:100)+'%';montre('envoi');return}
-  if(ph==='projection'){$('titre').textContent='Projection !';$('texte').textContent='Regarde le grand écran : c’est votre film.';montre();return}
+  if(ph==='projection'){$('titre').textContent='Projection !';$('texte').textContent='Regarde le grand écran : c’est votre film. Réagis ici, ça s’affiche sur le film !';montre('reac');return}
   if(ph==='bravo'){$('titre').textContent='Ton coup de cœur ?';$('texte').textContent='Qui a fait la meilleure voix ou le meilleur bruitage ?';const C=$('choix'),ids=Object.keys(S.ro).filter(id=>id!==moi.id&&S.jo.some(j=>j[0]===id)),sig=f.u+ids.join();
     if(C.dataset.sig!==sig){C.dataset.sig=sig;C.replaceChildren();for(const id of ids){const b=el('button'),i=el('i'),r=S.ro[id];b.type='button';b.dataset.id=id;i.style.background=coulDe(id);const quoi=[...r.v.map(q=>film.voix[q].nom),...r.p.map(p=>film.pistes[p].nom)].join(', ');const sp=el('span',nomDe(id));sp.append(el('br'),el('small',quoi));b.append(i,sp);b.onclick=()=>{coeur=id;vib(25);agit({t:'coeur',q:id});suit()};C.append(b)}}
     for(const b of C.children)b.setAttribute('aria-pressed',String(b.dataset.id===coeur));
     A.textContent=fini?'On attend les autres…':f.no<f.tot?'Film suivant':'Voir le palmarès';A.disabled=fini;X.textContent='Revoir le film';X.hidden=false;montre(...(ids.length?['choix']:[]),'action','autre');return}
-  if(ph==='fin'){$('titre').textContent='Le palmarès';$('texte').textContent='';const O=$('rang');O.replaceChildren();for(const[id,n]of S.pal){const li=el('li'),i=el('i');i.style.background=coulDe(id);li.append(i,el('span',nomDe(id)),el('b',n+' ♥'));if(id===moi.id)li.className='je';O.append(li)}
+  if(ph==='fin'){$('titre').textContent='Le palmarès';$('texte').textContent='';const O=$('rang');O.replaceChildren();for(const[id,n,tr]of S.pal){const li=el('li'),i=el('i'),sp=el('span',nomDe(id));i.style.background=coulDe(id);if(tr)sp.append(el('br'),el('small','★ '+tr));li.append(i,sp,el('b',n+' ♥'));if(id===moi.id){li.className='je';if(tr)$('texte').textContent='Ton trophée : '+tr+' !'}O.append(li)}
     A.textContent='Nouvelle séance';A.disabled=false;montre('rang','action');return}
   montre()}
 /* pendant la prise : le prompteur, image par image */

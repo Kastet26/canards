@@ -12,7 +12,7 @@ fs.mkdirSync(CAP,{recursive:true});
 const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--allow-loopback-in-peer-connection','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});
 const erreurs=[];const suit=(p,n)=>{p.on('pageerror',e=>{erreurs.push(n+' : '+e.message);console.log('ERREUR',n,e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|Failed to load resource/.test(m.text())){erreurs.push(n+' : '+m.text());console.log('console',n,m.text())}})};
 const ce=await b.newContext({viewport:{width:VW,height:VH}});const ecran=await ce.newPage();suit(ecran,'écran');
-await ecran.addInitScript(([f,t,r,pre,ry])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,effets:1,lecture:1,rythme:ry}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{}}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1),+(E.RYTHME||1.3)]);
+await ecran.addInitScript(([f,t,r,pre,ry])=>{localStorage.setItem('br_reg',JSON.stringify({films:f,texte:t,ton:1,repet:r,effets:1,lecture:1,rythme:ry}));if(pre>=0)localStorage.setItem('br_suite',JSON.stringify({film:pre,texte:{},six:1}))},[NF,E.TEXTE||'ecrit',+(E.REPET||0),+(E.FILM??-1),+(E.RYTHME||1.3)]);
 await ecran.goto(SITE+'?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:''));await ecran.waitForFunction(()=>window.JEU);await ecran.mouse.click(5,5);
 const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);
 /* le faux micro */
@@ -55,12 +55,13 @@ for(let f=1;f<=NF;f++){
       return{id:c.id,type:c.type,q:c.q,a:c.a,duree:+(x.length/fe).toFixed(2),fe,bips:D.length,ecarts}})});
   for(const r of R)console.log(' extrait',JSON.stringify(r));
   const E_=R.flatMap(r=>r.ecarts||[]);if(E_.length)console.log(' écart image/son (ms) : moyen',Math.round(E_.reduce((a,b)=>a+b,0)/E_.length),'min',Math.min(...E_),'max',Math.max(...E_),'sur',E_.length,'bips');
-  await dort(4000);await cap(f+'-6-projection');await capT(0,'t'+f+'-6-projection');await dort(8000);await cap(f+'-6-projection-b');
+  await dort(2600);/* les réactions : chaque téléphone en envoie quelques-unes */for(let k=0;k<8;k++){await tels[k%NT].click('#reac button:nth-child('+(k%4+1)+')').catch(()=>{});await dort(260)}
+  await cap(f+'-6-projection');await capT(0,'t'+f+'-6-projection');console.log(' réactions reçues :',await ecran.evaluate(()=>[...JEU.J.values()].map(p=>p.reacs||0).join(' ')));await dort(8000);await cap(f+'-6-projection-b');
   console.log(' son de l’écran :',await ecran.evaluate(()=>SON.marche()?'en marche':'coupé'),'| niveaux',await ecran.evaluate(()=>{const p=JEU.proj;if(!p)return'?';const t=p.temps();return Object.keys(JEU.film.ro).map(id=>p.actif(id,t).toFixed(2)).join(' ')}));
   await attend('bravo',60000);await dort(600);
   for(let i=0;i<NT;i++){const p=tels[i],bs=await p.$$('#choix button');if(bs.length)await bs[(i*7)%bs.length].click()}
   await dort(900);await cap(f+'-7-bravo');await capT(0,'t'+f+'-7-vote');
   for(const p of tels)await p.click('#action').catch(()=>{});
 }
-await attend('fin',30000);await dort(900);await cap('8-palmares');await capT(0,'t8-palmares');
+await attend('fin',30000);await dort(900);await cap('8-palmares');await capT(0,'t8-palmares');console.log('palmarès',JSON.stringify(await ecran.evaluate(()=>JEU.palmares)));
 console.log('erreurs :',erreurs.length?erreurs:'aucune');await b.close();
