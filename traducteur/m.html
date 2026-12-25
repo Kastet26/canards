@@ -89,6 +89,8 @@ ul.astuces li{padding-left:18px;position:relative}ul.astuces li::before{content:
 #rang li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border-radius:8px;padding:7px 14px 7px 10px;text-align:left}
 #rang li i{width:16px;height:16px;border-radius:50%;flex:none}#rang span{flex:1;min-width:0}#rang b{color:var(--or)}
 #rang li.je{outline:2px solid var(--or)}
+#dort{width:100%;margin:0 0 12px;padding:14px 16px;border:2px solid #ff6a5a;border-radius:14px;background:#5a1420;color:#fff;font:600 17px/1.25 'Barlow Semi',system-ui,sans-serif;text-align:center}
+#dort[hidden]{display:none}
 #action{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
 @media (max-height:640px){h1{font-size:23px}#grand{min-height:150px}#gTexte{font-size:23px}#gTexte.mot{font-size:33px}.page{gap:10px}#reac button{min-height:84px}}
 @media (prefers-reduced-motion:reduce){#rec.on i{animation:none}}
@@ -105,6 +107,7 @@ ul.astuces li{padding-left:18px;position:relative}ul.astuces li::before{content:
 </section>
 <main class="page" id="jeu">
   <div id="bandeau"><i id="pastille"></i><span id="bNom"></span><span id="bLien"></span><b id="temps"></b></div>
+  <button type="button" id="dort" hidden>Ton micro s’est endormi. Touche ici pour le réveiller.</button>
   <h1 id="titre" aria-live="polite"></h1>
   <p id="texte"></p>
   <div id="micro" class="pile" hidden><div class="jauge" id="jauge" role="meter" aria-label="Niveau du micro"><i></i></div><p class="doux" id="microAvis"></p><button type="button" id="microOui" hidden>Activer mon micro</button></div>

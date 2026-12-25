@@ -2,11 +2,11 @@
    des téléphones ne doivent entendre qu'eux) : seul un petit carillon marque le passage de l'orateur à l'interprète.
    Tout le reste est fabriqué ici par le navigateur : l'hymne de chaque pays (une fanfare tirée au sort à partir de sa gamme et de son
    timbre), les applaudissements, le roulement de tambour des notes, l'indicatif du journal du soir. Aucun fichier son.
-   Le journal du soir rejoue le moment culte : la voix de l'orateur d'abord, puis elle baisse et la traduction passe par-dessus,
-   comme à la télévision.
-   Réglages à retoucher après essai : NIVEAU (volume visé pour les voix), PORTE (seuil sous lequel une prise est jugée vide). */
+   Le journal du soir rejoue le moment culte : la phrase d'origine en entier, puis sa traduction, sans aucun effet sur les voix.
+   Réglages à retoucher après essai : NIVEAU (volume visé pour les passages forts d'une voix), PORTE (seuil sous lequel une prise est
+   jugée vide), VO_MAX (durée gardée de la phrase d'origine quand une traduction la suit). */
 const SON=(()=>{
-const NIVEAU=.17,PORTE=.006,GAIN_MAX=7;
+const NIVEAU=.3,PORTE=.006,GAIN_MAX=20,VO_MAX=9;
 let ctx=null,sortie=null,comp=null,echo=null;
 function ouvre(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
     comp=ctx.createDynamicsCompressor();comp.threshold.value=-13;comp.knee.value=9;comp.ratio.value=6;comp.attack.value=.004;comp.release.value=.22;
@@ -82,28 +82,32 @@ function indicatif(){if(!marche())return 0;const pas=.14;for(let i=0;i<14;i++){c
 
 /* ---------- les prises ---------- */
 /* coupe le grave inutile, retire les silences du début et de la fin, baisse ce qui traîne entre les mots (la salle, captée de loin),
-   met la prise au niveau visé et fond les bords. Rend aussi sa force, 50 fois par seconde, pour animer l'image. */
-function traite(x,fe){const n0=x.length,y0=new Float32Array(n0),a=Math.exp(-2*Math.PI*95/fe);let px=0,py=0;for(let i=0;i<n0;i++){py=a*(py+x[i]-px);px=x[i];y0[i]=py}
-  const env=new Float32Array(n0),up=1-Math.exp(-1/(fe*.004)),dn=1-Math.exp(-1/(fe*.13));let e=0,max=0;for(let i=0;i<n0;i++){const v=Math.abs(y0[i]);e+=(v-e)*(v>e?up:dn);env[i]=e;if(e>max)max=e}
-  if(max<PORTE)return{x:null,fe,f:new Float32Array(0),d:0};
-  const seuil=max*.1;let i0=0,i1=n0-1;while(i0<n0&&env[i0]<seuil)i0++;while(i1>i0&&env[i1]<seuil)i1--;
-  i0=Math.max(0,i0-(fe*.12|0));i1=Math.min(n0,i1+(fe*.3|0));const n=i1-i0;if(n<fe*.15)return{x:null,fe,f:new Float32Array(0),d:0};
-  const y=new Float32Array(n),g=Math.min(GAIN_MAX,NIVEAU/max),bord=Math.min(n>>1,fe*.03|0);
-  for(let i=0;i<n;i++){const ev=env[i0+i],d=ev<seuil?Math.pow(ev/seuil,1.2):1;y[i]=y0[i0+i]*g*(.16+.84*d)*(i<bord?i/bord:1)*(n-i<=bord?(n-i)/bord:1)}
-  const pas=fe/50,nf=Math.ceil(n/pas),f=new Float32Array(nf);for(let k=0;k<nf;k++){let s=0,c=0;for(let i=k*pas|0;i<Math.min(n,(k+1)*pas|0);i++){s+=y[i]*y[i];c++}f[k]=Math.min(1,Math.sqrt(s/Math.max(1,c))/(NIVEAU*.5))}
+   met la prise au niveau visé et fond les bords. Rend aussi sa force, 50 fois par seconde, pour animer l'image.
+   Le niveau de référence est celui des passages forts (95 % des instants sont en dessous), pas le plus grand pic : un choc dans le
+   téléphone ne doit pas faire baisser toute la voix. Ce qui dépasse est arrondi. Aucun effet : la voix reste celle de l'invité.
+   vide : le téléphone a déjà jugé qu'il n'y avait que du souffle. */
+const RIEN=fe=>({x:null,fe,f:new Float32Array(0),d:0}),rond=v=>{const a=v<0?-v:v;return a>.7?(v<0?-1:1)*(.7+.28*Math.tanh((a-.7)/.28)):v};
+function traite(x,fe,vide){const n0=x.length;if(vide||n0<fe*.15)return RIEN(fe);const y0=new Float32Array(n0),a=Math.exp(-2*Math.PI*95/fe);let px=0,py=0;for(let i=0;i<n0;i++){py=a*(py+x[i]-px);px=x[i];y0[i]=py}
+  const env=new Float32Array(n0),up=1-Math.exp(-1/(fe*.004)),dn=1-Math.exp(-1/(fe*.13));let e=0;for(let i=0;i<n0;i++){const v=Math.abs(y0[i]);e+=(v-e)*(v>e?up:dn);env[i]=e}
+  const pe=Math.max(1,fe/100|0),E=[];for(let i=0;i<n0;i+=pe)E.push(env[i]);E.sort((p,q)=>p-q);const ref=E[Math.min(E.length-1,E.length*.95|0)];
+  if(!(ref>=PORTE))return RIEN(fe);
+  const seuil=ref*.12;let i0=0,i1=n0-1;while(i0<n0&&env[i0]<seuil)i0++;while(i1>i0&&env[i1]<seuil)i1--;
+  i0=Math.max(0,i0-(fe*.12|0));i1=Math.min(n0,i1+(fe*.3|0));const n=i1-i0;if(n<fe*.15)return RIEN(fe);
+  const y=new Float32Array(n),g=Math.min(GAIN_MAX,NIVEAU/ref),bord=Math.min(n>>1,fe*.03|0);
+  for(let i=0;i<n;i++){const ev=env[i0+i],d=ev<seuil?Math.pow(ev/seuil,1.2):1;y[i]=rond(y0[i0+i]*g*(.16+.84*d))*(i<bord?i/bord:1)*(n-i<=bord?(n-i)/bord:1)}
+  const pas=fe/50,nf=Math.ceil(n/pas),f=new Float32Array(nf);for(let k=0;k<nf;k++){let s=0,c=0;for(let i=k*pas|0;i<Math.min(n,(k+1)*pas|0);i++){s+=y[i]*y[i];c++}f[k]=Math.min(1,Math.sqrt(s/Math.max(1,c))/(NIVEAU*.4))}
   return{x:y,fe,f,d:n/fe}}
 
 /* ---------- le journal du soir rejoue un échange ---------- */
-/* vo, tr : prises traitées de l'orateur et de l'interprète (l'une ou l'autre peut manquer). Rend {duree, temps(), nv(k,t), fin()} */
+/* vo, tr : prises traitées de l'orateur et de l'interprète (l'une ou l'autre peut manquer). Rend {duree, temps(), nv(k,t), fin()}.
+   La phrase d'origine s'entend en entier, seule, puis la traduction, seule aussi : aucune voix n'est modifiée ni couverte par une
+   autre (à l'essai, des voix mêlées ou retouchées ne se comprenaient plus). Une phrase d'origine très longue s'efface au bout de
+   VO_MAX secondes pour laisser sa place à la traduction. */
 function rejoue(vo,tr){ouvre();const T=ctx.currentTime+.25,N=[],bus=ctx.createGain();bus.connect(comp);
-  const pose=(s,quand)=>{if(!s||!s.x)return null;const b=ctx.createBuffer(1,s.x.length,s.fe);b.copyToChannel(s.x,0);const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.connect(g);g.connect(bus);src.start(quand);N.push(src);return g};
-  const dVO=vo&&vo.x?vo.d:0,dTR=tr&&tr.x?tr.d:0;
-  /* l'orateur seul pendant une seconde et demie (ou la moitié de sa phrase), puis il passe sous la traduction */
-  const avance=dVO?(dTR?Math.min(1.6,Math.max(.7,dVO*.55)):0):0,gVO=pose(vo,T),gTR=pose(tr,T+avance);
-  if(gVO&&gTR){gVO.gain.setValueAtTime(1,T);gVO.gain.setValueAtTime(1,T+avance-.05);gVO.gain.linearRampToValueAtTime(.2,T+avance+.3);
-    if(dVO>avance+dTR+.4){gVO.gain.setValueAtTime(.2,T+avance+dTR);gVO.gain.linearRampToValueAtTime(1,T+avance+dTR+.3)}
-    const w=ctx.createGain();w.gain.value=.5;gVO.connect(w);w.connect(salle())}
-  const duree=Math.max(dVO,avance+dTR)+.25,lit=(s,t)=>{if(!s||!s.x)return 0;const k=Math.floor(t*50);return k>=0&&k<s.f.length?s.f[k]:0};
-  return{duree,avance,temps:()=>ctx.currentTime-T,nv:(k,t)=>k?lit(tr,t-avance):lit(vo,t)*(dTR&&t>avance+.3&&t<avance+dTR?.45:1),
+  const pose=(s,quand)=>{if(!s||!s.x)return null;const b=ctx.createBuffer(1,s.x.length,s.fe);b.copyToChannel(s.x,0);const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.connect(g);g.connect(bus);src.start(quand);N.push(src);return{g,src}};
+  const dVO=vo&&vo.x?vo.d:0,dTR=tr&&tr.x?tr.d:0,dO=dTR?Math.min(dVO,VO_MAX):dVO,avance=dVO&&dTR?dO+.35:0,O=pose(vo,T);pose(tr,T+avance);
+  if(O&&dTR&&dVO>dO){O.g.gain.setValueAtTime(1,T+dO-.5);O.g.gain.linearRampToValueAtTime(0,T+dO);try{O.src.stop(T+dO+.05)}catch(e){}}
+  const duree=(dTR?avance+dTR:dVO)+.25,lit=(s,t)=>{if(!s||!s.x)return 0;const k=Math.floor(t*50);return k>=0&&k<s.f.length?s.f[k]:0};
+  return{duree,avance,temps:()=>ctx.currentTime-T,nv:(k,t)=>k?lit(tr,t-avance):t<dO?lit(vo,t):0,
     fin(){for(const s of N)try{s.stop()}catch(e){}try{bus.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(()=>bus.disconnect(),400)}catch(e){}}}}
 return{ouvre,marche,UI,hymne,applaudis,roulement,indicatif,traite,rejoue,get ctx(){return ctx},NIVEAU}})();

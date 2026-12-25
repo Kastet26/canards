@@ -4,7 +4,7 @@
      NT=4 node tel.mjs                 quatre téléphones, un discours chacun
    Variables : NT (téléphones), DISCOURS (0 = chacun son tour), PHRASES, VW, VH (taille de l'écran), ECRAN=mur|sol,
    SANS_DIRECT=1 (force le relais chiffré), SANS_MICRO=k (le téléphone k refuse le micro), MOTS=0, CONSIGNES=0, JOURNAL=0,
-   PASSE=1 (personne ne touche « J'ai fini » : les durées maximales font avancer), PAYS=n et INV=n (premier pays, premier invité), DEPART=k (le téléphone k s'en va pendant le
+   PASSE=1 (personne ne touche « J'ai fini » : les durées maximales font avancer), PAYS=n et INV=n (premier pays, premier invité), PERTE=0.15 (l'écran perd cette part des morceaux de voix venus du relais : avec SANS_DIRECT=1), FAIBLE=0.01 (le faux micro est multiplié par ce nombre : un téléphone au micro très faible), DIRECT_MUET=1 (la liaison directe s'ouvre mais ne laisse rien passer), DEPART=k (le téléphone k s'en va pendant le
    deuxième discours), CAP=dossier des captures, DPR=2 (captures nettes de l'écran), LENT=1 (laisse courir toutes les durées). */
 import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 import fs from 'fs';
@@ -16,20 +16,20 @@ const ce=await b.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:+(E
 if(E.PAYS!==undefined)await ecran.addInitScript(s=>{localStorage.setItem('tr_suite',JSON.stringify(s))},{pays:[+E.PAYS],inv:[+(E.INV||0)]});
 await ecran.addInitScript(r=>{localStorage.setItem('tr_reg',JSON.stringify(r))},{discours:+(E.DISCOURS||0),phrases:+(E.PHRASES||4),mots:+(E.MOTS??1),consignes:+(E.CONSIGNES??1),journal:+(E.JOURNAL??1),lecture:1});
 await ecran.goto(SITE+'?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:''));await ecran.waitForFunction(()=>window.JEU);await ecran.mouse.click(5,5);
-const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);
+const code=await ecran.evaluate(()=>JEU.code);console.log('code',code);if(E.PERTE)await ecran.evaluate(p=>{window.__perte=p},+E.PERTE);
 /* le faux micro : une voix de synthèse très simple, par syllabes */
-const fauxMicro=([sansDirect,refuse,graine])=>{
-  if(sansDirect)window.RTCPeerConnection=undefined;
+const fauxMicro=([sansDirect,refuse,graine,faible,muet])=>{
+  if(sansDirect)window.RTCPeerConnection=undefined;if(muet)RTCDataChannel.prototype.send=function(){};
   navigator.mediaDevices.getUserMedia=async()=>{if(refuse)throw new DOMException('refusé','NotAllowedError');
-    const ctx=new AudioContext(),dest=ctx.createMediaStreamDestination(),g=ctx.createGain();g.gain.value=0;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.8;const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=130+graine*23;o.connect(f);f.connect(g);g.connect(dest);o.start();
+    const ctx=new AudioContext(),sortie=ctx.createMediaStreamDestination(),dest=ctx.createGain();dest.gain.value=faible;dest.connect(sortie);const g=ctx.createGain();g.gain.value=0;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.8;const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=130+graine*23;o.connect(f);f.connect(g);g.connect(dest);o.start();
     const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*.003;const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;ns.connect(dest);ns.start();
     let t=ctx.currentTime+.3,reste=0;window.__syl=0;
     setInterval(()=>{while(t<ctx.currentTime+.4){if(reste<=0){reste=1+Math.floor(Math.random()*4);t+=Math.random()<.2?1.4:.42}
         g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.setValueAtTime(.5,t+.1);g.gain.linearRampToValueAtTime(0,t+.14);o.frequency.setValueAtTime(130+graine*23+Math.random()*60,t);t+=.21;reste--;window.__syl++}},50);
-    window.__faux=1;return dest.stream}};
+    window.__faux=1;return sortie.stream}};
 const NOMS=['Léa','Tom','Inès','Hugo','Manon','Paul','Zoé','Louis','Jade','Noé','Mamie','Papy'],tels=[],ids=[];
 for(let i=0;i<NT;i++){const c=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await c.newPage();suit(p,'tél '+i);
-  await p.addInitScript(fauxMicro,[!!E.SANS_DIRECT,E.SANS_MICRO!==undefined&&+E.SANS_MICRO===i,i]);await p.goto(SITE+'m.html?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:'')+'#'+code+'-0');
+  await p.addInitScript(fauxMicro,[!!E.SANS_DIRECT,E.SANS_MICRO!==undefined&&+E.SANS_MICRO===i,i,+(E.FAIBLE||1),!!E.DIRECT_MUET]);await p.goto(SITE+'m.html?relais='+encodeURIComponent(REL)+(E.ECRAN?'&ecran='+E.ECRAN:'')+'#'+code+'-0');
   await p.fill('#nom',NOMS[i]);await p.click('#go');tels.push(p);ids.push(await p.evaluate(()=>localStorage.getItem('cn_id')))}
 const attend=async(n,ms=70000)=>{await ecran.waitForFunction(x=>[].concat(x).includes(JEU.ph),n,{timeout:ms,polling:100});return ecran.evaluate(()=>JEU.ph)},dort=ms=>new Promise(r=>setTimeout(r,ms));
 const cap=async n=>{await ecran.screenshot({path:CAP+'/'+n+'.jpg',quality:85,type:'jpeg'})},capT=async(i,n)=>{if(tels[i]&&!tels[i].isClosed())await tels[i].screenshot({path:CAP+'/'+n+'.jpg',quality:85,type:'jpeg'})};
@@ -68,7 +68,7 @@ for(let k=1;;k++){
     await capT(ids.indexOf(D.o),'t-'+k+'-6-vote-orateur');ph=await attend(['notes','journal','prepa','fin'],40000)}
   if(ph==='notes'){await dort(5200);await cap(k+'-7-notes');if(Sp[0])await Sp[0].screenshot({path:CAP+'/t-'+k+'-7-notes.jpg',quality:85,type:'jpeg'});ph=await attend(['journal','prepa','fin'],20000)}
   /* les prises reçues, la transcription */
-  const R=await ecran.evaluate(()=>{const D=JEU.disc;return{clips:[...Array(D.N*2).keys()].map(i=>{const c=D.clips[i];return c===undefined?'-':c===null?'…':c.x?c.d.toFixed(1)+'s@'+c.fe/1000:'vide'}).join(' '),vo:D.vo.map(v=>v.t),res:D.res,titre:D.titre,dur:D.dur.map(d=>+d.toFixed(1)),w:D.w.map(w=>w&&w[0]),c:D.c.map(c=>c&&c[0])}});
+  const R=await ecran.evaluate(()=>{const D=JEU.disc;return{clips:[...Array(D.N*2).keys()].map(i=>{const c=D.clips[i];if(c===undefined)return'-';if(c===null)return'…';if(!c.x)return'vide';let q=0;for(let j=0;j<c.x.length;j++)q+=c.x[j]*c.x[j];return c.d.toFixed(1)+'s@'+c.fe/1000+' niv '+Math.sqrt(q/c.x.length).toFixed(2)}).join(' · '),vo:D.vo.map(v=>v.t),res:D.res,titre:D.titre,dur:D.dur.map(d=>+d.toFixed(1)),w:D.w.map(w=>w&&w[0]),c:D.c.map(c=>c&&c[0])}});
   console.log('  prises',R.clips,'| durées',R.dur.join(' '));console.log('  mots',JSON.stringify(R.w));console.log('  consignes',JSON.stringify(R.c));for(const v of R.vo)console.log('  «',v,'»');console.log('  résultat',JSON.stringify(R.res),'|',R.titre);
   if(ph==='journal'){await dort(1500);await cap(k+'-8-journal-titre');await ecran.waitForFunction(()=>JEU.ph!=='journal'||JEU.disc.jrVu,null,{timeout:20000,polling:100});await dort(1300);await cap(k+'-8-journal');
     console.log('  journal :',await ecran.evaluate(()=>JEU.ph!=='journal'?'passé':JEU.disc.jr?'rediffusion de '+JEU.disc.jr.duree.toFixed(1)+' s, son '+(SON.marche()?'en marche':'coupé'):'sans rediffusion'));await capT(0,'t-'+k+'-8-journal');
