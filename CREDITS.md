@@ -41,12 +41,12 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
-| Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/` |
+| Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
 | Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
-| Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/` |
+| Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/`, `sondage/` |
 | Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` |
 | Overpass Mono | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `jukebox/` |
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
@@ -100,6 +100,7 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 
 - **Cassettes de La disparue du lac** (`lac/son/`) : voix de synthèse fabriquées avec Piper (https://github.com/OHF-Voice/piper1-gpl). La voix « siwis » a été entraînée sur la SIWIS French Speech Synthesis Database (Université d'Édimbourg et Idiap, CC BY 4.0), la voix « upmc » sur les données UPMC « Jessica » et « Pierre » du projet MaryTTS (CC BY-SA 4.0). **Les enregistrements de ce dossier peuvent être repris aux conditions de la licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).** Détails : `lac/LICENCES.txt`.
 - **Musiques et jingles du Grand plateau télé, des Oscars de la soirée et du Journal télévisé fou** (`plateau/son/`, `oscars/son/`, `journal/son/`) : partitions composées pour ces jeux, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`, `oscars/LICENCES.txt` et `journal/polices/LICENCES.txt`.
+- **Musique et jingles du Sondage en or massif** (`sondage/son/`) : partitions composées pour ce jeu, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `sondage/LICENCES.txt`.
 - Tous les autres sons sont fabriqués par le navigateur pendant le jeu, sans fichier. La voix qui lit les consignes est celle de l'appareil.
 
 ## Services et marques
