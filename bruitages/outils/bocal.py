@@ -148,7 +148,7 @@ PB=poisson('B',.108,.215,-1,ecailles('peauB','#f4efe6','#e23a1c',9,.5),lambda d:
 
 # ---------- lumières ----------
 ciel('#0b1020',.5)
-l=lampe(-.5,-1.3,1.0,60,'#fff1dc',type='AREA',taille=.28,cible=(0,0,.25));l.visible_transmission=False                 # la lumière du salon, devant
+l=lampe(-.5,-1.3,1.0,60,'#fff1dc',type='AREA',taille=.07,cible=(0,0,.25));l.visible_transmission=False                 # la lumière du salon, devant
 lampe(-1.6,.6,.9,30,'#8fb0ff',type='AREA',taille=.8,cible=(0,0,.25))                    # la lune, par la fenêtre
 lampe(1.2,-.5,.5,14,'#ffb060',type='AREA',taille=.6,cible=(.1,0,.22))                   # un reflet chaud de la lampe
 lampe(0,1.2,1.3,22,'#ffe2b8',type='AREA',taille=1.5,cible=(0,2.4,.5))                   # le mur du fond
