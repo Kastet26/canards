@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120d09">
+<link rel="icon" href="data:,">
+<title>Le bazar de minuit : mon carnet de prix</title>
+<style>
+@font-face{font-family:"Abril Fatface";src:url(polices/abril-fatface.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(polices/barlow-semi-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+:root{--c:#ffd23a;--a:#2ec4a6;--or:#f0c05a;--vert:#4fd08a;--rouge:#ff5b47;--fond:#120d09;--carte:#221810;--bord:#6b5630;--doux:#c9b99c;--creme:#f6ead2;--kraft:#d3ae72;--encre:#2a1a0c;
+  --T:"Abril Fatface",Georgia,serif;--B:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(130% 62% at 50% -10%,color-mix(in srgb,var(--a) 34%,#120d09),#120d09 74%);color:var(--creme);font:600 19px/1.28 var(--B);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .3s}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}.avec{padding-top:calc(max(12px,env(safe-area-inset-top)) + 54px)}
+.centre{justify-content:safe center;text-align:center}
+h1,.titre{font:400 38px/1.04 var(--T);margin:0;text-wrap:balance;color:var(--or)}
+h2{font:400 25px/1.08 var(--T);margin:0;text-wrap:balance;text-align:center;flex:none}
+p{margin:0;max-width:26em;text-wrap:pretty}.petit{font-size:16px;font-weight:500;color:var(--doux)}
+[hidden]{display:none!important}
+input[type=text]{font:600 24px var(--B);width:min(84vw,340px);padding:12px 16px;border-radius:12px;border:2px solid var(--bord);text-align:center;color:var(--creme);background:#1a120b}
+input[type=text]:focus{outline:3px solid var(--or);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #3a2c1c;padding:0}.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 6px #fff}
+.gros{flex:none;font:400 25px/1.05 var(--T);padding:15px 28px;border-radius:14px;border:0;background:var(--or);color:#2a1a02;min-width:230px;box-shadow:0 5px 0 #96701f;touch-action:manipulation}
+.gros:active{transform:translateY(4px);box-shadow:0 1px 0 #96701f}.gros[disabled]{opacity:.45}.gros.fait{background:var(--vert);color:#04250f;box-shadow:0 5px 0 #1d7a48}
+.sec{background:#3a2c1c;color:var(--creme);box-shadow:0 5px 0 #0c0805}.sec:active{box-shadow:0 1px 0 #0c0805}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* l'en-tête : qui je suis, mes points */
+#tete{position:fixed;z-index:3;left:0;right:0;top:0;display:none;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 8px;background:linear-gradient(#120d09f2,#120d0900)}#tete.on{display:flex}
+#t_c{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid #fff3}#t_n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}#t_s{font:400 24px var(--T);color:var(--or)}#t_r{font-size:15px;color:var(--doux)}
+.barre{flex:none;width:100%;height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}.barre i{display:block;height:100%;background:var(--or);transform-origin:0 0}.barre.fin i{background:var(--rouge)}
+.regl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:400px}.regl button{font:600 18px/1.15 var(--B);color:var(--creme);background:#1f150d;border:1.5px solid var(--bord);border-radius:12px;padding:9px 4px;min-height:60px}.regl small{display:block;font-size:14px;font-weight:500;color:var(--doux)}
+.enorme{font:400 54px/1 var(--T);color:var(--creme)}
+/* l'objet en vente : sa photo, son nom */
+.objet{flex:none;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;text-align:left}
+.objet img{flex:none;width:min(26vw,104px);aspect-ratio:1;object-fit:contain;border-radius:14px;background:radial-gradient(circle at 50% 40%,#3b2c1d,#120d09 78%);border:1.5px solid var(--bord)}
+.objet b{font:400 min(23px,6vw)/1.08 var(--T);color:var(--or);text-wrap:balance}.objet small{display:inline-block;margin-top:7px;font:700 min(19px,5vw)/1.15 var(--B);color:var(--encre);background:linear-gradient(#dcb97e,#bd9458);border-radius:5px;padding:3px 9px}
+/* une étiquette de prix en papier kraft */
+.etq{position:relative;flex:none;background:linear-gradient(#dcb97e,#bd9458);color:var(--encre);border-radius:6px;padding:8px 16px 8px 34px;font:400 30px/1.1 var(--T);clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 calc(100% - 18px),0 18px);min-width:150px;text-align:center}
+.etq::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#1a120b;box-shadow:0 0 0 2px #8a6a3a}
+.etq small{display:block;font:700 14px/1.1 var(--B);letter-spacing:.04em;text-transform:uppercase;color:#6a4a1e}
+/* le pavé de touches */
+#p_aff,#k_aff{flex:none;width:100%;max-width:440px;display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:64px;border-radius:14px;background:#0c0805;border:2px solid var(--bord);font:400 min(48px,12.5vw)/1.25 var(--T);color:var(--creme);padding:2px 12px}
+#p_aff.vide,#k_aff.vide{color:#6d5e4c}#p_aff.ok{border-color:var(--vert);color:var(--vert)}
+.pave{flex:1;min-height:0;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(44px,1fr);gap:8px;max-height:330px}
+.pave button{border:0;border-radius:12px;background:#33261a;color:var(--creme);font:400 28px var(--T);box-shadow:0 4px 0 #0c0805;touch-action:manipulation}.pave button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0805;background:#4a3826}.pave button.x{font:700 19px var(--B);background:#241a11;color:var(--doux)}
+.pave.fini{opacity:.3;pointer-events:none}
+/* plus cher, moins cher */
+#k_sens{flex:none;min-height:66px;display:grid;place-items:center;font:400 min(34px,8.6vw)/1.05 var(--T);text-align:center}#k_sens.haut{color:#ff8a5c}#k_sens.bas{color:#6db6ff}#k_sens.oui{color:var(--vert)}
+#k_sens.neuf{animation:saut .28s}@keyframes saut{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.14)}100%{transform:none}}
+#k_borne{flex:none;font-size:17px;color:var(--doux);text-align:center}
+/* les étiquettes envolées */
+#e_p{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:440px}
+#e_p button{border:0;font:400 min(25px,6.4vw)/1.1 var(--T);min-width:0;padding:10px 8px 10px 30px;touch-action:manipulation}#e_p button.pris{opacity:.25}#e_p button.choisi{outline:4px solid #fff;outline-offset:-1px;transform:scale(1.04);filter:brightness(1.12)}
+#e_o{flex:1;min-height:0;width:100%;max-width:440px;display:grid;grid-auto-rows:1fr;gap:8px}
+#e_o button{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;border-radius:14px;border:2px solid var(--bord);background:#1f150d;color:var(--creme);font:600 min(18px,4.7vw)/1.12 var(--B);text-align:left;padding:5px 10px 5px 6px;touch-action:manipulation}
+#e_o button img{flex:none;height:min(100%,62px);max-height:62px;aspect-ratio:1;object-fit:contain}#e_o button span{flex:1;text-wrap:balance}#e_o button em{flex:none;font:400 min(22px,5.6vw) var(--T);color:#6d5e4c}
+#e_o button.mis{border-color:var(--or)}#e_o button.mis em{color:var(--encre);background:linear-gradient(#dcb97e,#bd9458);border-radius:6px;padding:3px 9px}
+#etiq.fini #e_p,#etiq.fini #e_o{pointer-events:none;opacity:.6}
+/* les soldes de minuit */
+#b_prix{flex:none;font:400 min(72px,18vw)/1 var(--T);color:var(--creme);font-variant-numeric:tabular-nums}#b_prix.fige{color:var(--or)}
+#achat{flex:1;min-height:120px;max-height:300px;width:100%;max-width:440px;border:0;border-radius:26px;background:radial-gradient(circle at 50% 30%,#ff8a6e,#d8321e 70%);color:#fff;font:400 min(46px,11.5vw)/1 var(--T);box-shadow:0 9px 0 #7a160a,0 18px 30px #0008;touch-action:manipulation}
+#achat:active{transform:translateY(7px);box-shadow:0 2px 0 #7a160a}#achat[disabled]{filter:grayscale(.75) brightness(.6)}#achat.fait{background:radial-gradient(circle at 50% 30%,#7fe0a6,#1d9a58 70%);box-shadow:0 9px 0 #0e5a31}
+/* le résultat */
+#r_ic{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:#33261a;font:400 58px var(--T);color:var(--creme)}
+#rep.bon #r_ic{background:var(--vert);color:#04250f}#rep.trop #r_ic{background:var(--rouge);color:#fff}
+#r_g{font:400 46px/1 var(--T);color:var(--or)}
+#gage{background:var(--creme);color:var(--encre);border-radius:14px;padding:12px 16px;max-width:400px;font-size:18px;text-align:center}#gage b{display:block;font:400 22px var(--T);color:#a11a12;margin-bottom:4px}
+#l_o{flex:none;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#l_o div{min-width:0;text-align:center;font:600 12.5px/1.1 var(--B);color:var(--doux)}#l_o img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:radial-gradient(circle at 50% 40%,#3b2c1d,#120d09 78%);border:1.5px solid var(--bord);margin-bottom:3px}#l_o b{display:block;color:var(--or);font-weight:700}
+#msg_{position:fixed;z-index:5;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.25s;background:var(--creme);color:var(--encre);border-radius:999px;padding:10px 20px;font-size:17px;max-width:92vw;text-align:center;pointer-events:none}#msg_.on{transform:translate(-50%,0);opacity:1}#msg_.mal{background:var(--rouge);color:#fff}
+#etat{position:fixed;z-index:4;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 44px);text-align:center;font-size:14px;color:var(--doux);pointer-events:none}
+@media (max-height:600px){.objet img{width:64px}.pave{gap:6px}h1{font-size:32px}#p_aff,#k_aff{min-height:50px;font-size:34px}}
+</style>
+</head>
+<body>
+<div id="tete"><div id="t_c"></div><div id="t_n"></div><div id="t_r"></div><div id="t_s"></div></div>
+<section class="ecran centre on" id="accueil">
+  <p class="petit">Bienvenue dans la boutique</p>
+  <h1>Le bazar de minuit</h1>
+  <input id="nom" type="text" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">Pousser la porte</button>
+  <p class="petit" id="pascode">Devine le prix des objets les plus inutiles du monde.</p>
+</section>
+<section class="ecran centre avec" id="att">
+  <h1 id="a_ti">Connexion…</h1><p id="a_tx">On cherche la boutique.</p>
+  <button class="gros" id="pret" hidden>Je suis prêt</button>
+  <div class="regl" id="regl" hidden><button data-r="m"></button><button data-r="d"></button></div>
+  <p class="petit">Le jeu : donner le prix le plus proche, sans jamais le dépasser.</p>
+</section>
+<section class="ecran centre avec" id="msg">
+  <p class="enorme" id="m_gr"></p><h1 id="m_ti"></h1><p id="m_tx"></p>
+  <button class="gros sec" data-suite hidden>Suite</button>
+</section>
+<section class="ecran avec" id="prix">
+  <div class="barre"><i></i></div>
+  <div class="objet" id="p_o"><img alt=""><div><b></b><small></small></div></div>
+  <div id="l_o" hidden></div><h2 id="l_ti" hidden>Combien pour les cinq ?</h2>
+  <div id="p_aff" class="vide">ton prix</div>
+  <div class="pave" id="p_pave"></div>
+  <button class="gros" id="p_ok" disabled>Je propose ce prix</button>
+  <p class="petit" id="p_tx">Sans dépasser le vrai prix !</p>
+</section>
+<section class="ecran avec" id="course">
+  <div class="barre"><i></i></div>
+  <div class="objet" id="k_o"><img alt=""><div><b></b><small></small></div></div>
+  <div id="k_sens">Trouve le prix exact</div><div id="k_borne"></div>
+  <div id="k_aff" class="vide">ton prix</div>
+  <div class="pave" id="k_pave"></div>
+  <button class="gros" id="k_ok" disabled>Proposer</button>
+</section>
+<section class="ecran avec" id="etiq">
+  <div class="barre"><i></i></div>
+  <h2 id="e_ti">Touche un prix, puis son objet</h2>
+  <div id="e_p"></div><div id="e_o"></div>
+  <button class="gros" id="e_ok" disabled>Je valide</button>
+</section>
+<section class="ecran centre avec" id="baisse">
+  <div class="objet" id="b_o"><img alt=""><div><b></b><small></small></div></div>
+  <p id="b_tx">Le prix va dégringoler…</p>
+  <div id="b_prix"></div>
+  <button id="achat" disabled>J’achète !</button>
+  <p class="petit" id="b_no">Trop tôt, tu paies trop cher : zéro point. Plus tu attends, moins tu gagnes.</p>
+</section>
+<section class="ecran centre avec" id="rep"><div id="r_ic"></div><h1 id="r_ti"></h1><div id="r_g"></div><p id="r_tx"></p><div class="etq" id="r_vr" hidden><small>le vrai prix</small><span></span></div>
+  <button class="gros sec" data-suite hidden>Suite</button></section>
+<section class="ecran centre avec" id="fin"><p class="enorme" id="f_gr"></p><h1 id="f_ti"></h1><p id="f_tx"></p><div id="gage" hidden></div><button class="gros" id="encore">Rejouer</button></section>
+<div id="msg_" role="status"></div><div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-bazar-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

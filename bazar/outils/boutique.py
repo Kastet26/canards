@@ -15,7 +15,7 @@ def construit():
     for g in GROUPES:VL.lightgroups.add(name=g)
     noyer=bois('noyer','#2c1a10','#4a2e1b',.36,.5);chene=bois('chene','#3d2817','#5e4028',.45,.3,ech=.8);plateau=bois('plateau','#3a2213','#5a3820',.22,.8,ech=.6)
     laiton=mat('laiton','#c79a45',.27,me=1,bump=.05,bs=160);laitonv=mat('laiton vieux','#a8843e',.42,me=1,bump=.25,bs=28,var=.18)
-    velours=mat('velours','#520610',.84,sheen=.25,bump=.05,bs=400);rideau=mat('rideau','#0b322f',.85,sheen=.22,bump=.04,bs=300)
+    velours=mat('velours','#520610',.84,sheen=.3,bump=.05,bs=400);velours.node_tree.nodes['Principled BSDF'].inputs['Sheen Tint'].default_value=(.75,.05,.09,1);rideau=mat('rideau','#0b322f',.85,sheen=.22,bump=.04,bs=300)
     mur=mat('mur','#16201f',.85,var=.12,bs=3);noir=mat('noir','#0a0a0c',.25,coat=.6);creme=mat('creme','#e9dcc0',.6);marbre=mat('marbre','#d9d4cc',.12,coat=.8,var=.2,bs=6)
     # ---------- les murs, le rideau ----------
     box(0,2.3,-.2,9,.1,4.4,mur,0);box(0,1.0,3.25,9,3,.1,mat('plafond','#0d0f10',.9),0)
@@ -138,5 +138,10 @@ if __name__=='__main__':
     for g in GROUPES:
         dn=nt.nodes.new('CompositorNodeDenoise');s=next(o for o in rl.outputs if o.name in('Combined_'+g,'Image_'+g,'Combined '+g) or o.name.endswith(g));nt.links.new(s,dn.inputs['Image'])
         nt.links.new(rl.outputs['Denoising Normal'],dn.inputs['Normal']);nt.links.new(rl.outputs['Denoising Albedo'],dn.inputs['Albedo']);fo.file_output_items.new('RGBA',g);nt.links.new(dn.outputs[0],fo.inputs[g])
+    # ZONE=x0,y0,x1,y1 (en pixels de l'image entière, y vers le bas) : ne recalcule que ce rectangle, que melange.py recolle dans l'image
+    Z=os.environ.get('ZONE')
+    if Z:
+        x0,y0,x1,y1=[int(v) for v in Z.split(',')];S.render.use_border=True;S.render.use_crop_to_border=True
+        S.render.border_min_x=x0/LARG;S.render.border_max_x=x1/LARG;S.render.border_min_y=1-y1/HAUT;S.render.border_max_y=1-y0/HAUT;info={'zone':[x0,y0,x1,y1]}
     S.render.filepath=SORTIE+'/boutique_tout.png';bpy.ops.render.render(write_still=True)
-    json.dump(info,open(SORTIE+'/boutique.json','w'));print(json.dumps(info))
+    json.dump(info,open(SORTIE+('/zone.json' if Z else '/boutique.json'),'w'));print(json.dumps(info))

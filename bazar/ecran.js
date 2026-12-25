@@ -25,7 +25,7 @@ const MANCHES=[
  {t:'Le grand lot',r:'Cinq objets, dont quatre déjà vus ce soir. Combien pour le tout ? Sans dépasser !',a:'#f0c05a'}];
 const DUREES=[['Express',{j:2,c:1,e:1,b:1}],['Normale',{j:3,c:2,e:1,b:2}],['Grand soir',{j:4,c:2,e:2,b:3}]];
 const REGL={m:clamp(+(ls('bz_manche')||0)|0,0,4),d:clamp(+(ls('bz_duree')??1)|0,0,2)};
-const T_GEN=4.6,T_JUGE=26,T_COURSE=40,T_ETIQ=45,T_BAISSE=16,T_LOT=55,T_CLAS=7,T_FIN=50;
+const T_GEN=5.2,T_JUGE=26,T_COURSE=40,T_ETIQ=45,T_BAISSE=16,T_LOT=55,T_CLAS=7,T_FIN=50;
 
 /* ---------- les prix du soir ---------- */
 const eur=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' €',nb=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
@@ -51,6 +51,8 @@ const nettoieNom=n=>String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(
 function couleurLibre(c,id){const prises=new Set(tousJ().filter(p=>p.id!==id).map(p=>p.c));if(!prises.has(c))return c;for(let i=0;i<COULEURS.length;i++)if(!prises.has(i))return i;return c}
 const plur=(n,m)=>n+' '+m+(n>1?'s':''),pts=n=>(n>0?'+':n<0?'−':'')+nb(Math.abs(n)),arr5=g=>Math.round(g/5)*5;
 const coul=p=>p.c===9?'#7d8496':COULEURS[p.c][1];
+/* pendant le suspense d'une révélation, les points gagnés ne se voient pas encore */
+const cache=()=>S.ph.endsWith('rev')&&now()-S.t0<S.d.sus,vsc=p=>cache()?p.sc-(p.gain||0):p.sc;
 function recoit(t,m,cl){if(!m||typeof m.id!=='string'||!/^[\w-]{1,12}$/.test(m.id)||t!==SUJET+code+'/j/'+m.id)return;const T=now();let p=J.get(m.id);
   if(!p){if(J.size>=NMAX){const v=tousJ().find(q=>q.abs);if(v)part(v);else{cl.publish(SUJET+code+'/r/'+m.id,JSON.stringify({ph:'msg',ti:'La boutique est pleine',tx:'Douze clients au plus. Tu entreras dès qu’une place se libère.',k:0}),{qos:0});return}}
     p=PARTIS.get(m.id);if(p){PARTIS.delete(m.id);p.abs=false;p.pret=false}else{p=nouveau(m.id,nettoieNom(m.n));if(S.ph!=='attente'){const L=la();p.sc=p.va=L.length?Math.min(...L.map(q=>q.sc)):0}}
@@ -64,7 +66,7 @@ function part(p){J.delete(p.id);if(S.ph!=='attente')PARTIS.set(p.id,p)}
 
 /* ---------- ce que voit un téléphone ---------- */
 const reste=(T,D)=>+Math.max(0,D-(T-S.t0)).toFixed(2);
-function envoie(p){if(!p.cl||!p.cl.connected)return;const T=p.envoye=now(),d=S.d,o=d.o,L=classes(),rg=L.indexOf(p)+1,m={ph:'msg',k:S.k,e:+T.toFixed(3),ec:p.pt,eh:+(T-p.ptA).toFixed(3),ack:p.ack,co:p.c,sc:p.sc,rg,nj:J.size,ac:MANCHES[S.m].a};
+function envoie(p){if(!p.cl||!p.cl.connected)return;const T=p.envoye=now(),d=S.d,o=d.o,L=tousJ().sort((a,b)=>vsc(b)-vsc(a)||a.arr-b.arr),rg=L.indexOf(p)+1,m={ph:'msg',k:S.k,e:+T.toFixed(3),ec:p.pt,eh:+(T-p.ptA).toFixed(3),ack:p.ack,co:p.c,sc:vsc(p),rg,nj:J.size,ac:MANCHES[S.m].a};
   const suite=()=>{m.su=1;m.sv=p.su;m.ns=la().filter(q=>q.su).length;m.nl=la().length};
   if(S.ph==='attente'){m.ph='att';m.pr=p.pret?1:0;m.npr=la().filter(q=>q.pret).length;m.np=la().length;m.R=[REGL.m===4?'Le grand lot':'Manche '+(REGL.m+1),DUREES[REGL.d][0]];m.d=G.departA?+Math.max(0,G.departA-T).toFixed(1):0}
   else if(S.ph==='generique'){m.ti='La boutique ouvre';m.tx='Regarde l’écran : les objets arrivent.'}
@@ -97,7 +99,9 @@ function geste(p,k,a,b,T){const d=S.d;
 let vus=[];try{vus=JSON.parse(ls('bz_vus')||'[]')}catch(e){}
 /* n objets, ceux qu'on n'a pas vus depuis le plus longtemps d'abord */
 function pioche(n,filtre=()=>true,pris=[]){const C=CATALOGUE.filter(o=>filtre(o)&&!pris.includes(o[0])),neufs=melange(C.filter(o=>!vus.includes(o[0]))),vieux=melange(C.filter(o=>vus.includes(o[0]))).sort((a,b)=>vus.indexOf(a[0])-vus.indexOf(b[0]));const R=neufs.concat(vieux).slice(0,n);for(const o of R){vus=vus.filter(v=>v!==o[0]);vus.push(o[0]);pris.push(o[0])}vus=vus.slice(-CATALOGUE.length+8);ls('bz_vus',JSON.stringify(vus));return R}
-const IMG={};function image(id){if(!IMG[id]){const i=new Image();i.src='img/o/'+id+'.webp';IMG[id]=i}return IMG[id]}
+/* deux images par objet : la grande pour le présentoir (o/), la vignette détourée pour les cartes (v/) */
+const IMG={},IMV={};function image(id){if(!IMG[id]){const i=new Image();i.src='img/o/'+id+'.webp';IMG[id]=i}return IMG[id]}
+function petite(id){if(!IMV[id]){const i=new Image();i.src='img/v/'+id+'.webp';IMV[id]=i}return IMV[id]}
 function emission(){const D=DUREES[REGL.d][1],pris=[],R=[{ph:'generique',m:REGL.m}],aj=(m,L)=>{if(m<REGL.m)return;R.push({ph:'annonce',m},...L);if(m<4)R.push({ph:'classement',m})};
   /* la course veut des prix à trois chiffres au plus ; les étiquettes, quatre prix bien différents */
   const course=REGL.m>1?[]:pioche(D.c,o=>o[3]>=12&&o[3]<=640,pris).map(duSoir),etiq=[];
@@ -108,15 +112,15 @@ function emission(){const D=DUREES[REGL.d][1],pris=[],R=[{ph:'generique',m:REGL.
   aj(2,etiq.map((O,i)=>({ph:'etiq',m:2,O,i,tot:etiq.length})));aj(3,bais.map((o,i)=>({ph:'baisse',m:3,o,i,tot:bais.length})));
   R.push({ph:'annonce',m:4},{ph:'lot',m:4},{ph:'fin',m:4});S.R=R;PARTIS.clear();for(const p of J.values()){neuf(p);vierge(p);p.pret=false}
   G.vus=[];G.pris=pris;G.vainq=null;G.gage=null;G.dern=null;G.palm=[];G.dit=null;G.departA=0;conf=[];
-  for(const s of R){if(s.o)image(s.o.id);if(s.O)s.O.forEach(o=>image(o.id))}va(0)}
-function etape(s){S.ph=s.ph;S.d=s;S.m=s.m??S.m;S.t0=now();S.k++;S.fini=S.saute=false;for(const p of J.values())p.su=0;G.dit=null;BOUTIQUE.accent(MANCHES[S.m].a);ENTRE[s.ph](s);tous()}
+  for(const s of R){if(s.o)image(s.o.id);if(s.O)s.O.forEach(o=>petite(o.id))}va(0)}
+function etape(s){S.ph=s.ph;S.d=s;S.m=s.m??S.m;S.t0=now();S.k++;S.fini=S.saute=false;for(const p of J.values())p.su=0;G.dit=null;if(!s.ph.endsWith('rev')&&s.ph!=='fin')conf=[];BOUTIQUE.accent(MANCHES[S.m].a);ENTRE[s.ph](s);tous()}
 function va(i){S.i=i;if(i>=S.R.length)return accueil();etape(S.R[i])}
 const suivant=()=>va(S.i+1);
 const mots=x=>String(x).split(/\s+/).length,lect=o=>clamp(2.2+mots(o.n+' '+o.d)*.24,4,8.5);
 function gagne(p,n){p.gain=n;p.sc=Math.max(0,p.sc+n)}
 function raz(){for(const p of J.values())vierge(p)}
 const PIED=()=>BOUTIQUE.info.pied||[.5,.686];
-const vueLarge=()=>BOUTIQUE.vue({cx:.5,cy:.5,z:1}),vueObjet=()=>{const p=PIED();BOUTIQUE.vue({cx:p[0],cy:p[1]-.12,z:1.55,sx:.5,sy:.565})},vueCote=()=>{const p=PIED();BOUTIQUE.vue({cx:p[0],cy:p[1]-.12,z:1.38,sx:.3,sy:.585})};
+const vueLarge=()=>BOUTIQUE.vue({cx:.5,cy:.5,z:1}),vueObjet=()=>{const p=PIED();BOUTIQUE.vue({cx:p[0],cy:p[1]-.105,z:2.05,sx:.5,sy:MUR?.54:.5})},vueCote=()=>{const p=PIED();BOUTIQUE.vue({cx:p[0],cy:p[1]-.105,z:1.8,sx:.29,sy:MUR?.56:.52})};
 /* l'objet arrive dans le noir, puis le projecteur s'allume */
 function presente(s){s.vuO=false;vueObjet();BOUTIQUE.lumiere('noir',7);BOUTIQUE.objet(null)}
 function apparait(s,t){if(s.vuO||t<.55)return;const im=image(s.o.id);if(!im.complete&&t<3)return;s.vuO=true;if(im.complete&&im.naturalWidth)BOUTIQUE.objet(im);BOUTIQUE.lumiere('objet',3.2);SONS.joue('apparition',.8)}
@@ -154,8 +158,8 @@ const ENTRE={
     if(V.length>4){V.sort((a,b)=>a.p-b.p);let m=0,e=1e9;for(let i=0;i+3<V.length;i++){const r=V[i+3].p/V[i].p;if(r<e){e=r;m=i}}L=melange(V.slice(m,m+4))}else L=melange(V);
     const med=L.length?L.map(o=>o.p).sort((a,b)=>a-b)[L.length>>1]:60;L=L.map(o=>({o,vu:true}));
     while(L.length<5){const C=CATALOGUE.filter(o=>!G.pris.includes(o[0])),o=(C.length?C:CATALOGUE).slice().sort((a,b)=>Math.abs(Math.log(a[3]/med))-Math.abs(Math.log(b[3]/med)))[Math.random()*3|0];G.pris.push(o[0]);vus=vus.filter(v=>v!==o[0]);vus.push(o[0]);L.splice(1+(Math.random()*L.length|0),0,{o:duSoir(o),vu:false})}
-    ls('bz_vus',JSON.stringify(vus));s.L=L;s.tot=L.reduce((a,x)=>a+x.o.p,0);for(const x of L)image(x.o.id);s.D=7+T_LOT;vueLarge();BOUTIQUE.lumiere('salle',3);BOUTIQUE.objet(null);SONS.boucle('lot',.5)},
-  lotrev(s){const P=s.tot,L=la().filter(p=>p.mi!=null),n=la().length;s.vrai=eur(P);for(const p of la()){p.gain=0;p.verd='rien';p.texte='Tu n’as rien proposé.'}
+    ls('bz_vus',JSON.stringify(vus));s.L=L;s.somme=L.reduce((a,x)=>a+x.o.p,0);for(const x of L)petite(x.o.id);s.D=7+T_LOT;vueLarge();BOUTIQUE.lumiere('salle',3);BOUTIQUE.objet(null);SONS.boucle('lot',.5)},
+  lotrev(s){const P=s.somme,L=la().filter(p=>p.mi!=null),n=la().length;s.vrai=eur(P);for(const p of la()){p.gain=0;p.verd='rien';p.texte='Tu n’as rien proposé.'}
     const sous=L.filter(p=>p.mi<=P).sort((a,b)=>b.mi-a.mi||a.tr-b.tr),tol=Math.round(P*.01);let pile=null;
     for(const p of L){const r=p.mi/P;p.st.nb++;p.st.ecart+=Math.abs(Math.log(r));p.st.ratio+=Math.min(r,3);
       if(p.mi>P){p.verd='trop';p.st.trop++;p.texte='Tu as dit '+eur(p.mi)+'. Trop cher !'}else{p.verd='bon';let g=40+160*r**3;if(sous[0]===p&&n>1)g+=100;if(P-p.mi<=tol){g=400;p.st.pile++;pile=pile||p}gagne(p,arr5(g));p.texte='Tu as dit '+eur(p.mi)+'.'}}
@@ -191,7 +195,7 @@ function suite(){if(S.ph==='attente'){if(J.size)emission();return}if(S.ph==='fin
 function retour(){if(S.ph==='attente'||!S.R.length)return;const tot=now()-S.t0<3&&S.ph==='annonce';let i=S.i;while(i>0&&S.R[i].ph!=='annonce')i--;if(tot&&i>0){let j=i-1;while(j>0&&S.R[j].ph!=='annonce')j--;if(S.R[j].ph==='annonce')i=j}
   if(S.R[i].ph!=='annonce')i=S.R.findIndex(s=>s.ph==='annonce');
   /* refaire une manche : d'autres objets là où les prix ont déjà été montrés */
-  const m=S.R[i].m;for(const s of S.R.slice(i+1)){if(s.m!==m||s.ph==='classement')break;if(s.ph==='etiq')s.O=pioche(4,()=>true,G.pris).map(duSoir);else if(s.o)s.o=duSoir(pioche(1,o=>s.ph!=='course'||o[3]>=12&&o[3]<=640,G.pris)[0]);if(s.o)image(s.o.id);if(s.O)s.O.forEach(o=>image(o.id))}va(i)}
+  const m=S.R[i].m;for(const s of S.R.slice(i+1)){if(s.m!==m||s.ph==='classement')break;if(s.ph==='etiq')s.O=pioche(4,()=>true,G.pris).map(duSoir);else if(s.o)s.o=duSoir(pioche(1,o=>s.ph!=='course'||o[3]>=12&&o[3]<=640,G.pris)[0]);if(s.o)image(s.o.id);if(s.O)s.O.forEach(o=>petite(o.id))}va(i)}
 
 /* ---------- à chaque image ---------- */
 let bip=0;
@@ -246,7 +250,7 @@ function afficheur(cx,cy,h,txt,o={}){const L=[...txt],lw=ch=>ch===' '?h*.22:ch==
   for(const ch of L){const w=lw(ch);if(ch!==' '){const g=c.createLinearGradient(0,cy-h/2,0,cy+h/2);g.addColorStop(0,'#2a2622');g.addColorStop(.5,'#141210');g.addColorStop(.5,'#1e1b18');g.addColorStop(1,'#0c0b0a');c.fillStyle=g;rond(x,cy-h/2,w,h,h*.1);c.fill();c.strokeStyle='rgba(240,192,90,.35)';c.lineWidth=1.2*u;c.stroke();
       const dy=o.roule?(Math.random()-.5)*h*.08:0;ecrit(ch,x+w/2,cy+h*.04+dy,h*.74,o.col||CREME,PT,'center','');c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x,cy-h*.012,w,h*.024)}x+=w+h*.06}c.restore();return tot}
 /* l'image d'un objet du catalogue, cadrée dans une boîte (pour les cartes) */
-function vignette(id,x,y,w,h,a=1){const im=image(id);if(!im.complete||!im.naturalWidth)return;const B=(BOUTIQUE.info.boites||{})[id]||[0,0,1,1],sx=B[0]*im.naturalWidth,sy=B[1]*im.naturalHeight,sw=(B[2]-B[0])*im.naturalWidth,sh=(B[3]-B[1])*im.naturalHeight,k=Math.min(w/sw,h/sh);c.globalAlpha=a;c.drawImage(im,sx,sy,sw,sh,x+(w-sw*k)/2,y+h-sh*k,sw*k,sh*k);c.globalAlpha=1}
+function vignette(id,x,y,w,h){const im=petite(id);if(!im.complete||!im.naturalWidth)return;const k=Math.min(w,h);c.drawImage(im,x+(w-k)/2,y+h-k,k,k)}
 function carte(o,x,y,w,h,opt={}){c.save();const g=c.createRadialGradient(x+w/2,y+h*.42,0,x+w/2,y+h*.5,h*.75);g.addColorStop(0,opt.vif?'#3a2c1e':'#2a2420');g.addColorStop(1,'#0c0b0b');c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=22*u;c.shadowOffsetY=8*u;c.fillStyle=g;rond(x,y,w,h,12*u);c.fill();c.shadowColor='transparent';c.strokeStyle=opt.vif?OR:'rgba(240,192,90,.4)';c.lineWidth=(opt.vif?3:1.5)*u;c.stroke();c.restore();
   const hn=h*.24;if(opt.mystere&&!opt.montre){ecrit('?',x+w/2,y+(h-hn)*.52,h*.42,'rgba(240,192,90,.9)',PT,'center','')}else vignette(o.id,x+w*.08,y+h*.05,w*.84,h-hn-h*.08);
   bloc(o.n,x+w/2,y+h-hn/2-h*.02,w*.9,hn*.95,24*u,CREME,PB,'600 ')}
@@ -256,10 +260,10 @@ function clients(T,etat){const L=tousJ(),n=L.length;if(!n)return;const y=H*(MUR?
     const[a,col]=etat(p);ecrit(p.n,-tw*.02,-th*.17,Math.min(27*u,tw*.17,th*.36),ENCRE,PB,'center','700 ');if(a)ecrit(a,-tw*.02,th*.22,Math.min(25*u,tw*.15,th*.33),col||'#5a3a14',PT,'center','');finEtiq();c.restore()})}
 /* le tableau des offres, à droite : lignes classées, curseur du prix */
 let curY=null;
-function tableau(T,t,s,titre,sans){const R=s.rows,n=R.length,x=W*.6,w=W*.37,y0=H*.245,hmax=H*(MUR?.56:.5),rh=Math.min(62*u,(hmax-50*u)/Math.max(1,n+1)),v=valeur(s,t),fini=t>=s.sus,ap=clamp(t/.5,0,1);
-  c.save();c.globalAlpha=ap;panneau(x,y0,w,50*u+(n+1)*rh+14*u);ecrit(titre,x+w/2,y0+28*u,25*u,OR,PB,'center','700 ');
-  const slot=fini?R.filter(r=>r.v>s.P).length:R.filter(r=>r.v>v).length,gy=i=>y0+50*u+i*rh+(i>slot?rh:0);
-  R.forEach((r,i)=>{const yy=gy(i),ar=clamp((t-.25-i*.14)/.35,0,1);if(ar<=0)return;const passe=t>s.t1&&r.v<=v,trop=fini&&r.v>s.P,best=fini&&!trop&&i===slot,pile=best&&s.issue==='pile';
+function tableau(T,t,s,titre,sans){const R=s.rows,n=R.length,x=W*.6,w=W*.37,y0=H*.245,hmax=H*(MUR?.56:.5),rh=Math.min(62*u,(hmax-50*u-(sans?46*u:0))/Math.max(1,n+1)),v=valeur(s,t),fini=t>=s.sus,ap=clamp(t/.5,0,1);
+  const hs=sans?46*u:0;c.save();c.globalAlpha=ap;panneau(x,y0,w,50*u+(n+1)*rh+14*u+hs);ecrit(titre,x+w/2,y0+28*u,25*u,OR,PB,'center','700 ');
+  const slot=fini?R.filter(r=>r.v>s.P).length:R.filter(r=>r.v>v).length,gy=i=>y0+50*u+i*rh+(i>=slot?rh:0);
+  R.forEach((r,i)=>{const yc=gy(i);r.y=r.y===undefined||t<.3?yc:mix(r.y,yc,.22);const yy=r.y,ar=clamp((t-.25-i*.14)/.35,0,1);if(ar<=0)return;const passe=t>s.t1&&r.v<=v,trop=fini&&r.v>s.P,best=fini&&!trop&&i===slot,pile=best&&s.issue==='pile';
     c.globalAlpha=ap*ar*(trop?.62:1);c.fillStyle=best?'rgba(240,192,90,.22)':'rgba(255,255,255,.06)';rond(x+12*u,yy+3*u,w-24*u,rh-6*u,8*u);c.fill();if(best){c.strokeStyle=OR;c.lineWidth=2.5*u;c.stroke()}
     c.fillStyle=coul(r.p);rond(x+12*u,yy+3*u,10*u,rh-6*u,5*u);c.fill();const z=Math.min(30*u,rh*.5);ecrit(r.p.n,x+34*u,yy+rh/2,z,trop?'#d8a8a0':CREME,PB,'left','700 ');
     const g=fini&&r.p.gain?pts(r.p.gain):'',wv=w*.3;ecrit(eur(r.v),x+w-(g?wv*.62:0)-24*u,yy+rh/2+2*u,z*1.02,trop?ROUGE:passe||best?VERT:CREME,PT,'right','');
@@ -269,19 +273,19 @@ function tableau(T,t,s,titre,sans){const R=s.rows,n=R.length,x=W*.6,w=W*.37,y0=H
   c.globalAlpha=ap;const cy=y0+50*u+slot*rh+rh/2;curY=curY===null||t<.2?y0+50*u+n*rh+rh/2:mix(curY,cy,.2);
   if(t>s.t1-.3||fini){const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(240,192,90,0)');g.addColorStop(.12,'#f0c05a');g.addColorStop(.88,'#f0c05a');g.addColorStop(1,'rgba(240,192,90,0)');c.fillStyle=fini?'rgba(240,192,90,.16)':'rgba(240,192,90,.08)';rond(x+12*u,curY-rh/2+3*u,w-24*u,rh-6*u,8*u);c.fill();c.fillStyle=g;c.fillRect(x+6*u,curY-rh/2+2*u,w-12*u,2.5*u);c.fillRect(x+6*u,curY+rh/2-4.5*u,w-12*u,2.5*u);
     ecrit(fini?'LE PRIX':'le prix monte…',x+34*u,curY,Math.min(24*u,rh*.42),OR,PB,'left','700 ');ecrit(eur(fini?s.P:v),x+w-24*u,curY+2*u,Math.min(32*u,rh*.54),OR,PT,'right','')}
-  if(sans&&sans.length&&fini){c.globalAlpha=.7;ecrit(sans,x+w/2,y0+50*u+(n+1)*rh+24*u+14*u,20*u,GRIS,PB)}
+  if(sans&&fini)bloc(sans,x+w/2,y0+50*u+(n+1)*rh+8*u+hs/2,w-40*u,hs,21*u,GRIS,PB,'600 ')
   c.restore()}
 /* le bandeau du haut : la manche à gauche, le chrono à droite, le sujet au milieu */
 function bandeau(T,t,o={}){const h=H*.2,d=S.d;c.save();const g=c.createLinearGradient(0,0,0,h*1.25);g.addColorStop(0,'rgba(8,9,10,.94)');g.addColorStop(.78,'rgba(8,9,10,.82)');g.addColorStop(1,'rgba(8,9,10,0)');c.fillStyle=g;c.fillRect(0,0,W,h*1.25);
   c.fillStyle=MANCHES[S.m].a;c.fillRect(0,0,W,5*u);const mg=W*.025;
-  if(o.manche!==false){ecrit(S.m===4?'FINALE':'MANCHE '+(S.m+1),mg,h*.3,22*u,MANCHES[S.m].a,PB,'left','700 ');bloc(MANCHES[S.m].t,mg+W*.075,h*.58,W*.15,h*.36,27*u,CREME,PT,'');if(d.tot>1)ecrit('objet '+(d.i+1)+' sur '+d.tot,mg,h*.86,20*u,GRIS,PB,'left')}
+  if(o.manche!==false){ecrit(S.m===4?'FINALE':'MANCHE '+(S.m+1),mg,h*.3,22*u,MANCHES[S.m].a,PB,'left','700 ');bloc(MANCHES[S.m].t,mg,h*.58,W*.16,h*.36,27*u,CREME,PT,'','left');if(d.tot>1)ecrit('objet '+(d.i+1)+' sur '+d.tot,mg,h*.86,20*u,GRIS,PB,'left')}
   if(o.chrono!==undefined&&o.chrono!==null){const r=Math.max(0,o.chrono),R=h*.3,cx=W-mg-R,cy=h*.5,k=clamp(r/(o.total||1),0,1),urg=r<5;c.lineWidth=9*u;c.strokeStyle='rgba(255,255,255,.14)';c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();c.strokeStyle=urg?ROUGE:OR;c.lineCap='round';c.beginPath();c.arc(cx,cy,R,-PI/2,-PI/2+TAU*k);c.stroke();ecrit(String(Math.ceil(r)),cx,cy+2*u,R*.95*(urg?1+.12*Math.sin(T*12):1),urg?ROUGE:CREME,PT,'center','')}
   c.restore();return h}
 const zoneMilieu=()=>[W*.2,W*.6];     // début et largeur de la zone centrale du bandeau
 function sujet(o,h,sous){const[x,w]=zoneMilieu();const r=bloc(o.n,x+w/2,h*.34,w,h*.42,50*u,OR,PT,'');bloc(sous||o.d,x+w/2,h*.75,w,h*.36,27*u,CREME,PB,'500 ')}
 /* la petite phrase de la boutique, sous le bandeau */
-function dit(T){const d=G.dit;if(!d)return;const a=clamp((T-d.t)/.4,0,1),[x,w]=zoneMilieu(),h=H*.2;c.save();c.globalAlpha=a;const r=lignes(d.x,W*.5,H*.1,30*u,PB,'600 ');const pw=Math.min(W*.56,Math.max(...r.L.map(l=>large(l,r.z)))+60*u),ph=r.h+26*u,px=W*.3-pw/2,py=h+18*u-(1-a)*10*u;
-  c.fillStyle='rgba(246,234,210,.96)';rond(W*.305-pw/2,py,pw,ph,12*u);c.fill();r.L.forEach((l,i)=>ecrit(l,W*.305,py+ph/2+(i-(r.L.length-1)/2)*r.z*1.16,r.z,ENCRE));c.restore()}
+function dit(T,bas){const d=G.dit;if(!d)return;const a=clamp((T-d.t)/.4,0,1),h=H*.2,cx=bas?W/2:W*.305;c.save();c.globalAlpha=a;const r=lignes(d.x,W*(bas?.8:.5),H*.1,30*u,PB,'600 ');const pw=Math.min(W*(bas?.86:.56),Math.max(...r.L.map(l=>large(l,r.z)))+60*u),ph=r.h+26*u,py=(bas?H*(MUR?.79:.7)-ph/2:h+18*u)-(1-a)*10*u;
+  c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=16*u;c.fillStyle='rgba(246,234,210,.97)';rond(cx-pw/2,py,pw,ph,12*u);c.fill();c.shadowColor='transparent';r.L.forEach((l,i)=>ecrit(l,cx,py+ph/2+(i-(r.L.length-1)/2)*r.z*1.16,r.z,ENCRE));c.restore()}
 /* l'étiquette de la fourchette de prix, accrochée près de l'objet */
 function fourchette(o,T,txt){const p=PIED(),e=BOUTIQUE.echelle(),P=BOUTIQUE.place(p[0]+.085,p[1]-.2),w=330*u,h=120*u,x=Math.min(W-w/2-20*u,P[0]+w*.62),y=P[1];etiquette(x,y,w,h,.05+Math.sin(T*.9)*.012,null,60*u);ecrit(txt||'ENTRE',w*.06,-h*.26,19*u,'#6a4a1e',PB,'center','700 ');ecrit(nb(o.lo)+' et '+eur(o.hi),w*.06,h*.1,Math.min(40*u,w*.9/Math.max(6,(nb(o.lo)+' et '+eur(o.hi)).length)*1.9),ENCRE,PT,'center','');finEtiq()}
 let QR=null,qrCle='';function qr(){const r=new URLSearchParams(location.search).get('relais'),lien=new URL('m.html'+paramsManette(r)+'#'+code+'-'+Math.max(0,relaisOk),location.href).href;if(lien===qrCle)return QR;qrCle=lien;const q=qrcode(0,'M');q.addData(lien);q.make();const n=q.getModuleCount(),m=2,k=document.createElement('canvas');k.width=k.height=(n+m*2)*8;const x=k.getContext('2d');x.fillStyle='#f6ead2';x.fillRect(0,0,k.width,k.width);x.fillStyle='#1a120a';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+m)*8,(i+m)*8,8,8);window.__lien=lien;return QR=k}
@@ -297,47 +301,49 @@ const VUES={
     clients(T,p=>p.pret?['prêt !','#1c7a44']:['…','#7a5a2a'])},
   generique(T,t){const k=rebond(clamp(t/.9,0,1));enseigne(W/2,H*.42,.6+.75*k,T,'ouvert toute la nuit');ecrit('Les objets les plus inutiles du monde. Leurs prix, eux, sont bien réels.',W/2,H*.66,32*u,CREME,PB,'center','500 ')},
   annonce(T,t,s){const M=MANCHES[s.m],k=doux(clamp(t/.5,0,1)),w=Math.min(W*.74,1150*u),h=H*.46,x=W/2-w/2,y=H*.24+(1-k)*30*u;c.save();c.globalAlpha=k;panneau(x,y,w,h,20*u,.9);c.fillStyle=M.a;rond(x+w/2-110*u,y-24*u,220*u,48*u,24*u);c.fill();ecrit(s.m===4?'FINALE':'MANCHE '+(s.m+1),W/2,y+1*u,26*u,'#14100a',PB,'center','700 ');
-    bloc(M.t,W/2,y+h*.3,w*.88,h*.3,84*u,OR,PT,'');bloc(M.r,W/2,y+h*.68,w*.84,h*.4,36*u,CREME,PB,'500 ');c.restore();clients(T,p=>[nb(p.sc)+' pts'])},
+    bloc(M.t,W/2,y+h*.3,w*.88,h*.3,84*u,OR,PT,'');bloc(M.r,W/2,y+h*.68,w*.84,h*.4,36*u,CREME,PB,'500 ');c.restore();clients(T,p=>[nb(vsc(p))+' pts'])},
   juge(T,t,s){const h=bandeau(T,t,{chrono:t<s.lu?T_JUGE:s.D-t,total:T_JUGE});sujet(s.o,h);if(s.vuO)fourchette(s.o,T);
-    const L=la(),n=L.filter(p=>p.ok).length;clients(T,p=>p.ok?['✓ noté','#1c7a44']:['…','#7a5a2a']);if(t>s.lu)pastille('Sans dépasser ! '+n+' sur '+L.length+' ont donné leur prix',T)},
+    const L=la(),n=L.filter(p=>p.ok).length;clients(T,p=>p.ok?['✓ noté','#1c7a44']:['…','#7a5a2a']);if(t>s.lu)pastille('Sans dépasser ! '+n+' sur '+L.length+(n>1?' ont donné leur prix':' a donné son prix'),T,1)},
   jugerev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),v=valeur(s,t),fini=t>=s.sus;bloc(s.o.n,x+w/2,h*.2,w,h*.26,30*u,CREME,PT,'');afficheur(x+w/2,h*.64,h*.5,t<s.t1?'? ? ? €':eur(v),{roule:t>s.t1&&!fini,col:fini?(s.issue==='trop'?'#ffb4a8':OR):CREME});
-    tableau(T,t,s,'Vos prix',null);dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(p.sc)+' pts'])},
+    tableau(T,t,s,'Vos prix',null);dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(vsc(p))+' pts'])},
   course(T,t,s){const h=bandeau(T,t,{chrono:t<s.lu?T_COURSE:s.D-t,total:T_COURSE});sujet(s.o,h);if(s.vuO)fourchette(s.o,T);
     clients(T,p=>p.trouve?['trouvé !','#1c7a44']:p.ne?[(T-p.sensT<1.6?(p.sens>0?'▲ ':'▼ '):'')+plur(p.ne,'essai'),T-p.sensT<1.6?(p.sens>0?'#b0301c':'#1c5ab0'):'#7a5a2a']:['…','#7a5a2a']);
-    if(s.F.length){const x=W*.66,w=W*.31,y=H*.26,rh=54*u;panneau(x,y,w,56*u+s.F.length*rh,14*u);ecrit('Ils ont trouvé',x+w/2,y+30*u,25*u,OR,PB,'center','700 ');s.F.forEach((p,i)=>{const yy=y+52*u+i*rh;c.fillStyle=coul(p);rond(x+14*u,yy+5*u,10*u,rh-10*u,5*u);c.fill();ecrit((i+1)+'. '+p.n,x+36*u,yy+rh/2,28*u,CREME,PB,'left','700 ');ecrit(p.tt.toFixed(1).replace('.',',')+' s',x+w-22*u,yy+rh/2+2*u,28*u,i?CREME:OR,PT,'right','')})}
-    if(t>s.lu)pastille('Le prix exact ! Ton téléphone te dit « plus cher » ou « moins cher »',T)},
+    if(s.F.length){const x=W*.03,w=W*.29,y=H*.26,rh=Math.min(54*u,H*.46/s.F.length);panneau(x,y,w,56*u+s.F.length*rh,14*u);ecrit('Ils ont trouvé',x+w/2,y+30*u,25*u,OR,PB,'center','700 ');s.F.forEach((p,i)=>{const yy=y+52*u+i*rh;c.fillStyle=coul(p);rond(x+14*u,yy+5*u,10*u,rh-10*u,5*u);c.fill();ecrit((i+1)+'. '+p.n,x+36*u,yy+rh/2,28*u,CREME,PB,'left','700 ');ecrit(p.tt.toFixed(1).replace('.',',')+' s',x+w-22*u,yy+rh/2+2*u,28*u,i?CREME:OR,PT,'right','')})}
+    if(t>s.lu)pastille('Le prix exact ! Ton téléphone te dit « plus cher » ou « moins cher »',T,1)},
   courserev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),fini=t>=s.sus;bloc(s.o.n,x+w/2,h*.2,w,h*.26,30*u,CREME,PT,'');afficheur(x+w/2,h*.64,h*.5,fini?eur(s.o.p):'? ? ? €',{roule:!fini,col:fini?OR:CREME});
     const R=la().slice().sort((a,b)=>(b.trouve-a.trouve)||(a.tt-b.tt)||(a.proche-b.proche)),bx=W*.6,bw=W*.37,by=H*.245,rh=Math.min(60*u,(H*.5)/Math.max(1,R.length));panneau(bx,by,bw,56*u+R.length*rh,14*u);ecrit('La course au prix',bx+bw/2,by+30*u,25*u,OR,PB,'center','700 ');
     R.forEach((p,i)=>{const yy=by+52*u+i*rh,z=Math.min(29*u,rh*.5);c.fillStyle=coul(p);rond(bx+14*u,yy+4*u,10*u,rh-8*u,5*u);c.fill();ecrit(p.n,bx+36*u,yy+rh/2,z,p.trouve?CREME:GRIS,PB,'left','700 ');const g=fini&&p.gain?pts(p.gain):'';ecrit(p.trouve?p.tt.toFixed(1).replace('.',',')+' s':p.ne?plur(p.ne,'essai'):'—',bx+bw-(g?bw*.2:0)-22*u,yy+rh/2+2*u,z,p.trouve?VERT:GRIS,PT,'right','');if(g)ecrit(g,bx+bw-20*u,yy+rh/2+2*u,z*.85,OR,PT,'right','')});
-    dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(p.sc)+' pts'])},
+    dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(vsc(p))+' pts'])},
   etiq(T,t,s){const h=bandeau(T,t,{chrono:t<5?T_ETIQ:s.D-t,total:T_ETIQ}),[x,w]=zoneMilieu();ecrit('Quatre objets, quatre étiquettes',x+w/2,h*.2,30*u,CREME,PT,'center','');
     const tw=w/4.2,th=h*.42;s.P.forEach((p,i)=>{const ex=x+w*(i+.5)/4+tw*.05,ey=h*.64;etiquette(ex,ey,tw,th,(i%2?-1:1)*.03+Math.sin(T*1.1+i)*.01);ecrit(eur(p),tw*.06,2*u,Math.min(th*.5,tw*1.5/Math.max(4,eur(p).length)),ENCRE,PT,'center','');finEtiq()});
     cartes4(s,T,t,-1);const L=la();clients(T,p=>p.ok?['✓ rangé','#1c7a44']:['…','#7a5a2a']);pastille('À qui est quel prix ? Range les étiquettes sur ton téléphone',T)},
   etiqrev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),n=Math.floor((t-1)/2.5),fini=t>=s.sus;bloc(fini?'Chacun a retrouvé son prix':'À qui est ce prix ?',x+w/2,h*.5,w,h*.5,44*u,OR,PT,'');
-    cartes4(s,T,t,n);dit(T);clients(T,p=>fini?[p.gain?pts(p.gain):'0','#1c7a44']:[nb(p.sc)+' pts'])},
+    cartes4(s,T,t,n);dit(T,1);clients(T,p=>fini?[p.gain?pts(p.gain):'0','#1c7a44']:[nb(vsc(p))+' pts'])},
   baisse(T,t,s){const tb=T-s.tb,h=bandeau(T,t,{chrono:tb<0?T_BAISSE:T_BAISSE-tb,total:T_BAISSE}),[x,w]=zoneMilieu(),v=baisse(s,Math.max(0,tb));bloc(s.o.n,x+w/2,h*.2,w,h*.26,30*u,CREME,PT,'');
     if(tb<0){bloc(s.o.d,x+w/2,h*.66,w,h*.4,27*u,CREME,PB,'500 ')}else afficheur(x+w/2,h*.64,h*.5,eur(v),{roule:tb<T_BAISSE,col:tb<T_BAISSE?CREME:'#ffb4a8'});
     if(tb<0&&t>s.lu-3){const k=Math.ceil(-tb);ecrit(String(k),W/2,H*.52,170*u*(1+.2*(1-(-tb%1))),OR,PT,'center','')}
     if(s.A.length){const bx=W*.66,bw=W*.31,by=H*.26,rh=Math.min(54*u,H*.48/s.A.length);panneau(bx,by,bw,56*u+s.A.length*rh,14*u);ecrit('Vendu !',bx+bw/2,by+30*u,25*u,OR,PB,'center','700 ');s.A.forEach((p,i)=>{const yy=by+52*u+i*rh,z=Math.min(28*u,rh*.52);c.fillStyle=coul(p);rond(bx+14*u,yy+5*u,10*u,rh-10*u,5*u);c.fill();ecrit(p.n,bx+36*u,yy+rh/2,z,CREME,PB,'left','700 ');ecrit(eur(p.ach),bx+bw-22*u,yy+rh/2+2*u,z,CREME,PT,'right','')})}
-    clients(T,p=>p.ach?['acheté','#1c7a44']:['…','#7a5a2a']);pastille(tb<0?'Le prix va baisser. Achète dès qu’il passe sous le vrai prix !':tb<T_BAISSE?'Ça baisse ! Trop tôt, c’est trop cher. Trop tard, tu marques moins.':'Fin des soldes',T)},
+    clients(T,p=>p.ach?['acheté','#1c7a44']:['…','#7a5a2a']);pastille(tb<0?'Le prix va baisser. Achète dès qu’il passe sous le vrai prix !':tb<T_BAISSE?'Ça baisse ! Trop tôt, c’est trop cher. Trop tard, tu marques moins.':'Fin des soldes',T,1)},
   baisserev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),v=valeur(s,t),fini=t>=s.sus;bloc(s.o.n,x+w/2,h*.2,w,h*.26,30*u,CREME,PT,'');afficheur(x+w/2,h*.64,h*.5,t<s.t1?'? ? ? €':eur(v),{roule:t>s.t1&&!fini,col:fini?(s.issue==='trop'?'#ffb4a8':OR):CREME});
-    const non=la().filter(p=>!p.ach).map(p=>p.n);tableau(T,t,s,'Vos achats',non.length?(non.length>1?'N’ont pas acheté : ':'N’a pas acheté : ')+non.join(', '):'');dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(p.sc)+' pts'])},
+    const non=la().filter(p=>!p.ach).map(p=>p.n);tableau(T,t,s,'Vos achats',non.length?(non.length>1?'N’ont pas acheté : ':'N’a pas acheté : ')+non.join(', '):'');dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(vsc(p))+' pts'])},
   lot(T,t,s){const h=bandeau(T,t,{chrono:t<7?T_LOT:s.D-t,total:T_LOT}),[x,w]=zoneMilieu();bloc('Combien pour le tout ?',x+w/2,h*.32,w,h*.4,54*u,OR,PT,'');ecrit('Un seul chiffre pour les cinq objets. Sans dépasser !',x+w/2,h*.76,28*u,CREME,PB,'center','500 ');
     cartes5(s,T,t,-1);const L=la();clients(T,p=>p.ok?['✓ noté','#1c7a44']:['…','#7a5a2a'])},
   lotrev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),v=valeur(s,t),fini=t>=s.sus,n=Math.min(s.L.length-1,Math.floor((t-s.t1)/2.4));ecrit('Le grand lot',x+w/2,h*.2,30*u,CREME,PT,'center','');afficheur(x+w/2,h*.64,h*.5,eur(v),{roule:t>s.t1&&!fini&&(t-s.t1)%2.4<1.3,col:fini?(s.issue==='trop'?'#ffb4a8':OR):CREME});
-    ticket(s,T,t);tableau(T,t,s,'Vos prix pour le lot',null);dit(T);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(p.sc)+' pts'])},
+    ticket(s,T,t);tableau(T,t,s,'Vos prix pour le lot',null);dit(T,1);clients(T,p=>fini&&p.gain?[pts(p.gain),'#1c7a44']:[nb(vsc(p))+' pts'])},
   classement(T,t,s){const h=bandeau(T,t,{manche:false}),L=s.L,n=L.length;ecrit('Le classement',W/2,h*.5,62*u,OR,PT,'center','');const rh=Math.min(64*u,H*.6/Math.max(1,n)),w=Math.min(W*.6,880*u),x=W/2-w/2,y0=H*.25,k=doux(clamp((t-.8)/1.6,0,1));
     panneau(x-16*u,y0-14*u,w+32*u,n*rh+28*u,16*u,.88);L.forEach((o,i)=>{const yy=y0+mix(o.ra,i,k)*rh,z=Math.min(33*u,rh*.52),sc=Math.round(mix(o.a,o.b,k));c.fillStyle=i===0&&k>.9?'rgba(240,192,90,.2)':'rgba(255,255,255,.05)';rond(x,yy+3*u,w,rh-6*u,8*u);c.fill();c.fillStyle=coul(o.p);rond(x,yy+3*u,12*u,rh-6*u,6*u);c.fill();
       ecrit(String(i+1),x+46*u,yy+rh/2+2*u,z,OR,PT,'center','');ecrit(o.p.n,x+84*u,yy+rh/2,z,CREME,PB,'left','700 ');ecrit(nb(sc),x+w-22*u,yy+rh/2+2*u,z*1.05,CREME,PT,'right','');if(o.b>o.a&&k<1)ecrit(pts(o.b-o.a),x+w-170*u,yy+rh/2+2*u,z*.8,VERT,PT,'right','')})},
-  fin(T,t,s){const v=G.vainq,C=classes(la()),h=H*.2;enseigne(W/2,H*.1,.72,T);if(!v)return;
-    const k=rebond(clamp(t/.8,0,1));c.save();c.translate(W*.3,H*.38);c.scale(k,k);ecrit(J.size>1?'remporte le grand lot':'Fin de la partie',0,-74*u,34*u,CREME,PB,'center','600 ');bloc(v.n,0,0,W*.5,110*u,110*u,OR,PT,'');ecrit(nb(v.sc)+' points'+(s.rec?' · nouveau record !':''),0,84*u,38*u,CREME,PT,'center','');c.restore();
-    /* le palmarès, puis le gage du dernier */
-    const P=G.palm.slice(0,5),bx=W*.6,bw=W*.36,by=H*.24;if(P.length){panneau(bx,by,bw,62*u+P.length*78*u,16*u,.9);ecrit('Les prix de la boutique',bx+bw/2,by+34*u,27*u,OR,PB,'center','700 ');P.forEach((x,i)=>{const a=clamp((t-1.5-i*.9)/.5,0,1),yy=by+62*u+i*78*u;c.globalAlpha=a;ecrit(x[0],bx+26*u,yy+22*u,30*u,OR,PT,'left','');const r=lignes(x[1],bw-52*u,30*u,24*u,PB,'500 ');ecrit(r.L[0],bx+26*u,yy+54*u,r.z,CREME,PB,'left','500 ');c.globalAlpha=1})}
-    if(G.gage&&G.dern&&t>3){const a=doux(clamp((t-3)/.6,0,1)),gw=Math.min(W*.5,760*u),gh=H*.22,gx=W*.3-gw/2,gy=H*.535+(1-a)*20*u;c.save();c.globalAlpha=a;c.fillStyle='rgba(246,234,210,.97)';c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=20*u;rond(gx,gy,gw,gh,16*u);c.fill();c.shadowColor='transparent';
-      ecrit('Le gage de '+G.dern.n+' : '+G.gage[0],gx+gw/2,gy+gh*.2,Math.min(32*u,gw*1.7/(('Le gage de '+G.dern.n+' : '+G.gage[0]).length)),'#a11a12',PT,'center','');bloc(G.gage[1],gx+gw/2,gy+gh*.62,gw*.9,gh*.6,30*u,ENCRE,PB,'600 ');c.restore()}
+  fin(T,t,s){const v=G.vainq;if(!v){enseigne(W/2,H*.14,1,T);return}
+    /* le vainqueur en haut, puis le gage du dernier ; à droite, les prix de la boutique */
+    const k=doux(clamp(t/.6,0,1)),x=W*.04,w=W*.53,y=H*.05-(1-k)*20*u,h=H*.3;c.save();c.globalAlpha=k;panneau(x,y,w,h,18*u,.9,'rgba(240,192,90,.85)');ecrit('LE BAZAR DE MINUIT',x+w/2,y+h*.14,21*u,OR,PB,'center','700 ');
+    bloc(v.n,x+w/2,y+h*.47,w*.9,h*.42,104*u,OR,PT,'');bloc((J.size>1?'remporte le grand lot avec ':'Fin de la partie : ')+nb(v.sc)+' points'+(s.rec?'. Nouveau record !':''),x+w/2,y+h*.84,w*.9,h*.2,31*u,CREME,PB,'600 ');c.restore();
+    const P=G.palm.slice(0,5),bx=W*.61,bw=W*.35,by=H*.05,ph=Math.min(78*u,(H*.66-62*u)/Math.max(1,P.length));if(P.length){panneau(bx,by,bw,62*u+P.length*ph+8*u,16*u,.9);ecrit('Les prix de la boutique',bx+bw/2,by+34*u,27*u,OR,PB,'center','700 ');P.forEach((q,i)=>{const a=clamp((t-1.5-i*.9)/.5,0,1),yy=by+62*u+i*ph;c.globalAlpha=a;ecrit(q[0],bx+26*u,yy+ph*.29,ph*.39,OR,PT,'left','');const r=lignes(q[1],bw-52*u,ph*.4,24*u,PB,'500 ');ecrit(r.L[0],bx+26*u,yy+ph*.7,r.z,CREME,PB,'left','500 ');c.globalAlpha=1})}
+    if(G.gage&&G.dern&&t>3){const a=doux(clamp((t-3)/.6,0,1)),gh=H*.27,gy=H*.385+(1-a)*20*u;c.save();c.globalAlpha=a;c.fillStyle='rgba(246,234,210,.97)';c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=20*u;rond(x,gy,w,gh,16*u);c.fill();c.shadowColor='transparent';
+      bloc('Le gage de '+G.dern.n+' : '+G.gage[0],x+w/2,gy+gh*.2,w*.92,gh*.26,34*u,'#a11a12',PT,'');bloc(G.gage[1],x+w/2,gy+gh*.63,w*.9,gh*.58,31*u,ENCRE,PB,'600 ');c.restore()}
+    else if(G.record&&!G.gage)ecrit('Record de la boutique : '+G.record.n+', '+nb(G.record.s)+' points',x+w/2,H*.42,26*u,CREME);
     clients(T,p=>[nb(p.sc)+' pts',p===v?'#a16a00':null]);const r=Math.ceil(s.D-t);if(r<=20)ecrit('Nouvelle partie dans '+r+' s, ou touchez « Rejouer »',W/2,H*(MUR?.8:.72),22*u,GRIS)}};
 /* une consigne courte, au-dessus des clients */
-function pastille(m,T){const z=25*u,pw=Math.min(W*.8,large(m,z,PB,'600 ')+56*u),y=H*(MUR?.795:.7);c.fillStyle='rgba(10,11,12,.82)';rond(W/2-pw/2,y-25*u,pw,50*u,25*u);c.fill();bloc(m,W/2,y,pw-40*u,44*u,z,CREME)}
+function pastille(m,T,haut){const z=25*u,pw=Math.min(W*.8,large(m,z,PB,'600 ')+56*u),y=haut?H*.2+34*u:H*(MUR?.795:.7);c.fillStyle='rgba(10,11,12,.82)';rond(W/2-pw/2,y-25*u,pw,50*u,25*u);c.fill();bloc(m,W/2,y,pw-40*u,44*u,z,CREME)}
 /* les quatre objets de la manche des étiquettes ; n = jusqu'où les prix sont rendus */
 function cartes4(s,T,t,n){const N=4,cw=Math.min(W*.215,H*.36),ch=cw*1.16,gap=(W*.94-N*cw)/(N-1),x0=W*.03,y=H*(MUR?.27:.25);s.O.forEach((o,i)=>{const x=x0+i*(cw+gap);carte(o,x,y,cw,ch,{vif:n===i&&t<s.sus});
     if(n>=i){const a=clamp((t-1-i*2.5)/.45,0,1),tw=cw*.78,th=cw*.26,ey=y-th*.1+(1-rebond(a))*-80*u;c.globalAlpha=clamp(a*2,0,1);etiquette(x+cw/2,ey,tw,th,-.05+i*.03);ecrit(eur(o.p),tw*.06,2*u,Math.min(th*.56,tw*1.5/Math.max(4,eur(o.p).length)),ENCRE,PT,'center','');finEtiq();c.globalAlpha=1;
@@ -346,10 +352,10 @@ function cartes4(s,T,t,n){const N=4,cw=Math.min(W*.215,H*.36),ch=cw*1.16,gap=(W*
 function cartes5(s,T,t,n){const N=s.L.length,cw=Math.min(W*.176,H*.31),ch=cw*1.22,gap=(W*.95-N*cw)/(N-1),x0=W*.025,y=H*(MUR?.27:.25);s.L.forEach((x,i)=>{const cx=x0+i*(cw+gap);carte(x.o,cx,y,cw,ch,{});
     const tw=cw*.86,th=cw*.25;etiquette(cx+cw/2,y+ch+th*.62,tw,th,(i%2?1:-1)*.02);if(x.vu)ecrit('déjà vu ce soir',tw*.06,1*u,th*.4,'#6a4a1e',PB,'center','700 ');else ecrit(nb(x.o.lo)+' à '+eur(x.o.hi),tw*.06,2*u,Math.min(th*.5,tw*1.5/Math.max(6,(nb(x.o.lo)+' à '+eur(x.o.hi)).length)),ENCRE,PT,'center','');finEtiq()})}
 /* le ticket de caisse du grand lot, qui s'imprime ligne à ligne */
-function ticket(s,T,t){const N=s.L.length,x=W*.04,w=W*.5,y0=H*.245,lh=Math.min(74*u,H*.5/(N+1.4)),n=clamp(Math.floor((t-s.t1)/2.4),-1,N-1),fini=t>=s.sus,hh=(N+1.5)*lh;c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=24*u;c.shadowOffsetY=8*u;c.fillStyle='#f4efe4';c.beginPath();c.moveTo(x,y0);c.lineTo(x+w,y0);c.lineTo(x+w,y0+hh);for(let i=0;i<=24;i++)c.lineTo(x+w-(i/24)*w,y0+hh+(i%2?8*u:0));c.closePath();c.fill();c.restore();
+function ticket(s,T,t){const N=s.L.length,x=W*.04,w=W*.5,y0=H*.245,lh=Math.min(72*u,H*.47/(N+1.4)),n=clamp(Math.floor((t-s.t1)/2.4),-1,N-1),fini=t>=s.sus,hh=(N+1.5)*lh;c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=24*u;c.shadowOffsetY=8*u;c.fillStyle='#f4efe4';c.beginPath();c.moveTo(x,y0);c.lineTo(x+w,y0);c.lineTo(x+w,y0+hh);for(let i=0;i<=24;i++)c.lineTo(x+w-(i/24)*w,y0+hh+(i%2?8*u:0));c.closePath();c.fill();c.restore();
   ecrit('LE BAZAR DE MINUIT · TICKET DE CAISSE',x+w/2,y0+lh*.34,19*u,'#7a6a58',PB,'center','700 ');
-  s.L.forEach((it,i)=>{if(i>n)return;const yy=y0+lh*(.62+i),a=clamp((t-s.t1-i*2.4)/.35,0,1);c.globalAlpha=a;vignette(it.o.id,x+14*u,yy+4*u,lh*.9,lh-8*u);const r=lignes(it.o.n,w*.56,lh*.8,26*u,PB,'600 ');r.L.forEach((l,k)=>ecrit(l,x+lh+26*u,yy+lh/2+(k-(r.L.length-1)/2)*r.z*1.12,r.z,'#2a2018',PB,'left'));
-    if(!it.vu)ecrit('objet mystère',x+w*.72,yy+lh*.22,17*u,'#a11a12',PB,'right','700 ');const pa=clamp((t-s.t1-i*2.4-.25)/.3,0,1);c.globalAlpha=pa;ecrit(eur(it.o.p),x+w-22*u,yy+lh/2+2*u,Math.min(34*u,lh*.46),'#1a120a',PT,'right','');c.globalAlpha=1;c.strokeStyle='rgba(40,30,20,.18)';c.setLineDash([5*u,5*u]);c.beginPath();c.moveTo(x+16*u,yy+lh);c.lineTo(x+w-16*u,yy+lh);c.stroke();c.setLineDash([])});
+  s.L.forEach((it,i)=>{if(i>n)return;const yy=y0+lh*(.62+i),a=clamp((t-s.t1-i*2.4)/.35,0,1);c.globalAlpha=a;vignette(it.o.id,x+14*u,yy+4*u,lh*.9,lh-8*u);const my=it.vu?0:lh*.14,r=lignes(it.o.n,w*.56,lh*(it.vu?.8:.5),26*u,PB,'600 ');r.L.forEach((l,k)=>ecrit(l,x+lh+26*u,yy+lh/2-my+(k-(r.L.length-1)/2)*r.z*1.12,r.z,'#2a2018',PB,'left'));
+    if(!it.vu)ecrit('l’objet mystère',x+lh+26*u,yy+lh*.8,Math.min(19*u,lh*.26),'#a11a12',PB,'left','700 ');const pa=clamp((t-s.t1-i*2.4-.25)/.3,0,1);c.globalAlpha=pa;ecrit(eur(it.o.p),x+w-22*u,yy+lh/2+2*u,Math.min(34*u,lh*.46),'#1a120a',PT,'right','');c.globalAlpha=1;c.strokeStyle='rgba(40,30,20,.18)';c.setLineDash([5*u,5*u]);c.beginPath();c.moveTo(x+16*u,yy+lh);c.lineTo(x+w-16*u,yy+lh);c.stroke();c.setLineDash([])});
   if(fini){const yy=y0+lh*(.62+N);ecrit('TOTAL',x+22*u,yy+lh*.42,30*u,'#1a120a',PB,'left','700 ');ecrit(eur(s.P),x+w-22*u,yy+lh*.44,Math.min(46*u,lh*.6),'#a11a12',PT,'right','')}}
 function confettis(n=220){conf=[...Array(n)].map((_,i)=>({x:Math.random()*W,y:-Math.random()*H*1.1,v:H*rnd(.14,.34),r:Math.random()*6,w:rnd(.7,1.4),c:['#f0c05a','#ff5b47','#2ec4a6','#f6ead2','#a58bff'][i%5]}))}
 function dessus(T,dt){if(conf.length){for(const q of conf){q.y+=q.v*dt;q.r+=dt*3;c.save();c.translate(q.x+Math.sin(q.r)*H*.02,q.y);c.rotate(q.r);c.scale(1,Math.cos(q.r*1.7));c.fillStyle=q.c;c.fillRect(-H*.006*q.w,-H*.011*q.w,H*.012*q.w,H*.022*q.w);c.restore()}conf=conf.filter(q=>q.y<H+20)}}
@@ -377,5 +383,5 @@ let der=now(),derE=0;function boucle(){const T=now(),dt=Math.min(.1,Math.max(0,T
 setInterval(()=>{if(document.hidden)tick(now(),.25)},250);
 Promise.all([document.fonts.load('40px "Abril Fatface"'),document.fonts.load('600 40px "Barlow Semi Condensed"'),document.fonts.load('700 40px "Barlow Semi Condensed"'),document.fonts.load('500 40px "Barlow Semi Condensed"')]).catch(()=>{}).then(()=>{cacheL.clear();$('charge')?.remove();BOUTIQUE.charge().catch(e=>console.error(e));boucle()});
 SONS.boucle('boutique',.42);
-window.__ecran={tick,dessine,get code(){return code},get relaisOk(){return relaisOk},J,S,G,REGL,MANCHES,DUREES,CATALOGUE,suite,retour,emission,accueil,etape,va,avance:s=>{decal+=s},now,classes,la,BOUTIQUE,duSoir,joli,rondBas,rondHaut,baisse,valeur,eur,image:(T)=>{const t=T??now();tick(t,.05);dessine(t,.05);BOUTIQUE.dessine(t)}};
+window.__ecran={tick,dessine,recoit,get code(){return code},get relaisOk(){return relaisOk},J,S,G,REGL,MANCHES,DUREES,CATALOGUE,suite,retour,emission,accueil,etape,va,avance:s=>{decal+=s},now,classes,la,BOUTIQUE,duSoir,joli,rondBas,rondHaut,baisse,valeur,eur,image:(T)=>{const t=T??now();tick(t,.05);dessine(t,.05);BOUTIQUE.dessine(t)}};
 }

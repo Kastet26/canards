@@ -54,7 +54,7 @@ def _():
     grille(2,40,f,o)
 @objet('marteau',k=1)
 def _():
-    box(0,0,0,.13,.045,.045,VERRE(),.009);cyl(0,0,.012,.0125,.3,BOISC(),n=24,bev=.004);cyl(0,0,.045,.016,.02,LAITON(),n=24,bev=.003)
+    box(0,0,0,.15,.058,.058,VERRE('#a9dfe6'),.011);cyl(0,0,.014,.0125,.31,BOISC(),n=24,bev=.004);cyl(0,0,.058,.017,.02,LAITON(),n=24,bev=.003)
 @objet('tasse',k=.7)
 def _():
     c=CERAM('#f2ead8');tour([(0,0),(.04,0),(.046,.006),(.05,.095),(.046,.095),(.042,.012),(0,.012)],0,0,0,c);cyl(0,0,.083,.0455,.002,MAT('#2a1408',.15,coat=1),n=40,bev=0)
@@ -383,8 +383,9 @@ def pose_objet(nom):
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();lo=Vector((1e9,)*3);hi=Vector((-1e9,)*3)
     for o in neufs:
         e=o.evaluated_get(dg)
-        for c in e.bound_box:
-            p=e.matrix_world@Vector(c)
+        if e.type in('CURVE','FONT'):m=e.to_mesh();P=[e.matrix_world@v.co for v in m.vertices];e.to_mesh_clear()   # la boîte d'une courbe n'est pas fiable
+        else:P=[e.matrix_world@Vector(c) for c in e.bound_box]
+        for p in P:
             for i in range(3):lo[i]=min(lo[i],p[i]);hi[i]=max(hi[i],p[i])
     d=hi-lo;s=k/max(d.x/LARG,d.y/PROF,d.z/HAUT_);T=Matrix.Translation((0,B.YP,B.ZP+.001))@Matrix.Scale(s,4)@Matrix.Translation((-(lo.x+hi.x)/2,-(lo.y+hi.y)/2,-lo.z))
     for o in neufs:o.matrix_world=T@o.matrix_world
