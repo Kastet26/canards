@@ -60,6 +60,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - La scène de crime : https://kastet26.github.io/canards/crime/
 - Le petit bac : https://kastet26.github.io/canards/bac/
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
+- L'image cachée : https://kastet26.github.io/canards/cachee/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Ni oui ni non : https://kastet26.github.io/canards/ouinon/
 - Le karaoké des bruitages : https://kastet26.github.io/canards/bruitages/
@@ -704,3 +705,26 @@ Les voix restent à la maison, comme dans le karaoké des bruitages : le télép
 Tout est inventé, et doit le rester puisque le site est public : quatorze pays (la Zgorbie, le Royaume de Loulilou, les Îles Klaktok…), chacun avec sa langue fabriquée (ses syllabes, sa ponctuation, un conseil pour la parler), son drapeau dessiné par le code, son hymne ; aucun vrai pays, aucune vraie langue, aucune personne réelle.
 
 Fichiers (`traducteur/`) : `sommet.js` (tous les textes : pays et langues, 72 invités, 76 consignes, 16 fins de discours, 180 mots à imposer, titres du journal, gages ; les règles d'écriture sont en tête du fichier, c'est le fichier à retoucher), `ecran.js` (déroulé, points et dessin ; durées en tête du fichier), `son.js` (hymnes, applaudissements, indicatif, nettoyage et rediffusion des prises : tout est fabriqué par le navigateur), `voie.js` et `capte.js` (transport des voix et micro), `m.html` et `manette.js` (le téléphone), `img/` (la salle, calculée avec Blender, une image par lumière), `outils/` (scripts des images et banc d'essai, voir `outils/LISEZMOI.md`). Sujet MQTT `jeuxausol-traducteur-v1/`, réglages gardés dans `tr_reg`.
+
+## L'image cachée
+
+Jeu à téléphones (`cachee/`), de 1 à 12 joueurs, 7 à 15 minutes, chacun pour soi, personne à l'ordinateur. Pensé d'abord pour une télé ou un mur (« Image au mur ou sur une télé » dans l'accueil), il marche aussi au sol, avec un rappel retourné en bas de l'image. L'écran est un grand mur d'images dans une salle sombre ; chaque téléphone est un buzzer.
+
+Une photo est cachée et se dévoile peu à peu, pendant qu'une cagnotte fond de 1 000 à 100 points (36 secondes pour tout dévoiler). Le premier qui buzze fige l'image : six réponses s'affichent sur son téléphone, à lui seul, et il a 9 secondes. Juste, il empoche la cagnotte du moment où il a buzzé. Faux, ou sans réponse, il en perd la moitié et ne peut plus buzzer sur cette photo ; sa mauvaise réponse s'affiche barrée, et la photo repart. Les scores peuvent passer sous zéro.
+
+- **Tu y crois ?** Pendant que quelqu'un a la main, tous les autres (même ceux qui sont hors jeu) parient sur lui : « J'y crois » ou « Pas du tout ». Bien deviné : 50 points. Mal deviné : rien de perdu.
+- **Moitié-moitié** : une fois par partie, celui qui a la main peut faire enlever trois mauvaises réponses.
+- Six manches, six façons de dévoiler : **Case par case** (54 cases numérotées qui se retournent, les plus loin du sujet d'abord), **Gros pixels** (de 5 à 140 carrés de large), **Zoom arrière** (on part d'un détail grossi 13 fois), **Puzzle en vrac** (54 pièces mélangées qui se rangent), **Lampe torche** (un rond de lumière se promène dans le noir et se rapproche du sujet), puis la finale, **Le sprint** : la photo sort du flou sans jamais s'arrêter, chacun buzze et répond pour soi, une seule fois, et tout est payé à la fin de la photo (juste : cagnotte doublée ; faux ou pas de réponse : cagnotte perdue).
+- Aucun arbitre : départ dès que tout le monde a touché « Je suis prêt », étape suivante dès que tout le monde a touché « Suite » (sinon au bout de quelques secondes), classement après chaque manche, palmarès (Œil de lynx, Flair d'or, Gâchette facile, Fin parieur, Roi du sprint), gage pour le dernier, nouvelle partie d'un seul appui sur un téléphone. Arrivées et départs possibles en cours de route : un retardataire entre avec le score du dernier.
+- Buzzer juste : chaque téléphone cale son horloge sur celle de l'écran et envoie l'heure de son appui. L'écran attend un tiers de seconde les appuis encore en route et donne la main au plus tôt ; un relais lent ne fait pas perdre la main.
+- Les photos déjà vues ne reviennent qu'une fois la réserve presque épuisée (localStorage `ic_vus`).
+
+Boutons de l'écran, aussi réglables depuis les téléphones : manche de départ, partie (express 2 photos par manche, normale 3, grand soir 4), photos (faciles, mélangées, corsées). Touches : → passe à la suite, ← revient au début de la manche avec d'autres photos.
+
+Les 259 photos (`cachee/photos/`, 960 × 640, WebP) viennent de Flickr par le jeu de données Open Images, toutes sous licence CC BY 2.0. Elles ont été choisies et relues une par une : sujet reconnaissable sans légende, pas de marque ni de filigrane en vue, rien qui ne convienne pas à une soirée en famille. Le nom de l'auteur s'affiche sous chaque photo dévoilée ; la liste complète est dans `cachee/photos/AUTEURS.md`. Ces photos gardent leur licence : voir `CREDITS.md`.
+
+Fichiers (`cachee/`) : `photos.js` (la liste : fichier, réponse, rayon, niveau de 1 à 3, cadre du sujet, auteur ; fabriquée par `outils/photos/export.py`), `leurres.js` (les fausses réponses : familles de mots, mots trop proches à ne jamais proposer ensemble, listes sur mesure, et les 14 gages ; c'est le fichier à retoucher pour les textes), `ecran.js` (déroulé, relais, les six effets, affichage ; réglages en tête : `MANCHES`, `DUREES`, `NIVEAUX`, `POT0`, `POT1`, `PARI`, `D_REV`, `D_SPRINT`, `T_…`), `sons.js` et `son/` (musique et bruitages composés par `outils/musique.py`, douze buzzers fabriqués par le navigateur), `m.html` et `manette.js` (le téléphone), `polices/` (Outfit). Sujet des relais : `jeuxausol-cachee-v1/`.
+
+Bancs (`cachee/outils/`, voir `LISEZMOI.md`) : `verif.mjs` (les données : chaque photo a son fichier, sa famille et cinq fausses réponses sans piège), `regles.mjs` (79 contrôles des règles, horloge tenue à la main), `tel.mjs` (une partie entière avec de vraies pages téléphone jouées par des robots), `cap.mjs` (captures de chaque moment, au mur ou au sol).
+
+Jamais essayé avec de vrais téléphones ni sur une vraie télé ; les sons n'ont pas été écoutés à l'oreille ; la difficulté des photos et le rythme restent à juger avec de vrais joueurs.
