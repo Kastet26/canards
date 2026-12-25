@@ -26,18 +26,18 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
-| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `mensonge/`, `missions/`, `preferes/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bruitages/`, `crime/`, `mensonge/`, `missions/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `preferes/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `tueur/` |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `jukebox/` |
-| Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
+| Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
 | Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
 | Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
-| Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/` |
+| Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
@@ -52,6 +52,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
 | Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` |
 | Patrick Hand | Copyright (c) 2012 Patrick Wagesreiter | SIL OFL 1.1 | `bac/` |
+| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `oscars/` |
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
@@ -66,7 +67,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 | Élément | Où | Auteurs | Licence |
 |---|---|---|---|
 | Fluent Emoji | `preferes/ico/`, `lib/carte-geante/ico/`, `france/ico/`, `europe/ico/` | Copyright (c) Microsoft Corporation (https://github.com/microsoft/fluentui-emoji) | MIT, notice dans chaque dossier |
-| Pictogrammes de game-icons.net | `chateaux/icones.js`, `urgences/icones.js` | Lorc, Delapouite et les autres contributeurs (https://game-icons.net) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Pictogrammes de game-icons.net | `chateaux/icones.js`, `urgences/icones.js`, `oscars/icones.js` | Lorc, Delapouite et les autres contributeurs (https://game-icons.net) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Drapeaux des pays d'Europe | `europe/drapeaux/` | Dépôt `hampusborgos/country-flags`, d'après Wikimedia Commons | Domaine public |
 | Tracé du logo Spotify | `jukebox/` | Simple Icons (https://simpleicons.org) | CC0 1.0 pour le tracé ; le logo reste une marque de Spotify AB |
 
@@ -98,7 +99,7 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 ## Voix et sons
 
 - **Cassettes de La disparue du lac** (`lac/son/`) : voix de synthèse fabriquées avec Piper (https://github.com/OHF-Voice/piper1-gpl). La voix « siwis » a été entraînée sur la SIWIS French Speech Synthesis Database (Université d'Édimbourg et Idiap, CC BY 4.0), la voix « upmc » sur les données UPMC « Jessica » et « Pierre » du projet MaryTTS (CC BY-SA 4.0). **Les enregistrements de ce dossier peuvent être repris aux conditions de la licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).** Détails : `lac/LICENCES.txt`.
-- **Musiques et jingles du Grand plateau télé** (`plateau/son/`) : partitions composées pour le jeu, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`.
+- **Musiques et jingles du Grand plateau télé, des Oscars de la soirée et du Journal télévisé fou** (`plateau/son/`, `oscars/son/`, `journal/son/`) : partitions composées pour ces jeux, jouées par FluidSynth avec la banque de sons FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, licence MIT. Détails : `plateau/LICENCES.txt`, `oscars/LICENCES.txt` et `journal/polices/LICENCES.txt`.
 - Tous les autres sons sont fabriqués par le navigateur pendant le jeu, sans fichier. La voix qui lit les consignes est celle de l'appareil.
 
 ## Services et marques
@@ -111,7 +112,7 @@ Geogame n'est affilié à aucune de ces sociétés et n'est approuvé par aucune
 
 ## Fabriqué pour le projet
 
-Tout le reste a été créé pour Geogame et relève de [LICENSE.md](LICENSE.md). Les décors, objets, portraits et photos de verres sont des images de synthèse calculées pour le projet, avec Blender ou par programme. La seule image extérieure connue est celle de la Terre, citée plus haut. Les outils de fabrication sont dans le dossier `outils/` des jeux.
+Tout le reste a été créé pour Geogame et relève de [LICENSE.md](LICENSE.md). Les décors, objets, portraits et photos de verres sont des images de synthèse calculées pour le projet, avec Blender ou par programme. Deux exceptions connues : l'image de la Terre citée plus haut, et l'aperçu du mur de photos (`apercus/photos.jpg`), qui montre des images d'essai libres de droits tirées des exemples de scikit-image (NASA et NASA/ESA : domaine public ; les autres : CC0), détaillées dans `photos/LICENCES.txt`. Les outils de fabrication sont dans le dossier `outils/` des jeux.
 
 ## Pour les prochains jeux
 
