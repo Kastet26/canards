@@ -49,6 +49,8 @@ input::placeholder{color:#6f84bd}
 #cartes .puces button{border-color:#5a4bd0;border-radius:12px;width:100%}
 #rire,#fini{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:auto;width:100%;min-height:72px;font-size:33px;box-shadow:0 0 0 6px var(--fond),0 8px 24px rgba(0,0,0,.5)}
 #rire.dit{background:#7a1b1b}
+#r_dx{background:#1a1640;border:2px solid var(--jaune);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.35;color:#fff}#r_dx.vite{background:var(--jaune);color:#141a30;font-weight:600}
+#p_suite.repr{background:var(--carte);border:2px solid var(--bord);color:var(--doux);font-size:19px}
 #fini{background:#1f9d57;font-size:30px}#fini.dit{background:#14532f;font-size:22px;opacity:1}
 /* le prompteur */
 #pres{padding:0;gap:0;background:#000}
@@ -93,6 +95,7 @@ input::placeholder{color:#6f84bd}
 </section>
 <section class="ecran" id="regie">
   <div id="r_tete"><div id="r_etat"></div><p class="petit" id="r_aide"></p></div>
+  <p id="r_dx" hidden></p>
   <div id="mots"></div>
   <div id="cartes" hidden><h2 id="c_titre">Ta carte de régie</h2><p class="petit" id="c_aide"></p><div class="puces" id="c_choix"></div></div>
   <button class="gros" id="fini" hidden>J’AI FINI</button>

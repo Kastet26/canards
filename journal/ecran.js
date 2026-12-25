@@ -10,10 +10,10 @@
 {
 const MUR=!!(window.ECRAN&&ECRAN.mur),D=window.JOURNAL;
 /* ---------- réglages à retoucher après essai (secondes) ---------- */
-const T_REDAC=90,/* la pause de rédaction, au plus */T_FINI=2.5,/* toute la régie a fini : on enchaîne */T_GEN=8,/* le générique, juste avant l'antenne */T_VOTE=18,T_BILAN=12,T_ABSENT=25,/* présentateur disparu */LIRE_MIN=1.2,
+const T_REDAC=90,/* la pause de rédaction, au plus */T_FINI=2.5,/* toute la régie a fini : on enchaîne */T_GEN=8,/* le générique, juste avant l'antenne */T_VOTE=18,T_BILAN=12,T_PERLE=7,/* chaque perle du bêtisier, sur l'écran final */T_ABSENT=25,/* présentateur disparu */LIRE_MIN=1.2,
   ZOOM=1.1,/* resserre l'image du plateau sur le mur d'images */FENETRE=6,/* temps laissé à la régie pour être d'accord sur un fou rire */DEBIT=3.3,/* mots par seconde sur le mur d'images */
-  PTS_TENU=5,PTS_MARBRE=20,PTS_RIRE=15,PTS_VOIX=10,MIN=1,MAX=12;
-const REG={journaux:0,court:0,tele:0,musique:1};
+  PTS_TENU=5,PTS_MARBRE=20,PTS_RIRE=15,PTS_VOIX=10,PTS_DUPLEX=10,/* le reporter du duplex n'a pas ri */MIN=1,MAX=12;
+const REG={journaux:0,court:0,tele:0,duplex:1,musique:1};
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,melange=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},
   uid=()=>Math.random().toString(36).slice(2,8),pl=(n,m)=>n+' '+m+(n>1?'s':''),lisse=x=>x*x*(3-2*x);
@@ -37,7 +37,7 @@ const nettoie=n=>String(n||'').replace(/[\u0000-\u001f<>{}|]/g,'').trim().slice(
 const motPropre=t=>String(t??'').replace(/[\u0000-\u001f<>{}|]/g,' ').replace(/\s+/g,' ').trim().slice(0,40).replace(/[.\s]+$/,'');
 const la=id=>{const p=J.get(id);return!!p&&now()-p.vu<12},presents=()=>[...J.values()].filter(p=>la(p.id)),nom=id=>J.get(id)?.n||'?',coul=id=>COULEURS[J.get(id)?.c??11][1];
 function nomLibre(n,id){const pris=new Set([...J.values()].filter(p=>p.id!==id).map(p=>p.n));if(!pris.has(n))return n;for(let i=2;;i++){const m=n.slice(0,10)+' '+i;if(!pris.has(m))return m}}
-const TIMBRES=['go','pret','passe','rire','suite','rj'];
+const TIMBRES=['go','pret','passe','rire','suite','rj','repr'];
 function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.id))return;let p=J.get(m.id),tous=false;const T=now();
   if(m.quitte){if(p){J.delete(p.id);diffuse(true)}return}
   if(!p){if(J.size>=MAX){publie('/r/'+m.id,{ph:'plein'});return}
@@ -61,20 +61,22 @@ function recoit(t,m){if(!m||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.i
     if(p.id===B.pres){
       neuf('pret');
       if(neuf('passe')&&(ph==='redac'||ph==='generique')){p.passe=true;if(!REG.journaux)nbJ=Math.max(1,nbJ-1);nouveauJournal()}
-      else if(ph==='antenne'&&Number.isInteger(m.pos)&&m.pos>B.pos)avance(Math.min(m.pos,B.pos+2))}
+      else if(neuf('repr')&&ph==='antenne')annuleDuplex()}
     else{
       /* les mots ne s'écrivent que pendant la rédaction (et les dernières lettres pendant le générique) */
       if(m.mots&&typeof m.mots==='object'&&(ph==='redac'||ph==='generique'))for(const s of B.slots)if(s.a===p.id&&!B.fige[s.pg]&&s.i in m.mots){const v=motPropre(m.mots[s.i]);if((v||null)!==s.v){s.v=v||null;s.tv=T}}
       if(neuf('pret')&&ph==='redac')p.fini=B.k;
       if(neuf('rire'))accuse(p);
       if(Array.isArray(m.ca)&&+m.ca[1]&&+m.ca[1]!==p.carte){p.carte=+m.ca[1];joueCarte(p,m.ca[0]|0);tous=true}}
+    /* celui qui lit (le présentateur, ou le reporter pendant son duplex) tourne les pages */
+    if(B&&ph==='antenne'&&p.id===lecteur(B.pos)&&Number.isInteger(m.pos)&&m.pos>B.pos)avance(Math.min(m.pos,B.pos+2));
     if(ph==='vote'&&m.vo!=null&&B.cand.includes(m.vo)&&B.slots[m.vo].a!==p.id&&B.votes.get(p.id)!==m.vo){B.votes.set(p.id,m.vo);SONS.pop()}}
   else if(B&&p.id===B.pres)neuf('pret'),neuf('passe');
   if(tous)diffuse(true);else publie('/r/'+p.id,pour(p))}
 function regle(k,v){if(!(k in REG))return;REG[k]=v;ls('jt_reg',JSON.stringify(REG));coche()}
 
 /* ---------- le journal : composition ---------- */
-let ph='attente',t0=now(),fin=0,depart=0,B=null,file=[],nbJ=0,faits=0,classe=[],gage=null,titres=[],partie=0;
+let ph='attente',t0=now(),fin=0,depart=0,B=null,file=[],nbJ=0,faits=0,classe=[],gage=null,titres=[],betisier=[],partie=0;
 function phase(n,d=0){ph=n;t0=now();fin=d;for(const p of J.values())p.ok=false;musique();diffuse(true)}
 function musique(){if(!REG.musique)return SONS.boucle(null);SONS.boucle(ph==='attente'||ph==='redac'||ph==='generique'?'tapis':ph==='vote'||ph==='bilan'||ph==='fin'?'vote':null,ph==='generique'?.3:.42)}
 function heure(){const d=new Date(Date.now()+25e3),h=d.getHours(),m=d.getMinutes();return h+' h'+(m?' '+String(m).padStart(2,'0'):'')}
@@ -83,16 +85,20 @@ const fr=n=>n+(n>1?' fous rires':' fou rire');
 function decoupe(t){const P=[];let i=0;for(const m of t.matchAll(/\{([^|}]+)\|([a-z]+)\}/g)){if(m.index>i)P.push(t.slice(i,m.index));P.push({o:m[1],ty:m[2]});i=m.index+m[0].length}if(i<t.length)P.push(t.slice(i));return P}
 function compose(pres){const Pr=presents().filter(p=>p.id!==pres),G=REG.court?[D.GROUPES[0],D.GROUPES[2],D.GROUPES[3]]:D.GROUPES;
   const deps=G.map((g,k)=>pioche('g'+g[0],D.DEPECHES.map((d,i)=>i).filter(i=>g.includes(D.DEPECHES[i].r)))[0]),h=new Date().getHours(),soir=h>=18||h<5;
-  const b={k:uid(),pres,deps,pages:[],slots:[],fige:[],pos:-1,tPage:0,rires:[],accus:[],tons:{},votes:new Map(),cand:[],perle:null,badge:hasard(D.BADGES),tRire:-99,auteursRire:[],absent:0};
+  const b={k:uid(),pres,deps,dx:null,pages:[],slots:[],fige:[],pos:-1,tPage:0,rires:[],accus:[],tons:{},votes:new Map(),cand:[],perle:null,badge:hasard(D.BADGES),tRire:-99,auteursRire:[],absent:0};
   const page=(texte,d,r,ti)=>{const pg=b.pages.length,P=decoupe(texte).map(x=>{if(typeof x==='string')return x;const s={i:b.slots.length,pg,ty:x.ty,o:x.o,actif:false,a:null,v:null,def:'',sug:[],tv:0};b.slots.push(s);return s});b.pages.push({d,r,ti,P,tok:null,txt:''})};
   page(hasard(D.DEBUTS).replace('{SALUT}',soir?'bonsoir':'bonjour').replace('{SALUT_M}',soir?'Bonsoir':'Bonjour').replace('{HEURE}',heure()),-1,'debut','');
   const S=deps.map(i=>D.DEPECHES[i].s).filter(Boolean);page(D.SOMMAIRE.replace('{SOMMAIRE}',S.join(', ')),-1,'debut','Les titres');
-  deps.forEach((i,d)=>{const x=D.DEPECHES[i];for(const t of x.p)page(t,d,x.r,x.t)});
+  /* le duplex : un farceur (celui qui l'a le moins été) lit un des sujets du milieu, en duplex. Il faut au moins un spectateur. */
+  let dxd=-1,dxq=null,merci='';if(REG.duplex&&Pr.length>=2&&deps.length>=3){dxd=1+(Math.random()*(deps.length-2)|0);const mn=Math.min(...Pr.map(p=>p.dx||0));dxq=hasard(Pr.filter(p=>(p.dx||0)===mn))}
+  deps.forEach((i,d)=>{const x=D.DEPECHES[i];
+    if(d===dxd){const lieu=hasard(D.LIEUX_DUPLEX);page(hasard(D.DUPLEX).replaceAll('{NOM}',dxq.n).replace('{LIEU}',lieu),d,x.r,x.t);b.dx={id:dxq.id,n:dxq.n,d,lieu,intro:b.pages.length-1,a:b.pages.length,b:b.pages.length+x.p.length-1,merci:hasard(D.MERCIS).replaceAll('{NOM}',dxq.n)+' ',non:false}}
+    x.p.forEach((t,k)=>page((d===dxd+1&&k===0?b.dx.merci:'')+t,d,x.r,x.t))});
   page(hasard(D.FINS),-1,'fin','');
   /* combien de mots à changer : cinq par farceur au plus (deux quand ils sont nombreux) ; la régie complète pour qu'il y en ait au moins quatorze */
   const P=Pr.length,nj=P?Math.min(b.slots.length,P*clamp(Math.round(18/P),2,5)):0,M=melange(b.slots),aJ=new Set(M.slice(0,nj).map(s=>s.i)),act=new Set(M.slice(0,Math.max(nj,Math.min(b.slots.length,14))).map(s=>s.i)),qui=melange(Pr.map(p=>p.id)),pris=new Set();let j=0;
   const noms=presents().map(p=>p.n);
-  for(const s of b.slots){if(!act.has(s.i))continue;s.actif=true;if(aJ.has(s.i))s.a=qui[j++%qui.length];const L=D.MOTS[s.ty].L;
+  for(const s of b.slots){if(!act.has(s.i))continue;s.actif=true;if(aJ.has(s.i)){s.a=qui[j++%qui.length];/* le reporter ne connaît pas les mots de son propre sujet */if(b.dx&&s.a===b.dx.id&&s.pg>=b.dx.a&&s.pg<=b.dx.b)s.a=qui[j++%qui.length]}const L=D.MOTS[s.ty].L;
     let dispo=melange(L.filter(x=>!pris.has(x)&&x!==s.o));if(s.ty==='qui'&&noms.length)dispo.splice(Math.random()<.4?0:2,0,hasard(noms));
     s.def=dispo[0];pris.add(s.def);s.sug=dispo.slice(1,5);if(s.ty==='qui'&&noms.length>1&&!s.sug.some(x=>noms.includes(x)))s.sug[3]=hasard(noms.filter(x=>x!==s.def))}
   /* une consigne de la régie d'office, sur une des dernières dépêches ; les cartes des farceurs peuvent s'y ajouter ou la remplacer */
@@ -102,6 +108,12 @@ function compose(pres){const Pr=presents().filter(p=>p.id!==pres),G=REG.court?[D
 function embauche(p){const L=melange(B.slots.filter(s=>s.actif&&!s.a&&!B.fige[s.pg])).slice(0,3);for(const s of L)s.a=p.id;
   const pris=new Set([...Object.values(B.tons).map(t=>t.t),...[...J.values()].flatMap(q=>q.cartes||[])]);p.joue=0;p.refus=0;p.cartes=melange(D.CONSIGNES.map((c,i)=>i).filter(i=>!pris.has(i))).slice(0,3)}
 const valeur=s=>s.actif?(s.v??s.def):s.o;
+/* qui lit la page pg : le présentateur, sauf pendant le duplex */
+const duplex=()=>B&&B.dx&&!B.dx.non?B.dx:null,enDuplex=pg=>{const x=duplex();return!!x&&pg>=x.a&&pg<=x.b},lecteur=pg=>enDuplex(pg)?B.dx.id:B.pres;
+/* le reporter est parti, ou le présentateur a repris l'antenne : le présentateur lit tout */
+function annuleDuplex(){const x=duplex();if(!x)return;x.non=true;
+  const pi=B.pages[x.intro];if(pi&&!B.fige[x.intro])pi.P=['Notre reporter, '+x.n+', ne répond plus. Voici donc son reportage.'];
+  const pr=B.pages[x.b+1];if(pr&&!B.fige[x.b+1]&&typeof pr.P[0]==='string'&&pr.P[0].startsWith(x.merci))pr.P[0]=pr.P[0].slice(x.merci.length);diffuse(true)}
 /* fige une page : assemble le texte définitif (élision devant une voyelle, majuscule en début de phrase) */
 function fige(pg){if(!B||pg<0||pg>=B.pages.length||B.fige[pg])return;const p=B.pages[pg],tok=[];let txt='';
   for(const x of p.P){let t,a=null,si=-1;if(typeof x==='string')t=x;else{t=valeur(x);si=x.i;if(x.actif){a=x.v!=null?x.a:'';x.auto=x.v==null}
@@ -119,11 +131,11 @@ function nouveauJournal(){const L=presents().filter(p=>!p.passe);if(!L.length){r
 /* ceux qui ont des mots à écrire pour ce journal */
 const redacteurs=()=>B?presents().filter(p=>p.id!==B.pres&&B.slots.some(s=>s.a===p.id)):[];
 function generique(){if(!B)return;SONS.joue('generique',.9);phase('generique',T_GEN)}
-function lance(){partie++;faits=0;gage=null;depart=0;B=null;const L=presents();if(L.length<MIN)return accueil();
-  for(const p of J.values())Object.assign(p,{pts:0,gain:0,det:[],presente:0,rires:0,fait:0,voix:0,passe:false});
+function lance(){partie++;faits=0;gage=null;depart=0;B=null;betisier=[];const L=presents();if(L.length<MIN)return accueil();
+  for(const p of J.values())Object.assign(p,{pts:0,gain:0,det:[],presente:0,rires:0,fait:0,voix:0,dx:0,passe:false});
   file=melange(L.map(p=>p.id));nbJ=REG.journaux||Math.min(L.length,MAX);nouveauJournal()}
 function accueil(){B=null;depart=0;phase('attente')}
-function antenne(){if(!la(B.pres)){J.get(B.pres)&&(J.get(B.pres).presente--);return nouveauJournal()}B.pos=-1;phase('antenne');avance(0)}
+function antenne(){if(!la(B.pres)){J.get(B.pres)&&(J.get(B.pres).presente--);return nouveauJournal()}B.pos=-1;if(B.dx){const q=J.get(B.dx.id);if(q&&la(q.id))q.dx=(q.dx||0)+1;else annuleDuplex()}phase('antenne');avance(0)}
 /* le présentateur passe à la phrase n : elle s'affiche, et la suivante se fige */
 function avance(n){if(!B||ph!=='antenne')return;const N=B.pages.length;n=Math.min(n,N);if(n<=B.pos)return;
   for(let k=B.pos+1;k<=Math.min(n+1,N-1);k++)fige(k);B.pos=n;B.tPage=now();B.absent=0;
@@ -136,12 +148,16 @@ function finAntenne(){SONS.joue('fin',.9);SONS.joue('applaudissements',.7);
   if(presents().length>=3&&auteurs.size>=2)phase('vote',T_VOTE);else bilan()}
 function votants(){return presents().filter(p=>B.cand.some(i=>B.slots[i].a!==p.id))}
 function bilan(){const pr=J.get(B.pres);for(const p of J.values()){p.gain=0;p.det=[]}
-  const lues=B.pages.filter((p,i)=>i<=B.pos&&i<B.pages.length&&B.fige[i]),avecMots=lues.filter(p=>p.P.some(x=>x.actif)),tenues=avecMots.filter(p=>!B.rires.includes(B.pages.indexOf(p))).length;
-  if(pr){const g=tenues*PTS_TENU;pr.gain+=g;pr.det.push([pl(tenues,'phrase')+' sans rire',g]);pr.rires+=B.rires.length;if(!B.rires.length&&lues.length>=6){pr.gain+=PTS_MARBRE;pr.det.push(['Visage de marbre',PTS_MARBRE])}}
+  const lues=B.pages.map((p,i)=>i).filter(i=>i<=B.pos&&B.fige[i]),piege=i=>B.pages[i].P.some(x=>x.actif),sien=lues.filter(i=>!enDuplex(i)),tenues=sien.filter(i=>piege(i)&&!B.rires.includes(i)).length,rp=B.rires.filter(i=>!enDuplex(i)).length;B.rp=rp;
+  if(pr){const g=tenues*PTS_TENU;pr.gain+=g;pr.det.push([pl(tenues,'phrase')+' sans rire',g]);pr.rires+=rp;if(!rp&&sien.length>=6){pr.gain+=PTS_MARBRE;pr.det.push(['Visage de marbre',PTS_MARBRE])}}
+  /* le reporter marque comme un présentateur sur ses phrases, plus une prime s'il n'a pas ri */
+  const X=duplex(),q=X&&J.get(X.id),Lx=X?lues.filter(enDuplex):[];if(q&&Lx.length){const r=B.rires.filter(enDuplex).length,g=Lx.filter(i=>piege(i)&&!B.rires.includes(i)).length*PTS_TENU+(r?0:PTS_DUPLEX);q.gain+=g;q.det.push([r?'Ton duplex ('+fr(r)+')':'Ton duplex, sans rire',g])}
   for(const pg of B.rires){const A=new Set(B.pages[pg].P.filter(x=>x.actif&&!x.auto&&x.a).map(x=>x.a));for(const id of A){const p=J.get(id);if(p){p.gain+=PTS_RIRE;p.fait++;const d=p.det.find(x=>x[2]==='r');d?(d[1]+=PTS_RIRE,d[3]++,d[0]=fr(d[3])+' provoqués'):p.det.push(['1 fou rire provoqué',PTS_RIRE,'r',1])}}}
   const V=new Map();for(const i of B.votes.values())V.set(i,(V.get(i)||0)+1);
   for(const[i,n]of V){const p=J.get(B.slots[i].a);if(p){p.gain+=n*PTS_VOIX;p.voix+=n;p.det.push([pl(n,'voix')+' pour ta perle',n*PTS_VOIX])}}
   const best=[...V].sort((a,b)=>b[1]-a[1])[0];B.perle=best?{i:best[0],n:best[1]}:null;
+  /* pour le bêtisier de fin de soirée : la perle élue, sinon le premier mot qui a fait rire */
+  {const i=B.perle?B.perle.i:B.cand[0],sl=i!=null&&B.slots[i];if(sl&&sl.f){const[a,b]=contexte2(sl);betisier.push({m:enMots([[a,null],[typo(sl.f),0],[b,null]]),a:nom(sl.a),c:coul(sl.a),p:pr?pr.n:'?',n:B.perle?B.perle.n:0,r:B.rires.includes(sl.pg)?1:0})}}
   for(const p of J.values())p.pts+=p.gain;faits++;phase('bilan',T_BILAN)}
 function suivant(){if(faits>=nbJ||!presents().some(p=>!p.passe))return podium();nouveauJournal()}
 function podium(){classe=[...J.values()].filter(p=>p.n&&(la(p.id)||p.pts)).sort((a,b)=>b.pts-a.pts);B=null;
@@ -154,7 +170,7 @@ function podium(){classe=[...J.values()].filter(p=>p.n&&(la(p.id)||p.pts)).sort(
 /* ---------- fous rires et cartes ---------- */
 const farceurs=()=>B?presents().filter(p=>p.id!==B.pres):[];
 const seuil=()=>{const n=farceurs().length;return n<=2?1:n<=5?2:3};
-function accuse(p){if(!B||ph!=='antenne'||p.id===B.pres)return;const T=now();B.accus=B.accus.filter(a=>T-a.t<FENETRE&&a.id!==p.id);B.accus.push({id:p.id,t:T});SONS.pop();
+function accuse(p){if(!B||ph!=='antenne'||p.id===lecteur(B.pos))return;const T=now();B.accus=B.accus.filter(a=>T-a.t<FENETRE&&a.id!==p.id);B.accus.push({id:p.id,t:T});SONS.pop();
   /* la phrase visée : celle qui est à l'écran, ou la précédente si elle vient à peine de changer */
   let pg=B.pos;if(T-B.tPage<1&&pg>0)pg--;
   if(B.accus.length>=seuil()&&!B.rires.includes(pg)){B.rires.push(pg);B.accus=[];B.tRire=T;B.auteursRire=[...new Set(B.pages[pg].P.filter(x=>x.actif&&x.v!=null&&x.a).map(x=>x.a))];SONS.joue('rire',.9)}}
@@ -169,7 +185,7 @@ function tick(){const T=now(),e=T-t0;
   if(ph==='attente'){if(depart&&T>=depart)lance();else if(depart&&presents().length<MIN)depart=0}
   else if(ph==='redac'){const R=redacteurs();if(e>=fin||(!R.length&&e>1.5))generique();else if(R.length&&R.every(p=>p.fini===B.k)&&fin-e>T_FINI){fin=e+T_FINI;SONS.top();diffuse(true)}}
   else if(ph==='generique'){if(e>=fin)antenne()}
-  else if(ph==='antenne'){if(!la(B.pres)){B.absent=B.absent||T;if(T-B.absent>T_ABSENT)finAntenne()}else B.absent=0}
+  else if(ph==='antenne'){const X=duplex();if(X&&B.pos>=X.intro&&B.pos<=X.b&&!la(X.id))annuleDuplex();if(!la(B.pres)){B.absent=B.absent||T;if(T-B.absent>T_ABSENT)finAntenne()}else B.absent=0}
   else if(ph==='vote'){const V=votants();if(e>=fin||(e>2&&V.length&&V.every(p=>B.votes.has(p.id))))bilan()}
   else if(ph==='bilan'){const L=presents();if(e>=fin||(e>3&&L.length&&L.every(p=>p.ok)))suivant()}
   const r=ph==='attente'?(depart?depart-T:9):fin-e;if((ph==='generique'||ph==='vote'||(ph==='attente'&&depart))&&r<=3&&r>0){const q=Math.ceil(r);if(q!==tac){tac=q;SONS.top()}}else tac=0;
@@ -182,13 +198,13 @@ let derDiff=0;
 function contexte(s){const p=B.pages[s.pg];let av='',ap='',vu=false;for(const x of p.P){const t=typeof x==='string'?x:x===s?null:x.o;if(t===null){vu=true;continue}vu?ap+=t:av+=t}return[typo(av),typo(ap)]}
 function pour(p){const T=now(),e=T-t0,L=presents(),m={ph,cle:partie+'-'+faits+'-'+ph,n:p.n,co:p.c,np:L.length,t:+Math.max(0,(ph==='attente'?(depart?depart-T:0):fin-e)).toFixed(1),sc:p.pts};
   if(ph==='attente'){m.rg=[REG.journaux,REG.court,REG.tele];m.cd=depart?Math.ceil(depart-T):0}
-  if(B){const pr=J.get(B.pres);Object.assign(m,{k:B.k,pr:[B.pres,pr?pr.n:'?',pr?pr.c:0],ro:p.id===B.pres?1:0,pos:B.pos,nb:B.pages.length,jn:[faits+1,nbJ],tele:REG.tele});
+  if(B){const pr=J.get(B.pres);Object.assign(m,{k:B.k,pr:[B.pres,pr?pr.n:'?',pr?pr.c:0],ro:p.id===B.pres?1:0,pos:B.pos,nb:B.pages.length,jn:[faits+1,nbJ],tele:REG.tele});const X=duplex();if(X)m.dx=[X.a,X.b,X.n,X.lieu,p.id===X.id?1:0,X.d+1];
     if(ph==='redac'||ph==='generique'||ph==='antenne'){const R=redacteurs();m.at=[R.filter(q=>q.fini===B.k).length,R.length];
-      if(m.ro){m.pg={};for(const k of[B.pos,B.pos+1]){const x=B.pages[k];if(!x||!B.fige[k])continue;const ton=x.d>=0&&B.tons[x.d];m.pg[k]=[x.txt,D.RUBRIQUES[x.r][0],typo(x.ti),ton?[...D.CONSIGNES[ton.t],ton.par?nom(ton.par):'']:0]}}
-      else{m.mes=B.slots.filter(s=>s.a===p.id).map(s=>[s.i,s.pg,typo(D.MOTS[s.ty].aide),...contexte(s),typo(s.o),ph==='antenne'?typo(s.f||valeur(s)):s.v==null?'':s.v,ph==='antenne'?(s.pg<=B.pos?2:1):0,s.sug.map(typo)]);m.fi=p.fini===B.k?1:0;
+      if(m.ro||(m.dx&&m.dx[4])){m.pg={};for(const k of[B.pos,B.pos+1]){const x=B.pages[k];if(!x||!B.fige[k]||lecteur(k)!==p.id)continue;const ton=x.d>=0&&B.tons[x.d];m.pg[k]=[x.txt,D.RUBRIQUES[x.r][0],typo(x.ti),ton?[...D.CONSIGNES[ton.t],ton.par?nom(ton.par):'']:0]}}
+      if(!m.ro){m.mes=B.slots.filter(s=>s.a===p.id).map(s=>[s.i,s.pg,typo(D.MOTS[s.ty].aide),...contexte(s),typo(s.o),ph==='antenne'?typo(s.f||valeur(s)):s.v==null?'':s.v,ph==='antenne'?(s.pg<=B.pos?2:1):0,s.sug.map(typo)]);m.fi=p.fini===B.k?1:0;
         m.ct=p.cartes.map(i=>[i,...D.CONSIGNES[i]]);m.cj=p.joue;m.cr=p.refus;m.ri=[B.rires.length,B.accus.length,seuil(),B.accus.some(a=>a.id===p.id)?1:0]}}
     if(ph==='vote'){m.L=B.cand.map(i=>{const s=B.slots[i],[a,b]=contexte2(s);return[i,a,typo(s.f),b,s.a===p.id?1:0]});m.v=B.votes.get(p.id)??null}
-    if(ph==='bilan'){m.g=p.gain;m.det=p.det.map(d=>[d[0],d[1]]);m.ri=B.rires.length;m.ok=p.ok?1:0;if(B.perle){const s=B.slots[B.perle.i];m.pe=[typo(s.f),nom(s.a),B.perle.n]}}}
+    if(ph==='bilan'){m.g=p.gain;m.det=p.det.map(d=>[d[0],d[1]]);m.ri=B.rp??B.rires.length;m.ok=p.ok?1:0;if(B.perle){const s=B.slots[B.perle.i];m.pe=[typo(s.f),nom(s.a),B.perle.n]}}}
   if(ph==='bilan'||ph==='fin')m.cl=[...J.values()].filter(q=>q.n&&(la(q.id)||q.pts)).sort((a,b)=>b.pts-a.pts).map(q=>[q.id,q.n,q.c,q.pts,q.gain]);
   if(ph==='fin'){m.ga=gage?[gage.n,gage.t,gage.x]:null;m.ti=titres}
   return m}
@@ -279,7 +295,8 @@ function ecranRedac(T){const e=T-t0,pr=J.get(B.pres),col=pr?COULEURS[pr.c][1]:'#
   ecrit(typo(n+', on ne regarde pas ! Va te placer debout à côté de l’écran.'),mx+mw/2,my+u*52,u*4.2,'#9fb6ee',mw*.9,TXT,'center',600);
   c.restore();
   /* une pastille par rédacteur : ses mots prêts, puis la coche quand il a fini */
-  rangee(R.map(p=>{const S=B.slots.filter(s=>s.a===p.id),ok=p.fini===B.k;return[p.n+(ok?'  ✓':'  '+S.filter(s=>s.v!=null).length+'/'+S.length),COULEURS[p.c][1],ok?1:.72+.28*Math.sin(T*4)**2]}),my+u*63,u*5);
+  const hr=rangee(R.map(p=>{const S=B.slots.filter(s=>s.a===p.id),ok=p.fini===B.k;return[p.n+(ok?'  ✓':'  '+S.filter(s=>s.v!=null).length+'/'+S.length),COULEURS[p.c][1],ok?1:.72+.28*Math.sin(T*4)**2]}),my+u*63,u*5),X=duplex();
+  if(X&&hr<u*19)ecrit(typo('En duplex dans ce journal : '+X.n.toUpperCase()+', en direct '+X.lieu),mx+mw/2,my+u*61.5+hr,u*3.9,'#ffd23a',mw*.86);
   const r=Math.max(0,fin-e),tous=R.length&&fini===R.length;c.fillStyle='rgba(3,6,18,.8)';c.fillRect(mx,my+mh-u*13,mw,u*13);
   ecrit(tous?'TOUT LE MONDE A FINI : GÉNÉRIQUE !':fini+' SUR '+R.length+(fini>1?' ONT FINI':' A FINI'),mx+mw/2,my+mh-u*8.8,u*5,tous?'#5ee08a':'#fff',mw-u*8,TITRE);
   ecrit(tous?'':typo('Le journal démarre quand tout le monde a fini, au plus tard dans '+(r>=60?Math.floor(r/60)+' min '+String(Math.floor(r%60)).padStart(2,'0'):Math.ceil(r)+' s')),mx+mw/2,my+mh-u*3.3,u*3.9,r<=15?'#ff5a4d':'#9fb6ee',mw-u*8,TITRE)}
@@ -289,8 +306,9 @@ function ecranGenerique(T){const e=T-t0,pr=J.get(B.pres),col=pr?COULEURS[pr.c][1
   ecrit('LE JOURNAL',mx+mw/2,my+u*(27-4*(1-q)),u*17,'#fff',mw*.8);ecrit('présenté par',mx+mw/2,my+u*40,u*4.6,'#9fb6ee',0,TXT,'center',600);
   const z=ecrit(pr?pr.n.toUpperCase():'?',mx+mw/2,my+u*50.5,u*13,'#fff',mw*.7),w=(c.measureText(pr?pr.n.toUpperCase():'?').width)+u*6;c.fillStyle=col;c.fillRect(mx+mw/2-w/2,my+u*58,w,u*1.3);
   c.restore();
-  const F=redacteurs();if(F.length){ecrit('LES MOTS DE LA RÉGIE SONT PRÊTS',mx+mw/2,my+u*65,u*4.2,'#ffd23a');rangee(F.map(p=>[p.n,COULEURS[p.c][1]]),my+u*71.5,u*4.2)}
-  else ecrit('LA RÉGIE A CHANGÉ LES MOTS TOUTE SEULE',mx+mw/2,my+u*68,u*3.8,'#ffd23a');
+  const F=redacteurs(),X=duplex();if(X)ecrit(typo('avec '+X.n.toUpperCase()+', en duplex '+X.lieu),mx+mw/2,my+u*66,u*4.6,'#ffd23a',mw*.86);
+  if(F.length)rangee(F.map(p=>[p.n+'  ✓',COULEURS[p.c][1]]),my+u*(X?75:71.5),u*4.2);
+  else ecrit('LA RÉGIE A CHANGÉ LES MOTS TOUTE SEULE',mx+mw/2,my+u*(X?75:68),u*3.8,'#ffd23a');
   const r=Math.max(0,fin-e);c.fillStyle='rgba(3,6,18,.8)';c.fillRect(mx,my+mh-u*13,mw,u*13);
   ecrit(typo((pr?pr.n:'')+', debout à côté de l’écran, face au public !'),mx+mw/2,my+mh-u*8.8,u*5,'#fff',mw-u*8,TITRE);
   ecrit('À L’ANTENNE DANS '+Math.ceil(r),mx+mw/2,my+mh-u*3.3,u*5,'#ff5a4d',mw-u*8,TITRE)}
@@ -319,7 +337,8 @@ function ecranAntenne(T){const pg=clamp(B.pos,0,B.pages.length-1),p=B.pages[pg],
     c.fillStyle='#ffd23a';rr(x,y-u*4,w,u*8,u*.8);c.fill();c.font=`${z*1.15}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#000';c.fillText(C[0],x+z*.6,y+u*.3);ecrit(t,x+z*2.6,y+u*.2,z,'#141a30',w-z*3.2,TITRE,'left')}
   /* la phrase */
   const zx=mx+u*7,zw=mw-u*14,zy=my+u*25,zh=u*53;c.fillStyle='rgba(3,6,18,.55)';rr(zx-u*3,zy,zw+u*6,zh,u*1.6);c.fill();
-  const fait=phrase(T,pg,zx,zy+u*1.5,zw,zh-u*10,!!REG.tele);
+  const dq=enDuplex(pg)?J.get(B.dx.id):null,bas=dq?u*6:0;/* pendant le duplex, la phrase laisse la place de l'étiquette */
+  const fait=phrase(T,pg,zx,zy+u*1.5+bas,zw,zh-u*10-bas,!!REG.tele);
   /* qui a changé quoi : les auteurs apparaissent quand la phrase est dite */
   const A=[];for(const x of p.P)if(x.actif){const id=x.auto||!x.a?'':x.a;if(!A.includes(id))A.push(id)}
   if(A.length&&fait>=1)rangee(A.map(id=>[id?nom(id):'la régie',id?coul(id):'#b9c6e4']),zy+zh-u*5,u*3.8,clamp((e-.3-p.mots.length/DEBIT)*3+(REG.tele?9:0),0,1));
@@ -327,7 +346,8 @@ function ecranAntenne(T){const pg=clamp(B.pos,0,B.pages.length-1),p=B.pages[pg],
   const er=T-B.tRire;if(er>=0&&er<2.6){const k=1+1.6*Math.max(0,1-er/.18),al=er>2.1?(2.6-er)/.5:1;c.save();c.translate(mx+mw/2,zy+zh*.46);c.rotate(-.06);c.scale(k,k);c.globalAlpha=al;c.fillStyle='#e02b2b';rr(-u*38,-u*10,u*76,u*20,u*2);c.fill();c.strokeStyle='#fff';c.lineWidth=u*.6;rr(-u*36.6,-u*8.6,u*73.2,u*17.2,u*1.4);c.stroke();ecrit('FOU RIRE !',0,B.auteursRire.length?-u*2:u*.6,u*13,'#fff');
     if(B.auteursRire.length)ecrit(typo('+'+PTS_RIRE+' pour '+B.auteursRire.map(nom).join(', ')),0,u*6,u*3.6,'#ffd23a',u*68,TXT,'center',600);c.restore()}
   /* le bas du mur : le présentateur, l'avancée du journal, le compteur de fous rires */
-  const yb=my+mh-u*18.5;plaque(mx+u*3,yb,mw*.36,u*15,pr?COULEURS[pr.c][1]:'#fff',pr?pr.n.toUpperCase():'?',typo(B.badge));
+  const yb=my+mh-u*18.5;plaque(mx+u*3,yb,mw*.36,u*15,dq?COULEURS[dq.c][1]:pr?COULEURS[pr.c][1]:'#fff',dq?dq.n.toUpperCase():pr?pr.n.toUpperCase():'?',typo(dq?'en duplex, en direct '+B.dx.lieu:B.badge));
+  if(dq){const t=typo('DUPLEX · EN DIRECT '+B.dx.lieu.toUpperCase()),z=u*3.8;c.font=`700 ${z}px ${TITRE}`;const w=c.measureText(t).width+z*2.4,cl=.6+.4*Math.sin(T*5)**2;c.fillStyle='#e02b2b';rr(zx-u*1.5,zy+u*1.5,w,z*1.7,z*.4);c.fill();c.globalAlpha=cl;c.fillStyle='#fff';c.beginPath();c.arc(zx-u*1.5+z*.8,zy+u*1.5+z*.85,z*.3,0,TAU);c.fill();c.globalAlpha=1;ecrit(t,zx-u*1.5+z*1.5,zy+u*1.5+z*.9,z,'#fff',0,TITRE,'left')}
   const N=B.pages.length,pw=mw*.2,px=mx+mw/2-pw/2+u*4;for(let i=0;i<N;i++){c.fillStyle=B.rires.includes(i)?'#e02b2b':i<=B.pos?'#fff':'rgba(255,255,255,.25)';rr(px+i*pw/N,yb+u*6.6,pw/N-u*.4,u*1.8,u*.5);c.fill()}
   const xr=mx+mw-u*3-mw*.2;c.fillStyle='rgba(4,8,22,.9)';rr(xr,yb,mw*.2,u*15,u*2);c.fill();ecrit('FOUS RIRES',xr+mw*.1,yb+u*3.4,u*3.8,'#9fb6ee');const sec=er>=0&&er<.5?1+.5*(1-er/.5):1;ecrit(String(B.rires.length),xr+mw*.1,yb+u*9.8,u*9*sec,B.rires.length?'#ff5a4d':'#fff');
   /* ceux qui viennent de toucher « Il a ri ! » */
@@ -357,9 +377,17 @@ function ecranBilan(T){const e=T-t0,pr=J.get(B.pres),n=B.rires.length;couleurMur
   const r=Math.max(0,fin-e),suite=faits>=nbJ?'Classement final':'Prochain journal';c.fillStyle='rgba(3,6,18,.8)';c.fillRect(mx,my+mh-u*8,mw,u*8);ecrit(typo(suite+' dans '+Math.ceil(r)+' s   ·   touchez « Suivant » pour aller plus vite'),mx+mw/2,my+mh-u*3.9,u*4.6,'#fff',mw-u*8,TITRE)}
 function ecranFin(T){couleurMur('#e9a91c');fondMur(T,'#e9a91c');entete(T,'CLASSEMENT FINAL');const x=mx+u*4,w=mw*.4,y=my+u*15.5;
   ecrit('LE PALMARÈS',x,y+u*3,u*7.4,'#fff',w,TITRE,'left');tableau(classe,x,y+u*9,w,mh-u*34,false);
-  const x2=x+w+u*5,w2=mx+mw-u*4-x2;let yy=y+u*3;ecrit('LES PRIX DE LA SOIRÉE',x2,yy,u*5.2,'#ffd23a',w2,TITRE,'left');yy+=u*7.2;
+  const x2=x+w+u*5,w2=mx+mw-u*4-x2;let yy=y+u*3;
+  /* d'abord le bêtisier (les perles de la soirée, une par une), puis les prix et le gage, qui restent */
+  const e=T-t0,BT=[...betisier].sort((a,b)=>b.n-a.n||b.r-a.r).slice(0,4),ib=Math.floor(e/T_PERLE);
+  if(ib<BT.length){const it=BT[ib],q=e-ib*T_PERLE,al=clamp(q/.35,0,1)*clamp((T_PERLE-q)/.35,0,1),hc=my+mh-u*12-(yy+u*6);
+    ecrit('LE BÊTISIER DE LA SOIRÉE',x2,yy,u*5.2,'#ffd23a',w2,TITRE,'left');c.fillStyle='rgba(3,6,18,.62)';rr(x2,yy+u*6,w2,hc,u*1.6);c.fill();
+    const[L,z]=pose(it.m,u*6.6,w2-u*8,hc-u*20,u*3.4);dessineMots(L,z,x2+u*4,yy+u*9,w2-u*8,true,()=>it.c,1e9,al);
+    c.save();c.globalAlpha=al;ecrit(typo('Le mot de '+it.a),x2+w2/2,yy+u*6+hc-u*11.5,u*4.8,'#fff',w2-u*8,TITRE);ecrit(typo('dans le journal de '+it.p+(it.n?'  ·  '+pl(it.n,'voix'):'')),x2+w2/2,yy+u*6+hc-u*6.3,u*3.7,'#9fb6ee',w2-u*8,TXT,'center',600);c.restore();
+    BT.forEach((b,k)=>{c.fillStyle=k===ib?'#ffd23a':'rgba(255,255,255,.3)';c.beginPath();c.arc(x2+w2/2+(k-(BT.length-1)/2)*u*3,yy+u*6+hc-u*2,u*.7,0,TAU);c.fill()})}
+  else{ecrit('LES PRIX DE LA SOIRÉE',x2,yy,u*5.2,'#ffd23a',w2,TITRE,'left');yy+=u*7.2;
   for(const[t,n]of titres){ecrit(typo(t),x2,yy,u*4.6,'#cfdcff',w2*.42,TITRE,'left');ecrit(n,x2+w2*.45,yy,u*5.2,'#fff',w2*.55,TITRE,'left');yy+=u*6.6}
-  if(gage){yy+=u*1.5;const hg=Math.max(u*24,my+mh-u*10-yy);c.fillStyle='rgba(224,43,43,.92)';rr(x2,yy,w2,hg,u*1.6);c.fill();ecrit(typo('LE GAGE DE '+gage.n.toUpperCase()),x2+u*3,yy+u*4.6,u*4.4,'#ffd23a',w2-u*6,TITRE,'left');ecrit(typo(gage.t),x2+u*3,yy+u*10.6,u*6.2,'#fff',w2-u*6,TITRE,'left');c.font=`600 ${u*4.4}px ${TXT}`;paragraphe(typo(gage.x),x2+u*3,yy+u*17,u*4.4,w2-u*6,'#fff')}
+  if(gage){yy+=u*1.5;const hg=Math.max(u*24,my+mh-u*10-yy);c.fillStyle='rgba(224,43,43,.92)';rr(x2,yy,w2,hg,u*1.6);c.fill();ecrit(typo('LE GAGE DE '+gage.n.toUpperCase()),x2+u*3,yy+u*4.6,u*4.4,'#ffd23a',w2-u*6,TITRE,'left');ecrit(typo(gage.t),x2+u*3,yy+u*10.6,u*6.2,'#fff',w2-u*6,TITRE,'left');c.font=`600 ${u*4.4}px ${TXT}`;paragraphe(typo(gage.x),x2+u*3,yy+u*17,u*4.4,w2-u*6,'#fff')}}
   c.fillStyle='rgba(3,6,18,.8)';c.fillRect(mx,my+mh-u*8,mw,u*8);ecrit(typo('Touchez « Rejouer » sur un téléphone pour une nouvelle édition'),mx+mw/2,my+mh-u*3.9,u*4.6,'#fff',mw-u*8,TITRE)}
 /* le bandeau qui défile sur le bureau */
 let defile=0,bTxt='';
@@ -390,6 +418,6 @@ for(const d of document.querySelectorAll('.choix'))d.addEventListener('click',e=
 $('zero').onclick=()=>{code=gen();ls('jt_code',code);J.clear();qrU='';accueil();relais();$('panneau').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panneau').hidden)$('ferme').click();if(!window.GEOGAME&&e.key==='ArrowRight'&&$('panneau').hidden&&!e.target.closest?.('input,button')){e.preventDefault();passe()}});
 const geogame=()=>{if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>$('panneau').hidden&&(ph!=='attente'||presents().length>=MIN),suite:passe,nom:()=>ph==='attente'?'Lancer la partie':nomPasse()})};geogame();addEventListener('load',geogame,{once:true});
-window.__ecran={J,REG,D,passe,image,recoit,avance,fige,pour,avanceHorloge:d=>{saut+=d},manuel:v=>{manuel=v},get ph(){return ph},get e(){return now()-t0},get B(){return B},get classe(){return classe},get gage(){return gage},get titres(){return titres},get code(){return code},get faits(){return[faits,nbJ]},get fin(){return fin}};
+window.__ecran={J,REG,D,passe,image,recoit,avance,fige,pour,avanceHorloge:d=>{saut+=d},manuel:v=>{manuel=v},get ph(){return ph},get e(){return now()-t0},get B(){return B},get classe(){return classe},get gage(){return gage},get titres(){return titres},get code(){return code},get faits(){return[faits,nbJ]},get fin(){return fin},get betisier(){return betisier}};
 taille();relais();coche();boucle();Promise.all(['700 20px "Barlow Condensed"','600 20px "Barlow Semi"'].map(f=>document.fonts.load(f))).catch(()=>{});
 }
