@@ -43,12 +43,13 @@ input::placeholder{color:#6f84bd}
 .mot .aide{font-size:15px;color:var(--doux)}
 .puces{display:flex;flex-wrap:wrap;gap:7px}
 .puces button{font:600 16px/1.15 "Barlow Semi",sans-serif;min-height:42px;border-radius:21px;border:2px solid var(--bord);background:#0a1230;color:#fff;padding:5px 13px;text-align:left}.puces button.oui{background:#fff;border-color:#fff;color:#0a1230}
-.mot.vite{border-color:var(--jaune)}.mot.fige{opacity:.78;border-style:dashed}.mot.lu{opacity:.5}
+.mot.vite{border-color:var(--jaune)}.mot.fige{border-style:dashed}.mot.lu{opacity:.5}
 .mot.fige .puces,.mot.fige input,.mot.fige .aide,.mot.lu .puces,.mot.lu input,.mot.lu .aide{display:none}
 #cartes{background:#1a1640;border:2px solid #5a4bd0;border-radius:14px;padding:11px 12px 12px;display:grid;gap:8px}
 #cartes .puces button{border-color:#5a4bd0;border-radius:12px;width:100%}
-#rire{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:auto;width:100%;min-height:72px;font-size:33px;box-shadow:0 0 0 6px var(--fond),0 8px 24px rgba(0,0,0,.5)}
+#rire,#fini{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:auto;width:100%;min-height:72px;font-size:33px;box-shadow:0 0 0 6px var(--fond),0 8px 24px rgba(0,0,0,.5)}
 #rire.dit{background:#7a1b1b}
+#fini{background:#1f9d57;font-size:30px}#fini.dit{background:#14532f;font-size:22px;opacity:1}
 /* le prompteur */
 #pres{padding:0;gap:0;background:#000}
 #p_avant{padding:max(18px,env(safe-area-inset-top)) 18px 22px;gap:14px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:safe center;flex:1}
@@ -94,15 +95,16 @@ input::placeholder{color:#6f84bd}
   <div id="r_tete"><div id="r_etat"></div><p class="petit" id="r_aide"></p></div>
   <div id="mots"></div>
   <div id="cartes" hidden><h2 id="c_titre">Ta carte de régie</h2><p class="petit" id="c_aide"></p><div class="puces" id="c_choix"></div></div>
+  <button class="gros" id="fini" hidden>J’AI FINI</button>
   <button class="gros" id="rire" hidden>IL A RI !</button>
 </section>
 <section class="ecran" id="pres">
   <div id="p_avant">
     <div class="logo"><i>▬</i>TÉLÉ CANAPÉ</div>
     <h1>C’est toi qui présentes !</h1>
-    <ol><li>Mets-toi <b>debout à côté de l’écran</b>, face aux autres.</li><li id="p_ou">Ton téléphone est ton prompteur : lis chaque phrase à voix haute, puis touche « Suite ».</li><li>Les autres changent tes mots. <b>Interdit de rire !</b></li></ol>
+    <ol><li>Mets-toi <b>debout à côté de l’écran</b>, face aux autres.</li><li id="p_ou">Ton téléphone est ton prompteur : lis chaque phrase à voix haute, puis touche « Suite ».</li><li>Les autres changent tes mots avant le départ : tu les découvres en lisant. <b>Interdit de rire !</b></li></ol>
+    <p id="p_att"></p>
     <div id="p_cd"></div>
-    <button class="gros" id="pret">Je suis prêt</button>
     <button class="gros bis" id="passe">Je passe mon tour</button>
   </div>
   <div id="p_direct" hidden>
