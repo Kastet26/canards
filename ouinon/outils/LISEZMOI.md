@@ -34,6 +34,11 @@ Réglages (variables d'environnement) : `NT` téléphones (1 à 12), `REG='{"niv
 `BUZZ` chance de buzzer par question, `MUET=n` le téléphone n ne répond jamais (tout doit être « trop lent »),
 `SANS_MICRO=n` ou `tous` le micro est refusé, `SANS_DIRECT=1` pas de liaison directe (la bande passe chiffrée par le relais),
 `VRAI_MICRO=1` le faux micro de Chromium (des bips) à la place de la fausse voix, pour passer par le vrai chemin du micro,
+`PERTE=1` le relais perd un morceau de chaque bande au premier envoi (à lancer avec `SANS_DIRECT=1` : la bande doit arriver au renvoi),
+`DIRECT_MORT=1` liaison directe ouverte qui ne porte pas la bande (elle doit repartir par le relais), `DIRECT_MORT=2` qui ne porte plus rien
+(le téléphone doit la couper et tout repasser par le relais), `FAIBLE=0.05` micro vingt fois moins sensible,
+`DORT=1` le micro de l'invité s'endort en cours de passage (il doit repartir tout seul), `DORT=2` il faut le rouvrir à neuf, `DORT=3` un juré buzze pendant ce sommeil (l'écran doit passer au vote sans attendre la bande),
+`SITE=http://127.0.0.1:8801` pour essayer une autre version du site,
 `PASSE=n` le téléphone n passe son tour, `AVOUE=n` le téléphone n avoue à la question 3, `DEPART=1` l'invité sur le gril s'en va,
 `ARRIVE=1` un retardataire, `ECRAN=sol`, `VW` et `VH` taille de l'écran, `CAP=dossier` captures de l'écran et des téléphones,
 `MAX` durée limite en secondes.

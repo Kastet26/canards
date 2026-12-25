@@ -41,9 +41,19 @@ const S={
   /* la musique : vrai pour la jouer, faux pour la couper (en fondu) */
   musique(on,vol=.5){musOn=!!on;if(!ac)return;const t=ac.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?vol:0,t,on?.5:.18);if(on&&mT<t)mT=t+.1},
   /* un morceau de bande venu d'un téléphone : échantillons de -1 à 1, fréquence d'échantillonnage. Rend {duree, arrete()} */
-  rejoue(x,fe,{vitesse=1,vol=1}={}){if(!pret()||!x||!x.length)return null;try{let pic=.02;for(let i=0;i<x.length;i+=3){const v=Math.abs(x[i]);if(v>pic)pic=v}
-      const b=ac.createBuffer(1,x.length,fe);b.getChannelData(0).set(x);const s=ac.createBufferSource(),h=ac.createBiquadFilter(),l=ac.createBiquadFilter(),g=ac.createGain(),c=ac.createDynamicsCompressor();
-      s.buffer=b;s.playbackRate.value=vitesse;h.type='highpass';h.frequency.value=130;l.type='lowpass';l.frequency.value=6200;g.gain.value=Math.min(9,.7/pic)*vol;c.threshold.value=-10;c.ratio.value=6;
+  rejoue(x,fe,{vitesse=1,vol=1}={}){if(!pret()||!x||!x.length)return null;try{
+      /* Le volume se règle sur les passages forts (des tranches de 120 ms), pas sur la crête : un claquement ne doit pas faire baisser
+         toute la réponse. On prend la troisième tranche la plus forte, ce qui écarte un bruit sec isolé, et on ne compte pas la toute fin,
+         où le buzzer de l'écran s'entend dans le micro. Une voix faible est remontée jusqu'à 40 fois ; la voix n'est jamais transformée,
+         seulement mise au bon niveau. */
+      const F=Math.max(8,Math.round(fe*.12)),nU=Math.max(Math.min(x.length,F),x.length-Math.round(fe*.45)),W=[];
+      for(let i=0;i+F<=nU;i+=F>>1){let q=0;for(let j=i;j<i+F;j+=2)q+=x[j]*x[j];W.push(Math.sqrt(q/(F/2)))}
+      W.sort((a,b)=>b-a);const fort=W.length?W[Math.min(2,W.length-1)]:0;
+      const gain=fort<.0015?6:Math.min(40,.2/fort),y=new Float32Array(x.length);
+      /* ce qui dépasse (un claquement, le buzzer) est arrondi en douceur au lieu de saturer */
+      for(let i=0;i<x.length;i++){const v=x[i]*gain,a=v<0?-v:v;y[i]=a<.7?v:(v<0?-1:1)*(.7+.3*Math.tanh((a-.7)/.3))}
+      const b=ac.createBuffer(1,y.length,fe);b.getChannelData(0).set(y);const s=ac.createBufferSource(),h=ac.createBiquadFilter(),l=ac.createBiquadFilter(),g=ac.createGain(),c=ac.createDynamicsCompressor();
+      s.buffer=b;s.playbackRate.value=vitesse;h.type='highpass';h.frequency.value=130;l.type='lowpass';l.frequency.value=6200;g.gain.value=vol;c.threshold.value=-10;c.ratio.value=6;
       s.connect(h);h.connect(l);l.connect(g);g.connect(c);c.connect(ac.destination);const t=ac.currentTime+.03,d=x.length/fe/vitesse;s.start(t);
       /* le souffle de la bande */souffle(t,d,{vol:.012,type:'highpass',f:3000,att:.05});
       return{duree:d,arrete(){try{s.stop()}catch(e){}}}}catch(e){return null}},
