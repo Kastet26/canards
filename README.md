@@ -67,6 +67,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le journal télévisé fou : https://kastet26.github.io/canards/journal/
 - Le répondeur catastrophe : https://kastet26.github.io/canards/repondeur/
 - Le traducteur en direct : https://kastet26.github.io/canards/traducteur/
+- Le bazar de minuit : https://kastet26.github.io/canards/bazar/
 - Statues néon 3D avec Spotify (sans téléphone) : https://kastet26.github.io/canards/statues/
 - Blind test au sol avec Spotify : https://kastet26.github.io/canards/blindtest/
 - Les chaises musicales (Spotify facultatif) : https://kastet26.github.io/canards/chaises/
@@ -745,3 +746,23 @@ Fichiers (`cachee/`) : `photos.js` (la liste : fichier, réponse, rayon, niveau 
 Bancs (`cachee/outils/`, voir `LISEZMOI.md`) : `verif.mjs` (les données : chaque photo a son fichier, sa famille et cinq fausses réponses sans piège), `regles.mjs` (79 contrôles des règles, horloge tenue à la main), `tel.mjs` (une partie entière avec de vraies pages téléphone jouées par des robots), `cap.mjs` (captures de chaque moment, au mur ou au sol).
 
 Jamais essayé avec de vrais téléphones ni sur une vraie télé ; les sons n'ont pas été écoutés à l'oreille ; la difficulté des photos et le rythme restent à juger avec de vrais joueurs.
+
+## Le bazar de minuit
+
+Jeu à téléphones (`bazar/`), de 1 à 12 joueurs, chacun pour soi, pour le mur ou la télé (au sol, un rappel retourné s'affiche en bas), personne à l'ordinateur. L'image est une boutique de nuit qui vend les objets les plus inutiles du monde : boiseries sombres, rideau de velours, caisse enregistreuse en laiton, gramophone, et un présentoir sous un projecteur où les objets arrivent un par un (la tasse à deux anses, le caillou de compagnie, le parapluie pour beau temps, le cornichon millésimé…). Tous les textes sont en haut de l'image. Le but : donner le prix le plus proche, sans jamais dépasser le vrai.
+
+Cinq manches, toujours dans cet ordre :
+
+- **Au jugé** : un objet, sa fourchette de prix, 26 secondes pour taper un prix sur le pavé du téléphone. Plus on est près, plus on marque (20 à 80 points, 40 de plus pour le plus près, 200 pour le prix pile). Trop cher : zéro.
+- **Plus cher, moins cher** : il faut trouver le prix exact. À chaque essai, le téléphone répond tout de suite « plus cher » ou « moins cher ». 40 secondes ; plus on trouve vite, plus on marque (60 à 120 points, 30 de plus pour le premier), et ceux qui ne trouvent pas gardent quelques points s'ils sont tout près.
+- **Les étiquettes envolées** : quatre objets, quatre étiquettes, à remettre ensemble sur le téléphone (30 points par étiquette bien placée, 40 de plus pour le sans-faute).
+- **Les soldes de minuit** : le prix affiché dégringole pendant 16 secondes. On touche « J'achète ! » dès qu'on pense qu'il est passé sous le vrai prix. Trop tôt : on a payé trop cher, zéro point. Plus on attend, moins l'affaire rapporte (20 à 100 points, 40 de plus pour la meilleure affaire).
+- **Le grand lot** : cinq objets sur le comptoir, dont quatre déjà vus dans la soirée. Un seul chiffre pour le tout, sans dépasser ; la caisse imprime le ticket ligne par ligne (40 à 200 points, 100 de plus pour le plus près, 400 pour le total pile).
+
+Personne ne voit ses points avant que le vrai prix ne tombe à l'écran : ni l'écran ni les téléphones ne disent rien pendant le suspense. Entre deux manches, le classement ; à la fin, le gagnant « remporte le grand lot » et le dernier tire un gage. Les prix sont retirés à chaque partie autour d'un prix de base (de 0,7 à 1,45 fois) : on ne peut pas les apprendre par cœur, et les objets qu'on n'a pas vus depuis le plus longtemps sortent d'abord.
+
+Réglages (sur l'écran ou sur n'importe quel téléphone avant le départ) : la manche de départ, et la longueur de la partie (express, normale, grand soir : de 5 à 12 minutes). Touche → pour lancer ou passer à la suite, ← pour revenir à la manche précédente. On peut arriver ou partir en cours de partie.
+
+Tout est inventé : la boutique, les 56 objets, leurs notices et leurs prix. Le jeu n'emprunte ni le nom, ni les épreuves, ni la musique d'une émission existante, et doit rester ainsi puisque le site est public.
+
+Fichiers (`bazar/`) : `catalogue.js` (les 56 objets avec notice et prix de base, les phrases de la boutique, 24 gages : c'est le fichier à retoucher), `ecran.js` (déroulé, barèmes et dessin ; durées en tête du fichier), `boutique.js` (le décor : quatre images de lumière mélangées en direct, l'objet détouré posé dessus), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/` (la boutique et les objets, calculés avec Blender), `son/` (six musiques et dix-neuf bruitages composés pour le jeu), `polices/`, `outils/` (scripts des images, de la musique et bancs d'essai, voir `outils/LISEZMOI.md`). Sujet MQTT `jeuxausol-bazar-v1/`, réglages gardés dans `bz_manche` et `bz_duree`.
