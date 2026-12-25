@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* l'objet en vente : sa photo, son nom */
 .objet{flex:none;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;text-align:left}
 .objet img{flex:none;width:min(26vw,104px);aspect-ratio:1;object-fit:contain;border-radius:14px;background:radial-gradient(circle at 50% 40%,#3b2c1d,#120d09 78%);border:1.5px solid var(--bord)}
-.objet b{font:400 min(23px,6vw)/1.08 var(--T);color:var(--or);text-wrap:balance}.objet small{display:inline-block;margin-top:7px;font:700 min(19px,5vw)/1.15 var(--B);color:var(--encre);background:linear-gradient(#dcb97e,#bd9458);border-radius:5px;padding:3px 9px}
+.objet b{display:block;font:400 min(23px,6vw)/1.08 var(--T);color:var(--or);text-wrap:balance}.objet small{display:inline-block;margin-top:7px;font:700 min(19px,5vw)/1.15 var(--B);color:var(--encre);background:linear-gradient(#dcb97e,#bd9458);border-radius:5px;padding:3px 9px}
 /* une étiquette de prix en papier kraft */
 .etq{position:relative;flex:none;background:linear-gradient(#dcb97e,#bd9458);color:var(--encre);border-radius:6px;padding:8px 16px 8px 34px;font:400 30px/1.1 var(--T);clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 calc(100% - 18px),0 18px);min-width:150px;text-align:center}
 .etq::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#1a120b;box-shadow:0 0 0 2px #8a6a3a}
@@ -129,7 +129,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <button id="achat" disabled>J’achète !</button>
   <p class="petit" id="b_no">Trop tôt, tu paies trop cher : zéro point. Plus tu attends, moins tu gagnes.</p>
 </section>
-<section class="ecran centre avec" id="rep"><div id="r_ic"></div><h1 id="r_ti"></h1><div id="r_g"></div><p id="r_tx"></p><div class="etq" id="r_vr" hidden><small>le vrai prix</small><span></span></div>
+<section class="ecran centre avec" id="rep"><div id="r_ic"></div><h1 id="r_ti"></h1><div id="r_g"></div><p id="r_tx"></p><div class="etq" id="r_vr" hidden><small id="r_vl">le vrai prix</small><span></span></div>
   <button class="gros sec" data-suite hidden>Suite</button></section>
 <section class="ecran centre avec" id="fin"><p class="enorme" id="f_gr"></p><h1 id="f_ti"></h1><p id="f_tx"></p><div id="gage" hidden></div><button class="gros" id="encore">Rejouer</button></section>
 <div id="msg_" role="status"></div><div id="etat"></div>

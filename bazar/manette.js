@@ -73,8 +73,8 @@ etiq(m,neuf){montre('etiq');if(neuf){E.a=Array.isArray(m.mi)&&m.mi.length===4?m.
 /* les soldes : le prix se calcule ici, à l'heure de l'écran */
 baisse(m,neuf){montre('baisse');if(neuf){objet('b_o',m,'Prix de départ : '+eur(m.h));vib(30)}soldes()},
 rep(m){montre('rep');const r=$('rep'),att=m.ok<0;r.classList.toggle('bon',m.ok===1);r.classList.toggle('trop',m.ok===0);tx('r_ic',att?'?':m.ok===1?'✓':m.ok===0?'✗':'…');
-  tx('r_ti',att?'Suspense…':m.ok===1?'Bien vu !':m.ok===0?'Trop cher !':'Pas cette fois');tx('r_g',!att&&m.gain?signe(m.gain)+' points':'');tx('r_tx',att?'Regarde l’écran : le vrai prix arrive.':m.tx||'');
-  $('r_vr').hidden=att||!m.vr;if(m.vr)tx($('r_vr').lastChild,m.vr);const c=m.k+':'+m.ok;if(c!==repVu){repVu=c;if(m.ok===1)vib([60,40,140]);else if(m.ok===0)vib([220,80,220])}},
+  tx('r_ti',att?'Suspense…':m.ok===1?'Bien vu !':m.ok===0?'Trop cher !':m.gain?'C’est déjà ça':'Pas cette fois');tx('r_g',!att&&m.gain?signe(m.gain)+' points':'');tx('r_tx',att?'Regarde l’écran : le vrai prix arrive.':m.tx||'');
+  $('r_vr').hidden=att||!m.vr;if(m.vr){tx($('r_vr').lastChild,m.vr);tx('r_vl',m.q==='lotrev'?'le vrai total':'le vrai prix')}const c=m.k+':'+m.ok;if(c!==repVu){repVu=c;if(m.ok===1)vib([60,40,140]);else if(m.ok===0)vib([220,80,220])}},
 fin(m,neuf){montre('fin');tx('f_gr',m.gros||'');tx('f_ti',m.ti||'');tx('f_tx',m.tx||'');const g=$('gage');g.hidden=!m.gage;if(m.gage&&g.dataset.t!==m.gage[0]){g.dataset.t=m.gage[0];g.replaceChildren(el('b','','Ton gage : '+m.gage[0]),document.createTextNode(m.gage[1]))}
   const f=!!attend.N;$('encore').disabled=f;if(neuf&&m.gage)vib([300,100,300])}};
 

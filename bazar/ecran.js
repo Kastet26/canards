@@ -25,7 +25,7 @@ const MANCHES=[
  {t:'Le grand lot',r:'Cinq objets, dont quatre déjà vus ce soir. Combien pour le tout ? Sans dépasser !',a:'#f0c05a'}];
 const DUREES=[['Express',{j:2,c:1,e:1,b:1}],['Normale',{j:3,c:2,e:1,b:2}],['Grand soir',{j:4,c:2,e:2,b:3}]];
 const REGL={m:clamp(+(ls('bz_manche')||0)|0,0,4),d:clamp(+(ls('bz_duree')??1)|0,0,2)};
-const T_GEN=5.2,T_JUGE=26,T_COURSE=40,T_ETIQ=45,T_BAISSE=16,T_LOT=55,T_CLAS=7,T_FIN=50;
+const T_GEN=5.2,T_JUGE=26,T_COURSE=40,T_ETIQ=45,T_BAISSE=16,T_LOT=55,T_CLAS=7,T_FIN=45;
 
 /* ---------- les prix du soir ---------- */
 const eur=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' €',nb=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
@@ -43,6 +43,8 @@ const J=new Map(),PARTIS=new Map();let relaisOk=-1;
 const S={ph:'attente',t0:now(),k:1,i:-1,R:[],m:0,d:{}};        // l'étape en cours : ph, numéro k, conducteur R, manche m, données d
 const G={dit:null,vus:[],palm:[],gage:null,dern:null,vainq:null,record:null,departA:0,vide:0,reste:[]};
 try{G.record=JSON.parse(ls('bz_record')||'null')}catch(e){}
+/* la règle d'une manche ; si la partie commence par la finale, aucun objet n'a encore été vu */
+const texteRegle=m=>m===4&&G.vus.length<4?'Cinq objets mystère. Combien pour le tout ? Sans dépasser !':MANCHES[m].r;
 const tousJ=()=>[...J.values()].sort((a,b)=>a.arr-b.arr),la=()=>tousJ().filter(p=>!p.abs),classes=(L=tousJ())=>L.slice().sort((a,b)=>b.sc-a.sc||a.arr-b.arr);
 function neuf(p){Object.assign(p,{sc:0,va:0,st:{pile:0,trop:0,nb:0,ecart:0,ratio:0,vite:99,etq:0,arn:0,aff:0}});return p}
 const vierge=p=>{p.mi=null;p.ok=0;p.tr=0;p.gain=null;p.ne=0;p.sens=0;p.sensT=-9;p.trouve=0;p.tt=0;p.proche=9;p.ach=0;p.achT=0;p.eq=null;p.verd='';p.texte='';p.su=0};
@@ -70,7 +72,7 @@ function envoie(p){if(!p.cl||!p.cl.connected)return;const T=p.envoye=now(),d=S.d
   const suite=()=>{m.su=1;m.sv=p.su;m.ns=la().filter(q=>q.su).length;m.nl=la().length};
   if(S.ph==='attente'){m.ph='att';m.pr=p.pret?1:0;m.npr=la().filter(q=>q.pret).length;m.np=la().length;m.R=[REGL.m===4?'Le grand lot':'Manche '+(REGL.m+1),DUREES[REGL.d][0]];m.d=G.departA?+Math.max(0,G.departA-T).toFixed(1):0}
   else if(S.ph==='generique'){m.ti='La boutique ouvre';m.tx='Regarde l’écran : les objets arrivent.'}
-  else if(S.ph==='annonce'){m.ti=MANCHES[S.m].t;m.tx=MANCHES[S.m].r;m.gros=S.m===4?'Finale':'Manche '+(S.m+1);suite()}
+  else if(S.ph==='annonce'){m.ti=MANCHES[S.m].t;m.tx=texteRegle(S.m);m.gros=S.m===4?'Finale':'Manche '+(S.m+1);suite()}
   else if(S.ph==='juge'){m.ph='prix';m.o=o.id;m.n=o.n;m.lo=o.lo;m.hi=o.hi;m.re=reste(T,d.D);m.D=d.D;m.ok=p.ok;m.mi=p.mi}
   else if(S.ph==='lot'){m.ph='prix';m.lot=d.L.map(x=>[x.o.id,x.o.n,x.vu?1:0,x.o.lo,x.o.hi]);m.re=reste(T,d.D);m.D=d.D;m.ok=p.ok;m.mi=p.mi}
   else if(S.ph==='course'){m.ph='course';m.o=o.id;m.n=o.n;m.lo=o.lo;m.hi=o.hi;m.x=o.p^MASQUE;m.re=reste(T,d.D);m.D=d.D;m.tr=p.trouve;m.ne=p.ne}
@@ -127,12 +129,12 @@ function apparait(s,t){if(s.vuO||t<.55)return;const im=image(s.o.id);if(!im.comp
 const vu=o=>{if(!G.vus.some(x=>x.id===o.id))G.vus.push(o)};
 const ENTRE={
   generique(s){s.D=T_GEN;vueLarge();BOUTIQUE.saute();BOUTIQUE.lumiere('fete',2);BOUTIQUE.objet(null);SONS.boucle(null);SONS.joue('generique',.9)},
-  annonce(s){s.D=(window.GEOGAME&&GEOGAME.annonce?GEOGAME.annonce(MANCHES[s.m].r):6)+1.2;vueLarge();BOUTIQUE.lumiere('salle',3);BOUTIQUE.objet(null);SONS.boucle(null);SONS.joue('annonce',.85)},
+  annonce(s){s.D=(window.GEOGAME&&GEOGAME.annonce?GEOGAME.annonce(texteRegle(s.m)):6)+1.2;vueLarge();BOUTIQUE.lumiere('salle',3);BOUTIQUE.objet(null);SONS.boucle(null);SONS.joue('annonce',.85)},
   juge(s){raz();s.lu=lect(s.o);s.D=s.lu+T_JUGE;presente(s);SONS.boucle('reflexion',.42)},
   jugerev(s){const P=s.o.p,L=la().filter(p=>p.mi!=null),n=la().length;s.vrai=eur(P);for(const p of la()){p.gain=0;p.verd='rien';p.texte='Tu n’as rien proposé.'}
     const sous=L.filter(p=>p.mi<=P).sort((a,b)=>b.mi-a.mi||a.tr-b.tr),tol=Math.round(P*.01);let pile=null;
     for(const p of L){const r=p.mi/P;p.st.nb++;p.st.ecart+=Math.abs(Math.log(r));p.st.ratio+=Math.min(r,3);
-      if(p.mi>P){p.verd='trop';p.st.trop++;p.texte='Tu as dit '+eur(p.mi)+'. Trop cher !'}
+      if(p.mi>P){p.verd='trop';p.st.trop++;p.texte='Tu as dit '+eur(p.mi)+', plus que le vrai prix : zéro point.'}
       else{p.verd='bon';let g=20+60*r**1.5;if(sous[0]===p&&n>1)g+=40;if(P-p.mi<=tol){g=200;p.st.pile++;pile=pile||p}gagne(p,arr5(g));p.texte='Tu as dit '+eur(p.mi)+'.'}}
     let x='';if(!L.length)x=phrase('personne');else if(pile)x=phrase('pile',{n:pile.n});else if(!sous.length)x=n>1?phrase('tousTrop'):'Trop cher ! La boutique garde l’objet.';
     else{const fl=L.filter(p=>p.mi>=P*4).sort((a,b)=>b.mi-a.mi)[0],ra=L.filter(p=>p.mi<=P/8).sort((a,b)=>a.mi-b.mi)[0];
@@ -150,7 +152,7 @@ const ENTRE={
   baisse(s){raz();s.A=[];s.h=s.o.hi;s.l=Math.max(1,Math.round(s.o.lo*.55));s.lu=lect(s.o)+1;s.tb=now()+s.lu;s.D=s.lu+T_BAISSE+.8;presente(s);SONS.boucle('baisse',.5);s.parti=false},
   baisserev(s){const P=s.o.p,A=la().filter(p=>p.ach),n=la().length;s.vrai=eur(P);for(const p of la()){p.gain=0;p.verd='rien';p.texte='Tu n’as pas acheté.'}
     const sous=A.filter(p=>p.ach<=P).sort((a,b)=>b.ach-a.ach||a.achT-b.achT);
-    for(const p of A){if(p.ach>P){p.verd='trop';p.st.arn++;p.texte='Acheté '+eur(p.ach)+' : tu as payé trop cher !'}else{p.verd='bon';p.st.aff++;let g=20+80*(p.ach/P)**1.5;if(sous[0]===p&&n>1)g+=40;gagne(p,arr5(g));p.texte='Acheté '+eur(p.ach)+'.'}}
+    for(const p of A){if(p.ach>P){p.verd='trop';p.st.arn++;p.texte='Acheté '+eur(p.ach)+', plus que le vrai prix : zéro point.'}else{p.verd='bon';p.st.aff++;let g=20+80*(p.ach/P)**1.5;if(sous[0]===p&&n>1)g+=40;gagne(p,arr5(g));p.texte='Acheté '+eur(p.ach)+'.'}}
     const arn=A.filter(p=>p.ach>P).sort((a,b)=>b.ach-a.ach)[0];let x=!A.length?phrase('tropTard'):sous.length&&(!arn||Math.random()<.5)?phrase('affaire',{n:sous[0].n}):arn?phrase('arnaque',{n:arn.n}):'';
     revele(s,A.map(p=>({p,v:p.ach})),P,x,sous.length?'bon':'trop');vu(s.o)},
   lot(s){raz();const V=G.vus.slice();let L=[];
@@ -162,7 +164,7 @@ const ENTRE={
   lotrev(s){const P=s.somme,L=la().filter(p=>p.mi!=null),n=la().length;s.vrai=eur(P);for(const p of la()){p.gain=0;p.verd='rien';p.texte='Tu n’as rien proposé.'}
     const sous=L.filter(p=>p.mi<=P).sort((a,b)=>b.mi-a.mi||a.tr-b.tr),tol=Math.round(P*.01);let pile=null;
     for(const p of L){const r=p.mi/P;p.st.nb++;p.st.ecart+=Math.abs(Math.log(r));p.st.ratio+=Math.min(r,3);
-      if(p.mi>P){p.verd='trop';p.st.trop++;p.texte='Tu as dit '+eur(p.mi)+'. Trop cher !'}else{p.verd='bon';let g=40+160*r**3;if(sous[0]===p&&n>1)g+=100;if(P-p.mi<=tol){g=400;p.st.pile++;pile=pile||p}gagne(p,arr5(g));p.texte='Tu as dit '+eur(p.mi)+'.'}}
+      if(p.mi>P){p.verd='trop';p.st.trop++;p.texte='Tu as dit '+eur(p.mi)+', plus que le vrai total : zéro point.'}else{p.verd='bon';let g=40+160*r**3;if(sous[0]===p&&n>1)g+=100;if(P-p.mi<=tol){g=400;p.st.pile++;pile=pile||p}gagne(p,arr5(g));p.texte='Tu as dit '+eur(p.mi)+'.'}}
     s.rows=L.map(p=>({p,v:p.mi})).sort((a,b)=>b.v-a.v);s.P=P;s.v0=0;s.t1=1.2;s.dur=s.L.length*2.4;s.sus=s.t1+s.dur+.4;s.D=s.sus+7.5;s.vu=false;s.n=-1;s.issue=pile?'pile':sous.length?'bon':'trop';
     s.mot=!L.length?phrase('personne'):pile?phrase('pile',{n:pile.n}):!sous.length?(n>1?phrase('tousTrop'):'Trop cher ! Le lot reste en boutique.'):n>1?sous[0].n+' est le plus près du grand lot.':'';
     BOUTIQUE.lumiere('suspense',5);SONS.boucle(null)},
@@ -301,7 +303,7 @@ const VUES={
     clients(T,p=>p.pret?['prêt !','#1c7a44']:['…','#7a5a2a'])},
   generique(T,t){const k=rebond(clamp(t/.9,0,1));enseigne(W/2,H*.42,.6+.75*k,T,'ouvert toute la nuit');ecrit('Les objets les plus inutiles du monde. Leurs prix, eux, sont bien réels.',W/2,H*.66,32*u,CREME,PB,'center','500 ')},
   annonce(T,t,s){const M=MANCHES[s.m],k=doux(clamp(t/.5,0,1)),w=Math.min(W*.74,1150*u),h=H*.46,x=W/2-w/2,y=H*.24+(1-k)*30*u;c.save();c.globalAlpha=k;panneau(x,y,w,h,20*u,.9);c.fillStyle=M.a;rond(x+w/2-110*u,y-24*u,220*u,48*u,24*u);c.fill();ecrit(s.m===4?'FINALE':'MANCHE '+(s.m+1),W/2,y+1*u,26*u,'#14100a',PB,'center','700 ');
-    bloc(M.t,W/2,y+h*.3,w*.88,h*.3,84*u,OR,PT,'');bloc(M.r,W/2,y+h*.68,w*.84,h*.4,36*u,CREME,PB,'500 ');c.restore();clients(T,p=>[nb(vsc(p))+' pts'])},
+    bloc(M.t,W/2,y+h*.3,w*.88,h*.3,84*u,OR,PT,'');bloc(texteRegle(s.m),W/2,y+h*.68,w*.84,h*.4,36*u,CREME,PB,'500 ');c.restore();clients(T,p=>[nb(vsc(p))+' pts'])},
   juge(T,t,s){const h=bandeau(T,t,{chrono:t<s.lu?T_JUGE:s.D-t,total:T_JUGE});sujet(s.o,h);if(s.vuO)fourchette(s.o,T);
     const L=la(),n=L.filter(p=>p.ok).length;clients(T,p=>p.ok?['✓ noté','#1c7a44']:['…','#7a5a2a']);if(t>s.lu)pastille('Sans dépasser ! '+n+' sur '+L.length+(n>1?' ont donné leur prix':' a donné son prix'),T,1)},
   jugerev(T,t,s){const h=bandeau(T,t,{}),[x,w]=zoneMilieu(),v=valeur(s,t),fini=t>=s.sus;bloc(s.o.n,x+w/2,h*.2,w,h*.26,30*u,CREME,PT,'');afficheur(x+w/2,h*.64,h*.5,t<s.t1?'? ? ? €':eur(v),{roule:t>s.t1&&!fini,col:fini?(s.issue==='trop'?'#ffb4a8':OR):CREME});
