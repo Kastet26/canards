@@ -1,0 +1,16 @@
+Polices du Traducteur en direct
+
+Sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Cinzel 700 (cinzel-700.woff2),
+  Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+- Barlow Condensed 700 (barlow-condensed-700.woff2) et Barlow Semi Condensed 600 (barlow-semi-600.woff2),
+  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- Playfair Display italique (playfair-italique.woff2),
+  Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display),
+  with Reserved Font Name "Playfair Display".
+
+Fichiers repris des paquets @fontsource (sous-ensemble latin).
+La salle du sommet est une image calculée par outils/salle.py (Blender). Les hymnes, les applaudissements et
+l'indicatif du journal sont fabriqués par son.js dans le navigateur : aucun fichier son.
+Les pays, leurs langues, leurs drapeaux, les invités et toutes les dépêches sont inventés.
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../lib/LICENCES.txt.
