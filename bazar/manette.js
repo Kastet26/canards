@@ -1,4 +1,5 @@
 /* Le téléphone du « bazar de minuit » : le carnet de prix d'un client (pavé de touches, plus cher / moins cher, étiquettes à ranger, bouton d'achat).
+   Tous les montants échangés avec l'écran sont en centimes : 424 = « 4,24 € ».
    Tout ce qui s'affiche vient de l'écran ; le téléphone renvoie des gestes numérotés et les répète jusqu'à ce que l'écran confirme.
    Pour les soldes, il cale son horloge sur celle de l'écran et envoie l'heure exacte de l'appui : un relais lent ne change pas le prix payé. */
 {
@@ -6,7 +7,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
 const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),pref=+h[1]||0;
 const NOMS=['Chineur','Brocante','Flâneur','Curieux','Marchand','Trouvaille','Chaland','Bibelot','Troc','Grenier'],MASQUE=0x5a5a5;
 const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10),n:ls('cn_nom')||NOMS[Math.random()*NOMS.length|0],c:+(ls('cn_coul')??(Math.random()*COULEURS.length|0))};ls('cn_id',moi.id);
-const reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},nb=n=>Math.round(+n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' '),eur=n=>nb(n)+' €',signe=n=>(n>0?'+':n<0?'−':'')+nb(Math.abs(n));
+const reel=()=>performance.now()/1000,vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},nb=n=>Math.round(+n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' '),eu=c=>{c=Math.max(0,Math.round(+c));const r=c%100;return nb((c-r)/100)+(r?','+String(r).padStart(2,'0'):'')},eur=c=>eu(c)+' €',eurC=c=>{c=Math.max(0,Math.round(+c));return nb(Math.floor(c/100))+','+String(c%100).padStart(2,'0')+' €'},signe=n=>(n>0?'+':n<0?'−':'')+nb(Math.abs(n));
 const el=(t,cl,x)=>{const e=document.createElement(t);if(cl)e.className=cl;if(x!==undefined)e.textContent=x;return e},tx=(i,x)=>{const e=typeof i==='string'?$(i):i;if(e.textContent!==x)e.textContent=x};
 const vignette=(im,id)=>{const s='img/v/'+id+'.webp';if(im.dataset.s!==s){im.dataset.s=s;im.src=s}};
 $('nom').value=moi.n;const cs=$('couleurs');COULEURS.forEach(([n,h],i)=>{const b=el('button');b.style.background=h;b.setAttribute('aria-label',n);b.onclick=()=>{moi.c=i;peint()};cs.append(b)});
@@ -33,10 +34,20 @@ function cale(m,t){off2=m.e-t;if(!m.ec||m.ec>t)return;const r=Math.max(0,t-m.ec-
 const ecr=()=>reel()+(off??off2);
 
 /* ---------- le pavé de touches ---------- */
-function pave(zone,aff,bouton,max,change){const z=$(zone);let v='';const o={bloque:false,get v(){return v?+v:0},met(x){v=x?String(x):'';o.peint()},peint(){const a=$(aff);a.classList.toggle('vide',!v);tx(a,v?eur(+v):'ton prix');$(bouton).disabled=!v||o.bloque;z.classList.toggle('fini',o.bloque)}};
-  for(const k of['1','2','3','4','5','6','7','8','9','000','0','eff']){const b=el('button',k.length>1?'x':'',k==='eff'?'':k);b.type='button';
+/* v est ce qu'on a tapé (« 4,2 ») ; o.v le rend en centimes (420). Sans virgule (plus cher, moins cher), on tape des euros ronds. */
+function pave(zone,aff,bouton,max,change,virgule){const z=$(zone);let v='';const cts=x=>{const[e,d='']=x.split(',');return(+e||0)*100+(+(d+'00').slice(0,2)||0)},joli=x=>{const[e,d]=x.split(',');return nb(+e||0)+(d===undefined?'':','+d)};
+  const o={bloque:false,get v(){return v?cts(v):0},met(x){x=Math.round(+x||0);v=x>0?(x%100?Math.floor(x/100)+','+String(x%100).padStart(2,'0'):String(x/100)):'';o.peint()},peint(){const a=$(aff);a.classList.toggle('vide',!v);tx(a,v?joli(v)+' €':'ton prix');$(bouton).disabled=!o.v||o.bloque;z.classList.toggle('fini',o.bloque)}};
+  for(const k of['1','2','3','4','5','6','7','8','9',',','0','eff']){const b=el('button',k===','?'vg':'',k==='eff'?'':k);b.type='button';
+    if(k===','){b.setAttribute('aria-label','Virgule');if(!virgule){b.disabled=true;b.textContent='';b.style.visibility='hidden'}}
     if(k==='eff'){b.setAttribute('aria-label','Effacer');b.innerHTML='<svg viewBox="0 0 34 24" width="34" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2h20v20H11L2 12z"/><path d="m16 8 8 8m0-8-8 8"/></svg>'}
-    b.onclick=()=>{if(o.bloque)return;if(k==='eff')v=v.slice(0,-1);else if(!v&&k[0]==='0')return;else if(v.length+k.length<=max)v+=k;else return;vib(10);o.peint();change&&change(o.v)};z.append(b)}
+    b.onclick=()=>{if(o.bloque)return;const[e,d]=v.split(',');
+      if(k==='eff')v=v.slice(0,-1);
+      else if(k===','){if(!virgule||d!==undefined)return;v=(v||'0')+','}
+      else if(d!==undefined){if(d.length>=2)return;v+=k}
+      else if(v==='0'){if(k==='0'||!virgule)return;v=k}
+      else if(!v&&k==='0'){if(!virgule)return;v='0'}
+      else if(e.length<max)v+=k;else return;
+      vib(10);o.peint();change&&change(o.v)};z.append(b)}
   return o}
 
 /* ---------- ce que dit l'écran ---------- */
@@ -56,20 +67,20 @@ att(m){montre('att');tx('a_ti','Bienvenue, '+moi.n+' !');const f=attend.P??m.pr;
   tx('a_tx',m.d?'La boutique ouvre dans '+Math.ceil(m.d)+' s.':m.np<2?'Touche « Je suis prêt » pour jouer seul, ou attends les autres.':m.npr+' sur '+m.np+' sont prêts. On ouvre quand tout le monde l’est.');
   $('regl').hidden=false;[...$('regl').children].forEach((b,i)=>{const x=['Départ','Partie'][i];if(b.dataset.v!==m.R[i]){b.dataset.v=m.R[i];b.replaceChildren(el('small','',x),document.createTextNode(m.R[i]))}})},
 msg(m){montre('msg');tx('m_gr',m.gros||'');$('m_gr').hidden=!m.gros;tx('m_ti',m.ti||'');tx('m_tx',m.tx||'')},
-/* un prix à donner : un objet (« au jugé ») ou les cinq du grand lot */
+/* un prix à donner : un produit (« au jugé ») ou les cinq du grand lot */
 prix(m,neuf){montre('prix');const lot=!!m.lot;
   if(neuf){$('p_o').hidden=lot;$('l_o').hidden=$('l_ti').hidden=!lot;
-    if(lot)$('l_o').replaceChildren(...m.lot.map(x=>{const d=el('div'),im=el('img');im.alt=x[1];vignette(im,x[0]);d.append(im,x[2]?el('b','','déjà vu'):document.createTextNode(nb(x[3])+' à '+eur(x[4])));return d}));
-    else objet('p_o',m,'Entre '+nb(m.lo)+' et '+eur(m.hi));
+    if(lot)$('l_o').replaceChildren(...m.lot.map(x=>{const d=el('div'),im=el('img');im.alt=x[1];vignette(im,x[0]);d.append(im,x[2]?el('b','','déjà vu'):document.createTextNode(eu(x[3])+' à '+eur(x[4])));return d}));
+    else objet('p_o',m,'Entre '+eu(m.lo)+' et '+eur(m.hi));
     N.bloque=false;N.met(m.mi||'');vib(30)}
   const fait=!!(m.ok||attend.M);if(fait!==N.bloque){N.bloque=fait;if(fait&&m.mi&&m.mi!==N.v)N.met(m.mi);else N.peint()}
   $('p_aff').classList.toggle('ok',fait);$('p_ok').classList.toggle('fait',fait);tx('p_ok',fait?'C’est noté !':'Je propose ce prix');
-  tx('p_tx',fait?'Regarde l’écran : les autres réfléchissent encore.':lot?'Un seul chiffre pour les cinq objets. Sans dépasser !':'Sans dépasser le vrai prix : trop cher, zéro point.')},
+  tx('p_tx',fait?'Regarde l’écran : les autres réfléchissent encore.':lot?'Un seul prix pour les cinq produits. Sans dépasser !':'Sans dépasser le vrai prix : trop cher, zéro point.')},
 /* plus cher, moins cher : le téléphone répond tout de suite */
-course(m,neuf){montre('course');if(neuf){C.cible=m.x^MASQUE;C.lo=m.lo;C.hi=m.hi;C.ne=m.ne|0;C.ok=!!m.tr;objet('k_o',m,'Entre '+nb(m.lo)+' et '+eur(m.hi));K.bloque=C.ok;K.met('');sens(C.ok?'Trouvé !':'Trouve le prix exact',C.ok?'oui':'');tx('k_borne',C.ok?'Regarde l’écran.':'Ton téléphone te dira « plus cher » ou « moins cher ».');vib(30)}},
-/* quatre étiquettes à rendre à quatre objets */
+course(m,neuf){montre('course');if(neuf){C.cible=m.x^MASQUE;C.lo=m.lo;C.hi=m.hi;C.ne=m.ne|0;C.ok=!!m.tr;objet('k_o',m,'Entre '+eu(m.lo)+' et '+eur(m.hi));K.bloque=C.ok;K.met('');sens(C.ok?'Trouvé !':'Trouve le prix à l’euro près',C.ok?'oui':'');tx('k_borne',C.ok?'Regarde l’écran.':'En euros, sans les centimes. Ton téléphone répond « plus cher » ou « moins cher ».');vib(30)}},
+/* quatre étiquettes à rendre à quatre produits */
 etiq(m,neuf){montre('etiq');if(neuf){E.a=Array.isArray(m.mi)&&m.mi.length===4?m.mi.slice():[-1,-1,-1,-1];E.sel=-1;
-    $('e_p').replaceChildren(...m.P.map((p,i)=>{const b=el('button','etq',eur(p));b.type='button';b.onclick=()=>E.prix(i);return b}));
+    $('e_p').replaceChildren(...m.P.map((p,i)=>{const b=el('button','etq',eurC(p));b.type='button';b.onclick=()=>E.prix(i);return b}));
     $('e_o').replaceChildren(...m.O.map((o,j)=>{const b=el('button'),im=el('img');b.type='button';im.alt='';vignette(im,o[0]);b.append(im,el('span','',o[1]),el('em','','?'));b.onclick=()=>E.objet(j);return b}));vib(30)}
   E.peint()},
 /* les soldes : le prix se calcule ici, à l'heure de l'écran */
@@ -86,9 +97,9 @@ for(const b of $('regl').children)b.onclick=()=>{geste('R',b.dataset.r);vib(15)}
 for(const b of document.querySelectorAll('[data-suite]'))b.onclick=()=>{if(attend.S)return;attend.S=1;b.disabled=true;b.classList.add('fait');tx(b,'C’est parti');geste('S',1);vib(25)};
 $('encore').onclick=()=>{if(attend.N)return;attend.N=1;$('encore').disabled=true;geste('N',1);vib(25)};
 /* le prix tapé part aussi avant d'être validé : si le temps s'arrête, c'est lui qui compte */
-let brouillon=0;const N=pave('p_pave','p_aff','p_ok',8,v=>{clearTimeout(brouillon);if(v>=1)brouillon=setTimeout(()=>{if(S&&S.ph==='prix'&&!S.ok&&!attend.M)geste('M',[v,0])},500)});
+let brouillon=0;const N=pave('p_pave','p_aff','p_ok',6,v=>{clearTimeout(brouillon);if(v>=1)brouillon=setTimeout(()=>{if(S&&S.ph==='prix'&&!S.ok&&!attend.M)geste('M',[v,0])},500)},true);
 $('p_ok').onclick=()=>{if(!S||S.ph!=='prix'||S.ok||attend.M||!N.v)return;clearTimeout(brouillon);attend.M=1;geste('M',[N.v,1]);vib([30,30,60]);P.prix(S)};
-const C={cible:0,lo:0,hi:0,ne:0,ok:false},K=pave('k_pave','k_aff','k_ok',6);
+const C={cible:0,lo:0,hi:0,ne:0,ok:false},K=pave('k_pave','k_aff','k_ok',4);
 function sens(t,c){const e=$('k_sens');tx(e,t);e.className=c;void e.offsetWidth;e.classList.add('neuf')}
 $('k_ok').onclick=()=>{const v=K.v;if(!S||S.ph!=='course'||C.ok||!v)return;C.ne++;geste('T',v);
   if(v===C.cible){C.ok=true;K.bloque=true;sens('Trouvé ! '+eur(v),'oui');tx('k_borne','En '+C.ne+(C.ne>1?' essais':' essai')+'. Regarde l’écran.');vib([60,40,60,40,220])}
@@ -102,8 +113,8 @@ const E={a:[-1,-1,-1,-1],sel:-1,
     const L=[0,1,2,3].filter(i=>!E.a.includes(i));if(L.length===1&&E.sel<0)E.sel=L[0];E.part();E.peint()},
   part(){geste('E',[E.a.slice(),0])},
   peint(){if(!S||S.ph!=='etiq')return;const f=E.fait(),plein=E.a.every(x=>x>=0);$('etiq').classList.toggle('fini',f);[...$('e_p').children].forEach((b,i)=>{b.classList.toggle('pris',E.a.includes(i));b.classList.toggle('choisi',E.sel===i)});
-    [...$('e_o').children].forEach((b,j)=>{const x=E.a[j];b.classList.toggle('mis',x>=0);tx(b.lastChild,x>=0?eur(S.P[x]):'?')});
-    $('e_ok').disabled=!plein||f;$('e_ok').classList.toggle('fait',f);tx('e_ok',f?'C’est rangé !':'Je valide');tx('e_ti',f?'Regarde l’écran.':E.sel>=0?'À quel objet va ce prix ?':plein?'Tout est rangé : valide !':'Touche un prix, puis son objet')}};
+    [...$('e_o').children].forEach((b,j)=>{const x=E.a[j];b.classList.toggle('mis',x>=0);tx(b.lastChild,x>=0?eurC(S.P[x]):'?')});
+    $('e_ok').disabled=!plein||f;$('e_ok').classList.toggle('fait',f);tx('e_ok',f?'C’est rangé !':'Je valide');tx('e_ti',f?'Regarde l’écran.':E.sel>=0?'À quel produit va ce prix ?':plein?'Tout est rangé : valide !':'Touche un prix, puis son produit')}};
 $('e_ok').onclick=()=>{if(!S||S.ph!=='etiq'||E.fait()||!E.a.every(x=>x>=0))return;attend.E=1;geste('E',[E.a.slice(),1]);vib([30,30,60]);E.peint()};
 /* le prix qui dégringole : même calcul que sur l'écran */
 const arrondi3=v=>{if(v<1000)return Math.max(1,Math.round(v));const m=10**(Math.floor(Math.log10(v))-2);return Math.round(v/m)*m};

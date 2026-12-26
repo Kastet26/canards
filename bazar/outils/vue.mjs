@@ -1,5 +1,5 @@
 /* Le bazar de minuit : planche de captures de l'écran, sans téléphone (des joueurs factices répondent à la place).
-   node vue.mjs   (CAP=dossier des captures  NJ=nombre de joueurs  ECRAN=mur|sol  VW/VH taille de l'écran  DPR=finesse  QUOI=liste de vues, ex. "juge,jugerev"  OBJ=objet de la première manche, ex. rouleau)
+   node vue.mjs   (CAP=dossier des captures  NJ=nombre de joueurs  ECRAN=mur|sol  VW/VH taille de l'écran  DPR=finesse  QUOI=liste de vues, ex. "juge,jugerev"  OBJ=produit de la première manche, ex. tomates)
    Site servi sur 8800 (python3 -m http.server 8800 à la racine du dépôt). Sort en erreur si la page plante. */
 import {createRequire} from'module';const require=createRequire(import.meta.url);const{chromium}=require('playwright');
 const E=process.env,CAP=E.CAP||'/tmp/bazar-vues',NJ=+(E.NJ||5),B='http://127.0.0.1:8800/bazar/',R='ws://127.0.0.1:8899',err=[],dort=t=>new Promise(r=>setTimeout(r,t)),QUOI=(E.QUOI||'').split(',').filter(Boolean);
@@ -26,7 +26,7 @@ await ev(()=>va('juge',1.2));await dort(600);await ev(()=>av(1.5));await photo('
 await ev(()=>{const X=__ecran,P=X.S.d.o.p;av(X.S.d.lu+6);[.8,1.3,.45,.97,5][0];for(let i=0;i<nj-1;i++)j(i,'M',[Math.max(1,Math.round(P*[.8,1.3,.45,.97,5,.6,1.05,.2,.9,1.6,.7,.99][i])),1])});await photo('juge');
 await ev(()=>{const X=__ecran;j(nj-1,'M',[Math.max(1,Math.round(X.S.d.o.p*.66)),1]);X.suite();av(X.S.d.t1+X.S.d.dur*.55)});await photo('jugerev-monte');
 await ev(()=>av(__ecran.S.d.sus-(__ecran.now()-__ecran.S.t0)+1.2));await photo('jugerev');
-await ev(()=>va('course',1.2));await dort(600);await ev(()=>{const X=__ecran,P=X.S.d.o.p;av(X.S.d.lu+7);j(0,'T',P-3);j(1,'T',P+40);j(1,'T',P);av(4);j(2,'T',P);j(3,'T',Math.round(P*.5))});await photo('course');
+await ev(()=>va('course',1.2));await dort(600);await ev(()=>{const X=__ecran,P=X.S.d.c;av(X.S.d.lu+7);j(0,'T',P-300);j(1,'T',P+4000);j(1,'T',P);av(4);j(2,'T',P);j(3,'T',Math.round(P*.5/100)*100)});await photo('course');
 await ev(()=>{__ecran.suite();av(2.6)});await photo('courserev');
 await ev(()=>va('etiq',7));await ev(()=>{const X=__ecran,B=X.S.d.B;j(0,'E',[B,1]);j(1,'E',[[B[1],B[0],B[2],B[3]],1]);j(2,'E',[[B[3],B[2],B[1],B[0]],1])});await photo('etiq');
 await ev(()=>{__ecran.suite();av(1+2.5*2+1)});await photo('etiqrev-deux');

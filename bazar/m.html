@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #p_aff,#k_aff{flex:none;width:100%;max-width:440px;display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:64px;border-radius:14px;background:#0c0805;border:2px solid var(--bord);font:400 min(48px,12.5vw)/1.25 var(--T);color:var(--creme);padding:2px 12px}
 #p_aff.vide,#k_aff.vide{color:#6d5e4c}#p_aff.ok{border-color:var(--vert);color:var(--vert)}
 .pave{flex:1;min-height:0;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(44px,1fr);gap:8px;max-height:330px}
-.pave button{border:0;border-radius:12px;background:#33261a;color:var(--creme);font:400 28px var(--T);box-shadow:0 4px 0 #0c0805;touch-action:manipulation}.pave button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0805;background:#4a3826}.pave button.x{font:700 19px var(--B);background:#241a11;color:var(--doux)}
+.pave button{border:0;border-radius:12px;background:#33261a;color:var(--creme);font:400 28px var(--T);box-shadow:0 4px 0 #0c0805;touch-action:manipulation}.pave button.vg{font-size:52px;line-height:.4;padding-bottom:22px}.pave button:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0805;background:#4a3826}.pave button.x{font:700 19px var(--B);background:#241a11;color:var(--doux)}
 .pave.fini{opacity:.3;pointer-events:none}
 /* plus cher, moins cher */
 #k_sens{flex:none;min-height:66px;display:grid;place-items:center;font:400 min(34px,8.6vw)/1.05 var(--T);text-align:center}#k_sens.haut{color:#ff8a5c}#k_sens.bas{color:#6db6ff}#k_sens.oui{color:var(--vert)}
@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <input id="nom" type="text" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
   <div class="couleurs" id="couleurs"></div>
   <button class="gros" id="go">Pousser la porte</button>
-  <p class="petit" id="pascode">Devine le prix des objets les plus inutiles du monde.</p>
+  <p class="petit" id="pascode">Devine le vrai prix des produits de tous les jours.</p>
 </section>
 <section class="ecran centre avec" id="att">
   <h1 id="a_ti">Connexion…</h1><p id="a_tx">On cherche la boutique.</p>
@@ -118,7 +118,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </section>
 <section class="ecran avec" id="etiq">
   <div class="barre"><i></i></div>
-  <h2 id="e_ti">Touche un prix, puis son objet</h2>
+  <h2 id="e_ti">Touche un prix, puis son produit</h2>
   <div id="e_p"></div><div id="e_o"></div>
   <button class="gros" id="e_ok" disabled>Je valide</button>
 </section>

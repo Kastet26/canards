@@ -1,7 +1,8 @@
-"""Le bazar de minuit : les objets absurdes du catalogue, modélisés un par un et posés sur le présentoir de la boutique.
-   Chaque objet est calculé dans la boutique entière (mêmes lumières, mêmes reflets) mais seul, sur fond transparent, avec son ombre.
-   SPP=128 ECH=1.5 python objets.py rendus/objets [ids…]     écrit un .exr par objet et objets.json (place de l'image dans celle de la boutique)
-   Pour ajouter un objet : une fonction décorée par @objet('identifiant', k=taille, rz=tourné, incl=penché vers la caméra), puis sa ligne dans ../catalogue.js."""
+"""Le bazar de minuit : les vrais produits du catalogue, modélisés un par un et posés sur le présentoir de la boutique.
+   Chaque produit est calculé dans la boutique entière (mêmes lumières, mêmes reflets) mais seul, sur fond transparent, avec son ombre.
+   SPP=72 ECH=1.25 python objets.py rendus/objets [ids…]     écrit un .exr par produit et objets.json (place de l'image dans celle de la boutique)
+   Pour ajouter un produit : une fonction décorée par @objet('identifiant', k=taille, rz=tourné, incl=penché vers la caméra), puis sa ligne dans ../catalogue.js.
+   Aucune marque, aucun logo : tout est modélisé ici. Les objets absurdes de la première version sont dans l'historique git (commit 31e02c5)."""
 import bpy,sys,os,math,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -41,340 +42,487 @@ def etiquette(x,y,z,m,rot=(0,0,0),w=.045,h=.07):
     box(x,y,z,w,.002,h,m,.001,rot=rot)
 def ficelle(pts,r=.0012):return tube(pts,r,MAT('#d8c8a0',.9))
 
-# ---------- les objets ----------
-@objet('rouleau',k=.9,rz=38)
-def _():
-    o=mat('o_feuille','#e3a824',.3,me=1,bump=.25,bs=140);R=.062
-    tour([(.022,0),(R,0),(R,.11),(.022,.11),(.022,0)],-.055,0,R,o,rot=(0,90,0));tour([(.019,0),(.022,0),(.022,.112),(.019,.112),(.019,0)],-.056,0,R,KRAFT(),rot=(0,90,0))
+# ---------- aides pour les produits ----------
+import random
+def H(g):return random.Random(g)
+def ell(x,y,z,rx,ry,rz,m,rot=(0,0,0),n=28):
+    """ellipsoïde ; z = son centre"""
+    return boule(x,y,z,1,m,ech=(rx,ry,rz),rot=rot,n=n)
+def bosse(o,f=.05,t=.5,sub=1):
+    """déforme un peu une forme trop parfaite (f et t dans les unités locales de l'objet)"""
+    if sub:q=o.modifiers.new('s','SUBSURF');q.levels=q.render_levels=sub
+    tx=bpy.data.textures.new('b','CLOUDS');tx.noise_scale=t;tx.noise_depth=2;d=o.modifiers.new('d','DISPLACE');d.texture=tx;d.strength=f;d.mid_level=.5;d.texture_coords='LOCAL';return o
+def bicolore(c1,c2,ech=4,p0=.35,p1=.65,det=3):
+    """deux couleurs mêlées par un bruit (la robe d'une pomme, le feuillage d'un cyclamen)"""
+    def f(N,L,b,co):
+        n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=ech;n.inputs['Detail'].default_value=det;L.new(co.outputs['Object'],n.inputs['Vector'])
+        r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=p0;e[1].position=p1;e[0].color=lin(c1);e[1].color=lin(c2);L.new(n.outputs[0],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
+    return f
+def degrade(c1,c2,a,b_,axe=2):
+    """dégradé le long d'un axe local de l'objet, de a à b"""
+    def f(N,L,b,co):
+        s=N.new('ShaderNodeSeparateXYZ');L.new(co.outputs['Object'],s.inputs[0]);m=N.new('ShaderNodeMapRange');m.inputs['From Min'].default_value=a;m.inputs['From Max'].default_value=b_;L.new(s.outputs[axe],m.inputs['Value'])
+        r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].color=lin(c1);e[1].color=lin(c2);L.new(m.outputs[0],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
+    return f
+def veines(c1,c2,ech=6,dist=7,p=.8,l=.07):
+    """veines claires dans une matière sombre (le persillé d'une viande)"""
+    def f(N,L,b,co):
+        w=N.new('ShaderNodeTexWave');w.inputs['Scale'].default_value=ech;w.inputs['Distortion'].default_value=dist;w.inputs['Detail'].default_value=4;w.inputs['Detail Scale'].default_value=2.5;L.new(co.outputs['Object'],w.inputs['Vector'])
+        r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=p;e[1].position=p+l;e[0].color=lin(c1);e[1].color=lin(c2);L.new(w.outputs['Fac'],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
+    return f
+def coupe(o,chair,z=0,haut=True):
+    """tranche l'objet par un plan horizontal (garde le bas si haut=True) ; la tranche prend la matière « chair »"""
+    c=box(0,0,z if haut else z-2,2,2,2,chair,0);c.hide_render=True;c.display_type='WIRE';o.data.materials.append(chair)
+    b=o.modifiers.new('bo','BOOLEAN');b.object=c;b.operation='DIFFERENCE';b.solver='EXACT';return o
+def lobes(profil,nl,amp,m,x=0,y=0,z=0,n=64,tors=0):
+    """solide de révolution à côtes (poivron, potiron) : profil = [(rayon, hauteur)…]"""
+    k=len(profil)-1
     def f(u,v):
-        x=-.054+.108*u
-        if v<.3:a=v/.3*PI/2;return(x,-(R+.001)*math.sin(a),R+(R+.001)*math.cos(a))
-        if v<.62:return(x,-R-.001-.004*math.sin((v-.3)/.32*PI),R-(v-.3)/.32*(R-.004))
-        return(x,-R-.001-(v-.62)/.38*.085,.004+.006*math.sin((v-.62)/.38*PI*2))
-    grille(2,40,f,o)
-@objet('marteau',k=1)
-def _():
-    box(0,0,0,.15,.058,.058,VERRE('#a9dfe6'),.011);cyl(0,0,.014,.0125,.31,BOISC(),n=24,bev=.004);cyl(0,0,.058,.017,.02,LAITON(),n=24,bev=.003)
-@objet('tasse',k=.7)
-def _():
-    c=CERAM('#f2ead8');tour([(0,0),(.04,0),(.046,.006),(.05,.095),(.046,.095),(.042,.012),(0,.012)],0,0,0,c);cyl(0,0,.083,.0455,.002,MAT('#2a1408',.15,coat=1),n=40,bev=0)
-    for s in(-1,1):tube([(s*.046,0,.078),(s*.088,0,.082),(s*.094,0,.05),(s*.074,0,.022),(s*.046,0,.024)],.0075,c)
-    tour([(.047,0),(.0505,0),(.0505,.012),(.047,.012)],0,0,.06,CERAM('#1f4a8a'))
-@objet('reveil',k=.85,rz=-22)
-def _():
-    r=PLAST('#c8201c',.25);cyl(0,.03,.1,.075,.06,r,rot=(90,0,0),n=56);tore(0,-.03,.1,.07,.006,CHROME(),rot=(90,0,0),k=8);cyl(0,-.028,.1,.066,.003,PAPIER('#f4ecd8'),rot=(90,0,0),n=56,bev=0)
-    for i in range(12):a=i/12*2*PI;boule(.055*math.sin(a),-.032,.1+.055*math.cos(a),.004 if i%3 else .006,NOIR(),n=8)
-    tube([(0,-.033,.1),(.03,-.033,.125)],.003,NOIR());tube([(0,-.034,.1),(-.012,-.034,.148)],.0022,NOIR());boule(0,-.034,.1,.007,CHROME(),n=12)
-    for s in(-1,1):
-        tube([(s*.03,0,.165),(s*.045,0,.19)],.004,CHROME());boule(s*.052,0,.2,.033,CHROME(),ech=(1,1,.62),rot=(0,s*28,0))
-        for y in(-.025,.025):cyl(s*.05-.007,y,.024,.024,.014,MAT('#141416',.7),rot=(0,90,0),n=24,bev=.004);cyl(s*.05-.008,y,.024,.008,.016,CHROME(),rot=(0,90,0),n=12,bev=.001)
-    tube([(-.03,0,.165),(-.02,0,.215),(.02,0,.215),(.03,0,.165)],.004,CHROME());boule(0,0,.19,.009,CHROME(),n=12);tube([(0,0,.172),(0,0,.19)],.003,CHROME())
-    for y in(-.025,.025):tube([(-.05,y,.024),(.05,y,.024)],.004,CHROME())
-@objet('bocal',k=.8,rz=15)
-def _():
-    bocal(.055,.15,VERRE());cyl(0,0,.146,.044,.016,LAITON(),n=40,bev=.004);tore(0,0,.134,.041,.0022,MAT('#d8c8a0',.9),k=6)
-    ficelle([(.04,-.01,.134),(.062,-.03,.12),(.07,-.04,.1)]);etiquette(.074,-.045,.03,KRAFT(),rot=(0,8,25))
-@objet('de',k=.55,rz=32)
-def _():
-    box(0,0,0,.1,.1,.1,PLAST('#f4f1ea',.2),.014);n=NOIR();P=[(u,v) for u in(-.026,.026) for v in(-.028,0,.028)]+[(0,0)]
-    for u,v in P:
-        boule(u,v,.1,.0095,n,ech=(1,1,.35),n=14);boule(u,-.05,.05+v,.0095,n,ech=(1,.35,1),n=14);boule(.05,u,.05+v,.0095,n,ech=(.35,1,1),n=14);boule(-.05,u,.05+v,.0095,n,ech=(.35,1,1),n=14)
-@objet('boussole',k=.78,incl=62)
-def _():
-    cyl(0,0,0,.078,.02,LAITON(),n=64,bev=.006);cyl(0,0,.02,.068,.002,PAPIER('#f1e7cc'),n=64,bev=0);tore(0,0,.022,.07,.006,LAITON(),n=64,k=10)
-    for i in range(16):a=i/16*2*PI;box(.057*math.sin(a),.057*math.cos(a),.022,.002 if i%4 else .004,.012,.0008,NOIR(),0,rot=(0,0,-math.degrees(a)))
-    texte('BUFFET',0,.034,.0222,.015,MAT('#8a1410',.5),rot=(0,0,0),ext=.0005)
-    for s,c in((1,'#b8201a'),(-1,'#e8e4dc')):pose(B_objet('aig',[(-.008,0,0),(.008,0,0),(0,s*.05,0),(-.008,0,.002),(.008,0,.002),(0,s*.05,.002)],[(0,1,2),(3,5,4),(0,3,4,1),(1,4,5,2),(2,5,3,0)] if s>0 else [(0,2,1),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)]),PLAST(c,.3),0,False).matrix_world=Matrix.Translation((0,0,.027))@Matrix.Rotation(math.radians(-24),4,'Z')
-    boule(0,0,.029,.006,LAITON(),n=12);boule(0,0,.018,.066,VERRE(),ech=(1,1,.2),n=48)
-    cyl(0,.088,.008,.012,.02,LAITON(),rot=(0,90,0),n=16);tore(0,.105,.012,.014,.0035,LAITON(),k=8,n=24)
-@objet('passoire',k=1)
-def _():
-    a=mat('o_inox','#c4c8cc',.24,me=1,bump=.03,bs=300);tour([(.045,0),(.052,0),(.052,.014),(.045,.014)],0,0,0,a)
-    P=[(.12*math.sin(i/14*PI/2*.96)+.004,.014+.1*(1-math.cos(i/14*PI/2*.96))) for i in range(2,15)];Q=[(r-.004,h+.004) for r,h in P[::-1]]
-    tour([(0,.014),(.03,.014)]+P+[(P[-1][0]+.008,P[-1][1]+.002),(P[-1][0]+.008,P[-1][1]+.006),(Q[0][0],Q[0][1]+.002)]+Q+[(0,.019)],0,0,0,a,n=64)
-    for s in(-1,1):tube([(s*.128,-.035,.108),(s*.165,-.03,.112),(s*.172,0,.112),(s*.165,.03,.112),(s*.128,.035,.108)],.006,a)
-@objet('telecommande',k=.8,incl=58,rz=-14)
-def _():
-    box(0,0,0,.055,.19,.02,PLAST('#16161a',.35),.012);cyl(0,.01,.02,.017,.007,PLAST('#d81e1e',.2),n=32,bev=.003);tore(0,.01,.02,.02,.002,CHROME(),k=6,n=32)
-    boule(0,.08,.02,.004,EMI('#ff3020',3),n=10);box(0,-.075,.02,.03,.012,.0006,MAT('#3a3a40',.4),0)
-@objet('cadenas',k=.72,rz=-18)
-def _():
-    l=mat('o_laitonb','#c79a45',.33,me=1,bump=.04,bs=260);box(0,0,0,.085,.036,.07,l,.009);box(0,-.0185,.012,.07,.002,.046,LAITON(),.004)
-    tore(0,0,.07,.025,.0075,CHROME(),rot=(90,0,0),arc=.5,k=12);cyl(-.025,0,.05,.0075,.022,CHROME(),n=16,bev=.001);cyl(.025,0,.05,.0075,.022,CHROME(),n=16,bev=.001)
-@objet('cristal',k=.95)
-def _():
-    tour([(0,0),(.07,0),(.074,.01),(.05,.022),(.034,.04),(.05,.058),(.047,.064),(0,.058)],0,0,0,LAITON());boule(0,0,.058+.082,.088,VERRE(),n=64)
-    boule(.01,0,.15,.018,EMI('#9ad0ff',1.2),ech=(1.4,1,.7),n=16);boule(-.012,.004,.137,.012,EMI('#ffffff',1.5),n=12)
-@objet('sablier',k=1)
-def _():
-    for z in(0,.196):cyl(0,0,z,.062,.014,BOISF(),n=48,bev=.004)
-    for i in range(3):a=i/3*2*PI+.5;cyl(.052*math.cos(a),.052*math.sin(a),.014,.0045,.182,LAITON(),n=12,bev=0)
-    tour([(0,.014),(.04,.018),(.046,.055),(.022,.092),(.006,.105),(.022,.118),(.046,.155),(.04,.192),(0,.196)],0,0,0,VERRE())
-    s=MAT('#d8b070',.9,bump=.2,bs=500);tour([(0,.0165),(.038,.02),(.04,.03),(.02,.045),(0,.058)],0,0,0,s,n=32);tour([(0,.108),(.007,.106),(.02,.121),(.028,.134),(0,.13)],0,0,0,s,n=32);cyl(0,0,.058,.0012,.05,s,n=6,bev=0)
-@objet('haltere',k=1,rz=28)
-def _():
-    m=MAT('#26262a',.95,bump=.5,bs=160);cyl(-.16,0,.085,.012,.32,CHROME(),rot=(0,90,0),n=20,bev=.002)
-    for s in(-1,1):
-        for j,(r,e) in enumerate(((.085,.034),(.068,.026))):
-            x=s*(.085+j*.038);cyl(x-(e/2),0,.085,r,e,m,rot=(0,90,0),n=56,bev=.008)
-        cyl(s*.148-.006,0,.085,.02,.012,CHROME(),rot=(0,90,0),n=20,bev=.002)
-        texte('100',s*.142,0,.085,.034,PLAST('#f4f1ea'),rot=(90,0,90*s),ext=.0015)
-@objet('canard',k=.8,rz=-32)
-def _():
-    o=OR();boule(0,0,.058,.07,o,ech=(1.3,1,.82));boule(-.062,0,.128,.043,o);boule(.095,0,.085,.03,o,ech=(1.2,.8,.7),rot=(0,-35,0))
-    boule(-.108,0,.118,.022,mat('o_bec','#e88a1a',.25,me=1),ech=(1.1,1,.42));boule(-.1,0,.112,.019,mat('o_bec','#e88a1a',.25,me=1),ech=(1,.9,.3))
-    for s in(-1,1):boule(-.085,s*.03,.142,.007,NOIR(),n=12);boule(.012,s*.062,.07,.045,o,ech=(1.15,.3,.6),rot=(0,-12,0))
-@objet('grillepain',k=1,rz=24)
-def _():
-    c=CHROME();e=PLAST('#e9e2d0',.25);box(0,0,.012,.27,.15,.165,c,.04);box(0,0,.008,.275,.155,.03,PLAST('#1a1a1c',.4),.012)
-    for y in(-.032,.032):box(0,y,.176,.2,.027,.003,NOIR(),.001)
-    p=MAT('#d9a860',.85,bump=.4,bs=180);box(-.02,-.032,.12,.105,.013,.105,MAT('#8a5a26',.8,bump=.3,bs=200),.012);box(-.02,-.0335,.125,.094,.011,.095,p,.008);box(-.02,-.0258,.125,.094,.0035,.095,MAT('#14100c',.95,bump=.6,bs=260),.003)
-    box(.139,0,.11,.008,.03,.07,NOIR(),.002);box(.15,0,.15,.022,.045,.014,e,.005);cyl(0,-.076,.05,.018,.012,e,rot=(90,0,0),n=24,bev=.003);box(0,-.09,.058,.003,.002,.012,NOIR(),0)
-    for x in(-.1,.1):
-        for y in(-.05,.05):cyl(x,y,0,.012,.012,NOIR(),n=12,bev=.002)
-@objet('lampe',k=.95,rz=-28)
-def _():
-    j=PLAST('#e8b81a',.3);n=PLAST('#18181a',.45);cyl(-.1,0,.045,.026,.15,j,rot=(0,90,0),n=32,bev=.004);tour([(.026,0),(.045,.05),(.047,.075),(.04,.075),(.024,.01)],.05,0,.045,n,rot=(0,90,0))
-    cyl(.118,0,.045,.04,.004,VERRE(),rot=(0,90,0),n=32,bev=.001);boule(.085,0,.045,.016,CHROME(),n=16);cyl(-.112,0,.045,.027,.014,n,rot=(0,90,0),n=32,bev=.004)
-    box(-.03,0,.068,.09,.034,.006,n,.002);box(-.03,0,.0745,.082,.028,.0012,mat('o_solaire','#12235a',.12,coat=1),0)
-    for i in range(5):box(-.064+i*.017,0,.0758,.0012,.028,.0004,ACIER(),0)
-    box(.012,0,.07,.016,.012,.006,PLAST('#d81e1e',.3),.002)
-@objet('aimant',k=.82,incl=66)
-def _():
-    r=PLAST('#c81a1a',.22);R=.06;tore(0,0,.02,R,.02,r,rot=(0,0,180),arc=.5,k=20)
-    for s in(-1,1):cyl(s*R,0,.02,.02,.075,r,rot=(-90,0,0),n=24,bev=0);cyl(s*R,.075,.02,.0202,.034,ACIER(),rot=(-90,0,0),n=24,bev=.003)
-@objet('trophee',k=1)
-def _():
-    o=OR();box(0,0,0,.11,.11,.05,CERAM('#141416'),.006);box(0,-.056,.012,.07,.002,.024,LAITON(),.002)
-    tour([(0,.05),(.04,.05),(.042,.058),(.02,.066),(.012,.1),(.02,.12),(.012,.13),(.03,.15),(.062,.2),(.072,.27),(.076,.272),(.07,.27),(.058,.2),(.02,.16),(0,.158)],0,0,0,o,n=56)
-    for s in(-1,1):tube([(s*.07,0,.255),(s*.115,0,.25),(s*.118,0,.2),(s*.085,0,.165),(s*.052,0,.185)],.0065,o)
-@objet('sonnette',k=.75)
-def _():
-    cyl(0,0,0,.075,.012,NOIR(),n=56,bev=.004);tour([(0,.012),(.066,.012),(.068,.02),(.063,.045),(.045,.066),(.02,.076),(0,.078)],0,0,0,CHROME(),n=64)
-    cyl(0,0,.076,.008,.014,LAITON(),n=16,bev=.002);cyl(0,0,.09,.014,.008,NOIR(),n=20,bev=.003)
-@objet('bougie',k=.85)
-def _():
-    cyl(0,0,0,.062,.008,LAITON(),n=48,bev=.003);tour([(0,.008),(.047,.008),(.048,.012),(.048,.112),(.044,.118),(.02,.112),(0,.11)],0,0,0,CIRE('#b9b3a8'),n=48)
-    tour([(.0485,0),(.0495,0),(.0495,.042),(.0485,.042)],0,0,.04,KRAFT(),n=48);tube([(0,0,.108),(.001,0,.122),(.003,0,.128)],.0014,NOIR())
-    boule(.002,0,.146,.011,EMI('#ffb030',14),ech=(.85,.85,2.1),n=16);boule(.002,0,.139,.006,EMI('#fff0b0',30),ech=(.8,.8,1.6),n=12)
-@objet('savon',k=.8,incl=28,rz=-18)
-def _():
-    box(0,0,0,.2,.15,.004,PAPIER('#e9dcc0'),.001,rot=(0,0,12));box(0,0,.004,.105,.068,.03,CIRE('#f1d9c6'),.014,sub=1)
-    tore(0,0,.034,.026,.0022,CIRE('#e3c3ac'),ech=(1.45,.9,1),k=8);texte('1987',0,0,.0338,.014,CIRE('#dcb89e'),rot=(0,0,0),ext=.0008)
-    box(.085,-.05,.004,.05,.03,.0015,KRAFT(),0,rot=(0,0,-20))
-@objet('lingot',k=.85,rz=27)
-def _():
-    o=mat('o_dore','#e2aa2c',.28,me=1,bump=.08,bs=40);tronc(0,0,0,.2,.09,.045,.168,.062,o,.005);texte('999,9',0,0,.0452,.022,mat('o_dore2','#c08a1c',.4,me=1),rot=(0,0,0),ext=.0006)
-    boule(.092,-.04,.034,.017,MAT('#6a6c70',.7,me=.6,bump=.4,bs=120),ech=(1,1,.8),n=20)
-@objet('cactus',k=1)
-def _():
-    t=MAT('#b5653a',.8,bump=.15,bs=120);tour([(0,0),(.05,0),(.062,.075),(.068,.075),(.068,.09),(.058,.09),(.055,.078),(0,.076)],0,0,0,t,n=48);cyl(0,0,.07,.055,.01,MAT('#3a2a1c',.95,bump=.6,bs=200),n=40,bev=0)
-    v=mat('o_cactus','#2f7a3a',.5,coat=.2,var=.12,bs=12)
-    def f(u,w):
-        a=u*2*PI;h=w*.2;ro=.05*(1 if w<.55 else math.sqrt(max(0,1-((w-.55)/.45)**2)))*(1+.11*math.cos(9*a));return(ro*math.cos(a),ro*math.sin(a),.078+h)
-    grille(109,30,f,v)
-    for i in range(9):
-        a=(i+.0)/9*2*PI
-        for j in range(5):boule(.0556*math.cos(a),.0556*math.sin(a),.1+j*.026,.0035,MAT('#f0ead8',.8),n=8)
-    boule(.012,-.008,.282,.016,PLAST('#e83a6a',.4),ech=(1,1,.6),n=16)
-    for i in range(6):a=i/6*2*PI;boule(.012+.018*math.cos(a),-.008+.018*math.sin(a),.279,.011,PLAST('#f06a90',.4),ech=(1,1,.45),n=12)
-@objet('bouee',k=.9,incl=58)
-def _():
-    for i in range(8):tore(0,0,.04,.1,.04,PLAST('#d81e1e' if i%2 else '#f4f1ea',.35),rot=(0,0,i*45),arc=.125,n=64,k=24)
-    for i in range(4):
-        a=i*PI/2+PI/4;boule(.1*math.cos(a),.1*math.sin(a),.04,.045,MAT('#1c2a5a',.6),ech=(.35,.35,1.02),rot=(0,0,math.degrees(a)),n=20)
-    tore(0,0,.04,.146,.0035,MAT('#e8dcc0',.9),n=64,k=8)
-@objet('conserve',k=.72,rz=-12)
-def _():
-    P=[(0,0),(.05,0),(.052,.004)]+[(.052-.0015*(1-math.cos(i*PI/2)),.01+i*.004) for i in range(26)]+[(.052,.116),(.05,.12),(0,.12)]
-    tour(P,0,0,0,ACIER(),n=56);tour([(.0525,0),(.0532,0),(.0532,.074),(.0525,.074)],0,0,.023,PAPIER('#c8302a'),n=56);tour([(.0533,0),(.0537,0),(.0537,.03),(.0533,.03)],0,0,.045,PAPIER('#f1e7cc'),n=56)
-    tore(.012,0,.1215,.014,.002,ACIER(),k=6,n=24);box(-.006,0,.1205,.02,.012,.0015,ACIER(),.0005);tore(0,0,.119,.046,.002,ACIER(),k=6)
-@objet('loupe',k=.95,incl=66,rz=14)
-def _():
-    tore(0,.06,.012,.074,.009,LAITON(),n=64,k=14);boule(0,.06,.012,.072,VERRE(),ech=(1,1,.16),n=64)
-    cyl(0,-.014,.012,.012,.03,LAITON(),rot=(90,0,0),n=20,bev=.003);tour([(0,0),(.011,0),(.016,.02),(.014,.09),(.017,.115),(.01,.125),(0,.127)],0,-.04,.012,BOISF(),n=28,rot=(90,0,0))
-@objet('cle',k=.95,incl=68,rz=-10)
-def _():
-    o=OR();z=.012
-    for a in(90,210,330):tore(.03*math.cos(math.radians(a)),.1+.03*math.sin(math.radians(a)),z,.02,.0075,o,n=32,k=12)
-    tore(0,.1,z,.012,.006,o,n=24,k=10);cyl(0,.062,z,.009,.2,o,rot=(90,0,0),n=20,bev=.002)
-    for y in(.052,.038,-.07):tore(0,y,z,.011,.004,o,rot=(90,0,0),n=20,k=8)
-    box(.022,-.118,z-.006,.036,.012,.012,o,.002);box(.026,-.1,z-.006,.044,.012,.012,o,.002);box(.017,-.082,z-.006,.026,.01,.012,o,.002);boule(0,-.14,z,.011,o,n=16)
-@objet('peinture',k=.92,rz=-16)
-def _():
-    a=ACIER();tour([(0,0),(.07,0),(.072,.004),(.072,.136),(.074,.138),(.074,.146),(.066,.146),(.066,.14),(.0,.14)],0,0,0,a,n=64);tour([(.0725,0),(.0732,0),(.0732,.085),(.0725,.085)],0,0,.025,PAPIER('#f1ece0'),n=64)
-    tour([(.0733,0),(.0738,0),(.0738,.022),(.0733,.022)],0,0,.056,PAPIER('#2a6ab0'),n=64);cyl(0,0,.14,.064,.004,a,n=56,bev=.001)
-    for s in(-1,1):cyl(s*.074,0,.118,.008,.006,a,rot=(0,s*90,0),n=12,bev=.001)
-    tube([(-.078,0,.118),(-.1,0,.17),(-.06,0,.235),(0,0,.25),(.06,0,.235),(.1,0,.17),(.078,0,.118)],.0022,a)
-    with at(0,-.01,20,.146):
-        cyl(-.02,0,.01,.009,.13,BOISC(),rot=(0,90,0),n=16,bev=.003);box(-.045,0,.0,.035,.05,.02,ACIER(),.003);box(-.093,0,.001,.062,.048,.018,MAT('#e8dcc0',.9,bump=.5,bs=400),.004)
-@objet('enclume',k=1,rz=20)
-def _():
-    P=[(-.09,0),(.09,0),(.09,.028),(.048,.048),(.036,.088),(.075,.108),(.2,.14),(.2,.152),(-.125,.152),(-.125,.108),(-.036,.088),(-.048,.048),(-.09,.028)]
-    forme(P,.075,FONTE(),0,.0375,0,.006,rot=(90,0,0));tube([(-.05,0,.152),(-.04,0,.2),(.03,0,.2),(.04,0,.152)],.008,CUIR('#6a3a1a'))
-    ficelle([(.04,-.01,.19),(.07,-.045,.17),(.08,-.05,.14)]);etiquette(.084,-.052,.075,KRAFT(),rot=(0,6,20))
-@objet('couronne',k=.72)
-def _():
-    o=OR();tour([(.06,0),(.066,0),(.068,.006),(.066,.012),(.066,.038),(.068,.044),(.06,.044),(.06,0)],0,0,0,o,n=64);boule(0,0,.045,.058,MAT('#7a0c1c',.85,sheen=.4),ech=(1,1,.55),n=40)
-    for i in range(8):
-        a=i/8*2*PI;x,y=.063*math.cos(a),.063*math.sin(a);tour([(0,0),(.014,0),(.004,.05),(0,.052)],x,y,.042,o,n=4,rot=(0,0,math.degrees(a)+45));boule(x,y,.1,.008,CERAM('#f4f1ea'),n=14)
-        boule(.0665*math.cos(a+.39),.0665*math.sin(a+.39),.025,.0085,mat('o_gem%d'%(i%3),['#b01020','#0a7a3a','#1a3ab0'][i%3],.02,coat=1,trans=.6,ior=1.7),ech=(1,1,1.2),n=14)
-@objet('balance',k=1,incl=24,rz=-12)
-def _():
-    box(0,0,.008,.29,.29,.034,PLAST('#e6ede8',.25),.03);box(0,0,0,.27,.27,.01,NOIR(),.004)
-    for s in(-1,1):box(s*.07,-.03,.042,.085,.17,.002,MAT('#2a2e32',.8,bump=.4,bs=300),.001)
-    cyl(0,.098,.04,.048,.006,CHROME(),n=48,bev=.002);cyl(0,.098,.046,.043,.001,PAPIER('#f4ecd8'),n=48,bev=0);tube([(0,.098,.048),(.02,.126,.048)],.0016,PLAST('#d81e1e'));boule(0,.098,.048,.004,NOIR(),n=10)
-    for i in range(9):a=(i-4)/4*1.1;box(.036*math.sin(a),.098+.036*math.cos(a),.047,.0015,.007,.0005,NOIR(),0,rot=(0,0,-math.degrees(a)))
-@objet('bouteille',k=1,rz=10)
-def _():
-    tour([(0,0),(.04,0),(.046,.008),(.046,.13),(.036,.165),(.016,.195),(.0145,.25),(.018,.254),(.018,.262),(0,.262)],0,0,0,VERRE('#d5f0e0'),n=56);cyl(0,0,.25,.0135,.03,MAT('#b08a58',.85,bump=.4,bs=300),n=20,bev=.003)
-    cyl(.004,0,.012,.013,.125,PAPIER('#efe2c0'),n=24,bev=.001,rot=(0,7,0));tore(.011,0,.07,.0135,.0022,PLAST('#b8201a'),rot=(0,7,0),k=6,n=24)
-@objet('metronome',k=1,rz=-20)
-def _():
-    b=BOISF();box(0,0,0,.13,.13,.015,b,.004);tronc(0,0,.015,.115,.115,.2,.045,.045,b,.005);box(0,0,.215,.05,.05,.012,b,.003)
-    tronc(0,-.0585,.03,.06,.002,.165,.026,.002,LAITON(),.0005).rotation_euler=(math.radians(10),0,0)
-    tube([(0,-.062,.04),(.03,-.036,.2)],.0022,ACIER());box(.012,-.056,.095,.03,.012,.03,LAITON(),.004,rot=(8,-12,0))
-    for i in range(7):box(0,-.058+i*.0048,.05+i*.022,.02-i*.0015,.001,.0012,NOIR(),0)
-@objet('ampoule',k=.8)
-def _():
-    P=[(.027,.055)]+[(.027+.033*math.sin(i/12*PI*.62),.055+.05*(1-math.cos(i/12*PI*.62))/1.0+.028*i/12) for i in range(1,8)]
-    c=(P[-1][0],P[-1][1]);P+=[(c[0]*math.cos(i/8*PI/2)+.0,c[1]+c[0]*.95*math.sin(i/8*PI/2)) for i in range(1,9)]
-    tour([(.012,.0)]+[(.026,.05)]+P,0,0,0,mat('o_bulbe','#fffaf0',.02,trans=1,ior=1.12),n=56)
-    tour([(0,0),(.008,0),(.014,.008)]+[(.025+.002*math.cos(i*PI),.012+i*.0065) for i in range(7)]+[(.027,.056),(0,.056)],0,0,0,LAITON(),n=40);cyl(0,0,-.004,.008,.006,NOIR(),n=16,bev=.001)
-    tube([(-.008,0,.056),(-.012,0,.11)],.0012,ACIER());tube([(.008,0,.056),(.012,0,.11)],.0012,ACIER());tube([(-.012,0,.11),(-.006,0,.118),(0,0,.108),(.006,0,.118),(.012,0,.11)],.0009,MAT('#3a2a1a',.5,me=1))
-    tour([(0,.056),(.007,.056),(.005,.095),(0,.1)],0,0,0,VERRE(),n=16)
-@objet('tirelire',k=.85,rz=-30)
-def _():
-    r=CERAM('#f0a8b4');boule(0,0,.085,.075,r,ech=(1.3,1,.95));cyl(-.098,0,.088,.03,.022,r,rot=(0,-90,0),n=28,bev=.006)
-    for s in(-1,1):
-        boule(-.117,s*.011,.09,.0055,CERAM('#b86878'),ech=(.4,1,1.5),n=10);boule(-.078,s*.04,.118,.0065,NOIR(),n=12)
-        tour([(0,0),(.022,0),(.004,.04),(0,.042)],-.055,s*.045,.135,r,n=3,rot=(s*-22,-14,0),ech=(1,.55,1))
-        for x in(-.05,.055):cyl(x,s*.04,0,.02,.045,r,r2=.024,n=20,bev=.005)
-    box(.01,0,.154,.05,.007,.004,NOIR(),.001);tube([(.095,0,.095),(.112,.01,.108),(.12,0,.12),(.112,-.01,.128),(.108,0,.138)],.0045,r)
-@objet('pendule',k=1,rz=12)
-def _():
-    b=BOISF();box(0,0,0,.24,.09,.025,b,.008);box(0,0,.025,.19,.075,.14,b,.012);cyl(0,.0375,.165,.095,.075,b,rot=(90,0,0),n=64,bev=.01)
-    cyl(0,-.038,.15,.076,.003,PAPIER('#f4ecd8'),rot=(90,0,0),n=64,bev=0);tore(0,-.04,.15,.079,.007,LAITON(),rot=(90,0,0),k=10,n=64)
-    for i in range(12):a=i/12*2*PI;texte(str(12 if i==0 else 12-i),.06*math.sin(a),-.0412,.15+.06*math.cos(a),.02,NOIR(),ext=.0004)
-    tube([(0,-.043,.15),(-.028,-.043,.172)],.003,NOIR());tube([(0,-.044,.15),(.016,-.044,.205)],.0022,NOIR());boule(0,-.044,.15,.006,LAITON(),n=12)
-    for x in(-.09,.09):boule(x,-.03,0,.012,LAITON(),ech=(1,1,.6),n=12)
-@objet('globe',k=1,rz=-14)
-def _():
-    cyl(0,0,0,.075,.014,BOISF(),n=48,bev=.005);tour([(0,.014),(.02,.014),(.012,.03),(.016,.05),(.008,.06),(0,.06)],0,0,0,LAITON(),n=24)
-    def terre(N,L,b,co):
-        n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=5;L.new(co.outputs['Object'],n.inputs['Vector'])
-        r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=.5;e[0].color=lin('#1a5a9a');e[1].position=.56;e[1].color=lin('#3a8a3a');x=e.new(.68);x.color=lin('#b89a5a');L.new(n.outputs[0],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
-    with at(0,0,0,.165):
-        o=cyl(0,.004,0,.092,.008,mat('o_terre','#1a5a9a',.35,coat=.5,tex=terre),rot=(90,0,0),n=64,bev=.002);o.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-18),4,'Z')
-        tore(0,0,0,.102,.0045,LAITON(),rot=(90,-18,0),arc=.5,n=48,k=10).matrix_world@=Matrix.Rotation(-PI/2,4,'Z')
-    tube([(0,0,.06),(0,0,.068)],.005,LAITON())
-@objet('chewinggum',k=.9)
-def _():
-    cyl(0,0,0,.085,.016,BOISF(),n=56,bev=.006);boule(0,0,.03,.05,MAT('#143a34',.85,sheen=.4),ech=(1,1,.42),n=32)
-    g=mat('o_gum','#f08ab0',.35,coat=.3,bump=.5,bs=45,sss=.3);boule(0,0,.058,.016,g,ech=(1.25,.9,.6),n=24);boule(.009,.004,.064,.009,g,ech=(1.1,1,.7),n=16);boule(-.012,-.003,.06,.007,g,n=14)
-    tour([(.074,.016),(.074,.095),(.066,.125),(.045,.148),(.02,.16),(0,.163),(0,.159),(.02,.156),(.043,.144),(.062,.122),(.07,.095),(.07,.016)],0,0,0,VERRE(),n=64);boule(0,0,.172,.011,LAITON(),n=16)
-@objet('caillou',k=.9,rz=-20)
-def _():
-    o=boule(0,0,.045,.07,mat('o_pierre','#7a7872',.85,bump=.5,bs=35,var=.25),ech=(1.3,1,.68),n=56);t=bpy.data.textures.new('c','CLOUDS');t.noise_scale=.09;d=o.modifiers.new('d','DISPLACE');d.texture=t;d.strength=.03;d.texture_coords='GLOBAL'
-    tore(-.03,0,.052,.064,.006,CUIR('#b8201a'),rot=(0,72,0),ech=(1,1.05,1),n=48,k=10);boule(-.047,-.064,.05,.007,LAITON(),n=12)
-    tube([(-.047,-.066,.046),(-.02,-.12,.008),(.08,-.15,.006),(.16,-.1,.006),(.17,-.04,.006),(.2,-.03,.006),(.21,-.06,.006),(.18,-.075,.006),(.165,-.05,.006)],.0035,CUIR('#b8201a'))
-@objet('cornichon',k=.85,rz=14)
-def _():
-    bocal(.05,.15,VERRE(),col=.78);tour([(0,.009),(.0455,.009),(.0455,.11),(0,.11)],0,0,0,EAU('#d2dc8a'),n=40);cyl(0,0,.146,.043,.016,MAT('#b8201a',.3,me=.6),n=40,bev=.004)
-    tube([(.006,0,.016),(-.006,.004,.045),(-.004,0,.075),(.008,-.002,.098)],.012,mat('o_corni','#5a7a22',.4,coat=.3,bump=.6,bs=70),rs=[.6,1,1,.55])
-    ficelle([(.04,-.01,.136),(.06,-.03,.12),(.066,-.04,.1)]);etiquette(.07,-.046,.03,KRAFT(),rot=(0,8,24));texte('1998',.0665,-.0475,.064,.013,NOIR(),rot=(90,8,24),ext=.0003)
-@objet('poignee',k=.9,rz=22)
-def _():
-    box(0,.02,0,.17,.035,.25,PLAST('#2c5a4a',.45),.004);box(0,.0015,.03,.13,.004,.19,PLAST('#2c5a4a',.45),.01)
-    l=LAITON();cyl(0,.002,.15,.034,.006,l,rot=(90,0,0),n=40,bev=.002);tour([(0,0),(.012,0),(.012,.028),(.03,.04),(.035,.056),(.028,.072),(0,.078)],0,-.004,.15,l,n=40,rot=(90,0,0))
-    box(0,-.0005,.055,.026,.004,.05,l,.006);boule(0,-.003,.088,.005,NOIR(),n=10);box(0,-.003,.068,.005,.002,.016,NOIR(),.001)
-@objet('interrupteur',k=.72,rz=-20)
-def _():
-    box(0,.02,0,.16,.03,.18,BOISC(),.006);box(0,0,.045,.085,.012,.085,PLAST('#f4f1ea',.2),.008);box(0,-.008,.063,.034,.012,.05,PLAST('#fbf9f4',.18),.004,rot=(-9,0,0))
-    for z in(.053,.123):boule(0,-.0065,z,.0035,ACIER(),n=10)
-@objet('medaille',k=.9,incl=64,rz=8)
-def _():
-    b=mat('o_bronze','#b8782a',.3,me=1,bump=.06,bs=200);cyl(0,-.05,0,.062,.008,b,n=64,bev=.003);tore(0,-.05,.008,.054,.003,b,n=64,k=8)
-    S_=[((.045 if i%2==0 else .019)*math.sin(i/10*2*PI),(.045 if i%2==0 else .019)*math.cos(i/10*2*PI)) for i in range(10)];forme(S_[::-1],.004,b,0,-.05,.008,.0015)
-    tore(0,.02,.004,.012,.003,b,rot=(90,0,0),n=24,k=8)
-    for i,c in enumerate(('#1a3a9a','#f4f1ea','#c81a1a')):
-        for s in(-1,1):box(s*(.03+.0)+(i-1)*.017*1,.095,.0+(0 if s<0 else .003),.017,.15,.002,MAT(c,.7,sheen=.3),0,rot=(0,0,s*-16))
-@objet('roi',k=1)
-def _():
-    box(0,0,0,.2,.2,.012,BOISF(),.004)
-    for i in range(2):
-        for j in range(2):box(-.045+i*.09,-.045+j*.09,.012,.09,.09,.004,CERAM('#e9dcc0') if (i+j)%2 else CERAM('#1c1410'),.001)
-    c=CERAM('#efe3c4');tour([(0,0),(.04,0),(.043,.01),(.036,.022),(.022,.036),(.016,.1),(.027,.11),(.027,.118),(.017,.124),(.021,.15),(.027,.164),(.021,.17),(.008,.174),(0,.174)],-.045,.045,.016,c,n=48)
-    box(-.045,.045,.19,.008,.008,.04,c,.002);box(-.045,.045,.203,.026,.008,.008,c,.002)
-@objet('diamant',k=.8,rz=11)
-def _():
-    tore(0,0,.012,.034,.01,NOIR(),n=40,k=12);tour([(0,0),(.075,.07),(.05,.098),(0,.098)],0,0,.012,mat('o_diam','#c8ecff',.03,trans=1,ior=1.5,coat=1),n=8)
-@objet('gateau',k=.9,rz=22)
-def _():
-    tour([(0,0),(.06,0),(.11,.012),(.112,.016),(.06,.008),(0,.008)],0,0,0,CERAM('#f4f1ea'),n=56);T=[(-.085,.045),(.075,0),(-.085,-.045)]
-    g=MAT('#e2bf7a',.9,bump=.6,bs=300);cr=MAT('#fff3de',.5,bump=.1);z=.009
-    for h,m in((.022,g),(.006,cr),(.022,g),(.006,cr),(.022,g),(.007,MAT('#f29ab5',.35,coat=.4))):forme(T,h,m,0,0,z,.002);z+=h
-    boule(-.05,0,z+.011,.013,PLAST('#b80f1c',.12),n=20);tube([(-.05,0,z+.022),(-.046,.004,z+.04),(-.04,.006,z+.05)],.001,MAT('#4a3a14',.6))
-    boule(-.074,.0,z-.002,.014,cr,ech=(1,1.6,.7),n=14)
-@objet('oeuf',k=.95)
-def _():
-    for i in range(5):tore(0,0,.012+i*.008,.07+.012*math.sin(i*1.3),.012,MAT('#5a4022',.9,bump=.9,bs=70,var=.3),rot=(i*5-9,i*4-7,i*40),n=40,k=8)
-    P=[(.072*math.sin(i/24*PI)*(1-.18*i/24),.075*(1-math.cos(i/24*PI))*1.15) for i in range(25)]
-    def ecailles(N,L,b,co):
-        v=N.new('ShaderNodeTexVoronoi');v.inputs['Scale'].default_value=34;L.new(co.outputs['Object'],v.inputs['Vector']);u=N.new('ShaderNodeBump');u.inputs['Strength'].default_value=.7;u.inputs['Distance'].default_value=.02;L.new(v.outputs['Distance'],u.inputs['Height']);L.new(u.outputs[0],b.inputs['Normal'])
-        r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=lin('#0c4a4a');r.color_ramp.elements[1].color=lin('#2aa88a');L.new(v.outputs['Distance'],r.inputs[0]);L.new(r.outputs[0],b.inputs['Base Color'])
-    tour(P,0,0,.03,mat('o_oeuf','#147a6a',.25,me=.7,coat=.5,tex=ecailles),n=56)
-@objet('fer',k=.85,incl=66)
-def _():
-    f=mat('o_rouille','#5a4638',.6,me=.8,bump=.6,bs=90,var=.3);tore(0,0,.008,.075,.016,f,rot=(0,0,-18),arc=.6,ech=(1,1.15,.45),n=56,k=12)
-    for i in range(7):
-        if i==3:continue
-        a=math.radians(-18+i/6*216);boule(.075*math.cos(a),.075*1.15*math.sin(a),.0145,.0045,NOIR(),ech=(1,1,.4),n=10)
-@objet('boomerang',k=1,incl=62,rz=6)
-def _():
-    b=BOISC()
-    for s in(-1,1):
-        with at(0,0,s*38,0):box(s*.085,0,0,.2,.05,.012,b,.006);box(s*.165,0,-.0006,.03,.051,.0132,PLAST('#c81a1a',.4),.006);box(s*.125,0,-.0006,.012,.051,.0132,PLAST('#16161a',.4),.004)
-@objet('bilboquet',k=1)
-def _():
-    cyl(0,0,0,.035,.008,BOISF(),n=32,bev=.003);tour([(0,0),(.013,0),(.017,.022),(.01,.055),(.015,.105),(.024,.125),(.009,.135),(.0065,.17),(0,.172)],0,0,.008,BOISC(),n=40);boule(0,0,.212,.036,PLAST('#c81a1a',.12),n=48)
-    ficelle([(.012,0,.14),(.05,-.02,.1),(.06,-.03,.16),(.03,-.015,.2)],.0011)
-@objet('cube',k=.6,rz=33)
-def _():
-    box(0,0,0,.1,.1,.1,CHROME(),.0025)
-@objet('coffret',k=1,rz=-22)
-def _():
-    b=BOISF();l=mat('o_laitonv','#a8843e',.4,me=1,bump=.2,bs=60);box(0,0,0,.22,.14,.085,b,.006);tour([(0,0),(.07,0),(.07,.22),(0,.22)],-.11,0,.085,b,n=48,rot=(0,90,0),ech=(.62,1,1))
-    for x in(-.08,.08):box(x,0,0,.018,.144,.088,l,.002);tour([(.0705,0),(.0725,0),(.0725,.018),(.0705,.018)],x-.009,0,.085,l,n=48,rot=(0,90,0),ech=(.62,1,1))
-    box(0,-.071,.06,.036,.004,.04,l,.003);tore(0,-.076,.058,.011,.003,ACIER(),rot=(90,0,0),arc=.5,k=8,n=20).matrix_world@=Matrix.Rotation(PI,4,'Z');box(0,-.078,.03,.03,.012,.026,LAITON(),.004)
-    for s in(-1,1):tore(s*.112,0,.055,.016,.003,l,rot=(0,90,0),n=20,k=8)
-@objet('pieces',k=.62,rz=10)
-def _():
-    c=mat('o_cuivre','#b8703a',.3,me=1,bump=.05,bs=300);import random;R_=random.Random(3)
-    for i in range(26):cyl(R_.uniform(-.0022,.0022),R_.uniform(-.0022,.0022),i*.0034,.021,.0032,c,n=28,bev=.0007)
-    for x,y,rr in((.05,-.02,0),(.062,.012,0),(-.05,-.03,0)):cyl(x,y,0,.021,.0032,c,n=28,bev=.0007)
-    cyl(.045,-.012,.0034,.021,.0032,c,n=28,bev=.0007,rot=(0,14,0))
-@objet('poisson',k=1)
-def _():
-    R=.09;P=[(R*math.sin(i/20*PI*.84+.12),R*(1-math.cos(i/20*PI*.84+.12))) for i in range(21)];Q=[(r-.004,h+.001) for r,h in P[::-1]]
-    tour([(0,P[0][1])]+P+[(P[-1][0]+.006,P[-1][1]+.004),(P[-1][0]+.002,P[-1][1]+.008),(Q[0][0],Q[0][1]+.004)]+Q+[(0,Q[-1][1])],0,0,0,VERRE(),n=64)
-    E=[(r-.0045,h+.0012) for r,h in P if h<.118];tour([(0,E[0][1])]+E+[(0,E[-1][1])],0,0,0,EAU('#d8f0f8'),n=48)
-    o=mat('o_poisson','#f0661a',.3,coat=.6);boule(-.005,0,.07,.022,o,ech=(1.5,.6,.9),n=20);forme([(0,0),(.035,.022),(.03,0),(.035,-.022)],.003,o,.022,.0015,.07,.001,rot=(90,0,0));boule(-.027,-.011,.075,.004,NOIR(),n=8)
-    tube([(.02,0,.03),(.02,0,.262)],.0016,BOISC());tour([(0,.05),(.075,0),(.073,-.002),(0,.045)],.02,0,.2,PAPIER('#e83a6a'),n=8);boule(.02,0,.264,.004,BOISC(),n=8)
-@objet('parachute',k=1,rz=-14)
-def _():
-    P=[(.12*math.sin(i/10*PI/2),.075*math.cos(i/10*PI/2)) for i in range(10,-1,-1)]
-    for i in range(8):
-        o=tour(P+[(r-.002,h-.002) for r,h in P[::-1]],0,0,.2,PAPIER('#e8601a' if i%2 else '#f4f1ea'),n=64);
-    tour(P[:-1]+[(0,.075)],0,0,.2,MAT('#e8601a',.7,sheen=.4),n=8)
-    p=MAT('#d9a860',.85,bump=.5,bs=200);box(0,0,.03,.105,.012,.105,MAT('#8a5a26',.8,bump=.3,bs=200),.014,rot=(72,0,12));box(0,-.001,.034,.092,.012,.092,p,.008,rot=(72,0,12));box(0,.0,.045,.03,.03,.008,PLAST('#f4d95a',.3),.004,rot=(72-90,0,12))
-    for i in range(8):a=i/8*2*PI+.39;ficelle([(.12*math.cos(a),.12*math.sin(a),.2),(.04*math.cos(a),.02*math.sin(a),.06)],.0008)
-@objet('coussin',k=.95,incl=20,rz=-25)
-def _():
-    c=CUIR('#6a1420');boule(0,0,.022,.1,c,ech=(1,1,.2),n=56);tore(0,0,.022,.097,.004,c,n=64,k=8);tour([(.012,0),(.016,.03),(.026,.055),(.028,.057),(.018,.03),(.014,0)],.09,0,.022,c,n=24,rot=(0,78,0))
-    texte('G',0,0,.0425,.05,OR(),rot=(0,0,90),ext=.0008)
+        q=min(k-1,int(v*k));t=v*k-q;r=profil[q][0]*(1-t)+profil[q+1][0]*t;h=profil[q][1]*(1-t)+profil[q+1][1]*t;a=u*2*PI
+        r*=1+amp*math.cos(nl*a+tors*v)*math.sin(PI*min(1,v*1.15));return(x+r*math.cos(a),y+r*math.sin(a),z+h)
+    return grille(n+1,k*4+1,f,m)
+def BOISP():return bois('o_peuplier','#d6b884','#ecd8ac',.7,0,ech=7)
+def cagette(w=.40,d=.28,h=.085,papier=None,fond=None):
+    """la cagette en peuplier du marché"""
+    b=BOISP();e=.005
+    for i in range(6):box(-w/2+w*(i+.5)/6,0,0,w/6-.004,d,e,b,.0008)
+    for sx in(-1,1):
+        for sy in(-1,1):box(sx*(w/2-.011),sy*(d/2-.011),0,.02,.02,h,b,.002)
+        for k in range(2):box(sx*(w/2-.0025),0,.012+k*h*.52,e,d-.004,h*.34,b,.0008)
+    for sy in(-1,1):
+        for k in range(2):box(0,sy*(d/2-.0025),.012+k*h*.52,w-.004,e,h*.34,b,.0008)
+    if papier:box(0,0,e,w-.03,d-.03,.002,papier,.0005)
+    if fond:box(0,0,e,w-.014,d-.014,fond[1],fond[0],.004)                 # un lit qui remplit la cagette sous les pièces du dessus
+def tas(fab,nx,ny,w,d,z,dz,couches=2,g=1,jit=.22,tourne=360):
+    """range des pièces en couches dans un rectangle w × d ; fab(R,k) dessine une pièce à l'origine"""
+    R=H(g);k=0
+    for c in range(couches):
+        ax,ay=nx-c,ny-c
+        if ax<1 or ay<1:break
+        for i in range(ax):
+            for j in range(ay):
+                x=(i-(ax-1)/2)*w/nx+R.uniform(-1,1)*jit*w/nx;y=(j-(ay-1)/2)*d/ny+R.uniform(-1,1)*jit*d/ny
+                with at(x,y,rot=R.uniform(-tourne/2,tourne/2),z=z+c*dz):fab(R,k)
+                k+=1
+def papier_boucher(w=.36,d=.26):return box(0,0,0,w,d,.002,MAT('#f1e9df',.5,coat=.2),.0005)
+def feuille(x,y,z,l,w,m,rot=(0,0,0)):return ell(x,y,z,l,w,.0018,m,rot=rot,n=16)
+VERT=lambda:MAT('#3f6b22',.55)
+@contextmanager
+def penche(rx=0,ry=0,x=0,y=0,z=0):
+    """tout ce qui est créé dans le bloc est penché (degrés) autour du point (x,y,z) ; rx > 0 : le haut vient vers la caméra"""
+    PILE.append(PILE[-1]@Matrix.Translation((x,y,z))@Matrix.Rotation(math.radians(ry),4,'Y')@Matrix.Rotation(math.radians(rx),4,'X')@Matrix.Translation((-x,-y,-z)));yield;PILE.pop()
+def bractee(x,y,z,L,w,m,rot=(0,0,0),ep=.3,n=14):
+    """feuille épaisse et pointue, debout (pointe vers +z), mince selon y ; z = son milieu"""
+    return tour([(0,-L),(w*.75,-L*.6),(w,-L*.1),(w*.8,L*.45),(w*.35,L*.85),(0,L)],x,y,z,m,n=n,rot=rot,ech=(1,ep,1))
+def contour(rx,ry,g=1,irr=.12,n=40):
+    """contour arrondi irrégulier (une tranche de viande)"""
+    R=H(g);f=[R.uniform(0,6.28) for _ in range(3)];P=[]
+    for i in range(n):
+        a=i/n*2*PI;k=1+irr*(math.sin(2*a+f[0])*.6+math.sin(3*a+f[1])*.4+math.sin(5*a+f[2])*.2);P.append((rx*math.cos(a)*k,ry*math.sin(a)*k))
+    return P
+def verre(r1,r2,h,ep=.0025,fond=.012,m=None):
+    """verre droit ou évasé (r1 en bas, r2 en haut)"""
+    return tour([(0,0),(r1-.003,0),(r1,.003),(r2,h),(r2-ep,h),(r1-ep,fond),(0,fond)],0,0,0,m or VERRE(),n=56)
+def liquide(r1,r2,h,z0,z1,m,ep=.0025,jeu=.0006):
+    """le liquide d'un verre(r1,r2,h), de z0 à z1"""
+    f=lambda z:r1+(r2-r1)*z/h-ep-jeu;return tour([(0,z0),(f(z0),z0),(f(z1),z1),(0,z1)],0,0,0,m,n=56)
+def pot(r1=.055,r2=.07,h=.1,m=None):
+    """pot de fleurs en terre cuite avec sa terre"""
+    m=m or mat('p_terre','#b5643c',.8,bump=.1,bs=120,var=.1);tour([(0,0),(r1,0),(r2*.97,h*.8),(r2*1.04,h*.8),(r2*1.04,h),(r2*.92,h),(r2*.9,h*.88),(0,h*.88)],0,0,0,m,n=48)
+    cyl(0,0,h*.86,r2*.9,.006,MAT('#2a1c12',.95,bump=.6,bs=160),n=32,bev=.001)
+def creuse(o,c):
+    """enlève à l'objet o la forme c (qui reste cachée)"""
+    c.hide_render=True;c.display_type='WIRE';b=o.modifiers.new('bo','BOOLEAN');b.object=c;b.operation='DIFFERENCE';b.solver='EXACT';return o
+def planche(w=.34,d=.26):box(0,0,0,w,d,.014,BOISC(),.004)
+INC=30      # les cagettes sont inclinées vers le public, comme au marché
 
-# ---------- pose et rendu ----------
+# ---------- fruits et légumes : un kilo, ou une pièce, comme à l'étal ----------
+def _tomate(R,k=0,r=.035):
+    ell(0,0,r*.84,r,r,r*.84,mat('p_tomate','#c41c0e',.2,coat=.7,sss=.15));v=VERT()
+    for a in range(5):feuille(.011*math.cos(a*1.257),.011*math.sin(a*1.257),r*1.675,.012,.0035,v,rot=(0,-16,math.degrees(a*1.257)))
+    cyl(0,0,r*1.64,.0022,.012,v,n=8,bev=.0005)
+@objet('tomates',k=.88,rz=-14,incl=INC)
+def _():
+    cagette(.31,.17,.05);tas(_tomate,4,2,.29,.15,.006,.05,1,g=2,jit=.06)
+def _pomme(R,k=0,r=.037):
+    m=mat('p_pomme','#b8281c',.28,coat=.5,tex=bicolore('#cfc04a','#a81a16',ech=1.1,p0=.38,p1=.6,det=2))
+    ell(0,0,r*.93,r,r,r*.93,m,rot=(R.uniform(-15,15),R.uniform(-15,15),0));cyl(0,0,r*1.8,.0018,.016,MAT('#4a3018',.7),n=8,bev=.0005)
+@objet('pommes',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.25,.18,.05);tas(_pomme,3,2,.23,.155,.006,.05,1,g=3,jit=.06)
+@objet('bananes',k=.9,rz=24)
+def _():
+    j=mat('p_banane','#e2bb1e',.45,coat=.15,var=.1,bs=20);b=MAT('#4a3a1a',.7);Rb=.13
+    for i in range(6):
+        yi=(i-2.5)*.034;P=[]
+        for q in range(9):
+            t=q/8;f=-1.05+2.0*t;P.append((Rb*math.sin(f),yi*(1-.8*(1-t)**3),Rb*(1-math.cos(f))*.9+.02+abs(i-2.5)*.004))
+        tube(P,.0175,j,rs=[.35,.8,1,1,1,1,.9,.6,.3]);ell(P[-1][0]+.004,P[-1][1],P[-1][2]+.004,.004,.004,.004,b)
+    ell(-Rb*math.sin(1.05)-.004,0,Rb*(1-math.cos(1.05))*.9+.024,.018,.024,.012,MAT('#6a5a22',.7))
+def _citron(R,k=0,r=.027):
+    m=mat('p_citron','#e8c61c',.4,coat=.25,bump=.22,bs=45);ell(0,0,r,r*1.32,r,r,m)
+    for s in(-1,1):ell(s*r*1.3,0,r,r*.22,r*.2,r*.2,m)
+@objet('citrons',k=.84,rz=-14,incl=INC)
+def _():
+    cagette(.3,.14,.04);tas(_citron,4,2,.29,.125,.006,.045,1,g=4,tourne=50,jit=.06)
+def _orange(R,k=0,r=.04):
+    ell(0,0,r,r,r,r*.97,mat('p_orange','#e8801a',.42,coat=.2,bump=.25,bs=55),rot=(R.uniform(-30,30),R.uniform(-30,30),0));cyl(0,0,r*1.93,.004,.003,MAT('#4a6a22',.7),n=10,bev=.001)
+@objet('oranges',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.27,.19,.05);tas(_orange,3,2,.25,.165,.006,.05,1,g=5,jit=.05)
+def _clementine(R,k=0,r=.027):
+    ell(0,0,r*.82,r,r,r*.82,mat('p_clem','#ea6a10',.4,coat=.25,bump=.2,bs=50));cyl(0,0,r*1.6,.003,.003,MAT('#4a6a22',.7),n=10,bev=.001)
+    if k%3==0:feuille(.016,0,r*1.66,.022,.009,mat('p_clemf','#2f5a1e',.4,coat=.3),rot=(10,-12,R.uniform(0,360)))
+@objet('clementines',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.25,.19,.04);tas(_clementine,4,3,.235,.17,.006,.04,1,g=6,jit=.08)
+def _poire(R,k=0):
+    m=mat('p_poire','#b7b43c',.4,coat=.2,tex=bicolore('#c4c048','#9a7228',ech=30,p0=.52,p1=.8))
+    with penche(rx=-R.uniform(66,76)):
+        tour([(0,0),(.02,.003),(.032,.02),(.035,.04),(.03,.06),(.021,.078),(.016,.092),(.011,.102),(0,.105)],0,0,0,m,n=32,sub=1);cyl(0,0,.103,.002,.02,MAT('#4a3018',.7),n=8,bev=.0005)
+@objet('poires',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.27,.25,.05)
+    for i in range(6):
+        with at((i%3-1)*.082,(i//3-.5)*.118-.052,rot=(i*37)%14-7,z=.04):_poire(H(i),i)
+def _champi(R,k=0):
+    s=R.uniform(.9,1.2);b=mat('p_champi','#efe7d8',.75,var=.06,bs=30);t=(R.uniform(-28,28),R.uniform(-28,28),0)
+    tour([(0,0),(.009,0),(.0095,.02),(0,.02)],0,0,0,b,n=18,rot=t,ech=(s,s,s));tour([(0,.016),(.014,.014),(.024,.018),(.026,.026),(.021,.036),(.011,.042),(0,.044)],0,0,0,b,n=26,rot=t,ech=(s,s,s))
+@objet('champignons',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.28,.2,.045,fond=(MAT('#d8ceb8',.9),.012));tas(_champi,5,4,.26,.18,.018,.03,2,g=8,jit=.12)
+def _carotte(R,k=0):
+    m=mat('p_carotte','#e06a14',.5,bump=.3,bs=380,var=.08);L=R.uniform(.16,.19);s=-1 if k%2 else 1
+    tour([(0,0),(.004,.001),(.011,.06),(.016,L-.012),(.012,L-.003),(.004,L)],-s*L/2,0,.017,m,n=20,rot=(0,90*s,0))
+    for q in(-1,0,1):tube([(s*L/2,0,.017),(s*(L/2+.02),q*.006,.019),(s*(L/2+.04),q*.014,.018+abs(q)*.004)],.0026,VERT(),rs=[1,.9,.6])
+@objet('carottes',k=.9,rz=-14,incl=INC)
+def _():
+    cagette(.3,.27,.04);tas(_carotte,1,8,.02,.27,.006,.03,1,g=9,jit=.06,tourne=8)
+@objet('poireaux',k=1,rz=-32)
+def _():
+    R=H(5);v=mat('p_poireauf','#2f6a22',.5,var=.15,bs=20);bl=mat('p_poireau','#f2f0e0',.45,coat=.2,tex=degrade('#f4f2e4','#3f7a2c',.15,.29))
+    for i,(y,z) in enumerate([(-.036,0),(0,0),(.036,0),(-.018,.031),(.018,.031)]):
+        with at(R.uniform(-.012,.012),y,rot=R.uniform(-3,3),z=z):
+            tour([(0,0),(.014,.002),(.017,.02),(.016,.3),(.012,.32),(0,.32)],-.24,0,.018,bl,n=24,rot=(0,90,0));ell(-.245,0,.018,.008,.013,.013,MAT('#cdbb8e',.9,bump=.6,bs=220))
+            for q in range(4):ell(.16,(q-1.5)*.011,.02+q*.005,.11,.012,.003,v,rot=(R.uniform(-25,25),-5-q*3,(q-1.5)*8))
+    for x in(-.14,.02):tore(x,0,.034,.058,.0022,MAT('#b8a070',.9),rot=(0,90,0),ech=(.62,1,1))
+def _endive(R,k=0):
+    m=mat('p_endive','#f3efdf',.4,coat=.3,tex=degrade('#f5f1e3','#e3d75c',.07,.135));s=-1 if k%2 else 1
+    tour([(0,0),(.013,.002),(.022,.03),(.024,.07),(.019,.105),(.008,.132),(0,.138)],-s*.069,0,.024,m,n=24,rot=(0,90*s,0))
+@objet('endives',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.2,.31,.04,papier=MAT('#2f3f96',.8));tas(_endive,1,6,.02,.3,.008,.03,1,g=10,jit=.05,tourne=8)
+def _oignon(R,k=0):
+    m=mat('p_oignon','#b8762a',.3,coat=.45,var=.22,bs=40)
+    tour([(0,0),(.012,.002),(.03,.014),(.036,.032),(.031,.05),(.017,.062),(.006,.069),(.003,.078),(0,.08)],0,0,0,m,n=28,rot=(R.uniform(-14,14),R.uniform(-14,14),0),sub=1)
+@objet('oignons',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.31,.17,.045);tas(_oignon,4,2,.29,.15,.006,.05,1,g=11,jit=.06)
+def _patate(R,k=0):
+    r=.031*R.uniform(.9,1.15);bosse(ell(0,0,r*.78,r*1.35,r,r*.78,mat('p_patate','#b89a66',.85,bump=.35,bs=45,var=.15),rot=(R.uniform(-10,10),0,0)),.12,.6)
+@objet('patates',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.31,.21,.045,fond=(MAT('#6a5236',.9),.01));tas(_patate,4,3,.29,.19,.014,.04,1,g=12,jit=.08,tourne=60)
+def _courgette(R,k=0):
+    m=mat('p_courgette','#2c5a1c',.38,coat=.3,tex=bicolore('#234a16','#5f8a3a',ech=260,p0=.45,p1=.7));s=-1 if k%2 else 1;L=.2
+    tour([(0,0),(.012,.003),(.019,.02),(.021,.1),(.019,.18),(.012,.197),(0,.2)],-s*L/2,0,.021,m,n=24,rot=(0,90*s,0));tour([(0,0),(.008,0),(.006,.02),(0,.02)],s*(L/2-.002),0,.021,MAT('#8f9a5a',.7),n=10,rot=(0,90*s,0))
+@objet('courgettes',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.27,.2,.04);tas(_courgette,1,4,.02,.19,.006,.03,1,g=13,jit=.04,tourne=6)
+def _poivron(R,k=0):
+    c=['#b8160f','#e2b012','#2f6a1c'][k%3]
+    lobes([(0,0),(.02,.002),(.036,.02),(.04,.05),(.038,.075),(.028,.09),(.012,.088),(0,.082)],3+k%2,.09,mat('p_poivron'+c,c,.15,coat=.9),tors=.6);cyl(0,0,.08,.006,.026,MAT('#4a7a2a',.5),r2=.004,n=12,bev=.002)
+@objet('poivrons',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.3,.2,.05);tas(_poivron,3,2,.28,.17,.006,.05,1,g=14,jit=.05)
+@objet('haricots',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.28,.2,.04,fond=(MAT('#3a6a26',.8),.02));R=H(9);m=mat('p_haricot','#3f7a26',.45,coat=.2,var=.12,bs=30)
+    for i in range(150):
+        a=R.gauss(0,.45);x=R.uniform(-.075,.075);y=R.uniform(-.06,.06);z=.03+(i/150)*.028;L=R.uniform(.09,.125);c=R.uniform(-.012,.012);dx,dy=math.cos(a),math.sin(a)
+        tube([(x-dx*L/2,y-dy*L/2,z),(x-dy*c,y+dx*c,z+.003),(x+dx*L/2,y+dy*L/2,z)],.0036,m,rs=[.35,1,.3])
+@objet('avocat',k=.6,rz=-22)
+def _():
+    P=[(0,0),(.018,.003),(.03,.02),(.034,.045),(.03,.07),(.022,.09),(.014,.104),(.006,.11),(0,.111)];pe=mat('p_avocat','#232f18',.5,bump=.6,bs=500);ch=mat('p_avochair','#dfe08a',.45,coat=.2)
+    tour(P,-.085,.05,.034,pe,n=40,rot=(0,90,0),sub=1)
+    with penche(rx=38,x=0,y=-.04,z=.034):
+        coupe(tour(P,-.03,-.04,.034,pe,n=40,rot=(0,90,0),sub=1),ch,z=.034);ell(.012,-.04,.034,.017,.017,.015,MAT('#6a4424',.4,coat=.3))
+@objet('kiwi',k=.5,rz=-12)
+def _():
+    pe=mat('p_kiwi','#7a5a30',.9,bump=.5,bs=90,var=.1);ch=mat('p_kiwichair','#8fb83a',.35,coat=.4);ell(-.04,.03,.026,.034,.026,.026,pe)
+    with penche(rx=52,x=.04,y=-.02,z=.034):
+        coupe(ell(.04,-.02,.034,.026,.026,.034,pe),ch,z=.034);ell(.04,-.02,.0345,.008,.006,.001,MAT('#eef0d0',.5))
+        for i in range(18):a=i/18*2*PI;ell(.04+.013*math.cos(a),-.02+.011*math.sin(a),.0347,.0022,.001,.0008,NOIR(),rot=(0,0,math.degrees(a)))
+@objet('artichaut',k=.62)
+def _():
+    v=mat('p_arti','#7d9646',.55,tex=degrade('#869e4c','#6d5a72',.004,.026));cyl(0,0,0,.011,.045,MAT('#8a9c52',.6),n=16,bev=.003);zc=.086;Rr=.043;Rz=.047;ell(0,0,zc,Rr*.9,Rr*.9,Rz*.9,MAT('#6f8a40',.6))
+    for L,(phi,n) in enumerate([(124,8),(106,10),(88,10),(70,9),(52,8),(35,6),(18,4)]):
+        f=math.radians(phi);r=Rr*math.sin(f);z=zc+Rz*math.cos(f);s=1-L*.07
+        for i in range(n):a=(i+.5*(L%2))/n*360;ar=math.radians(a);bractee(r*math.sin(ar),-r*math.cos(ar),z,.024*s,.02*s,v,rot=(phi-90+9,0,a))
+@objet('choufleur',k=.78)
+def _():
+    b=mat('p_chou','#f2ecd8',.8,bump=.8,bs=14);R=H(4);bosse(ell(0,0,.075,.085,.085,.06,b),.1,.35)
+    for i in range(90):
+        a=R.uniform(0,2*PI);t=R.uniform(0,1.3);r=.08*math.sin(t);ell(r*math.cos(a),r*math.sin(a),.075+.056*math.cos(t),.014,.014,.012,b)
+    f=mat('p_choufeuille','#5a8a3a',.5,tex=bicolore('#3f7028','#6f9c48',ech=9,p0=.4,p1=.7));n_=MAT('#d8e2b4',.5)
+    for i in range(13):
+        a=i/13*360+R.uniform(-8,8);ar=math.radians(a);h=R.uniform(.05,.068);bractee(.086*math.sin(ar),-.086*math.cos(ar),.056,h,.052,f,rot=(9,0,a),ep=.16);bractee(.09*math.sin(ar),-.09*math.cos(ar),.05,h*.82,.007,n_,rot=(10,0,a),ep=.5,n=8)
+@objet('pamplemousse',k=.72,rz=-12)
+def _():
+    pe=mat('p_pample','#f0b45a',.4,coat=.25,bump=.2,bs=50);pi=MAT('#f6ecc8',.7);ch=mat('p_pamplechair','#f07f72',.25,coat=.5,bump=.3,bs=450);r=.055;ell(-.055,.045,r*.95,r,r,r*.95,pe)
+    with penche(rx=56,x=.06,y=-.04,z=r):
+        coupe(ell(.06,-.04,r,r,r,r*.95,pe),pi,z=r);cyl(.06,-.04,r,r*.86,.0015,ch,n=48,bev=0);cyl(.06,-.04,r+.0012,.006,.001,pi,n=16,bev=0)
+        for i in range(6):box(.06,-.04,r+.0012,r*1.7,.0022,.0008,pi,0,rot=(0,0,i/6*180))
+@objet('baguettes',k=1,rz=-22)
+def _():
+    c=mat('p_baguette','#c58a3c',.7,bump=.35,bs=260,tex=bicolore('#d9a85a','#a8662a',ech=18,p0=.4,p1=.7));g=MAT('#ecd6a4',.85)
+    def bag(y,z,a):
+        with at(0,y,rot=a,z=z):
+            tour([(0,0),(.012,.004),(.024,.03),(.028,.1),(.028,.5),(.024,.57),(.012,.596),(0,.6)],-.3,0,.024,c,n=24,rot=(0,90,0),ech=(.85,1,1))
+            for i in range(5):ell(-.2+i*.1,0,.047,.045,.008,.004,g,rot=(0,0,32))
+    bag(-.062,0,2);bag(0,0,-1);bag(.062,0,1.5);bag(-.03,.043,-2)
+
+# ---------- boucherie, charcuterie ----------
+def _papier(w=.36,d=.27):box(0,0,0,w,d,.003,MAT('#f3ebe2',.45,coat=.3),.001)
+def _gras(P,z,r=.005,part=(0,1)):
+    n=len(P);a,b=int(part[0]*n),int(part[1]*n);tube([(P[i%n][0],P[i%n][1],z) for i in range(a,b+1)],r,MAT('#f3e6d2',.4,coat=.3),ferme=part==(0,1))
+@objet('entrecote',k=.86,rz=-12,incl=34)
+def _():
+    _papier(.34,.26);P=contour(.128,.08,g=11,irr=.2);forme(P,.024,mat('p_boeuf','#7a1210',.38,coat=.4,tex=bicolore('#7c1311','#c99a88',ech=60,p0=.69,p1=.74,det=6)),z=.003,bev=.008)
+    _gras(P,.015,.0095,(.0,.7));g=MAT('#f0dfca',.4,coat=.3);tube([(-.07,.035,.0265),(-.03,.012,.0275),(.01,.02,.0275),(.045,-.005,.0265)],.0045,g,rs=[.5,1.2,.9,.4]);ell(.03,.03,.024,.014,.008,.005,g,rot=(0,0,-30))
+def _roti(L,Rr,m,n=7,gras=None,hg=1.5):
+    P=[(0,0)]+[(Rr*min(1,.55+5*t,.55+5*(1-t))*(1+.05*abs(math.sin(PI*t*n))),L*t) for t in [i/60 for i in range(61)]]+[(0,L)]
+    tour(P,-L/2,0,Rr*.9,m,n=36,rot=(0,90,0),ech=(.9,1,1))
+    if gras:coupe(tour([(r*1.035,h) for r,h in P],-L/2,0,Rr*.9,gras,n=36,rot=(0,90,0),ech=(.9,1,1)),gras,z=Rr*hg,haut=False)
+    for i in range(1,n):tore(-L/2+L*i/n,0,Rr*.9,Rr*1.0,.0022,MAT('#efe6d0',.9),rot=(0,90,0),ech=(.92,1,1))
+    tube([(-L/2+.012,0,Rr*1.82),(0,0,Rr*1.86),(L/2-.012,0,Rr*1.82)],.0022,MAT('#efe6d0',.9))
+@objet('filetboeuf',k=.86,rz=-20,incl=22)
+def _():
+    _papier(.34,.2);
+    with at(0,0,z=.003):_roti(.27,.043,mat('p_filet','#6a1213',.42,coat=.3,bump=.2,bs=60,var=.15),gras=MAT('#f1e2cc',.45,coat=.2),hg=1.62)
+@objet('rotiporc',k=.86,rz=-20,incl=22)
+def _():
+    _papier(.32,.22)
+    with at(0,0,z=.003):_roti(.23,.052,mat('p_porc','#d88a82',.45,coat=.25,bump=.1,bs=50,var=.08),n=6,gras=MAT('#f4ead8',.45,coat=.2),hg=1.45)
+@objet('escalope',k=.86,rz=-12,incl=34)
+def _():
+    planche(.34,.26);m=mat('p_veau','#dc968e',.4,coat=.3,tex=bicolore('#d98f88','#ecbcb2',ech=30,p0=.5,p1=.75,det=3))
+    forme(contour(.095,.07,g=5,irr=.14),.008,m,x=-.055,y=.03,z=.014,bev=.003,rot=(0,0,12));forme(contour(.09,.066,g=8,irr=.14),.008,m,x=.055,y=-.03,z=.0225,bev=.003,rot=(3,-4,-20))
+@objet('jambon',k=.86,rz=-12,incl=34)
+def _():
+    planche(.34,.26);m=mat('p_jambon','#e88a98',.4,coat=.25,tex=bicolore('#ec94a0','#de7888',ech=14,p0=.4,p1=.7))
+    for i in range(4):
+        P=[(x,y if y>-.045 else -.045) for x,y in contour(.098,.07,g=2,irr=.05,n=48)];x=-.06+i*.04;z=.014+i*.004
+        with penche(ry=-5,x=x,z=z):forme(P,.0035,m,x=x,y=.01-i*.012,z=z,bev=.001,rot=(0,0,-6+i*4));_g=[(px+x,py+.01-i*.012) for px,py in P]
+        with penche(ry=-5,x=x,z=z):_gras(_g,z+.0018,.0032,(.02,.48))
+# ---------- marée ----------
+def _coquille(Rr=.062,creux=1):
+    m=mat('p_stjacques','#c98f6f',.5,tex=bicolore('#d6a482','#9a5a48',ech=22,p0=.35,p1=.7))
+    def f(u,v):
+        a=(u-.5)*2.25;r=Rr*(v**.8);z=creux*(.016*math.sin(PI*v**.7)*math.cos(a*.6)+.0022*v*math.cos(u*2*PI*14));return(r*math.sin(a),r*math.cos(a)-Rr*.5,z+.004)
+    o=grille(57,14,f,m);s=o.modifiers.new('so','SOLIDIFY');s.thickness=.0035;box(0,-Rr*.5,.002,Rr*.62,.014,.004,m,.0015);return o
+@objet('saintjacques',k=.86,rz=-14,incl=INC)
+def _():
+    cagette(.3,.22,.04,fond=(MAT('#e6eef2',.25,coat=.6,bump=.9,bs=30),.014));R=H(3)
+    for i,(x,y,a) in enumerate([(-.09,.045,10),(.02,.055,-18),(.1,.04,8),(-.055,-.04,-12)]):
+        with at(x,y,rot=a+180,z=.016+(i%2)*.004):_coquille()
+    with at(.075,-.045,rot=170,z=.018):
+        _coquille(creux=-.6);cyl(0,.004,.004,.02,.014,MAT('#f6efe2',.3,coat=.5),n=28,bev=.005);tore(0,.004,.008,.027,.007,MAT('#e8742a',.35,coat=.5),arc=.45,rot=(0,0,200),ech=(1,1,.8))
+def _huitre(R,k=0):
+    L=R.uniform(.046,.054);o=bosse(ell(0,0,.012,L,L*.62,.014,mat('p_huitre','#7d766a',.85,bump=.9,bs=5,tex=bicolore('#8f887a','#4f4a44',ech=2.2,p0=.35,p1=.7)),rot=(0,0,0)),.35,.5)
+    coupe(o,mat('p_nacre','#f1eee6',.18,coat=.8),z=.015);ell(.004,0,.0155,L*.62,L*.4,.005,mat('p_huitrechair','#c9c0a8',.25,coat=.7,sss=.2));tore(.004,0,.0165,L*.5,.0025,MAT('#4a463e',.4),ech=(1,.62,.6),n=24,k=8)
+@objet('huitres',k=.9,incl=34)
+def _():
+    tour([(0,0),(.12,0),(.165,.018),(.17,.018),(.17,.022),(.12,.006),(0,.006)],0,0,0,ACIER(),n=64);bosse(cyl(0,0,.008,.15,.012,mat('p_glace','#eef6fa',.2,coat=.6,bump=.9,bs=40,sss=.3),n=48,bev=.006),.006,.02,sub=0);R=H(6)
+    for i in range(9):
+        a=i/9*360;ar=math.radians(a)
+        with at(.108*math.sin(ar),-.108*math.cos(ar),rot=a+90+R.uniform(-8,8),z=.017):_huitre(R,i)
+    for i in range(3):
+        a=i/3*360+20;ar=math.radians(a)
+        with at(.04*math.sin(ar),-.04*math.cos(ar),rot=a+90,z=.02):_huitre(R,i)
+    pe=mat('p_citron','#e8c61c',.4,coat=.25,bump=.22,bs=45)
+    with at(0,0,z=.02):coupe(ell(0,0,0,.026,.026,.03,pe),MAT('#f3e58a',.3,coat=.5,bump=.3,bs=300),z=.012)
+def _moule(R,k=0,ouverte=False):
+    m=mat('p_moule','#16182a',.22,coat=.7,tex=degrade('#2a2c48','#0c0c16',-.6,.9,axe=0));P=[(0,0),(.006,.004),(.012,.02),(.0135,.04),(.009,.058),(0,.066)]
+    if ouverte:
+        for s in(-1,1):tour(P,-.033,0,.012,m,n=18,rot=(s*24,90,0),ech=(.5,1,1))
+        ell(.002,0,.02,.02,.009,.008,MAT('#e9892a',.4,coat=.4))
+    else:tour(P,-.033,0,.012,m,n=18,rot=(R.uniform(-30,30),90,0),ech=(.72,1,1))
+@objet('moules',k=.78,rz=-18)
+def _():
+    e=mat('p_cocotte','#1c1e24',.25,coat=.8);tour([(0,0),(.1,0),(.125,.012),(.13,.1),(.134,.104),(.13,.108),(.122,.1),(.117,.02),(0,.014)],0,0,0,e,n=64)
+    for s in(-1,1):tore(s*.142,0,.092,.022,.006,e,rot=(90,0,90),ech=(1,.8,1))
+    R=H(8);bosse(ell(0,0,.09,.118,.118,.03,MAT('#101220',.3,coat=.5)),.02,.1,sub=0)
+    for i in range(58):
+        a=R.uniform(0,2*PI);t=R.uniform(0,1)**.6;r=.1*t
+        with at(r*math.cos(a),r*math.sin(a),rot=R.uniform(0,360),z=.096+.03*(1-t*t)+R.uniform(0,.008)):
+            with penche(rx=R.uniform(-25,25),z=.012):_moule(R,i,ouverte=i%5==0)
+def _crevette(R,k=0):
+    m=mat('p_crevette','#f08a62',.3,coat=.6,tex=bicolore('#f6a67e','#e8643e',ech=160,p0=.4,p1=.65,det=1));Rc=.02;P=[]
+    for q in range(9):t=q/8;f=-.6+3.5*t;P.append((Rc*math.cos(f)*(1+.35*t),0,Rc*math.sin(f)*(1+.35*t)))
+    tube(P,.0085,m,rs=[1.05,1.15,1.1,1,.9,.78,.62,.45,.3]);x,_,z=P[-1];ell(x-.004,0,z-.003,.008,.007,.0018,m,rot=(0,35,0));x,_,z=P[0];ell(x+.004,0,z-.006,.0015,.0015,.0015,NOIR())
+    for s in(-1,1):tube([(x,s*.003,z-.007),(x+.02,s*.012,z-.03),(x+.012,s*.02,z-.055)],.0006,MAT('#e88a66',.5))
+@objet('crevettes',k=.8,incl=30)
+def _():
+    tour([(0,0),(.09,0),(.15,.016),(.156,.018),(.15,.022),(.09,.007),(0,.007)],0,0,0,CERAM('#f2f0ea'),n=64);R=H(12)
+    for i in range(34):
+        a=R.uniform(0,2*PI);t=R.uniform(0,1)**.55;r=.1*t
+        with at(r*math.cos(a),r*math.sin(a),rot=R.uniform(0,360),z=.012+.045*(1-t)+R.uniform(0,.006)):
+            with penche(rx=R.uniform(55,95),z=.0):_crevette(R,i)
+    pe=mat('p_citron','#e8c61c',.4,coat=.25,bump=.22,bs=45)
+    with at(.115,-.06,rot=30,z=.02):
+        with penche(rx=60):coupe(ell(0,0,.0,.024,.024,.03,pe),MAT('#f3e58a',.3,coat=.5,bump=.3,bs=300),z=.0)
+# ---------- fleurs ----------
+def _soliflore(c='#ffffff',h=.16):
+    tour([(0,0),(.03,0),(.034,.01),(.03,h*.45),(.013,h*.8),(.014,h),(.011,h),(.0105,h*.8),(.027,h*.45),(.03,.016),(0,.014)],0,0,0,VERRE(c),n=48);tour([(0,.016),(.0285,.016),(.0262,h*.42),(0,h*.42)],0,0,0,EAU(),n=40)
+def _tige(P,r=.0035):return tube(P,r,MAT('#3f6b22',.5))
+@objet('rose',k=.92,rz=-8)
+def _():
+    _soliflore(h=.13);_tige([(0,0,.02),(.002,0,.12),(-.005,0,.2),(.003,0,.27)],.0038);v=mat('p_rosef','#2f5a22',.4,coat=.3);r=mat('p_rose','#8a0c16',.5,sheen=.3,tex=degrade('#5a060d','#a8121e',-.03,.035))
+    for z,s in((.15,1),(.195,-1)):
+        tube([(0,0,z),(s*.03,-.01,z+.02),(s*.05,-.014,z+.026)],.0016,MAT('#3f6b22',.5))
+        for q,(dx,dz) in enumerate([(.078,.03),(.05,.048),(.052,.006)]):bractee(s*dx,-.016,z+dz,.024,.014,v,rot=(80,s*(60-q*40),0),ep=.12)
+    for i in range(5):bractee(.003+.014*math.cos(i*1.257),.014*math.sin(i*1.257),.268,.018,.007,v,rot=(0,118,math.degrees(i*1.257)),ep=.3,n=8)
+    zc=.308;ell(.003,0,zc,.022,.022,.03,r)
+    for L,(n,rr,th,sz) in enumerate([(3,.012,-10,.85),(4,.019,-4,.95),(5,.026,3,1.05),(5,.033,11,1.12),(6,.039,21,1.15)]):
+        for i in range(n):
+            a=(i+.37*L)/n*360;ar=math.radians(a);ell(.003+rr*math.sin(ar),-rr*math.cos(ar),zc+.004-L*.004,.026*sz,.006,.036*sz,r,rot=(th,0,a),n=20)
+@objet('tulipe',k=.92,rz=10)
+def _():
+    tour([(0,0),(.034,0),(.04,.012),(.036,.07),(.018,.1),(.016,.12),(.019,.126),(.014,.126),(.012,.1),(0,.1)],0,0,0,CERAM('#2d4a6a'),n=48);_tige([(0,0,.1),(.004,0,.17),(-.004,0,.24),(.002,0,.3)],.0045)
+    f=mat('p_tulipef','#5f8f4a',.45,coat=.2)
+    for s,L,t in((1,.1,26),(-1,.085,-32)):bractee(s*.034,0,.125+L*.85,L,.024,f,rot=(4,t,90),ep=.14)
+    p=mat('p_tulipe','#e8a614',.4,coat=.3,sheen=.3,tex=degrade('#f2c81e','#d8441a',-.04,.05));zc=.345
+    for L,(rr,th) in enumerate([(.017,-7),(.023,-3)]):
+        for i in range(3):a=(i+.5*L)/3*360;ar=math.radians(a);bractee(.002+rr*math.sin(ar),-rr*math.cos(ar),zc,.05,.03,p,rot=(th,0,a),ep=.3)
+@objet('cyclamen',k=.9)
+def _():
+    pot(.05,.065,.085);R=H(7);f=mat('p_cyclf','#2f5a32',.4,coat=.3,tex=bicolore('#24502c','#9fb8a0',ech=2.2,p0=.5,p1=.72));fl=mat('p_cycl','#d8387a',.45,sheen=.5,tex=degrade('#8a1a52','#e85a96',-.018,.0))
+    for L,(n,rr,z,th) in enumerate([(9,.075,.105,66),(7,.045,.125,40),(4,.02,.14,14)]):
+        for i in range(n):
+            a=(i+.5*L)/n*360+R.uniform(-10,10);ar=math.radians(a);ell(rr*math.sin(ar),-rr*math.cos(ar),z+R.uniform(-.006,.006),.034,.004,.031,f,rot=(th+R.uniform(-8,8),0,a),n=20)
+    for i in range(7):
+        a=i/7*360+R.uniform(-15,15);ar=math.radians(a);rr=R.uniform(.012,.04);h=R.uniform(.2,.25);x,y=rr*math.sin(ar),-rr*math.cos(ar);tube([(x*.3,y*.3,.1),(x*.8,y*.8,h-.03),(x,y,h),(x*1.25,y*1.25,h-.012)],.0018,MAT('#8a4a42',.5))
+        for q in range(5):
+            b=q/5*360+a;br=math.radians(b);bractee(x*1.25+.007*math.sin(br),y*1.25-.007*math.cos(br),h+.008,.022,.011,fl,rot=(18,0,b),ep=.18,n=10)
+@objet('azalee',k=.9)
+def _():
+    tour([(0,0),(.06,0),(.085,.1),(.089,.1),(.089,.106),(.078,.106),(.056,.008),(0,.008)],0,0,0,CERAM('#efe9dc'),n=56);R=H(11);cyl(0,0,.02,.012,.1,MAT('#4a3420',.8),n=10,bev=.002)
+    bosse(ell(0,0,.2,.125,.125,.095,mat('p_azaf','#234a24',.5,bump=.9,bs=40,var=.2)),.12,.3);fl=mat('p_aza','#e24a86',.5,sheen=.4,tex=bicolore('#ee6a9c','#c82a6a',ech=3,p0=.4,p1=.7));ja=MAT('#f6e08a',.5);fe=mat('p_azaf2','#2f6a2c',.4,coat=.3)
+    for i in range(120):
+        u=R.uniform(-.25,1);a=R.uniform(0,2*PI);s=math.sqrt(1-u*u);x,y,z=.128*s*math.cos(a),.128*s*math.sin(a),.2+.098*u;az=math.degrees(math.atan2(x,-y));th=math.degrees(math.acos(max(-1,min(1,u))))
+        if i%4==3:ell(x,y,z,.02,.009,.002,fe,rot=(th,0,az),n=10);continue
+        for q in range(5):
+            with at(x,y,rot=az,z=z):
+                with penche(rx=-th):ell(.011*math.cos(q*1.257),.011*math.sin(q*1.257),.004,.012,.009,.0025,fl,rot=(0,0,math.degrees(q*1.257)),n=12)
+        with at(x,y,rot=az,z=z):
+            with penche(rx=-th):ell(0,0,.006,.003,.003,.003,ja,n=8)
+
+# ---------- énergie ----------
+def _litre(c,liq):
+    """un litre dans une bouteille graduée, le pistolet de la pompe dans le goulot"""
+    bocal(.045,.21,VERRE(),col=.45);tour([(0,.009),(.0405,.009),(.0405,.152),(0,.152)],0,0,0,mat('p_carb'+liq,liq,.04,trans=.7,ior=1.4,em=.45),n=40);texte('1 L',0,-.0462,.09,.034,MAT('#f6f6f2',.5),ext=.0008)
+    for z in(.04,.066,.092,.118,.144):box(-.03,-.0452,z,.012,.001,.0016,MAT('#f6f6f2',.5),0)
+    a=ACIER();p=PLAST(c);n=MAT('#141416',.6)
+    with penche(ry=10,x=0,z=.2):
+        tube([(0,0,.16),(0,0,.25),(.03,0,.3),(.09,0,.323)],.0095,a);box(.15,0,.298,.13,.04,.05,p,.012);box(.205,0,.2,.042,.036,.11,p,.012,rot=(0,-16,0));box(.15,0,.3,.06,.042,.046,n,.008)
+        tube([(.095,0,.3),(.1,0,.22),(.15,0,.195),(.2,0,.2)],.0045,n);box(.14,0,.243,.075,.018,.006,a,.002,rot=(0,10,0))
+        tube([(.21,0,.325),(.25,0,.332),(.275,.01,.27),(.25,.03,.12),(.2,.06,.03)],.0115,n)
+    tube([(.222,.06,.04),(.2,.075,.014),(.1,.11,.0115),(-.02,.1,.0115),(-.075,.04,.0115)],.0115,n)
+@objet('gazole',k=.95,rz=-12)
+def _():_litre('#e6b416','#d9b430')
+@objet('sp95',k=.95,rz=-12)
+def _():_litre('#2c8a3c','#cfdc7a')
+@objet('fioul',k=1,rz=28)
+def _():
+    n=MAT('#1a1a1e',.7);pn=MAT('#141416',.85,bump=.3,bs=200);a=mat('p_cuve','#c9ccd0',.22,me=1,var=.06,bs=8);r=PLAST('#b8231c');vi=mat('p_vitre','#101820',.05,coat=1)
+    box(-.02,0,.045,.5,.1,.022,n,.004)
+    for x in(-.19,-.09,.17):
+        for s in(-1,1):cyl(x,s*.078+(.016 if s>0 else .016),.04,.04,.032,pn,rot=(90,0,0),bev=.008,n=32);cyl(x,s*.078+(.0165 if s>0 else -.0155),.04,.02,.002,ACIER(),rot=(90,0,0),bev=0,n=16)
+    box(.185,0,.06,.11,.15,.15,r,.022);box(.2415,0,.132,.004,.128,.062,vi,.001);box(.246,0,.05,.012,.152,.03,ACIER(),.004)
+    for s in(-1,1):box(.2,s*.0755,.132,.06,.003,.055,vi,.001);cyl(.2405,s*.052,.095,.012,.004,EMI('#fff2c8',2),rot=(0,90,0),bev=0,n=16)
+    tour([(0,0),(.045,.004),(.066,.02),(.07,.04),(.07,.32),(.066,.34),(.045,.356),(0,.36)],-.25,0,.14,a,n=48,rot=(0,90,0))
+    for x in(-.2,-.07,.06):tore(x,0,.14,.0708,.0035,ACIER(),rot=(0,90,0),n=48)
+    for x in(-.14,-.01):cyl(x,0,.207,.022,.012,ACIER(),n=24,bev=.003)
+    box(-.07,-.0708,.117,.17,.004,.05,r,.002);texte('FIOUL',-.07,-.0732,.142,.036,MAT('#f4f2ec',.5),ext=.001);tore(-.268,0,.075,.026,.008,n,rot=(0,90,0));box(-.262,0,.06,.02,.11,.014,ACIER(),.003)
+@objet('butane',k=1,rz=-10)
+def _():
+    b=mat('p_butane','#3a6ea8',.38,coat=.35,var=.1,bs=10);tour([(0,.02),(.1,.02),(.135,.032),(.15,.07),(.15,.4),(.142,.445),(.105,.488),(.05,.505),(0,.508)],0,0,0,b,n=64);tour([(.1,0),(.116,0),(.116,.055),(.1,.055)],0,0,0,b,n=64)
+    tour([(.08,.47),(.09,.47),(.09,.585),(.094,.59),(.09,.595),(.08,.595)],0,0,0,b,n=64);tore(0,0,.235,.1505,.003,b,n=64);cyl(0,0,.5,.018,.045,LAITON(),n=20,bev=.003);cyl(0,0,.545,.024,.02,PLAST('#c8281e'),n=24,bev=.004)
+    texte('13 KG',0,-.1512,.3,.05,MAT('#eef0f2',.6),ext=.001)
+@objet('eau',k=.86,rz=-16)
+def _():
+    c=CHROME();cyl(-.05,0,0,.03,.012,c,n=40,bev=.004);cyl(-.05,0,.012,.02,.07,c,n=40,bev=.004);tube([(-.05,0,.08),(-.05,0,.21),(-.03,0,.275),(.03,0,.285),(.062,0,.24),(.062,0,.2)],.011,c);cyl(.062,0,.19,.013,.012,c,n=24,bev=.002)
+    cyl(-.05,-.02,.05,.008,.02,c,rot=(90,0,0),n=16,bev=.002);box(-.05,-.062,.05,.014,.05,.008,c,.003,rot=(-20,0,0));cyl(.062,0,.03,.0035,.16,EAU(),n=12,bev=0)
+    with at(.062,0):verre(.03,.037,.1);liquide(.03,.037,.1,.012,.072,EAU())
+# ---------- artisans ----------
+@objet('plombier',k=.9,rz=-14)
+def _():
+    cu=mat('p_cuivre','#c8703a',.25,me=1,var=.1,bs=30);la=LAITON();cyl(-.17,0,.05,.011,.27,cu,rot=(0,90,0),bev=0,n=24);cyl(.1,0,.05,.011,.2,cu,bev=0,n=24);boule(.1,0,.05,.015,la);cyl(.1,0,.25,.011,.1,cu,rot=(0,-90,0),bev=0,n=24);boule(.1,0,.25,.015,la)
+    for x,y,z,r_ in((.07,0,.05,(0,90,0)),(.1,0,.065,(0,0,0)),(.1,0,.225,(0,0,0)),(.085,0,.25,(0,-90,0))):cyl(x,y,z,.014,.012,la,rot=r_,n=6,bev=.002)
+    cyl(0,0,.25,.016,.014,la,rot=(0,-90,0),n=6,bev=.002);cyl(-.012,0,.25,.013,.03,c_:=CHROME(),rot=(0,-90,0),n=20,bev=.004)
+    boule(-.04,0,.05,.021,la);cyl(-.075,0,.05,.017,.016,la,rot=(0,90,0),n=6,bev=.002);cyl(-.021,0,.05,.017,.016,la,rot=(0,90,0),n=6,bev=.002);cyl(-.04,0,.066,.006,.022,la,n=12,bev=.001);box(-.04,0,.086,.062,.014,.012,PLAST('#c8281e'),.005,rot=(0,0,35))
+    P=[(-.13,-.011),(.04,-.013),(.065,-.03),(.1,-.03),(.1,-.012),(.075,-.012),(.075,.012),(.1,.012),(.1,.03),(.065,.03),(.04,.013),(-.13,.011)];forme(P,.008,c_,x=-.03,y=-.055,z=.034,bev=.002,rot=(72,-12,0))
+    tore(.12,-.07,.009,.021,.009,MAT('#f4f4f2',.5))
+@objet('electricien',k=.9,rz=-16)
+def _():
+    box(0,.035,0,.24,.03,.21,MAT('#e6e2d8',.9,bump=.05,bs=300),.002);pl=PLAST('#f4f2ec',.35);creuse(box(0,.005,.065,.085,.03,.085,pl,.007),cyl(0,.012,.1075,.0195,.03,pl,rot=(90,0,0),n=40,bev=0))
+    for s in(-1,1):cyl(s*.0095,.0115,.1075,.0026,.002,NOIR(),rot=(90,0,0),n=12,bev=0)
+    cyl(0,.012,.1185,.0024,.013,CHROME(),rot=(90,0,0),n=12,bev=.0008)
+    for i,c in enumerate(('#2a5fc8','#b8281e','#8ac83a')):
+        x=.07+i*.012;P=[(x,.03,.19),(x,.03,.235),(x+.02,-.02,.25),(x+.06,-.06,.2+i*.012),(x+.07,-.09,.12+i*.02)];tube(P,.0032,PLAST(c));cyl(P[-1][0]+.001,P[-1][1]-.004,P[-1][2]-.016,.0015,.016,mat('p_cuivre','#c8703a',.25,me=1),rot=(-14,-4,0),n=8,bev=0)
+    with at(-.03,-.085,rot=14):cyl(-.13,0,.014,.013,.085,PLAST('#e2641a'),rot=(0,90,0),n=24,bev=.006);cyl(-.05,0,.014,.0085,.02,NOIR(),rot=(0,90,0),n=20,bev=.003);cyl(-.03,0,.014,.003,.1,ACIER(),rot=(0,90,0),n=12,bev=.001)
+    with at(-.085,-.01):cyl(0,0,0,.0135,.03,mat('p_culot','#b9b3a4',.3,me=1,bump=.5,bs=300),n=24,bev=.003);tour([(0,.028),(.013,.028),(.016,.045),(.03,.072),(.032,.09),(.026,.11),(.012,.121),(0,.123)],0,0,0,mat('p_ampoule','#fff6da',.15,trans=.5,em=.6),n=40)
+@objet('garagiste',k=.92,rz=-24)
+def _():
+    pn=MAT('#141416',.85,bump=.4,bs=220);tour([(.07,-.036),(.1,-.043),(.132,-.04),(.141,-.03),(.142,0),(.141,.03),(.132,.04),(.1,.043),(.07,.036)],0,0,.142,pn,n=72,rot=(90,0,0))
+    for y in(-.016,0,.016):tore(0,y,.142,.1415,.0022,MAT('#08080a',.9),rot=(90,0,0),n=72,k=8);cyl(0,.05,.142,.07,.1,MAT('#1c1c20',.5),rot=(90,0,0),n=48,bev=.004);a=mat('p_jante','#c4c7cc',.2,me=1)
+    tore(0,-.048,.142,.066,.007,a,rot=(90,0,0),n=64);cyl(0,-.04,.142,.024,.014,a,rot=(90,0,0),n=32,bev=.003)
+    for i in range(5):
+        t=i/5*2*PI;box(.04*math.sin(t),-.046,.142+.04*math.cos(t)-.026,.02,.008,.052,a,.003,rot=(0,math.degrees(t),0));cyl(.014*math.sin(t+.6),-.054,.142+.014*math.cos(t+.6),.0035,.004,CHROME(),rot=(90,0,0),n=6,bev=.0008)
+    c=CHROME()
+    with at(.16,-.1,rot=-28):
+        with penche(rx=-24):
+            tube([(-.085,0,.1),(.085,0,.1)],.0062,c);tube([(0,0,.015),(0,0,.185)],.0062,c)
+            for x,z,r_ in((-.097,.1,(0,90,0)),(.075,.1,(0,90,0)),(0,.003,(0,0,0)),(0,.175,(0,0,0))):cyl(x,0,z,.0105,.022,c,rot=r_,n=6,bev=.002)
+@objet('carrossier',k=.9,rz=-18)
+def _():
+    a=ACIER();ro=PLAST('#c41a1a',.12)
+    with at(-.09,.02):cyl(0,0,0,.056,.115,a,n=48,bev=.004);tore(0,0,.115,.055,.004,a,n=48);cyl(0,0,.108,.05,.004,ro,n=40,bev=0);ell(.0,-.056,.075,.014,.005,.04,ro);ell(.02,-.053,.09,.009,.004,.022,ro);tube([(-.056,0,.09),(-.075,0,.14),(0,0,.19),(.075,0,.14),(.056,0,.09)],.0022,a)
+    c=CHROME();la=LAITON()
+    with at(.085,-.03):
+        cyl(-.045,0,.175,.019,.11,c,rot=(0,90,0),n=32,bev=.005);cyl(.065,0,.175,.026,.016,la,rot=(0,90,0),n=32,bev=.003);cyl(.08,0,.175,.008,.01,c,rot=(0,90,0),n=16,bev=.002);cyl(-.06,0,.175,.012,.016,la,rot=(0,90,0),n=20,bev=.003)
+        box(-.028,0,.03,.032,.03,.14,c,.01,rot=(0,-10,0));box(.012,0,.085,.008,.014,.075,a,.003,rot=(0,-10,0));cyl(-.04,0,.0,.009,.03,la,n=16,bev=.002)
+        tour([(0,0),(.012,0),(.013,.02),(.04,.045),(.044,.11),(.04,.116),(0,.116)],.012,0,.192,MAT('#d9dadc',.35,me=1),n=40,rot=(0,-14,0))
+        tube([(-.04,0,.004),(-.05,-.02,.006),(-.1,-.07,.008),(-.2,-.08,.008),(-.26,-.03,.008)],.007,MAT('#b8231c',.5))
+    tore(.01,-.13,.011,.03,.011,MAT('#e8d9a0',.7))
+@objet('coiffure',k=.9,rz=-20)
+def _():
+    n=PLAST('#17171a',.2);cu=mat('p_rosegold','#d59a80',.22,me=1)
+    tour([(0,0),(.024,0),(.033,.012),(.036,.04),(.036,.1),(.03,.125),(.024,.16),(.0225,.16),(.0225,.155),(0,.155)],-.02,.03,.2,n,n=48,rot=(0,90,0));tore(.085,.03,.2,.0345,.0035,cu,rot=(0,90,0));tore(-.012,.03,.2,.034,.0035,cu,rot=(0,90,0));cyl(-.021,.03,.2,.028,.002,MAT('#3a3a40',.5,me=1,bump=.9,bs=500),rot=(0,90,0),n=32,bev=0)
+    box(.02,.03,.02,.036,.032,.16,n,.013,rot=(0,8,0));box(.036,.03,.1,.008,.012,.03,cu,.003,rot=(0,8,0));tube([(.008,.03,.025),(-.01,.03,.006),(-.08,.06,.006),(-.16,.03,.006)],.004,MAT('#141416',.6))
+    with at(.02,-.09,rot=8):
+        cyl(-.17,0,.022,.009,.12,n,rot=(0,90,0),n=20,bev=.004);cyl(-.05,0,.022,.013,.12,cu,rot=(0,90,0),n=24,bev=.003)
+        for i in range(12):
+            for j in range(10):
+                t=j/10*2*PI+i*.3;x=-.04+i*.009;cyl(x,.013*math.cos(t),.022+.013*math.sin(t),.0009,.012,MAT('#2a2a2e',.6),rot=(math.degrees(t)-90,0,0),n=5,bev=0)
+    with at(-.13,-.04):
+        tour([(0,0),(.035,0),(.055,.04),(.057,.04),(.057,.044),(.05,.044),(.033,.006),(0,.006)],0,0,0,n,n=48);cyl(0,0,.03,.046,.004,MAT('#5a2a5e',.3,coat=.5),n=32,bev=0)
+        with penche(rx=-58,ry=20,z=.03):box(0,0,.03,.012,.004,.12,n,.002);box(0,0,.012,.03,.005,.024,MAT('#e8e2d6',.6),.002)
+# ---------- au café ----------
+@objet('demi',k=.72,rz=-10)
+def _():
+    box(0,0,0,.1,.1,.003,PAPIER('#e8dcc0'),.0012);tore(0,0,.003,.038,.0012,MAT('#b8423a',.7))
+    with at(0,0,z=.003):
+        verre(.029,.039,.145,ep=.003,fond=.016);liquide(.029,.039,.145,.016,.118,mat('p_biere','#f0a416',.04,trans=.65,ior=1.34,em=.55),ep=.003);f=lambda z:.029+.01*z/.145-.0036
+        tour([(0,.118),(f(.118),.118),(f(.143),.143),(.0385,.147),(.036,.156),(.022,.162),(0,.163)],0,0,0,mat('p_mousse','#fbf6e8',.75,bump=.5,bs=260,sss=.3),n=48);ell(.036,-.012,.125,.006,.004,.022,MAT('#fbf6e8',.75))
+@objet('cola',k=.78,rz=-10)
+def _():
+    verre(.031,.037,.165,fond=.014);liquide(.031,.037,.165,.014,.14,mat('p_cola','#3a1608',0,trans=1,ior=1.34));g=mat('p_glacon','#eaf4f8',.05,trans=1,ior=1.31);R=H(3)
+    for x,y,z in((-.01,.006,.128),(.012,-.008,.136),(.002,.012,.146)):box(x,y,z,.024,.024,.024,g,.004,rot=(R.uniform(0,40),R.uniform(0,40),R.uniform(0,90)))
+    tube([(-.014,.004,.02),(.03,-.01,.2),(.04,-.014,.235)],.0035,PLAST('#d8281e'))
+    with at(-.034,-.012,rot=20,z=.165):
+        with penche(rx=0,ry=0):creuse(cyl(0,.002,0,.027,.005,mat('p_citron','#e8c61c',.4,coat=.25,bump=.22,bs=45),rot=(90,0,0),n=40,bev=.001),box(0,0,-.03,.004,.02,.03,NOIR(),0));cyl(0,-.0032,0,.023,.0006,MAT('#f3e58a',.3,coat=.5),rot=(90,0,0),n=32,bev=0)
 LARG,PROF,HAUT_=.50,.46,.46
 def pose_objet(nom):
     f,k,rz,incl=OBJ[nom];avant=set(bpy.data.objects);PILE[:]=[Matrix()];f();neufs=[o for o in bpy.data.objects if o not in avant]
@@ -382,6 +530,7 @@ def pose_objet(nom):
     for o in neufs:o.matrix_world=Rm@o.matrix_world
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();lo=Vector((1e9,)*3);hi=Vector((-1e9,)*3)
     for o in neufs:
+        if o.hide_render:continue                                  # un couteau de découpe ne compte pas dans la taille
         e=o.evaluated_get(dg)
         if e.type in('CURVE','FONT'):m=e.to_mesh();P=[e.matrix_world@v.co for v in m.vertices];e.to_mesh_clear()   # la boîte d'une courbe n'est pas fiable
         else:P=[e.matrix_world@Vector(c) for c in e.bound_box]

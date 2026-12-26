@@ -1,0 +1,4 @@
+/* Fichier fabriqué par outils/prix.py : ne pas le retoucher à la main, relancer l'outil.
+   Prix moyens de vente de détail en France, relevés par l'Insee (licence ouverte Etalab 2.0). Les prix sont en centimes. */
+const PRIX={source:'Insee',mois:"novembre 2026",periode:"2026-11",releve:"2026-12-25",
+p:{tomates:424,pommes:314,bananes:210,citrons:387,oranges:280,clementines:375,poires:399,champignons:663,carottes:210,poireaux:304,endives:434,oignons:282,patates:195,courgettes:289,poivrons:498,haricots:743,avocat:153,kiwi:94,artichaut:233,choufleur:313,pamplemousse:102,baguettes:413,entrecote:3233,filetboeuf:5025,rotiporc:1384,escalope:2988,jambon:1977,saintjacques:795,huitres:1027,moules:650,crevettes:1719,rose:411,tulipe:126,cyclamen:1007,azalee:1946,gazole:215,sp95:200,fioul:180011,butane:4516,eau:26857,plombier:7373,electricien:6884,garagiste:11838,carrossier:12739,coiffure:6548,demi:368,cola:402}};

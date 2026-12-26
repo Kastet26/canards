@@ -1,0 +1,21 @@
+Le bazar de minuit : ce qui vient d'ailleurs
+
+PRIX (prix.js)
+  Source : Insee, « Prix moyens de vente de détail », séries mensuelles de la Banque de données macroéconomiques (BDM).
+  https://www.insee.fr/fr/plan-du-site/famille-bdm/103157792
+  Les séries sont lues par le service public de l'Insee (api.insee.fr, séries BDM), sans compte ni clé, par outils/prix.py.
+  Chaque produit de catalogue.js porte le numéro de sa série (idbank) ; prix.js donne le mois du relevé, que le jeu affiche.
+  Licence : Licence Ouverte / Open Licence 2.0 (Etalab), https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+  Elle permet de reproduire, diffuser et adapter ces données, y compris à des fins commerciales, à condition d'en citer la source
+  et la date de mise à jour. Mention : « Source : Insee, prix moyens de vente de détail », suivie du mois du relevé.
+  Le jeu arrondit ces prix à l'euro dans une seule manche (« Plus cher, moins cher ») et montre ensuite le prix exact.
+  Ces prix sont des moyennes nationales : ce ne sont ni les prix d'un magasin, ni ceux d'une marque.
+
+POLICES
+  Voir polices/LICENCES.txt (Abril Fatface et Barlow Semi Condensed, SIL OFL 1.1).
+
+MUSIQUES
+  Partitions composées pour le jeu, jouées par FluidSynth avec la banque de sons FluidR3 GM (licence MIT) : voir polices/LICENCES.txt.
+
+IMAGES
+  La boutique et les 47 produits sont modélisés et calculés pour le jeu (outils/boutique.py, outils/objets.py). Aucune photo, aucune marque.
