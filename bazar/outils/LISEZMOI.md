@@ -1,7 +1,20 @@
 # Le bazar de minuit : les outils
 
-Tout ce qui se voit et s'entend dans le jeu est fabriqué par les scripts de ce dossier. Rien n'est repris d'ailleurs, sauf les deux polices
-(voir `../polices/LICENCES.txt`) et la banque de sons FluidR3 GM qui joue les partitions.
+Tout ce qui se voit et s'entend dans le jeu est fabriqué par les scripts de ce dossier. Rien n'est repris d'ailleurs, sauf les prix (Insee),
+les deux polices et la banque de sons FluidR3 GM qui joue les partitions (voir `../LICENCES.txt` et `../polices/LICENCES.txt`).
+
+## Les prix
+
+`prix.py` relève les vrais prix : pour chaque produit de `../catalogue.js`, il lit la série mensuelle de l'Insee dont le numéro est dans
+la fiche (« Prix moyens de vente de détail », accès public sans compte ni clé) et réécrit `../prix.js`, en centimes, avec le mois du relevé.
+
+```
+python3 prix.py        # 47 prix du dernier mois publié, quelques secondes
+```
+
+À relancer quand on veut : l'Insee publie vers le 15 de chaque mois les prix du mois précédent. Un produit qui n'a pas de prix pour ce
+mois-là (les produits de saison) est laissé de côté par l'outil, et le jeu ne le sort pas. La liste des séries disponibles est sur
+https://www.insee.fr/fr/plan-du-site/famille-bdm/103157792 : on peut ajouter un produit s'il a sa série, pas autrement.
 
 ## Les images
 
@@ -11,7 +24,7 @@ Il faut Blender en module Python (`pip install bpy`, Python 3.11) et `pip instal
 |---|---|
 | `kit.py` | Les briques communes : matières, formes (boîte, cylindre, tour, tube, tore, texte, grille), lampes, caméra. |
 | `boutique.py` | La boutique : comptoir, présentoir de velours, caisse en laiton, étagères, gramophone. Quatre lumières calculées à part (`amb`, `spot`, `lune`, `ens`) pour que la page les mélange en direct. |
-| `objets.py` | Les 56 objets à vendre, posés un par un sur le présentoir et calculés dans la lumière de la boutique, sur fond transparent, avec leur ombre. |
+| `objets.py` | Les 47 produits, modélisés sans marque, posés un par un sur le présentoir et calculés dans la lumière de la boutique, sur fond transparent, avec leur ombre. Les cagettes sont inclinées vers le public (`INC`), comme à l'étal. |
 | `melange.py` | Conversion des rendus en images pour la page : les quatre lumières (`img/boutique-*.webp`), les objets (`img/o/`), les vignettes (`img/v/`) et les repères (`img/scene.js`). |
 
 ```
@@ -19,14 +32,15 @@ SPP=150 python boutique.py rendus/                      # 16 minutes sur 4 cœur
 ZONE=1120,1020,1760,1250 python boutique.py rendus/zone   # ne recalcule qu'un rectangle (ici le présentoir) : 40 secondes
 python melange.py apercu rendus/ essai.jpg .6 1 .6 .25  # juger un rendu : forces des quatre lumières
 python melange.py images rendus/ ../img
-SPP=24 ECH=.5 python objets.py brouillon/               # tous les objets en brouillon : 2 minutes
+SPP=24 ECH=.5 python objets.py brouillon/               # tous les produits en brouillon : 2 minutes 30
 python melange.py objets brouillon/ ../img planche.jpg  # une planche pour les relire d'un coup d'œil
-SPP=72 ECH=1.25 python objets.py objets/ [noms…]         # en belle qualité : 35 secondes par objet
+SPP=72 ECH=1.25 python objets.py objets/ [noms…]         # en belle qualité : 40 secondes par produit
 python melange.py objets objets/ ../img
 ```
 
-Pour ajouter un objet : une fonction `@objet('nom')` dans `objets.py` (elle peut le construire à n'importe quelle taille, il est mis à
-l'échelle du présentoir), une ligne dans `../catalogue.js` (même nom, titre, notice, prix de base), puis les deux dernières commandes.
+Pour ajouter un produit : une fonction `@objet('nom')` dans `objets.py` (elle peut le construire à n'importe quelle taille, il est mis à
+l'échelle du présentoir), une ligne dans `../catalogue.js` (même nom, titre avec la quantité du relevé, notice, numéro de la série Insee),
+`python3 prix.py`, puis les deux dernières commandes. `melange.py objets` avec un troisième argument n'écrit que la planche de contrôle.
 
 Pièges rencontrés : la boîte englobante d'une courbe (les tubes) n'est pas fiable dans Blender en module, il faut passer par son maillage ;
 un reflet de velours blanc rend le présentoir rose pâle sous le projecteur (le reflet est teinté en rouge) ; l'ombre large que l'objet

@@ -4,7 +4,8 @@
                    pendant la deuxième manche  ECRAN=mur|sol  VW/VH taille de l'écran  CAP=dossier de captures  MAX=secondes)
    Site servi sur 8800 (python3 -m http.server 8800 à la racine du dépôt), relais aedes sur 8899 (broker.mjs).
    Sort en erreur si une page plante, si la partie ne va pas au bout, ou si une règle n'est pas respectée : trop cher = zéro point, le plus près sous le prix
-   marque le plus, le prix payé aux soldes est celui que le téléphone affichait, les points du téléphone sont ceux de l'écran, rien ne se dévoile avant le prix. */
+   marque le plus, le prix payé aux soldes est celui que le téléphone affichait, les points du téléphone sont ceux de l'écran, rien ne se dévoile avant le prix,
+   et le prix révélé est bien celui du relevé (prix.js). Les montants sont en centimes ; les robots tapent avec la virgule du pavé. */
 import {createRequire} from'module';const require=createRequire(import.meta.url);const{chromium}=require('playwright');
 const E=process.env,NT=+(E.NT||4),CAP=E.CAP||'',MAX=+(E.MAX||520),LENT=E.LENT===undefined?-1:+E.LENT,MUET=E.MUET===undefined?-1:+E.MUET,B='http://127.0.0.1:8800/bazar/',R='ws://127.0.0.1:8899',err=[],dort=t=>new Promise(r=>setTimeout(r,t));
 if(CAP)require('fs').mkdirSync(CAP,{recursive:true});
@@ -18,13 +19,13 @@ async function telephone(i){const c=await b.newContext({viewport:{width:i%4===1?
   await p.addInitScript(([n,i])=>{try{localStorage.setItem('cn_nom',n);localStorage.setItem('cn_coul',i%2?3:i)}catch(x){}},[NOMS[i],i]);await p.goto(`${B}m.html?relais=${R}&ecran=${E.ECRAN||'mur'}#${code}-0`);T[i]=p;await p.waitForFunction(()=>window.__manette);await p.click('#go');
   /* le robot vit dans la page du téléphone */
   await p.evaluate(([i,LENT,MUET])=>{const $=x=>document.getElementById(x),vis=x=>x&&!x.hidden&&!x.disabled&&x.offsetParent!==null,M=window.__manette;let der='',t0=0,fait={};window.__faits={};window.__tape={};const note=k=>window.__faits[k]=(window.__faits[k]||0)+1;
-    const tape=(pave,v)=>{const L=[...$(pave).children];for(const ch of String(v))L.find(x=>x.textContent===ch).click()};
+    const tape=(pave,v)=>{const L=[...$(pave).children];for(const ch of String(v))L.find(x=>x.textContent===ch).click()},saisie=c=>Math.floor(c/100)+(c%100?','+String(c%100).padStart(2,'0'):'');
     setInterval(()=>{const m=M.S;if(!m)return;const k=m.ph+m.k,t=performance.now();if(k!==der){der=k;t0=t;fait={}}const d=t-t0,on=M.page;
       if(on==='att'){if(!m.pr&&!fait.p&&d>500&&window.__pret){fait.p=1;$('pret').click();note('pret')}return}
       if(i===MUET)return;
       if(on==='msg'||on==='rep'){const x=document.querySelector('#'+on+' [data-suite]');if(vis(x)&&!fait.s&&d>(on==='rep'?2600:900)+i*150){fait.s=1;x.click();note('suite')}}
-      else if(on==='prix'){if(!fait.m&&d>1500+i*600&&!m.ok){fait.m=1;const v=Math.max(1,Math.round(m.lot?60+Math.random()*900:m.lo+(m.hi-m.lo)*Math.random()**2*.8));window.__tape[m.k]=v;tape('p_pave',v);note('tape');if(i!==LENT)setTimeout(()=>{$('p_ok').click();note('valide')},400)}}
-      else if(on==='course'){if(!M.C.ok&&(!fait.t||t-fait.t>650+i*130)&&d>1200){fait.t=t;tape('k_pave',Math.round((M.C.lo+M.C.hi)/2));$('k_ok').click();note('essai')}}
+      else if(on==='prix'){if(!fait.m&&d>1500+i*600&&!m.ok){fait.m=1;const lo=m.lot?m.lot.reduce((a,x)=>a+x[3],0):m.lo,hi=m.lot?m.lot.reduce((a,x)=>a+x[4],0)*.6:m.hi,v=Math.max(1,Math.round(lo+(hi-lo)*Math.random()**2*.8));window.__tape[m.k]=v;tape('p_pave',saisie(v));note('tape');if(i!==LENT)setTimeout(()=>{$('p_ok').click();note('valide')},400)}}
+      else if(on==='course'){if(!M.C.ok&&(!fait.t||t-fait.t>650+i*130)&&d>1200){fait.t=t;tape('k_pave',Math.max(1,Math.round((M.C.lo+M.C.hi)/200)));$('k_ok').click();note('essai')}}
       else if(on==='etiq'){if(!$('etiq').classList.contains('fini')&&(!fait.t||t-fait.t>450)&&d>1200){fait.t=t;const P=[...$('e_p').children],O=[...$('e_o').children],libre=P.filter(x=>!x.classList.contains('pris')),vide=O.filter(x=>!x.classList.contains('mis'));
           if(vide.length){if(!P.some(x=>x.classList.contains('choisi')))libre[Math.random()*libre.length|0].click();vide[Math.random()*vide.length|0].click();note('etiquette')}else if(i!==LENT&&vis($('e_ok'))){$('e_ok').click();note('range')}}}
       else if(on==='baisse'){const x=$('achat');if(!fait.at)fait.at=1500+Math.random()*13000;if(vis(x)&&!fait.b&&i!==LENT){if(!fait.t1)fait.t1=t;if(t-fait.t1>fait.at){fait.b=1;x.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));note('achat')}}}
@@ -39,9 +40,9 @@ async function guetteEcran(){while(!fini){const k=await e.evaluate(()=>{const X=
     if(k&&!k.endsWith('?')&&!dejaVu['e'+k]){dejaVu['e'+k]=1;await photo(e,k)}await dort(300)}}
 await dort(1200);await photo(e,'attente');await photo(T[0],'tel0-att');for(const p of T)await p.evaluate(()=>window.__pret=1);
 if(CAP){guets.push(guetteEcran(),guetteTel(0));if(NT>2)guets.push(guetteTel(2))}
-const etat=()=>e.evaluate(()=>{const X=__ecran,S=X.S,d=S.d;return{ph:S.ph,k:S.k,m:S.m,t:X.now()-S.t0,sus:d.sus||0,prix:d.o?d.o.p:d.somme||0,B:d.B||null,
+const etat=()=>e.evaluate(()=>{const X=__ecran,S=X.S,d=S.d;return{ph:S.ph,k:S.k,m:S.m,t:X.now()-S.t0,sus:d.sus||0,prix:d.o?d.o.p:d.somme||0,vrai:d.o?PRIX.p[d.o.id]:S.ph.startsWith('lot')&&d.L?d.L.reduce((a,x)=>a+PRIX.p[x.o.id],0):S.ph.startsWith('etiq')&&d.O?d.O.every(o=>o.p===PRIX.p[o.id])?-1:-2:0,B:d.B||null,
   J:[...X.J.values()].map(p=>({id:p.id,n:p.n,sc:p.sc,gain:p.gain||0,mi:p.mi,ok:p.ok,verd:p.verd,tr:p.trouve,ne:p.ne,ach:p.ach,eq:p.eq,bons:p.bons,abs:p.abs}))}}).catch(x=>{err.push('écran '+x.message.slice(0,100));return null});
-const deb=Date.now(),vus={},somme={},eur=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' €';let der='',controle='',arrive=false,parti=false,retour=false,rejoue=0,nMUET='robot?';
+const deb=Date.now(),vus={},somme={},eur=c=>{c=Math.round(c);const r=c%100;return((c-r)/100).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+(r?','+String(r).padStart(2,'0'):'')+' €'};let der='',controle='',arrive=false,parti=false,retour=false,rejoue=0,nMUET='robot?';
 const idT=async i=>T[i]&&!T[i].isClosed()?T[i].evaluate(()=>__manette.moi.id):null,IDS=await Promise.all(T.map((_,i)=>idT(i)));
 for(;;){const s=await etat();if(!s)break;const cle=s.ph+s.k,J=s.J;
   if(cle!==der){der=cle;vus[s.ph]=(vus[s.ph]||0)+1;console.log(((Date.now()-deb)/1000).toFixed(1).padStart(6),s.ph.padEnd(11),'manche',s.m+1,s.prix?('prix '+s.prix).padEnd(12):''.padEnd(12),J.map(p=>p.n+' '+p.sc).join(' · '));
@@ -58,6 +59,7 @@ for(;;){const s=await etat();if(!s)break;const cle=s.ph+s.k,J=s.J;
       if(v.ok!==-1)err.push(`${p.n} voit son résultat avant le prix (${s.ph})`);if(p.gain&&v.sc!==p.sc-p.gain)err.push(`${p.n} : les points partent avant le prix (${s.ph})`)}}
   /* après le prix : les règles */
   if(s.ph.endsWith('rev')&&s.t>s.sus+.8&&controle!==cle+'b'){controle=cle+'b';const P=s.prix,L=J.filter(p=>!p.abs);for(const p of L)somme[p.id]=(somme[p.id]||0)+p.gain;
+    if(s.vrai===-2||s.vrai>0&&s.vrai!==P)err.push(`le prix révélé (${P}) n'est pas celui du relevé (${s.vrai}) (${s.ph})`);
     if(s.ph==='jugerev'||s.ph==='lotrev'){const sous=L.filter(p=>p.mi!=null&&p.mi<=P).sort((a,b)=>b.mi-a.mi);for(const p of L){if(p.mi!=null&&p.mi>P&&p.gain)err.push(`${p.n} a dit ${p.mi} pour ${P} et marque ${p.gain}`);if(p.mi!=null&&p.mi<=P&&!p.gain)err.push(`${p.n} a dit ${p.mi} pour ${P} et ne marque rien`);if(p.mi==null&&p.gain)err.push(`${p.n} n'a rien dit et marque`)}
       if(sous[0]&&sous.some(p=>p.gain>sous[0].gain))err.push('le plus près sous le prix ne marque pas le plus ('+s.ph+')');
       for(let i=0;i<T.length;i++){if(!T[i]||T[i].isClosed()||i===MUET)continue;const v=await T[i].evaluate(k=>window.__tape[k-1],s.k),p=J.find(x=>x.id===IDS[i]);if(p&&v!==undefined&&p.mi!==v)err.push(`${p.n} a tapé ${v}, l'écran a retenu ${p.mi}`+(i===LENT?' (sans valider)':''))}}

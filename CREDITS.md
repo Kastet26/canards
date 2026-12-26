@@ -97,6 +97,7 @@ Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`)
 - **Cours des fleuves de France** (`france/traces.js`) : © les contributeurs d'OpenStreetMap, via Overture Maps. Ces tracés restent sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - **Régions, départements et communes de France** : IGN et Insee, par l'API Découpage administratif (https://geo.api.gouv.fr). [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 - **Dictionnaire du Petit bac** (`bac/dico.js`) : prénoms du fichier des prénoms de l'Insee (édition 2022) et noms de communes, de départements et de régions de l'API Découpage administratif. Licence Ouverte 2.0. Détails : `bac/LICENCES.txt`.
+- **Prix du Bazar de minuit** (`bazar/prix.js`) : prix moyens de vente de détail en France, séries mensuelles de l'Insee (Banque de données macroéconomiques, https://www.insee.fr/fr/plan-du-site/famille-bdm/103157792), relevés par `bazar/outils/prix.py`. Source : Insee. [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Détails : `bazar/LICENCES.txt`.
 - **Terre vue de l'espace** (`musique/photo/espace.jpg` et sa vignette) : image calculée pour le projet, dont la planète est habillée d'une image satellite. Source probable : NASA Visible Earth (Blue Marble), d'utilisation libre. L'origine exacte n'a pas été retrouvée dans les sources du projet.
 
 Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du monde » du `README.md`.
