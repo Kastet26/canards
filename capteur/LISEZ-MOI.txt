@@ -1,0 +1,60 @@
+CAPTEUR DE PIEDS POUR LES JEUX AU SOL
+=====================================
+
+Une webcam fixée en hauteur regarde l'image projetée au sol. Ce programme trouve où sont
+les pieds des joueurs et le dit aux pages de jeu du même PC.
+
+1. POSER LA WEBCAM
+   - Sur le trépied du vidéoprojecteur, collée à l'objectif (à moins de 50 cm), tournée
+     vers l'image. C'est le point le plus important : ainsi l'ombre d'un joueur part dans
+     le même sens que son corps et ne trompe pas le capteur.
+   - Elle doit voir toute l'image projetée, avec un peu de marge autour. L'image n'a pas
+     besoin de remplir l'écran de la webcam.
+   - Elle ne doit plus bouger ensuite (ni le projecteur). Sinon : refaire le calage.
+   - Branche-la directement sur le PC (pas de multiprise USB sans alimentation).
+
+2. LANCER
+   - Double-clic sur lancer.bat. La première fois, il installe Python et quelques
+     bibliothèques (2 à 5 minutes, il faut Internet). Si Windows affiche un avertissement
+     bleu : « Informations complémentaires », puis « Exécuter quand même ».
+   - Une fenêtre noire reste ouverte : c'est le capteur. La page de réglage s'ouvre toute
+     seule dans le navigateur (http://127.0.0.1:8765). Mets-la sur l'écran du projecteur.
+
+3. CALER (15 secondes)
+   - Étape 1 de la page : vérifie que l'image montrée est bien celle de la webcam du trépied,
+     sinon choisis une autre webcam dans la liste.
+   - Étape 2 : « Caler le capteur ». Tout le monde sort de l'image. La page projette des
+     repères, du noir, du blanc et des couleurs. Garde la lumière de la pièce comme pendant
+     les jeux.
+   - Si la webcam ne trouve pas les repères, la page propose le calage à la main (4 clics).
+
+4. ESSAYER
+   - Étape 3 : « Essayer au sol ». Un halo doit suivre chaque pied, et les bulles éclatent
+     quand on marche dessus. Le bouton « Fond » change le décor (eau, fête, nuit).
+   - L'onglet « Analyse » de la page montre ce que la webcam voit, ce qu'elle devrait voir
+     si le sol était vide, et les joueurs trouvés.
+
+BON À SAVOIR
+   - La webcam regarde de biais : un joueur cache ce qui est juste derrière lui (vu du
+     trépied). À deux ou trois, mieux vaut jouer côte à côte que l'un derrière l'autre.
+   - Si le rond vert se pose sur la tête ou la taille au lieu des pieds : réglages fins,
+     « Sens des pieds » (les pieds doivent être du côté du bas de l'image de la webcam).
+   - Dans le noir complet avec une image très sombre, une webcam ne voit pas les joueurs :
+     garde une petite lumière dans la pièce.
+   - Si la lumière de la pièce change beaucoup, ou si le trépied a bougé : refais le calage.
+   - Des pieds manqués : monte « Sensibilité ». Des pieds fantômes : baisse-la.
+   - « Enregistrer 15 secondes » (réglages fins) garde un essai dans donnees/enregistrements.
+     Ce fichier, envoyé à Claude, permet de régler le capteur d'après ta vraie pièce.
+   - Pas d'image de la webcam : ferme les autres programmes ou onglets qui l'utilisent, et
+     vérifie dans Windows : Paramètres, Confidentialité et sécurité, Caméra, « Autoriser
+     les applications de bureau à accéder à la caméra ».
+   - Rien ne sort du PC : ni les images de la webcam, ni les positions.
+   - Pour arrêter : ferme la fenêtre noire.
+
+FICHIERS
+   capteur.py        le capteur (Python, OpenCV)
+   lancer.bat        lancement sous Windows
+   page/             la page de réglage et d'essai
+   pieds.js          à inclure dans une page de jeu pour recevoir les pieds (PIEDS.points)
+   outils/           salle simulée et banc d'essai (pour la mise au point)
+   donnees/          créé au premier lancement : réglages, calage, journal, enregistrements
