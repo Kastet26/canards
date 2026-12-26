@@ -27,7 +27,9 @@ function connecte(i,essai){const L=listeRelais(),url=L[i%L.length];ok=false;etat
   if(client)try{client.end(true)}catch(e){}client=c;
   setTimeout(()=>{if(client===c&&(!ok||!vu)&&essai<L.length*3)connecte(i+1,essai+1)},8000)}
 function envoie(force){if(!client||!ok)return;const t=reel();if(!force&&t-der<(sale?.35:1.2))return;der=t;sale=false;client.publish(SUJET+code+'/j/'+moi.id,JSON.stringify({id:moi.id,n:moi.n,c:moi.c,...A}),{qos:0})}
-const etat=t=>met($('etat'),t);
+let souci='';const etat=t=>met($('etat'),souci||t);
+/* une erreur sur ce téléphone ne doit pas passer inaperçue : elle reste affichée en bas, avec le remède */
+addEventListener('error',e=>{try{souci='Souci sur ce téléphone : recharge la page ('+String(e.message||'').slice(0,60)+')';etat('')}catch(x){}});
 setInterval(()=>{envoie();horloge();if(vu&&reel()-vu>6)etat('Le plateau ne répond plus…')},150);
 /* ---------- ce que dit l'écran ---------- */
 let S=null,fin=0,cleVu='',textes={},tTourne=0,veut=0;

@@ -90,10 +90,10 @@ function compose(pres){const Pr=presents().filter(p=>p.id!==pres),G=REG.court?[D
   page(hasard(D.DEBUTS).replace('{SALUT}',soir?'bonsoir':'bonjour').replace('{SALUT_M}',soir?'Bonsoir':'Bonjour').replace('{HEURE}',heure()),-1,'debut','');
   const S=deps.map(i=>D.DEPECHES[i].s).filter(Boolean);page(D.SOMMAIRE.replace('{SOMMAIRE}',S.join(', ')),-1,'debut','Les titres');
   /* le duplex : un farceur (celui qui l'a le moins été) lit un des sujets du milieu, en duplex. Il faut au moins un spectateur. */
-  let dxd=-1,dxq=null,merci='';if(REG.duplex&&Pr.length>=2&&deps.length>=3){dxd=1+(Math.random()*(deps.length-2)|0);const mn=Math.min(...Pr.map(p=>p.dx||0));dxq=hasard(Pr.filter(p=>(p.dx||0)===mn))}
+  let dxd=-1,dxq=null,merci='';if(REG.duplex&&D.DUPLEX&&D.LIEUX_DUPLEX&&D.MERCIS&&Pr.length>=2&&deps.length>=3){dxd=1+(Math.random()*(deps.length-2)|0);const mn=Math.min(...Pr.map(p=>p.dx||0));dxq=hasard(Pr.filter(p=>(p.dx||0)===mn))}
   deps.forEach((i,d)=>{const x=D.DEPECHES[i];
-    if(d===dxd){const lieu=hasard(D.LIEUX_DUPLEX);page(hasard(D.DUPLEX).replaceAll('{NOM}',dxq.n).replace('{LIEU}',lieu),d,x.r,x.t);b.dx={id:dxq.id,n:dxq.n,d,lieu,intro:b.pages.length-1,a:b.pages.length,b:b.pages.length+x.p.length-1,merci:hasard(D.MERCIS).replaceAll('{NOM}',dxq.n)+' ',non:false}}
-    x.p.forEach((t,k)=>page((d===dxd+1&&k===0?b.dx.merci:'')+t,d,x.r,x.t))});
+    if(d===dxd){const lieu=hasard(D.LIEUX_DUPLEX);page(hasard(D.DUPLEX).split('{NOM}').join(dxq.n).split('{LIEU}').join(lieu),d,x.r,x.t);b.dx={id:dxq.id,n:dxq.n,d,lieu,intro:b.pages.length-1,a:b.pages.length,b:b.pages.length+x.p.length-1,merci:hasard(D.MERCIS).split('{NOM}').join(dxq.n)+' ',non:false}}
+    x.p.forEach((t,k)=>page((b.dx&&d===dxd+1&&k===0?b.dx.merci:'')+t,d,x.r,x.t))});
   page(hasard(D.FINS),-1,'fin','');
   /* combien de mots à changer : cinq par farceur au plus (deux quand ils sont nombreux) ; la régie complète pour qu'il y en ait au moins quatorze */
   const P=Pr.length,nj=P?Math.min(b.slots.length,P*clamp(Math.round(18/P),2,5)):0,M=melange(b.slots),aJ=new Set(M.slice(0,nj).map(s=>s.i)),act=new Set(M.slice(0,Math.max(nj,Math.min(b.slots.length,14))).map(s=>s.i)),qui=melange(Pr.map(p=>p.id)),pris=new Set();let j=0;
@@ -127,7 +127,10 @@ function fige(pg){if(!B||pg<0||pg>=B.pages.length||B.fige[pg])return;const p=B.p
 function enMots(tok){const G=[];let colle=false;for(const[t,s]of tok){const x=typo(t);x.split(' ').forEach((m,i)=>{if(!m){colle=false;return}if(i===0&&colle&&G.length)G[G.length-1].push([m,s]);else G.push([[m,s]]);colle=true});if(/ $/.test(x))colle=false}return G}
 function nouveauJournal(){const L=presents().filter(p=>!p.passe);if(!L.length){return faits?podium():accueil()}
   file=file.filter(id=>la(id)&&!J.get(id).passe);if(!file.length)file=melange(L.map(p=>p.id));
-  const pres=file.shift();B=compose(pres);J.get(pres).presente++;if(redacteurs().length)phase('redac',T_REDAC);else generique()}
+  const pres=file.shift();
+  /* si la composition échoue (fichier de textes d'une autre version, navigateur ancien…), on recommence sans le duplex plutôt que de rester bloqué */
+  try{B=compose(pres)}catch(x){incident(x);const d=REG.duplex;REG.duplex=0;try{B=compose(pres)}finally{REG.duplex=d}}
+  J.get(pres).presente++;if(redacteurs().length)phase('redac',T_REDAC);else generique()}
 /* ceux qui ont des mots à écrire pour ce journal */
 const redacteurs=()=>B?presents().filter(p=>p.id!==B.pres&&B.slots.some(s=>s.a===p.id)):[];
 function generique(){if(!B)return;SONS.joue('generique',.9);phase('generique',T_GEN)}
@@ -180,7 +183,10 @@ function joueCarte(p,t){if(!B||p.joue||!p.cartes.includes(t)||(ph!=='redac'&&ph!
   p.refus=p.carte}
 
 /* ---------- l'horloge du jeu ---------- */
-let tac=0;
+let tac=0,panne=null,nPannes=0;
+/* un incident ne doit jamais figer la soirée : on le note (il s'affiche en petit en bas de l'image) et le jeu continue */
+function incident(x){panne={t:now(),m:String(x&&x.message||x).slice(0,90)};nPannes++;try{console.error(x)}catch(e){}}
+function tickSur(){try{tick()}catch(x){incident(x);/* un départ qui échoue : on revient à l'accueil pour pouvoir relancer */if(ph==='attente'&&depart){depart=0;B=null;try{diffuse(true)}catch(e){}}}}
 function tick(){const T=now(),e=T-t0;
   if(ph==='attente'){if(depart&&T>=depart)lance();else if(depart&&presents().length<MIN)depart=0}
   else if(ph==='redac'){const R=redacteurs();if(e>=fin||(!R.length&&e>1.5))generique();else if(R.length&&R.every(p=>p.fini===B.k)&&fin-e>T_FINI){fin=e+T_FINI;SONS.top();diffuse(true)}}
@@ -404,9 +410,10 @@ function image(){const t=performance.now()/1000,dt=clamp(t-der,.001,.05);der=t;c
   if(ph==='attente')ecranAttente(T);else if(ph==='redac')ecranRedac(T);else if(ph==='generique')ecranGenerique(T);else if(ph==='antenne')ecranAntenne(T);else if(ph==='vote')ecranVote(T);else if(ph==='bilan')ecranBilan(T);else ecranFin(T);
   /* léger reflet de dalle lumineuse */
   const g=c.createLinearGradient(mx,my,mx+mw*.5,my+mh);g.addColorStop(0,'rgba(255,255,255,.05)');g.addColorStop(.5,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(mx,my,mw,mh);c.restore();
-  bandeau(T,dt)}
-let manuel=false;function boucle(){if(!manuel)image();requestAnimationFrame(boucle)}
-setInterval(tick,100);
+  bandeau(T,dt);
+  if(panne&&T-panne.t<45){const z=Math.max(11,H*.018);c.fillStyle='rgba(0,0,0,.7)';c.fillRect(0,H-z*1.8,W,z*1.8);ecrit('Incident n° '+nPannes+' : '+panne.m+' · le jeu continue',W/2,H-z*.9,z,'#ffb0a8',W*.96,TXT,'center',600)}}
+let manuel=false;function boucle(){if(!manuel)try{image()}catch(x){try{c.restore();c.restore();c.restore()}catch(e){}if(!panne||now()-panne.t>5)incident(x)}requestAnimationFrame(boucle)}
+setInterval(tickSur,100);
 
 /* ---------- page : boutons, réglages, commandes communes de Geogame ---------- */
 let repos=0;const calme=()=>{document.body.classList.remove('calme');clearTimeout(repos);repos=setTimeout(()=>{if($('panneau').hidden)document.body.classList.add('calme')},3500)};for(const e of['mousemove','pointerdown','keydown'])addEventListener(e,calme);calme();
@@ -418,6 +425,6 @@ for(const d of document.querySelectorAll('.choix'))d.addEventListener('click',e=
 $('zero').onclick=()=>{code=gen();ls('jt_code',code);J.clear();qrU='';accueil();relais();$('panneau').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panneau').hidden)$('ferme').click();if(!window.GEOGAME&&e.key==='ArrowRight'&&$('panneau').hidden&&!e.target.closest?.('input,button')){e.preventDefault();passe()}});
 const geogame=()=>{if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>$('panneau').hidden&&(ph!=='attente'||presents().length>=MIN),suite:passe,nom:()=>ph==='attente'?'Lancer la partie':nomPasse()})};geogame();addEventListener('load',geogame,{once:true});
-window.__ecran={J,REG,D,passe,image,recoit,avance,fige,pour,avanceHorloge:d=>{saut+=d},manuel:v=>{manuel=v},get ph(){return ph},get e(){return now()-t0},get B(){return B},get classe(){return classe},get gage(){return gage},get titres(){return titres},get code(){return code},get faits(){return[faits,nbJ]},get fin(){return fin},get betisier(){return betisier}};
+window.__ecran={J,REG,D,passe,image,recoit,avance,fige,pour,avanceHorloge:d=>{saut+=d},manuel:v=>{manuel=v},get ph(){return ph},get e(){return now()-t0},get B(){return B},get classe(){return classe},get gage(){return gage},get titres(){return titres},get code(){return code},get faits(){return[faits,nbJ]},get fin(){return fin},get betisier(){return betisier},get panne(){return panne}};
 taille();relais();coche();boucle();Promise.all(['700 20px "Barlow Condensed"','600 20px "Barlow Semi"'].map(f=>document.fonts.load(f))).catch(()=>{});
 }
