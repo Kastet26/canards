@@ -24,26 +24,22 @@ function connecte(i,essai){const R=listeRelais(),url=R[i%R.length];ok=false;
   if(client)try{client.end(true)}catch(e){}client=c;setTimeout(()=>{if(client===c&&(!ok||!vu)&&essai<R.length*4)connecte(i+1,essai+1)},8000)}
 const publie=(g,m)=>{if(client&&ok)client.publish(SUJET+code+g+moi.id,JSON.stringify({id:moi.id,n:moi.n,c:moi.c,...m}),{qos:0})},coucou=()=>{if(dedans)publie('/j/',{})};
 /* une demande est répétée jusqu'à la réponse de l'écran */
-function demande(m,s=16){return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12);attente.set(k,{m:{...m,k},fin,t:now(),e:now()+s});publie('/a/',{...m,k})})}
+function demande(m,s=16){if(m.t==='cherche'&&!m.y)for(const[k,a]of attente)if(a.m.t==='cherche'&&!a.m.y){attente.delete(k);a.fin({err:'annule'})} /* on a continué à taper */
+  return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12);attente.set(k,{m:{...m,k},fin,t:now(),e:now()+s});publie('/a/',{...m,k})})}
 setInterval(()=>{for(const[k,a]of attente){if(now()>a.e){attente.delete(k);a.fin({err:'muet'})}else if(now()-a.t>2.5){a.t=now();publie('/a/',a.m)}}if(dedans&&(!vu||now()-vu>8)){$('eQuoi').textContent=vu?'Le juke-box ne répond plus…':'Connexion…';if(!vu)$('eTitre').textContent='On cherche le juke-box'}avance()},500);
 setInterval(coucou,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){coucou();eveil()}});
 async function eveil(){try{if('wakeLock'in navigator&&dedans)await navigator.wakeLock.request('screen')}catch(e){}}
 
 /* ---------- chercher et ajouter ---------- */
 const ERR={jeu:'Pendant le jeu, on ne passe pas de chanson !',muet:'Le juke-box n’a pas répondu. Réessaie.',spotify:'Spotify ne répond pas pour l’instant. Réessaie dans un moment.',vite:'Tout le monde cherche en même temps ! Réessaie dans quelques secondes.',jouee:'Elle est déjà passée ce soir. Laisse-lui le temps de revenir !',long:'Cette piste est trop longue : douze minutes au plus.',cru:'Les paroles explicites sont refusées ce soir.',plein:'La liste est pleine. Reviens après quelques chansons.',inconnue:'Cette chanson est introuvable. Cherche-la à nouveau.',sien:'C’est ta chanson : ton cœur ne compte pas !'};
-let nCh=0,tCh=0,derQ='',resus=[];
-async function cherche(q,essai=0){q=q.trim();clearTimeout(tCh);if(q.length<2){nCh++;derQ='';resus=[];$('resultats').replaceChildren();$('idees').hidden=false;return}if(q===derQ&&!essai&&resus.length)return;derQ=q;const n=++nCh;$('idees').hidden=true;if(!resus.length)$('resultats').replaceChildren(el('p','petit','Recherche…'));
-  const r=await demande({t:'cherche',q});if(n!==nCh)return;if(r.err==='vite'&&essai<3){tCh=setTimeout(()=>cherche(q,essai+1),2500);return}
-  if(r.err){resus=[];return $('resultats').replaceChildren(el('p','petit',ERR[r.err]||ERR.muet))}resus=r.res||[];if(!resus.length)return $('resultats').replaceChildren(el('p','petit','Rien trouvé. Essaie avec le titre et l’artiste.'));resultats()}
-function resultats(){if(!resus.length)return;$('resultats').replaceChildren(...resus.map(x=>{const d=el('div','titre'),i=el('img'),t=el('span','',x.ti);i.src=pochette(x.mi);i.alt='';t.append(el('small','',x.ar+' · '+duree(x.d)));d.append(i,t);const f=L.l.find(f=>f[1]===x.id),mien=f&&f[5]===moi.id;
-  if(f||x.e===1)d.append(el('em','',mien?'Ajoutée !':'Déjà dans la liste'));else if(x.e===2)d.append(el('em','','Déjà passée'));else{const b=el('button','plus','Ajouter');b.setAttribute('aria-label','Ajouter '+x.ti);b.onclick=()=>ajoute(x,b);d.append(b)}return d}))}
-async function ajoute(x,b){b.disabled=true;b.textContent='…';const r=await demande({t:'ajoute',i:x.id});b.disabled=false;b.textContent='Ajouter';
-  if(r.ok){x.e=1;vib(50);dit(r.rang<=1?'Ajoutée ! C’est la prochaine.':'Ajoutée ! Elle passe dans '+r.rang+' chansons.');resultats()}
-  else if(r.err==='double'){x.e=1;dit(r.par===moi.n?'Tu l’as déjà proposée.':'Déjà proposée par '+r.par+' : ton cœur la fait remonter !');resultats()}
-  else if(r.err==='trop')dit(r.max>1?'Tu as déjà '+r.max+' chansons en attente. Attends que l’une passe, ou retires-en une.':'Tu as déjà une chanson en attente. Attends qu’elle passe, ou retire-la.',6);else dit(ERR[r.err]||ERR.muet,6)}
-$('form').onsubmit=e=>{e.preventDefault();$('q').blur();cherche($('q').value)};
-$('q').oninput=()=>{clearTimeout(tCh);const q=$('q').value;tCh=setTimeout(()=>cherche(q),q.trim().length<3?1200:650)};
-[...IDEES].sort(()=>Math.random()-.5).slice(0,7).forEach(t=>{const b=el('button','',t);b.onclick=()=>{$('q').value=t;cherche(t)};$('idees').append(b)});
+const place=x=>L.l.find(f=>f[1]===x.id),aime=k=>coeurs.has(k),bat=(k,v)=>{v?coeurs.add(k):coeurs.delete(k);gardeC();vib(20);return demande({t:'coeur',s:k,o:v?1:0},10)};
+const REC=RECHERCHE($('recherche'),{demande,idees:IDEES,vus:'jb_vus',histoire:true,ERR,
+  etat(x){const f=place(x);return f?f[5]===moi.id?'mien':'autre':x.e===2?'passee':x.e===1?x.moi?'mien':'la':''},aime:x=>{const f=place(x);return!!f&&aime(f[0])},
+  async agit(x,s){const f=place(x);if(s==='autre'){bat(f[0],!aime(f[0]));return}if(s==='mien'){if(!f){dit('Trop tard : c’est elle qui passe !');return}await demande({t:'retire',s:f[0]});x.e=0;x.moi=0;L.l=L.l.filter(g=>g!==f);listes();dit('Retirée de la liste.');return}
+    const r=await demande({t:'ajoute',i:x.id});if(r.ok){x.e=x.moi=1;vib(50);dit(r.rang<=1?'Ajoutée ! C’est la prochaine.':'Ajoutée ! Elle passe dans '+r.rang+' chansons.');return true}
+    if(r.err==='double'){x.e=1;dit(r.par===moi.n?'Tu l’as déjà proposée.':'Déjà proposée par '+r.par+' : ton cœur la fait remonter !');return}if(r.err==='jouee')x.e=2;
+    dit(r.err==='trop'?r.max>1?'Tu as déjà '+r.max+' chansons en attente. Attends que l’une passe, ou retires-en une.':'Tu as déjà une chanson en attente. Attends qu’elle passe, ou retire-la.':ERR[r.err]||ERR.muet,6)}});
+$('chercher').onclick=()=>REC.ouvre();
 
 /* ---------- la chanson en cours ---------- */
 let envols=0;$('aime').onclick=()=>{const c=S&&S.c;if(!c)return;vib(20);if(c.k&&c.id!==moi.id&&!coeurs.has(c.k)){coeurs.add(c.k);gardeC();demande({t:'coeur',s:c.k,o:1});suit()}else envols++};
@@ -64,8 +60,8 @@ function suit(){if(!dedans||!S)return;const c=S.c,ph=S.ph,mien=c&&c.id===moi.id;
 function ligne(f,i){const[k,,ti,ar,mi,pid,pn,pc,co]=f,mien=pid===moi.id,d=el('div','titre'),im=el('img'),t=el('span','',ti),s=el('small');im.src=pochette(mi);im.alt='';im.loading='lazy';const p=el('i');p.style.background=(COULEURS[pc]||COULEURS[0])[1];
   if(mien)s.textContent=(i?'Passe dans '+(i+1)+' chansons':'C’est la prochaine !')+(co?' · ❤️ '+co:'');else s.append(p,pn+' · '+ar);t.append(s);d.append(im,t);
   if(mien){const b=el('button','','Retirer');b.onclick=async()=>{b.disabled=true;await demande({t:'retire',s:k});b.disabled=false};d.append(b)}
-  else{const o=coeurs.has(k),b=el('button','c','❤️ '+(co||''));b.setAttribute('aria-pressed',String(o));b.setAttribute('aria-label',(o?'Enlever mon cœur de ':'Mettre un cœur à ')+ti);b.onclick=()=>{const v=!coeurs.has(k);v?coeurs.add(k):coeurs.delete(k);gardeC();vib(20);demande({t:'coeur',s:k,o:v?1:0},10);b.setAttribute('aria-pressed',String(v))};d.append(b)}return d}
+  else{const o=coeurs.has(k),b=el('button','c','❤️ '+(co||''));b.setAttribute('aria-pressed',String(o));b.setAttribute('aria-label',(o?'Enlever mon cœur de ':'Mettre un cœur à ')+ti);b.onclick=()=>{const v=!aime(k);bat(k,v);b.setAttribute('aria-pressed',String(v))};d.append(b)}return d}
 function listes(){if(!dedans)return;const A=L.l.map((f,i)=>[f,i]),M=A.filter(([f])=>f[5]===moi.id);$('miennes').hidden=!M.length;$('mes').replaceChildren(...M.map(x=>ligne(...x)));
-  const O=A.filter(([f])=>f[5]!==moi.id);$('file').replaceChildren(...O.length?O.map(x=>ligne(...x)):[el('p','petit',M.length?'Pour l’instant, il n’y a que tes chansons.':'Rien pour l’instant : à toi de lancer la soirée !')]);resultats()}
-window.__manette={moi,get S(){return S},get L(){return L},get resus(){return resus}};
+  const O=A.filter(([f])=>f[5]!==moi.id);$('file').replaceChildren(...O.length?O.map(x=>ligne(...x)):[el('p','petit',M.length?'Pour l’instant, il n’y a que tes chansons.':'Rien pour l’instant : à toi de lancer la soirée !')]);REC.maj()}
+window.__manette={moi,get S(){return S},get L(){return L},REC,get resus(){return REC.resus}};
 }

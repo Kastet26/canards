@@ -9,5 +9,6 @@ Essais (Node avec Playwright, site servi sur le port 8800, relais MQTT local en 
 
 - `tjb.mjs` : de vraies pages téléphone et le faux Spotify. `PARTIE=liste` (accord, ajouts, ordre, cœurs, votes, retouches de l'hôte, page rechargée), `PARTIE=enchaine` (fin des chansons ; `FIGE=1` : lecteur qui ignore les changements d'ordre), `PARTIE=soucis` (Spotify fermé, playlist refusée ou effacée, quota).
 - `tecrans.mjs` : `PARTIE=ecrans` (télé qui recopie, second écran, changement de commandes), `PARTIE=jeu` (pause pendant un jeu, reprise, blind test), `PARTIE=son` (choix de l'enceinte, « Cet écran », volume).
+- `trecherche.mjs` : la recherche. `PARTIE=tel` (frappe, rubriques, pages artiste et album, retour, « + », cœur, liens collés, Spotify qui ralentit), `PARTIE=mur` (la même sur l'écran, avec le prénom), `PARTIE=foule` (huit invités à la fois).
 - `tmise.mjs` : titres courts et très longs sur neuf formats d'écran, rien ne déborde ni ne se chevauche ; vérifie aussi que l'application est installable.
 - `cap.mjs` : captures (`S=vide,depart,joue,commandes,ajout,pause,jeu,fiche,coeurs,epuise`, `F=tab,pc,tel,carre,debout`, `ECH` échelle, `X` suffixe).

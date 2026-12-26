@@ -41,19 +41,45 @@ function coeur(k,qui,oui){const i=S.items.find(i=>i.k===k);if(!i)return{ok:1};if
 let tS=0;function change(){garde();dit('liste');clearTimeout(tS);if(actif)tS=setTimeout(synchro,1500)}
 
 /* ---------- chercher ---------- */
-const hach=u=>(String(u||'').match(/\/image\/([A-Za-z0-9]+)/)||[])[1]||'';
-const piste=x=>x&&x.id&&x.name&&x.type!=='episode'?{id:x.id,ti:x.name.slice(0,110),ar:(x.artists||[]).map(a=>a.name).join(', ').slice(0,90),im:hach((x.album?.images||[]).slice().sort((a,b)=>Math.abs((a.width||640)-640)-Math.abs((b.width||640)-640))[0]?.url),
-  mi:hach((x.album?.images||[]).slice(-1)[0]?.url),d:Math.round((x.duration_ms||0)/1000),x:x.explicit?1:0}:null;
-const connues=new Map(),memoire=new Map();let jetons=12,tJ=T();
-const retient=t=>{connues.set(t.id,t);if(connues.size>800)connues.delete(connues.keys().next().value);return t};
+/* comme dans Spotify : une seule recherche rend le meilleur résultat, les titres, les artistes et les albums ; un artiste et un album s'ouvrent */
+const hach=u=>(String(u||'').match(/\/image\/([A-Za-z0-9]+)/)||[])[1]||'',image=(L,c)=>hach((L||[]).slice().sort((a,b)=>Math.abs((a.width||640)-c)-Math.abs((b.width||640)-c))[0]?.url);
+const signe=(L,n)=>(L||[]).map(a=>a.name).join(', ').slice(0,n);
+const piste=(x,al)=>{if(!x||!x.id||!x.name||x.type==='episode')return null;const I=(x.album||al)?.images;return{id:x.id,ti:x.name.slice(0,110),ar:signe(x.artists,90),im:image(I,640),mi:hach((I||[]).slice(-1)[0]?.url),d:Math.round((x.duration_ms||0)/1000),x:x.explicit?1:0}};
+const vedette=a=>a&&a.id&&a.name?{id:a.id,n:a.name.slice(0,80),im:image(a.images,300)}:null;
+const disque=a=>a&&a.id&&a.name?{id:a.id,ti:a.name.slice(0,110),ar:signe(a.artists,90),im:image(a.images,300),an:String(a.release_date||'').slice(0,4),g:a.album_type==='compilation'?'Compilation':a.album_type==='single'?a.total_tracks>3?'EP':'Single':'Album',nb:a.total_tracks||0}:null;
+const connues=new Map(),memoire=new Map(),enCours=new Map(),vedettes=new Map();let jetons=12,tJ=T(),mieux='&best_match=true';
+const retient=t=>{connues.set(t.id,t);if(connues.size>3000)connues.delete(connues.keys().next().value);return t};
+const pistes=(L,al)=>(L||[]).filter(x=>x&&x.is_playable!==false).map(x=>piste(x,al)).filter(Boolean).map(retient),uniques=L=>L.filter((t,i)=>L.findIndex(y=>meme(y,t))===i);
 /* une douzaine de recherches d'un coup, puis deux par seconde : tout le monde peut chercher en même temps sans fâcher Spotify */
 function permis(){const t=T();jetons=Math.min(12,jetons+(t-tJ)*2);tJ=t;if(Date.now()<SPOT.frein||jetons<1)return false;jetons--;return true}
-async function cherche(q){q=q.trim().replace(/\s+/g,' ');const l=/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/.exec(q),c=l?l[1]:q.toLowerCase();if(!q)return{res:[]};
-  if(!memoire.has(c)){if(!SPOT.on)return{err:'spotify'};if(!permis())return{err:'vite'};
-    const r=await SPOT.api('GET',l?'/tracks/'+l[1]:'/search?type=track&limit=10&q='+encodeURIComponent(q));if(!r)return{err:'spotify'};if(r.status===429)return{err:'vite'};if(!r.ok)return l?{res:[]}:{err:'spotify'};
-    const j=await r.json().catch(()=>null),L=[];for(const x of l?[j]:j?.tracks?.items||[]){const t=x&&x.is_playable!==false&&piste(x);if(t&&t.d<=DUREEMAX&&!L.some(y=>meme(y,t)))L.push(retient(t))}
-    memoire.set(c,L);if(memoire.size>400)memoire.delete(memoire.keys().next().value)}
-  return{res:memoire.get(c).filter(t=>REG.cru||!t.x).slice(0,8).map(t=>{const i=S.items.find(i=>i.id===t.id);return{...t,e:i?i.e===2?2:1:0,par:i?i.p.n:''}})}}
+/* la même demande ne part qu'une fois : sa réponse sert à tout le monde, toute la soirée */
+async function lit(chemin,f){if(memoire.has(chemin))return memoire.get(chemin);if(enCours.has(chemin))return enCours.get(chemin);if(!SPOT.on)return{err:'spotify'};if(!permis())return{err:'vite'};
+  const p=(async()=>{const r=await SPOT.api('GET',chemin);if(!r)return{err:'spotify'};if(r.status===429)return{err:'vite'};if(!r.ok)return{err:r.status===400||r.status===404?'inconnue':'spotify'};const j=await r.json().catch(()=>null);if(!j)return{err:'spotify'};
+    const v=f(j);memoire.set(chemin,v);if(memoire.size>500)memoire.delete(memoire.keys().next().value);return v})();
+  enCours.set(chemin,p);try{return await p}finally{enCours.delete(chemin)}}
+/* ce que l'invité doit savoir d'un titre : 1 dans la liste, 2 déjà passé ; et sur la page d'un album, 3 trop long, 4 paroles refusées ce soir */
+const dispo=t=>t.d>DUREEMAX?3:t.x&&!REG.cru?4:0,habille=t=>{const i=S.items.find(i=>i.id===t.id);return{...t,e:i?i.e===2?2:1:dispo(t),par:i?i.p.n:''}},offre=L=>L.filter(t=>!dispo(t)).map(habille);
+/* le meilleur résultat vient de Spotify ; s'il ne le donne pas : l'artiste ou le titre qui porte ce nom, sinon le premier titre */
+const dernier=l=>({...l,gn:l.g,g:'l'}); /* gn : album, EP, single… */
+function choisit(q,j,v){const b=j.best_match?.items?.[0];if(b){if(b.type==='artist'&&vedette(b))return{g:'a',...vedette(b)};if(b.type==='album'&&disque(b))return dernier(disque(b));if(b.type==='track'&&b.is_playable!==false&&piste(b))return{g:'t',...retient(piste(b))}}
+  const n=net(q),a=v.a.find(a=>net(a.n)===n)||(n.length>2&&!v.t.some(t=>net(t.ti)===n)&&v.a[0]&&net(v.a[0].n).startsWith(n)?v.a[0]:null);return a?{g:'a',...a}:v.t[0]?{g:'t',...v.t[0]}:v.a[0]?{g:'a',...v.a[0]}:v.l[0]?dernier(v.l[0]):null}
+const GENRES={t:'track',a:'artist',l:'album'},LIEN=/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|artist|album)[/:]([A-Za-z0-9]{22})/;
+/* y : t, a ou l pour la suite d'une seule rubrique, à partir du rang o */
+async function cherche(q,y='',o=0){q=q.trim().replace(/\s+/g,' ');if(!q)return{res:[]};const l=LIEN.exec(q);if(l&&l[1]!=='track')return{ouvre:[l[1]==='album'?'l':'a',l[2]]};
+  if(l){const r=await lit('/tracks/'+l[2],j=>({t:pistes([j])}));return r.err==='inconnue'?{res:[]}:r.err?r:{res:offre(r.t)}}
+  const c=q.toLowerCase(),va=m=>lit('/search?q='+encodeURIComponent(c)+'&type='+(GENRES[y]||'track,artist,album')+'&limit=10'+(o?'&offset='+o:'')+(y?'':m),j=>{const v={t:uniques(pistes(j.tracks?.items)),a:(j.artists?.items||[]).map(vedette).filter(Boolean),l:(j.albums?.items||[]).map(disque).filter(Boolean),s:{t:+!!j.tracks?.next,a:+!!j.artists?.next,l:+!!j.albums?.next}};
+    for(const a of v.a)vedettes.set(a.id,a);if(!y)v.m=choisit(q,j,v);return v});
+  let r=await va(mieux);if(r.err==='inconnue'&&!y&&mieux){mieux='';r=await va('')}if(r.err)return r.err==='inconnue'?{res:[]}:r;
+  let m=r.m;if(m&&m.g==='t'){if(dispo(m))m=null;else m={...habille(m),g:'t'}}return{res:offre(r.t),ar:r.a,al:r.l,m,s:r.s}}
+const bon=i=>typeof i==='string'&&/^[A-Za-z0-9]{22}$/.test(i);
+/* un artiste : ses titres (ceux que Spotify met en premier) et ses disques. Spotify ne donne plus ses « titres populaires » aux petites applications. */
+async function artiste(i,y='',o=0){if(!bon(i))return{err:'inconnue'};const a=vedettes.get(i)||await lit('/artists/'+i,vedette);if(!a||a.err)return a||{err:'inconnue'};vedettes.set(i,a);
+  const[t,l]=await Promise.all([y==='l'?null:lit('/search?q='+encodeURIComponent('artist:"'+a.n.replace(/"/g,'')+'"')+'&type=track&limit=10'+(o?'&offset='+o:''),j=>({t:uniques(pistes((j.tracks?.items||[]).filter(x=>x&&(x.artists||[]).some(b=>b.id===i)))),s:+!!j.tracks?.next})),
+    y==='t'?null:lit('/artists/'+i+'/albums?include_groups=album,single&limit=10'+(o?'&offset='+o:''),j=>({l:(j.items||[]).map(disque).filter(Boolean),s:+!!j.next}))]);
+  if([t,l].every(r=>!r||r.err))return t||l;return{a,res:t&&!t.err?offre(t.t):[],al:l&&!l.err?l.l:[],s:{t:t?.s||0,l:l?.s||0}}}
+/* un album : tous ses titres, dans l'ordre ; la pochette n'est envoyée qu'une fois */
+async function album(i,o=0){if(!bon(i))return{err:'inconnue'};const p=await lit('/albums/'+i,j=>({l:disque(j),I:{images:j.images},t:pistes(j.tracks?.items,j),s:+!!j.tracks?.next}));if(p.err||!p.l)return{err:p.err||'inconnue'};
+  const r=o?await lit('/albums/'+i+'/tracks?limit=50&offset='+o,j=>({t:pistes(j.items,p.I),s:+!!j.next})):p;if(r.err)return r;return{l:p.l,mi:p.t[0]?.mi||'',res:r.t.map(t=>{const{im,mi,...x}=habille(t);return x}),s:r.s}}
 /* le téléphone n'envoie que l'identifiant : titre et pochette viennent toujours de Spotify */
 async function propose(id,p){if(!/^[A-Za-z0-9]{22}$/.test(id||''))return{err:'inconnue'};let t=connues.get(id);if(!t){const r=await cherche('spotify:track:'+id);if(r.err)return r;t=connues.get(id)}return t?ajoute(t,p):{err:'inconnue'}}
 
@@ -159,7 +185,7 @@ function reprise(){const c=encours();if(actif&&!jeu&&REG.joue&&c&&S.marche&&abse
 function allume(){if(actif)return;actif=true;if(!SPOT.on)return;regarde();if(S.items.length)setTimeout(synchro,3000);if(REG.joue&&!S.marche&&suite().length)depart=T()+DEPART}
 function neuve(){S=neuf();lec=lec&&{...lec};verrou=null;depart=0;passeurs.clear();garde();dit('liste');dit('playlist')}
 return{REG,allume,prise,pause,volume,son,reprise,get actif(){return actif},get jeu(){return jeu},regle(k,v){REG[k]=v;ls('jb_reg',JSON.stringify(REG));if(k==='garde')partage();if(k==='joue'&&!v)depart=0;if(k==='joue'&&v&&suite().length&&!S.marche)depart=T()+DEPART;dit('liste')},
-  sur:f=>sur.push(f),get S(){return S},suite,encours,ordre,cherche,propose,ajoute,retire,coeur,passer,demarre,reprend,veutPasser,besoin,passeurs:()=>passeurs,neuve,nomme,synchro,relit,regarde,
+  sur:f=>sur.push(f),get S(){return S},suite,encours,ordre,cherche,artiste,album,propose,ajoute,retire,coeur,passer,demarre,reprend,veutPasser,besoin,passeurs:()=>passeurs,neuve,nomme,synchro,relit,regarde,
   get lec(){return lec},pos,reste,get depart(){return depart},get panne(){return panne},get souci(){return souci},get droits(){return SPOT.peut('playlist-modify-private')},get force(){return force},get verifie(){return verifie},
   /* ce que l'on montre : connexion, vide, depart, joue, pause, autre (Spotify joue une musique qui ne vient pas d'ici) */
   get ph(){if(!SPOT.on)return'connexion';if(jeu)return'jeu';const c=encours();if(lec&&lec.joue)return c&&trouve(lec)===c?'joue':'autre';if(depart)return'depart';if(lec&&!lec.joue&&c&&!fin)return'pause';return suite().length?'depart':'vide'}}
