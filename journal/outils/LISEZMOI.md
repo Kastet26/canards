@@ -40,4 +40,7 @@ Réglages (variables d'environnement) : `NT` téléphones (1 à 12), `REG='{"jou
 `DEPART=1` un farceur s'en va (`2` : le reporter, en plein duplex), `ECRAN=sol`, `VW` et `VH` taille de l'écran, `CAP=dossier` captures,
 `PHOTO` délai en millisecondes avant la capture d'une phrase, `MAX` durée maximale en secondes.
 
+Après toute retouche du jeu, rejouer au moins : `NT=1`, `NT=2`, `NT=4 REG='{"duplex":0}'` et `NT=6`. Une panne du 27/12 (le jeu ne démarrait plus sans duplex)
+est passée parce que seuls les cas de la nouveauté avaient été rejoués. Penser aussi à changer le `?v=…` des scripts dans `index.html` et `m.html`.
+
 `window.__ecran` et `window.__manette` (fin de `ecran.js` et de `manette.js`) servent aux robots.
