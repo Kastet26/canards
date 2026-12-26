@@ -41,12 +41,14 @@ function recoit(t,m){if(!m||typeof m!=='object')return;
 /* ---------- le chef : les demandes des téléphones ---------- */
 /* un téléphone répète sa demande tant qu'il n'a pas de réponse : on n'agit qu'une fois, mais on répond à chaque fois */
 async function commande(p,m){if(p.fait.has(m.k)){const r=p.fait.get(m.k);if(r)salle('/r/'+p.id,r);return}
-  p.fait.set(m.k,null);if(p.fait.size>60)p.fait.delete(p.fait.keys().next().value);const r={k:m.k,...await agit(p,m)};p.fait.set(m.k,r);salle('/r/'+p.id,r);etat(true)}
+  p.fait.set(m.k,null);if(p.fait.size>24)p.fait.delete(p.fait.keys().next().value);const r={k:m.k,...await agit(p,m)};p.fait.set(m.k,r);salle('/r/'+p.id,r);etat(true)}
 async function agit(p,m){let r;try{r=await(Object.hasOwn(ACTIONS,m.t)?ACTIONS[m.t](p,m):{err:'inconnu'})}catch(e){console.warn(e);r={err:'spotify'}}r={...r};delete r.it;return r}
 const moi=p=>({id:p.id,n:p.n||'Invité',c:p.c});
 const ACTIONS={
   bonjour:()=>{copies=now();liste();return{ok:1}},
-  cherche:(p,m)=>JUKE.cherche(nettoie(m.q,120)),
+  cherche:(p,m)=>JUKE.cherche(nettoie(m.q,120),['t','a','l'].includes(m.y)?m.y:'',clamp(m.o|0,0,90)),
+  artiste:(p,m)=>JUKE.artiste(m.i,['t','l'].includes(m.y)?m.y:'',clamp(m.o|0,0,200)),
+  album:(p,m)=>JUKE.album(m.i,clamp(m.o|0,0,300)),
   ajoute:(p,m)=>JUKE.propose(m.i,moi(p)),
   retire:(p,m)=>JUKE.retire(m.s|0,p.id),
   coeur:(p,m)=>{const r=JUKE.coeur(m.s|0,p.id,!!m.o);if(m.o&&!r.err)envol(p.c,1);return r},
@@ -98,7 +100,8 @@ addEventListener('pagehide',()=>{if(role==='chef'&&SPOT.on)maison('/chef',{id:MO
 
 /* ---------- l'écran qui recopie ---------- */
 const attente=new Map(),vueDe=m=>{for(const[c,n]of m.cc||[])for(let i=0;i<n;i++)setTimeout(()=>MUR.coeur(MUR.coul(c)),i*220);return m};
-function demande(m,p,s=12){const q=p||{id:MOI,n:'',c:0};if(role==='chef')return agit({...q,fait:new Map()},m);return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12),f=()=>salle('/a/'+q.id,{id:q.id,n:q.n,c:q.c,...m,k});attente.set(k,{fin,e:now()+s,t:now(),f});f()})}
+function demande(m,p,s=12){const q=p||{id:MOI,n:'',c:0};if(role==='chef')return agit({...q,fait:new Map()},m);if(m.t==='cherche'&&!m.y)for(const[k,a]of attente)if(a.q){attente.delete(k);a.fin({err:'annule'})} /* on a continué à taper */
+  return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12),f=()=>salle('/a/'+q.id,{id:q.id,n:q.n,c:q.c,...m,k});attente.set(k,{fin,e:now()+s,t:now(),f,q:m.t==='cherche'&&!m.y});f()})}
 setInterval(()=>{const T=now();for(const[k,a]of attente)if(T>a.e){attente.delete(k);a.fin({err:'muet'})}else if(T-a.t>2.5){a.t=T;a.f()}
   if(role==='chef'){etat();if(T-derL>9)liste();regle()}
   else if(role==='copie'&&T-vuE>13)MUR.montre({ph:'vide',np:0,muet:vuE||T>9?['Le juke-box ne répond plus',SPOT.on?'Touche l’écran pour continuer la soirée d’ici.':'Il s’est peut-être éteint. Cet écran reprendra dès qu’il revient.']:['On cherche le juke-box…','Code '+code]},{l:[]})},250);
@@ -111,7 +114,7 @@ const SON={ac:null,ouvre(){try{this.ac=this.ac||new(window.AudioContext||webkitA
 
 /* ---------- toucher le mur ---------- */
 const PLAY='M7 4l13 8-13 8z',PAUSE='M6 4h4.500v16H6zM13.500 4H18v16h-4.500z';
-let tT=0,libre=-99;const dit=(t,d=4.5)=>{$('dit').textContent=t;$('dit').hidden=false;clearTimeout(dit.t);dit.t=setTimeout(()=>$('dit').hidden=true,d*1000)};
+let tT=0,libre=-99;const dit=(t,d=4.5)=>{(document.querySelector('dialog[open]')||document.body).append($('dit'));$('dit').textContent=t;$('dit').hidden=false;clearTimeout(dit.t);dit.t=setTimeout(()=>$('dit').hidden=true,d*1000)};
 function reveille(s=6){document.body.classList.add('touche');document.body.classList.remove('calme');clearTimeout(tT);tT=setTimeout(()=>{if($('commandes').matches(':hover')&&matchMedia('(hover:hover)').matches)return reveille(2);document.body.classList.remove('touche');document.body.classList.add('calme')},s*1000)}
 let bas=null;$('mur').addEventListener('pointerdown',e=>{bas={t:now(),x:e.clientX,y:e.clientY,f:setTimeout(()=>{if(JUKE.REG.verrou){libre=now();dit('Commandes débloquées pour deux minutes.')}reveille()},2000)}});
 for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{if(bas){clearTimeout(bas.f);bas=null}});
@@ -134,22 +137,22 @@ addEventListener('keydown',e=>{if(e.target.closest('input,dialog'))return;if(e.k
 if(matchMedia('(pointer:coarse)').matches)$('aide').textContent='Scanne ou touche l’écran';
 
 /* ---------- ajouter depuis l'écran ---------- */
-const gens=()=>{try{return JSON.parse(ls('jb_gens')||'[]')}catch(e){return[]}};let qui=null,resus=[],nQ=0,tQ=0;
-$('bAjout').onclick=()=>{qui=null;resus=[];$('q').value='';$('resultats').replaceChildren();noms();$('fNom').hidden=true;$('ajout').showModal();document.body.classList.remove('touche')};
-function noms(){const V=new Map();for(const p of presents())V.set(p.id,{id:p.id,n:p.n,c:p.c});for(const f of MUR.L.l||[])if(f[5]!=='*'&&!V.has(f[5]))V.set(f[5],{id:f[5],n:f[6],c:f[7]});for(const g of gens())if(!V.has(g.id))V.set(g.id,g);
-  const b=(p,t,c)=>{const x=el('button'),i=el('i');x.type='button';i.style.setProperty('--c',c);x.append(i,t);x.setAttribute('aria-pressed',String(!!p&&!!qui&&qui.id===p.id));return x};
-  $('noms').replaceChildren(...[...V.values()].slice(0,24).map(p=>{const x=b(p,p.n,MUR.coul(p.c));x.onclick=()=>{qui=p;$('fNom').hidden=true;noms();$('q').focus()};return x}),Object.assign(b(null,'Nouveau prénom','#d9cebd'),{onclick(){$('fNom').hidden=false;$('iNom').value='';$('iNom').focus()}}))}
-$('fNom').onsubmit=e=>{e.preventDefault();const n=nettoie($('iNom').value,12);if(!n)return;const pris=[...J.values(),...gens()].map(p=>p.c),lib=[...COULEURS.keys()].filter(i=>!pris.includes(i));qui={id:Math.random().toString(36).slice(2,10).padEnd(8,'0'),n,c:lib.length?lib[Math.random()*lib.length|0]:Math.random()*COULEURS.length|0};ls('jb_gens',JSON.stringify([qui,...gens()].slice(0,20)));$('fNom').hidden=true;noms();$('q').focus()};
+const gens=()=>{try{return JSON.parse(ls('jb_gens')||'[]')}catch(e){return[]}};let pour=null;
 const ERR={muet:'Le juke-box n’a pas répondu. Réessaie.',spotify:'Spotify ne répond pas pour l’instant. Réessaie dans un moment.',vite:'Tout le monde cherche en même temps ! Réessaie dans quelques secondes.',jouee:'Elle est déjà passée ce soir. Laisse-lui le temps de revenir !',long:'Cette piste est trop longue : douze minutes au plus.',cru:'Les paroles explicites sont refusées ce soir.',plein:'La liste est pleine. Reviens après quelques chansons.',inconnue:'Cette chanson est introuvable. Cherche-la à nouveau.'};
-async function cherche(){const q=$('q').value.trim();clearTimeout(tQ);if(q.length<2){nQ++;return $('resultats').replaceChildren()}const n=++nQ;if(!$('resultats').children.length)$('resultats').replaceChildren(el('p','','Recherche…'));const r=await demande({t:'cherche',q});if(n!==nQ)return;if(r.err==='vite'){tQ=setTimeout(cherche,2500);return}
-  if(r.err||!(r.res||[]).length)return $('resultats').replaceChildren(el('p','',r.err?ERR[r.err]||ERR.muet:'Rien trouvé. Essaie avec le titre et l’artiste.'));
-  $('resultats').replaceChildren(...r.res.map(x=>{const d=el('div','titre'),i=el('img'),t=el('span','',x.ti),b=el('button',x.e?'':'vif',x.e===2?'Déjà passée':x.e?'Déjà là':'Ajouter');i.alt='';i.src=MUR.URLI(MUR.taille(x.mi,'1e02'));t.append(el('small','',x.ar));b.type='button';b.disabled=!!x.e;b.setAttribute('aria-label','Ajouter '+x.ti);b.onclick=()=>ajoute(x,b);d.append(i,t,b);return d}))}
-async function ajoute(x,b){if(!qui){dit('Choisis d’abord ton prénom, en haut.');$('ajout').firstElementChild.scrollTo({top:0,behavior:'smooth'});return}b.disabled=true;b.textContent='…';const r=await demande({t:'ajoute',i:x.id},qui);
-  if(r.ok){$('ajout').close();return dit(r.rang<=1?'Ajoutée ! C’est la prochaine.':'Ajoutée ! Elle passe dans '+r.rang+' chansons.')}b.disabled=false;b.textContent='Ajouter';
-  dit(r.err==='double'?'Déjà proposée par '+r.par+'.':r.err==='trop'?(r.max>1?'Tu as déjà '+r.max+' chansons en attente. Attends que l’une passe.':'Tu as déjà une chanson en attente. Attends qu’elle passe.'):ERR[r.err]||ERR.muet,6)}
-$('fQ').onsubmit=e=>{e.preventDefault();$('q').blur();cherche()};$('q').oninput=()=>{clearTimeout(tQ);tQ=setTimeout(cherche,700)};
+/* on cherche d'abord, comme sur le téléphone ; le prénom n'est demandé qu'au moment d'ajouter */
+const REC=RECHERCHE($('recherche'),{demande,idees:IDEES,ERR,fin:Object.assign(el('button','','Fermer'),{type:'button'}),etat:x=>(MUR.L.l||[]).some(f=>f[1]===x.id)||x.e===1?'la':x.e===2?'passee':'',
+  agit:x=>new Promise(fin=>{pour={x,fin};$('quiC').textContent=x.ti+' · '+x.ar;$('fNom').hidden=true;noms();$('quiB').hidden=false;$('quiB').querySelector('button').focus()})});
+$('recherche').querySelector('.r-barre>button:last-child').dataset.ferme='';
+$('bAjout').onclick=()=>{REC.vide();$('quiB').hidden=true;$('ajout').showModal();REC.champ.focus();document.body.classList.remove('touche')};
+function choisi(p){const c=pour;pour=null;$('quiB').hidden=true;if(c)(p?ajoute(c.x,p):Promise.resolve(false)).then(c.fin)}$('quiNon').onclick=()=>choisi(null);$('ajout').addEventListener('close',()=>choisi(null));
+$('ajout').addEventListener('cancel',e=>{if(!$('quiB').hidden){e.preventDefault();choisi(null)}});
+function noms(){const V=new Map();for(const p of presents())if(p.n)V.set(p.id,{id:p.id,n:p.n,c:p.c});for(const f of MUR.L.l||[])if(f[5]!=='*'&&!V.has(f[5]))V.set(f[5],{id:f[5],n:f[6],c:f[7]});for(const g of gens())if(!V.has(g.id))V.set(g.id,g);
+  const b=(t,c)=>{const x=el('button'),i=el('i');x.type='button';i.style.setProperty('--c',c);x.append(i,t);return x};
+  $('noms').replaceChildren(...[...V.values()].slice(0,24).map(p=>Object.assign(b(p.n,MUR.coul(p.c)),{onclick:()=>choisi(p)})),Object.assign(b('Nouveau prénom','#d9cebd'),{onclick(){$('fNom').hidden=false;$('iNom').value='';$('iNom').focus()}}));if(!V.size)$('fNom').hidden=false}
+$('fNom').onsubmit=e=>{e.preventDefault();const n=nettoie($('iNom').value,12);if(!n)return;const pris=[...J.values(),...gens()].map(p=>p.c),lib=[...COULEURS.keys()].filter(i=>!pris.includes(i)),p={id:Math.random().toString(36).slice(2,10).padEnd(8,'0'),n,c:lib.length?lib[Math.random()*lib.length|0]:Math.random()*COULEURS.length|0};ls('jb_gens',JSON.stringify([p,...gens()].slice(0,20)));choisi(p)};
+async function ajoute(x,p){const r=await demande({t:'ajoute',i:x.id},p);if(r.ok){$('ajout').close();dit(r.rang<=1?'Ajoutée ! C’est la prochaine.':'Ajoutée ! Elle passe dans '+r.rang+' chansons.');return true}
+  if(r.err==='double')x.e=1;if(r.err==='jouee')x.e=2;dit(r.err==='double'?'Déjà proposée par '+r.par+'.':r.err==='trop'?p.n+(r.max>1?' a déjà '+r.max+' chansons en attente. Il faut que l’une passe.':' a déjà une chanson en attente. Il faut qu’elle passe.'):ERR[r.err]||ERR.muet,6);return false}
 for(const d of document.querySelectorAll('.feuille')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-ferme]'))d.close()})}
-$('q').addEventListener('focus',()=>setTimeout(()=>$('q').scrollIntoView({block:'start',behavior:'smooth'}),350));
 
 /* ---------- réglages ---------- */
 function ouvre(){$('fiche').showModal();document.body.classList.remove('touche');$('fiche').firstElementChild.scrollTop=0;peint();if(role==='chef'&&SPOT.on){JUKE.relit();sons()}}

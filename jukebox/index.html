@@ -10,6 +10,7 @@
 <title>Juke-box</title>
 <meta name="description" content="Le juke-box de la soirée, à laisser affiché au mur. Les invités ajoutent leurs chansons depuis leur téléphone, Spotify les joue chacun son tour.">
 <link rel="stylesheet" href="mur.css">
+<link rel="stylesheet" href="recherche.css">
 <script src="../lib/image-sol.js"></script>
 </head>
 <body>
@@ -41,14 +42,14 @@
 </nav>
 <div id="grand" hidden><button type="button" class="vif">Afficher en grand</button></div>
 
-<dialog class="feuille" id="ajout" aria-labelledby="ajoutT"><div>
-  <div class="entete"><h1 id="ajoutT">Ajouter une chanson</h1><button type="button" data-ferme>Fermer</button></div>
-  <h2 id="quiT">Qui es-tu ?</h2>
-  <div class="noms" id="noms"></div>
-  <form id="fNom" hidden><input type="text" id="iNom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom"></form>
-  <h2>Ta chanson</h2>
-  <form id="fQ" role="search"><input type="search" id="q" maxlength="120" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Titre ou artiste" aria-label="Titre ou artiste"></form>
-  <div id="resultats" aria-live="polite"></div>
+<dialog class="feuille" id="ajout" aria-label="Ajouter une chanson"><div>
+  <div id="recherche" class="r-claire"></div>
+  <div id="quiB" role="group" aria-labelledby="quiT" hidden><div>
+    <h1 id="quiT">Qui la propose ?</h1><p id="quiC"></p>
+    <div class="noms" id="noms"></div>
+    <form id="fNom" hidden><input type="text" id="iNom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom"><button type="submit" class="vif">Ajouter</button></form>
+    <button type="button" id="quiNon">Annuler</button>
+  </div></div>
 </div></dialog>
 
 <dialog class="feuille" id="fiche" aria-labelledby="ficheT"><div>
@@ -114,6 +115,8 @@
 <script src="moteur.js"></script>
 <script src="son.js"></script>
 <script src="mur.js"></script>
+<script src="idees.js"></script>
+<script src="recherche.js"></script>
 <script src="ecran.js"></script>
 </body>
 </html>

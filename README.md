@@ -512,6 +512,7 @@ Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des texte
 
 Playlist faite par les invités (`jukebox/`). C'est une application à part entière, à laisser affichée toute la soirée sur une tablette accrochée au mur, et qui garde sa carte dans Geogame. L'écran est un mur de disques : la pochette en cours, le vinyle à la couleur de l'invité qui l'a choisie, les prochaines chansons et le QR code. Chaque invité scanne le code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'appareil aux commandes, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
 
+- **La recherche** se conduit comme celle de Spotify, sur le téléphone et sur l'écran : tout apparaît pendant la frappe (meilleur résultat, titres, artistes, albums), un artiste ou un album s'ouvre, la flèche ou la touche retour ramène d'où l'on vient. « + » ajoute, la coche retire, le cœur soutient la chanson d'un autre. Sur l'écran, le prénom n'est demandé qu'au moment d'ajouter. Spotify ne donne plus les « titres populaires » d'un artiste aux petites applications : sa page montre les titres que la recherche met en premier.
 - Chacun son tour : la 2e chanson d'un invité passe après la 1re des autres. Trois chansons en attente par invité au plus (réglable).
 - Un cœur fait gagner un tour à une chanson, trois tours au plus. Proposer une chanson déjà dans la liste lui donne un cœur.
 - « On passe ? » : la chanson s'arrête dès que la moitié des téléphones présents le demande (deux au moins). Celui qui l'a proposée peut la passer seul.
@@ -528,7 +529,7 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 
 **Installer sur Android.** Ouvrir l'adresse dans Chrome, menu, « Ajouter à l'écran d'accueil ». Si Geogame est déjà installé sur la tablette, Chrome ne propose pas l'installation mais « Créer un raccourci » ; pour avoir l'application, installer le juke-box avant Geogame.
 
-Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
+Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `recherche.js` et `recherche.css` (la recherche, commune au téléphone et à l'écran), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
 
 ## Le mur de photos
