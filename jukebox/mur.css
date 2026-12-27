@@ -60,17 +60,24 @@ body.calme{cursor:none}
 #bravo span{display:inline-flex;align-items:center;gap:.22em}
 #bravo svg{width:.95em;height:.95em}
 #bravo .vote{white-space:nowrap;font-size:calc(var(--u)*3.2);background:var(--papier);color:var(--encre);padding:.42em .7em;border-radius:.2em;transform:rotate(-1.6deg);box-shadow:0 .2em .5em rgba(0,0,0,.35)}
+#bravo .vote{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.42em .6em;max-width:100%}
+.pano #bravo .vote{font-size:calc(var(--u)*4)}
+.vote i{display:inline-flex;gap:.28em}
+.vote u{width:.92em;height:.92em;border-radius:50%;background:rgba(29,20,24,.16);box-shadow:inset 0 0 0 .09em rgba(29,20,24,.4)}
+.vote u.oui{background:radial-gradient(circle,var(--papier) 0 17%,#d9412f 20%);box-shadow:none;animation:voix .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes voix{from{transform:scale(0)}}
 #suivre{position:absolute;margin:0;font-weight:700;font-size:calc(var(--u)*3.1);line-height:1}
 #suivre small{font-size:1em;font-weight:500;opacity:.82}
 .case{position:absolute;transition:opacity .35s}
 .case.change{opacity:0}
 .case>div{display:flex;height:calc(var(--u)*4.4)}
 .case .ruban{font-size:calc(var(--u)*2.55);flex:0 1 auto;min-width:0;align-self:flex-start}
+.pano .case .ruban{font-size:calc(var(--u)*2.4);letter-spacing:.06em}
 .debout .case .ruban{font-size:calc(var(--u)*2.1);letter-spacing:.09em}
 .case em{font-style:normal;font-weight:800;font-size:calc(var(--u)*2.7);margin:calc(var(--u)*1.2) 0 0 calc(var(--u)*.9);height:calc(var(--u)*3.2);flex:none;display:inline-flex;align-items:center;gap:.2em;vertical-align:top}
 .case em svg{width:.95em;height:.95em}
-.case b,.case small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.case b{font-weight:700;font-stretch:90%;font-size:calc(var(--u)*3.35);line-height:1.18;margin-top:calc(var(--u)*.6)}
+.case b,.case small{display:block;width:var(--l,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case b{font-weight:700;font-stretch:90%;font-size:calc(var(--u)*3.35);line-height:calc(var(--u)*3.95);margin-top:calc(var(--u)*.6)}
 .case small{font-size:calc(var(--u)*2.65);line-height:1.2;opacity:.86}
 
 /* la carte posée sur l'étagère, toujours à la même place */
