@@ -17,16 +17,16 @@ function habille(e,c){e.style.setProperty('--c',c);const cl=lum(c)>.27;e.style.s
 
 /* ---------- la place de chaque chose, en centièmes de hauteur ---------- */
 let G=null,E=null,L={l:[]};
-function mesure(){const W=innerWidth,H=innerHeight,debout=W/H<1.15,u=debout?Math.min(W/100,H/150):Math.min(H/100,W/160),w=W/u,h=H/u,m=debout?6:6.5,g={u,w,h,debout,m},sq=!!(window.APPLIS&&APPLIS.sansQR); // sq : pas de QR code sur cet écran, la carte n'a plus que son titre
+function mesure(){const W=innerWidth,H=innerHeight,debout=W/H<1.15,u=debout?Math.min(W/100,H/150):Math.min(H/100,W/160),w=W/u,h=H/u,m=debout?6:6.5,g={u,w,h,debout,m},sq=!!(window.APPLIS&&APPLIS.sansQR); // sq : pas de QR code sur cet écran, la carte n'a plus que son titre et se fait petite, le reste ne bouge pas
   document.body.classList.toggle('debout',debout);
   if(!debout){g.t2=h-14.6-(h-100)*.16;g.p=Math.min(24,19.6+(h-100)*.22);g.t1=g.t2-g.p-7.6;g.P=Math.min(g.t1-7,w*.322);g.y=g.t1-g.P;
-    g.cw=33;g.ch=sq?18:Math.min(50,45.5+(h-100)*.3);g.cx=w-m-g.cw;const x=m+g.P*1.56+4;g.titre=[x,9,w-m-x,0];if(h>112){g.titre[1]=Math.max(9,g.y-2)}g.titre[3]=g.t2-g.ch-4-g.titre[1];
+    g.cw=33;g.ch=Math.min(50,45.5+(h-100)*.3);g.cx=w-m-g.cw;const x=m+g.P*1.56+4;g.titre=[x,9,w-m-x,0];if(h>112){g.titre[1]=Math.max(9,g.y-2)}g.titre[3]=g.t2-g.ch-4-g.titre[1];
     g.bravo=[x,g.t2-g.ch+1.5,g.cx-x-3];const large=g.cx-m-4;g.n=clamp(Math.floor(large/26),2,7);g.pas=large/g.n;g.t1w=g.cx-m-1}
-  else{g.t2=h-15.5;g.P=57;g.y=8+Math.max(0,h-160)*.16;g.t1=g.y+g.P;g.cw=37;g.ch=sq?18:48;g.cx=w-m-g.cw;const x=m,y=g.t1+7.5;g.titre=[x,y,w-2*m,Math.max(20,g.t2-g.ch-2-y)];
+  else{g.t2=h-15.5;g.P=57;g.y=8+Math.max(0,h-160)*.16;g.t1=g.y+g.P;g.cw=37;g.ch=48;g.cx=w-m-g.cw;const x=m,y=g.t1+7.5;g.titre=[x,y,w-2*m,Math.max(20,g.t2-g.ch-2-y)];
     const large=g.cx-m-3;g.n=2;g.pas=large/2;g.p=Math.min(21.5,g.pas*.86);g.bravo=[x,g.t2-g.ch+2,large];g.t1w=w-2*m+1}
   g.q=Math.max(1,Math.min(g.cw-6,g.ch-18.5));G=g;const r=document.documentElement.style,px=v=>v*u+'px',pose=(e,x,y,l,ht)=>{const s=$(e).style;s.left=px(x);s.top=px(y);if(l)s.width=px(l);if(ht)s.height=px(ht)};
   r.setProperty('--u',u+'px');r.setProperty('--P',px(g.P));r.setProperty('--k',g.P/g.p);r.setProperty('--q',px(g.q));
-  pose('t1',m-1.5,g.t1,g.t1w);pose('t2',m-1.5,g.t2,w-2*m+3);pose('titre',...g.titre);pose('bravo',...g.bravo);pose('choix',debout?m+.6:m+g.P+1.6,debout?g.t1+.2:g.t1-1);pose('suivre',m,g.t2-g.p-4.6);pose('carte',g.cx,g.t2-g.ch,g.cw,g.ch);
+  pose('t1',m-1.5,g.t1,g.t1w);pose('t2',m-1.5,g.t2,w-2*m+3);pose('titre',...g.titre);pose('bravo',...g.bravo);pose('choix',debout?m+.6:m+g.P+1.6,debout?g.t1+.2:g.t1-1);pose('suivre',m,g.t2-g.p-4.6);pose('carte',g.cx,g.t2-(sq?18:g.ch),g.cw,sq?18:g.ch);
   pose('logo',g.cx+g.cw-14,g.t2+5.8,14,4.375);pose('fil',g.cx,g.t2+5,g.cw-15.5);
   $('cases').replaceChildren(...Array.from({length:g.n},(_,i)=>{const c=el('div','case');c.style.cssText=`left:${px(m+i*g.pas)};top:${px(g.t2+.15)};width:${px(g.pas-2.2)}`;return c}));cases=[];
   sansMouvement(()=>{for(const d of pose_.values())place(d,d.rang)});ajuste();if(E)dessine()}

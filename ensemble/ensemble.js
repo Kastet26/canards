@@ -63,7 +63,7 @@ const IC={plein:'M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3
 function bouton(nom,d,f,appuye){const b=document.createElement('button');b.type='button';b.innerHTML=(d?'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+d+'"/></svg>':'')+'<span></span>';b.querySelector('span').textContent=nom;
   if(appuye!==undefined)b.setAttribute('aria-pressed',String(!!appuye));b.onclick=()=>{f();touche(0)};return b}
 function boutons(){const N=[];if(zones.length&&(pleins.length||jeu))N.push(bouton('Les trois applis',IC.trois,()=>{finJeu(true);montre(-1,true)},devant<0&&!jeu));
-  pleins.forEach((a,i)=>N.push(bouton(NOMS[a.d],APPLIS.LISTE[a.d]&&APPLIS.LISTE[a.d][1],()=>{finJeu(true);montre(i,true)},i===devant&&!jeu)));
+  pleins.forEach((a,i)=>{const b=bouton(NOMS[a.d],APPLIS.LISTE[a.d]&&APPLIS.LISTE[a.d][1],()=>{finJeu(true);montre(i,true)},i===devant&&!jeu);b.dataset.i=i;N.push(b)});
   if(jeu){const b=bouton('Arrêter « '+jeu.t+' »',IC.stop,()=>finJeu());b.className='stop';N.push(b)}
   if(N.length)N.push(document.createElement('i'));
   if(role==='tout'&&pleins.length>1){const t=bouton('',null,()=>{tour=TOURS[(TOURS.indexOf(tour)+1)%TOURS.length];garde('ens_tour',tour);tourne=now();boutons()});t.id='tour';t.title='Régler le changement d’appli';

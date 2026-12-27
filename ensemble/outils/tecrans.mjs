@@ -26,6 +26,7 @@ const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].
 ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,2150,1440],['Missions',2150,0,1290,720],['Juke-box',2150,720,1290,720]]),'photos à gauche sur 62,5 %, missions au-dessus du juke-box : '+JSON.stringify(geo));
 const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0)),soiree=await pc.evaluate(()=>APPLIS.soiree),g=await pc.evaluate(()=>APPLIS.regie);
 ok(!lienInv.includes(g)&&lienTele.includes(g),'la clé de l’hôte est dans le lien de la télécommande, pas dans celui des invités');
+await pc.waitForFunction(()=>[...document.querySelectorAll('#zones iframe')].every(f=>f.contentWindow.APPLIS&&f.contentDocument.querySelector('#carte canvas,#dossier canvas')),null,{timeout:30000});
 ok(await pc.evaluate(g=>[...document.querySelectorAll('#zones iframe')].every(f=>{const d=f.contentDocument,c=d.querySelector('#carte canvas,#dossier canvas');return f.contentWindow.APPLIS.sansQR&&c&&getComputedStyle(c).display==='none'}),g),'aucun QR code d’appli sur l’écran');
 
 /* le juke-box du salon joue une chanson */
@@ -104,5 +105,18 @@ await hote.click('.ecran:nth-child(2) .b.pt:has-text("sur la télé")');await pt
 /* ----- une adresse qui n'est pas un jeu du site n'est pas ouverte ----- */
 await hote.waitForFunction(()=>[...__tele.ecrans.values()].some(x=>x.e.r==='tele'),null,{timeout:8000});
 await hote.evaluate(()=>{const id=[...__tele.ecrans.values()].find(x=>x.e.r==='tele').e.id;__tele.ordre(id,{c:'jeu',h:'https://example.org/',e:'mur'});__tele.ordre(id,{c:'jeu',h:'../ailleurs/',e:'mur'})});await dort(1500);ok(!(await E(pt)).jeu,'un ordre vers une adresse hors du catalogue est ignoré');
+
+/* ----- l'hôte retire une photo qui n'est pas la sienne ; un invité ne le peut pas ----- */
+console.log('— retirer une photo');
+const ph=cadre(pc,'photos/'),jpg=Buffer.from(await pc.evaluate(()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');x.fillStyle='#b5332e';x.fillRect(0,0,800,600);x.fillStyle='#fff';x.font='90px sans-serif';x.fillText('Essai',280,330);return c.toDataURL('image/jpeg',.8).split(',')[1]}),'base64');
+await ph.waitForFunction(()=>window.__ecran&&__ecran.role==='chef',null,{timeout:20000});await ph.setInputFiles('#fichier',[{name:'essai.jpg',mimeType:'image/jpeg',buffer:jpg}]);await ph.waitForSelector('#ajout[open]');await ph.fill('#ajoutQui','Léa');await ph.click('#ajoutOk');
+await ph.waitForFunction(()=>__ecran.ALBUM.F.size===1,null,{timeout:30000});
+const vaPhotos=async(p,clic)=>{await clic();await p.waitForURL(/\/photos\/m\.html/,{timeout:15000});await p.locator('#go:visible, #prendre:visible').first().waitFor({timeout:20000});if(await p.isVisible('#go')){await p.fill('#nom','Essai');await p.click('#go')}await p.waitForSelector('#galerie > *',{timeout:25000});await p.click('#galerie > *');await p.waitForSelector('#vue[open]')};
+await vaPhotos(inv,()=>inv.click('#applisT a:has-text("photo")'));ok(await inv.isHidden('#oter'),'un invité ne peut pas retirer la photo d’un autre');
+await hote.waitForSelector('#applis a:has-text("Photos")',{timeout:10000});await vaPhotos(hote,()=>hote.click('#applis a:has-text("Photos")'));ok(await hote.isVisible('#oter'),'l’hôte, lui, a le bouton « Retirer du mur »');
+await hote.click('#oter');await hote.click('#oter');await ph.waitForFunction(()=>__ecran.ALBUM.F.size===0,null,{timeout:10000}).then(()=>ok(true,'la photo quitte le mur'),()=>ok(false,'la photo quitte le mur'));
+await hote.click('#fermer').catch(()=>{});await hote.waitForSelector('#applis a:has-text("Régie")',{timeout:8000});await cap(hote,'hote-photos');await hote.click('#applis a:has-text("Régie")');await hote.waitForURL(/\/ensemble\/m\.html/);
+await hote.waitForSelector('.ecran',{timeout:15000});ok(true,'l’onglet « Régie » ramène l’hôte à sa télécommande');
+ok(await inv.locator('#applis button.soif').count()===1,'dans une appli, l’invité garde le bouton « J’ai soif » dans la barre du bas');await inv.click('#fermer').catch(()=>{});await cap(inv,'invite-photos');
 
 console.log(rates?rates+' contrôle(s) raté(s)':'TOUT EST BON');await b.close();process.exit(rates?1:0);
