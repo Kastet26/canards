@@ -874,7 +874,7 @@ Fichiers (`sondage/`) : `questions.js` (50 questions de sondage avec leurs répo
 
 Les lampes Philips Hue (par le pont Hue) et les ampoules et rubans Tuya / Smart Life suivent les jeux et la musique. Un navigateur ne peut parler ni au pont (certificat fait maison) ni aux ampoules Tuya (protocole local sans rapport avec le web) : un petit programme, installé sur le PC fixe, s'en charge. Tout se règle sur la page `lumieres/` du site (lien « Lumières » en haut de l'accueil).
 
-**Confort.** Le programme lisse tout ce que demandent les écrans : rien ne clignote. Tout passe en fondu (un quart de seconde au moins), une lampe ne fait jamais plus d'un aller-retour marqué par seconde (moins encore pour un rouge vif), et le « mode calme » de la page retire toute pulsation. Ces limites suivent le critère 2.3.1 des règles d'accessibilité WCAG (pas plus de trois éclairs par seconde), avec de la marge. Elles sont dans `lumieres/programme/geolum/moteur.py` et ne doivent pas être assouplies. Quand plus aucun écran ne joue, les lampes reprennent leur état d'avant.
+**Confort.** Le programme lisse tout ce que demandent les écrans : rien ne clignote vite. Avec le « mode vif », réglage de base depuis le 27/12 (choix de Geoffrey : « il faut que ça impressionne »), une lampe fait au plus un aller-retour marqué toutes les 0,7 seconde ; sans lui, un par seconde avec des fondus d'un quart de seconde au moins ; un rouge vif garde toujours sa seconde entière, et le « mode calme » retire toute pulsation. Ces limites suivent le critère 2.3.1 des règles d'accessibilité WCAG (pas plus de trois éclairs par seconde), avec de la marge. Elles sont dans `lumieres/programme/geolum/moteur.py` et ne doivent pas être assouplies. Quand plus aucun écran ne joue, les lampes reprennent leur état d'avant.
 
 **Installer** (une fois, sous Windows) : télécharger `geogame-lumieres.zip` depuis la page, l'extraire, double-cliquer sur `lancer.bat`. Il installe Python et les bibliothèques, lance le programme et ouvre la page des lumières avec la clé du programme dans l'ancre du lien (`#l=…`). La page fait le reste : chercher le pont et appuyer sur son bouton, choisir les lampes, et pour Tuya suivre les étapes qui donnent les clés des ampoules (compte gratuit sur la plateforme Tuya, un quart d'heure). `avec-windows.bat` lance le programme à chaque démarrage. Les réglages et les clés restent dans `%APPDATA%\GeogameLumieres\reglages.json`, **jamais dans le dépôt**.
 
@@ -884,6 +884,7 @@ Les lampes Philips Hue (par le pont Hue) et les ampoules et rubans Tuya / Smart 
 
 - `LUM.ambiance('lave')` ou `LUM.ambiance({c:['#ff7a00','#ffd23f'],l:.7,m:'derive',p:12})` : une ambiance du catalogue, ou la sienne ; `LUM.auto()` revient à celle de la page ;
 - `LUM.signe('gagne')` : un court moment (gagne, bravo, perdu, erreur, alerte, boum, buzz, depart, noir, suspense, minuit), puis retour à l'ambiance ;
+- mouvements d'une ambiance : `fixe`, `derive`, `respire`, `feu`, `musique` (un pas de couleur par battement ; `u:1` : toutes les lampes ensemble), `vague` (une crête de lumière court d'une lampe à l'autre) ;
 - `LUM.musique(urlPochette,joue)` : les couleurs de la pochette (le juke-box) ; `LUM.tempo(bpm)` : le jeu joue sa propre musique.
 
 Déjà branchés : 1, 2, 3 soleil (vert, orange, rouge), La bombe à désamorcer, Le monstre qui dort, Le grand plateau télé (éclairage du plateau), Les chaises musicales (la musique s'arrête) et le juke-box (pochette). Les autres jeux ont l'ambiance de leur page.
@@ -891,6 +892,10 @@ Déjà branchés : 1, 2, 3 soleil (vert, orange, rouge), La bombe à désamorcer
 **La liaison** passe par les relais MQTT, sur `jeuxausol-lumieres-v1/<condensé de la clé>/` : `c` les écrans (ambiance redite toutes les 5 secondes, signes), `q` les questions de la page, `e` l'état détaillé et les réponses du programme, `p` sa présence. Tout est chiffré de bout en bout (AES-GCM, clé dérivée de la clé des lumières) ; la clé ne voyage que dans l'ancre d'un lien ou par le code de liaison.
 
 Fichiers : `lumieres/index.html`, `page.js`, `page.css` (la page) ; `lumieres/programme/` (le programme : `lumieres.py`, `lancer.bat`, et `geolum/` avec `moteur.py` le moteur et son garde-fou, `hue.py`, `tuya.py`, `son.py` l'écoute de la musique du PC, `relais.py`, `service.py`). Après toute retouche du programme : `python lumieres/outils/paquet.py` refait `geogame-lumieres.zip`.
+
+**Les ambiances de la soirée** : la page en propose une trentaine, rangées par énergie. Lancée là, une ambiance est tenue par le programme lui-même (question `ambiance`, rang 4, devant les jeux) jusqu'à « Revenir à l'automatique », même page fermée.
+
+**En cas de panne** : le programme tient un journal (`geolum/journal.py` : relais, ambiances reçues, prise des lampes, réponses du pont et des ampoules, sans aucune clé), affiché dans sa fenêtre et rendu par le bouton « Diagnostic » en bas de la page, avec ce que l'écran sait de sa liaison (`LUM.diagnostic()`). La page annonce une version plus récente du programme quand celle qui tourne est plus ancienne que `VERSION_PROGRAMME` (`page.js`, à avancer avec `VERSION` dans `geolum/__init__.py`).
 
 Bancs (`lumieres/outils/`, sans vraies lampes) : `thue.py` (faux pont Hue), `ttuya.py` (fausses ampoules), `tmoteur.py` (garde-fou), `tson.py` (rythme), `tbout.py` (programme entier). Dans un navigateur, avec le relais local (8899), le site (8800) et la salle d'essai `salle.py` : `tpage.mjs` (la page, salle neuve) et `tjeux.mjs` (les jeux, `salle.py --relie`).
 

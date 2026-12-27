@@ -8,6 +8,7 @@ import threading
 import time
 
 from . import couleur as C
+from . import journal
 
 LAMPES = {'dj': 'Ampoule', 'dd': 'Ruban', 'dc': 'Guirlande', 'fwd': 'Lampe d\'ambiance', 'xdd': 'Plafonnier', 'sxd': 'Spot',
           'tyndj': 'Lampe', 'gyd': 'Lampe', 'fsd': 'Plafonnier'}
@@ -103,6 +104,9 @@ class Ampoule:
         self.couleur = bool(d.dpset.get('colour'))
         self.fondu = self.couleur and d.bulb_type == 'B' and bool(d.dpset.get('music')) and not c.get('direct')
         self.mode, self.allume = None, None
+        journal.note('Tuya « %s » : reliée (protocole %s, type %s, %s, %s)' % (
+            c.get('nom', ''), c.get('version') or 3.3, d.bulb_type, 'couleurs' if self.couleur else 'blancs',
+            'fondu du mode musique' if self.fondu else 'pilotage simple'), 'tuya-ok-' + self.id, 60)
         return st['dps']
 
     def _vide(self):
@@ -165,6 +169,7 @@ class Ampoule:
     def _tombe(self, e):
         t = str(e)[:60] or type(e).__name__
         self.erreur = 'ne répond pas (%s) : est-elle allumée, et l\'appli Smart Life fermée ?' % t
+        journal.note('Tuya « %s » : %s (%s)' % (self.conf.get('nom', ''), t, type(e).__name__), 'tuya-souci-' + self.id, 20)
         try:
             if self.d:
                 self.d.close()

@@ -108,7 +108,8 @@ input:disabled+.glisse{opacity:.45}
 
 /* les essais */
 .pastilles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.pastilles button{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 9px;text-transform:capitalize}
+.groupe{font:700 13px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin:14px 0 8px}
+.pastilles button{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 9px}
 .pastilles button i{width:22px;height:22px;border-radius:50%;background:var(--g)}
 .pastilles button[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
 
@@ -116,6 +117,8 @@ input:disabled+.glisse{opacity:.45}
 .code{font:400 clamp(30px,6vw,44px)/1 "Lilita One",ui-monospace,monospace;letter-spacing:.12em;color:var(--or);margin:8px 0 14px!important}
 .qr{width:190px;max-width:100%;border-radius:12px;overflow:hidden;background:#fff;margin:10px 0 0}
 .qr svg{display:block;width:100%;height:auto}
+.diag{margin-top:22px}.diag textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--bord);background:#14110e;color:#e9e2d8;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto}
+.alerte a{color:inherit;font-weight:700}
 .note{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;max-width:min(92vw,560px);padding:12px 18px;border-radius:14px;background:#2a231c;border:1px solid var(--bord);box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5}
 .note.souci{border-color:#7a4630}
 @media(max-width:640px){main{padding:18px 14px 80px}.scene{grid-template-columns:1fr;padding:20px 18px}.carte{padding:18px 16px 20px}.orbe{width:76px}.orbe i{width:48px;height:48px}}

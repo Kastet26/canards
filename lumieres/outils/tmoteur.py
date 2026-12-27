@@ -113,7 +113,7 @@ COULEURS = ['#ff0000', '#00ff00', '#0000ff', '#ffffff', '#ffd23a', '#ff00ff', '#
 
 def essai_ambiance():
     print('Une ambiance qui dérive, six lampes')
-    m = Moteur(graine=1); L = lampes(6); m.pose_lampes(L)
+    m = Moteur(graine=1); L = lampes(6); m.pose_lampes(L); m.regle(vif=False, intensite=0.8)
     amb = {'n': 'essai', 'c': ['#ff0000', '#0000ff', '#00ff00'], 'l': 0.7, 'm': 'derive', 'p': 6}
 
     def s(t):
@@ -132,20 +132,20 @@ def essai_ambiance():
     verifie('le pont n\'est pas noyé (8 ordres par seconde au plus)', par_s <= 8, 'pire seconde : %d' % par_s)
     ecarts = [b[0] - a[0] for a, b in zip([x for x in S if x[1].lampe == 'hue:0'], [x for x in S if x[1].lampe == 'hue:0'][1:])]
     verifie('une lampe n\'est pas dérangée plus de trois fois par seconde', min(ecarts) >= 0.3 - 1e-6, 'plus court : %.2f s' % min(ecarts))
-    m2 = Moteur(graine=1); m2.pose_lampes(L)
+    m2 = Moteur(graine=1); m2.pose_lampes(L); m2.regle(vif=False)
     S2 = joue(m2, 50, lambda t: m2.signal({'k': 'a', 's': 'e', 'g': 2, 'a': amb}, t) if t < 10 else None)
-    m3 = Moteur(graine=1); m3.pose_lampes(L)
+    m3 = Moteur(graine=1); m3.pose_lampes(L); m3.regle(vif=False)
     m3.signal({'k': 'a', 's': 'e', 'g': 3, 'o': 5, 'a': dict(amb, n='neuve')}, 1.0)
     m3.signal({'k': 'a', 's': 'e', 'g': 3, 'o': 4, 'a': dict(amb, n='ancienne')}, 1.1)
     verifie('une ambiance arrivée en retard ne remplace pas la plus récente', m3.sources['e']['a']['n'] == 'neuve')
     verifie('sans nouvelle de l\'écran, plus d\'ordre après 16 s, et les lampes sont rendues 20 s plus tard', not m2.tenu and max(t for t, _ in S2) < 27, 'dernier ordre à %.1f s' % max(t for t, _ in S2))
 
 
-def essai_tempete(calme=False, graine=7, duree=180):
-    print('Tempête de demandes' + (' en mode calme' if calme else '') + ' (graine %d)' % graine)
+def essai_tempete(calme=False, graine=7, duree=180, vif=False):
+    print('Tempête de demandes' + (' en mode calme' if calme else ' en mode vif' if vif else '') + ' (graine %d)' % graine)
     rnd = random.Random(graine)
     m = Moteur(graine=graine); L = lampes(5, tuya=3); m.pose_lampes(L)
-    m.regle(calme=calme, noir=True, intensite=1.0)
+    m.regle(calme=calme, noir=True, intensite=1.0, vif=vif)
     etat = {'suiv': 0.0}
 
     def s(t):
@@ -155,7 +155,7 @@ def essai_tempete(calme=False, graine=7, duree=180):
             if quoi < 0.55:
                 m.signal({'k': 'a', 's': 'e%d' % rnd.randrange(3), 'g': rnd.randrange(3), 'a': {
                     'c': rnd.sample(COULEURS, rnd.randint(1, 4)), 'l': rnd.choice([0, 0.05, 0.3, 1, 1]),
-                    'm': rnd.choice(['fixe', 'derive', 'respire', 'musique', 'feu', 'n\'importe quoi']),
+                    'm': rnd.choice(['fixe', 'derive', 'respire', 'musique', 'feu', 'vague', 'vague', 'n\'importe quoi']), 'u': rnd.random() < .3,
                     'p': rnd.choice([0.01, 2, 3, 10]), 'amp': rnd.choice([0, 0.35, 5]), 'tr': rnd.choice([0, 0.3, 1])}}, t)
             elif quoi < 0.9:
                 m.signal({'k': 's', 's': 'e0', 'e': [{'c': rnd.choice(COULEURS), 'l': rnd.choice([0, 1]), 'f': rnd.choice([0, 0.1, 0.25]),
@@ -173,7 +173,10 @@ def essai_tempete(calme=False, graine=7, duree=180):
         deux, trois = min(deux, serre(T, 4)), min(trois, serre(T, 3))
     verifie('des ordres sortent quand même', len(S) > 200, '%d ordres, %d changements marqués en %d s sur 8 lampes' % (len(S), total, duree))
     verifie('le pont reçoit 8 ordres par seconde au plus', debit(S) <= 8, 'pire seconde : %d' % debit(S))
-    if not calme:
+    if vif:
+        verifie('mode vif : jamais plus de deux éclairs dans une seconde (5 changements marqués au plus, la limite admise est 6)', pire <= 5, 'pire seconde : %d' % pire)
+        verifie('mode vif : deux éclairs complets prennent toujours plus de 0,7 s', deux > 0.7, 'plus serrés : %.2f s' % deux)
+    elif not calme:
         verifie('jamais plus d\'un éclair dans une seconde (3 changements marqués au plus, la limite admise est 6)', pire <= 3, 'pire seconde : %d' % pire)
         verifie('deux éclairs complets prennent toujours plus de 1,2 s', deux > 1.2, 'plus serrés : %.2f s' % deux)
         verifie('en moyenne, moins d\'un éclair par seconde et par lampe', total / 2 / 8 / duree < 1, '%.2f' % (total / 2 / 8 / duree))
@@ -184,7 +187,7 @@ def essai_tempete(calme=False, graine=7, duree=180):
     for l in L[:5]:
         pts = Cb[l['id']]
         brusques = max(brusques, max(abs(pts[k + 10] - pts[k]) for k in range(len(pts) - 10)))
-    verifie('aucun saut de clarté sec sur une lampe qui sait fondre', brusques <= (0.42 if not calme else 0.08),
+    verifie('aucun saut de clarté sec sur une lampe qui sait fondre', brusques <= (0.9 if vif else 0.42 if not calme else 0.08),
             'plus grand écart en un dixième de seconde : %.2f, %d ordres courts sans changement marqué' % (brusques, len(rapides)))
     ints = [b[0] - a[0] for l in L for a, b in zip([x for x in S if x[1].lampe == l['id']], [x for x in S if x[1].lampe == l['id']][1:])
             if l['id'].startswith('tuya')]
@@ -194,7 +197,7 @@ def essai_tempete(calme=False, graine=7, duree=180):
 def essai_musique():
     print('La musique donne le tempo')
     for bpm, n_l in ((128, 6), (174, 6), (90, 3), (128, 14)):
-        m = Moteur(graine=3); L = lampes(n_l); m.pose_lampes(L)
+        m = Moteur(graine=3); L = lampes(n_l); m.pose_lampes(L); m.regle(vif=False)
         amb = {'n': 'musique', 'c': ['#ff2d6f', '#3a7bff', '#ffd23a', '#39e08a'], 'l': 0.8, 'm': 'musique', 'p': 8}
 
         def s(t):
@@ -213,14 +216,14 @@ def essai_musique():
         verifie('%d bpm, %d lampes : les couleurs changent sur le temps (tous les %d battements)' % (bpm, n_l, k),
                 len(S) > 20 and len(hors) <= len(S) * 0.05, '%d ordres, %d à contretemps, %d par seconde au plus' % (len(S), len(hors), par_s))
         verifie('  le pont suit (8 ordres par seconde au plus) et pas d\'éclair rapide', par_s <= 8 and pire <= 3, 'pire seconde : %d ordres, %d changements marqués' % (par_s, pire))
-    m = Moteur(graine=3); L = lampes(4); m.pose_lampes(L)
+    m = Moteur(graine=3); L = lampes(4); m.pose_lampes(L); m.regle(vif=False)
     S = joue(m, 30, lambda t: m.signal({'k': 'a', 's': 'jb', 'g': 1, 'a': {'c': ['#f00', '#00f'], 'm': 'musique'}}, t) if abs(t % 4) < 1e-6 else None)
     verifie('sans tempo, les couleurs dérivent doucement', 8 <= len(S) <= 40, '%d ordres en 30 s' % len(S))
 
 
 def essai_signes():
     print('Les signes, et le retour à l\'ambiance')
-    m = Moteur(graine=5); L = lampes(4); m.pose_lampes(L)
+    m = Moteur(graine=5); L = lampes(4); m.pose_lampes(L); m.regle(vif=False)
     amb = {'n': 'studio', 'c': ['#3a7bff', '#ff2d6f'], 'l': 0.5, 'm': 'fixe'}
     gagne = [{'c': '#ffc94d', 'l': 0.9, 'f': 0.4, 'd': 1.2}]
 
@@ -244,7 +247,7 @@ def essai_signes():
 
 def essai_priorites():
     print('Plusieurs écrans : le jeu passe devant le juke-box')
-    m = Moteur(graine=2); L = lampes(2); m.pose_lampes(L)
+    m = Moteur(graine=2); L = lampes(2); m.pose_lampes(L); m.regle(vif=False)
 
     def s(t):
         if abs(t % 4) < 1e-6:
@@ -271,5 +274,7 @@ if __name__ == '__main__':
     for g in (7, 8, 9):
         essai_tempete(graine=g)
     essai_tempete(calme=True, graine=11)
+    for g in (21, 22, 23):
+        essai_tempete(graine=g, vif=True)
     print('\n%s' % ('TOUT EST BON' if not verifie.rates else '%d VÉRIFICATION(S) RATÉE(S)' % verifie.rates))
     sys.exit(1 if verifie.rates else 0)

@@ -33,9 +33,9 @@ Geogame. Il n'a pas de fenêtre à lui : tout se règle sur la page « Lumières
      avec-windows.bat (une deuxième fois pour l'enlever).
 
 CONFORT
-   - Les lumières ne clignotent jamais vite : tout passe en fondu, avec au plus une
-     pulsation marquée par seconde. La page a un « mode calme », sans pulsation du tout,
-     pour les invités sensibles.
+   - Les lumières ne clignotent jamais vite : au plus deux pulsations marquées par seconde
+     en « mode vif », une seule sans lui. La page a aussi un « mode calme », sans pulsation
+     du tout, pour les invités sensibles.
 
 OÙ SONT GARDÉS LES RÉGLAGES
    - Dans ton dossier personnel de Windows : %APPDATA%\GeogameLumieres\reglages.json
@@ -43,5 +43,13 @@ OÙ SONT GARDÉS LES RÉGLAGES
      à part les messages chiffrés échangés avec les écrans de Geogame.
    - Pour repartir de zéro : supprime ce fichier.
 
+METTRE À JOUR
+   - Quand la page annonce une version plus récente : télécharge le nouveau fichier .zip, ferme la
+     fenêtre noire, extrais le .zip par-dessus l'ancien dossier (« Remplacer les fichiers ») et
+     relance lancer.bat. Tes réglages sont gardés.
+
 EN CAS DE SOUCI
-   - Prends la fenêtre noire en photo et envoie-la à Claude.
+   - Tout en bas de la page des lumières : « Diagnostic », puis « Copier ». Colle ce texte dans
+     ton message à Claude. Il dit ce que le programme reçoit, ce qu'il envoie aux lampes et ce
+     qu'elles répondent. Il ne contient aucune clé.
+   - La fenêtre noire affiche le même journal, au fil de l'eau.

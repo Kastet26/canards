@@ -13,7 +13,7 @@ function qr(elt,texte){try{const q=qrcode(0,'M');q.addData(texte);q.make();const
   elt.innerHTML='<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges" role="img" aria-label="QR code de liaison"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>'}catch(e){elt.textContent=''}}
 
 /* ---------- quelle vue ? ---------- */
-function montre(v){if(v===vue)return;vue=v;for(const s of['vNeuf','vAbsent','vMarche'])$(s).hidden=s!==v}
+function montre(v){if(v===vue)return;vue=v;for(const s of['vNeuf','vAbsent','vMarche'])$(s).hidden=s!==v;$('cDiag').hidden=v==='vNeuf'}
 function pastille(etat,texte){const p=$('pastille');p.dataset.etat=etat;p.lastChild.textContent=texte}
 function tic(){
   if(!LUM.reliee){montre('vNeuf');pastille('absent','Cet écran n’est pas relié');return}
@@ -28,7 +28,7 @@ setInterval(tic,1000);tic();
 
 /* ---------- le nom des jeux, lu à l'accueil ---------- */
 let titres=null;
-function titre(j){if(!j)return'';if(j==='menu')return'l’accueil de Geogame';if(j==='lumieres')return'cette page';
+function titre(j){if(!j)return'';if(j==='menu')return'l’accueil de Geogame';if(j==='lumieres')return'cette page';if(j==='soiree')return'toi, pour la soirée';
   if(!titres){titres={};fetch(LUM.RACINE+'menu.html').then(r=>r.ok?r.text():'').then(t=>{for(const a of new DOMParser().parseFromString(t,'text/html').querySelectorAll('a.jeu')){
     const h=a.getAttribute('href')||'',k=h==='./'?'canards':h.replace(/\/$/,'').replace('/?jeu=','?');titres[k]=(a.querySelector('h2')?.textContent||'').trim()}peint()}).catch(()=>{})}
   return titres[j]||titres[j.split('?')[0]]||''}
@@ -107,8 +107,8 @@ $('fTuya').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
   else tuya.mot=r?r.souci||'Tuya a refusé.':'Le programme ne répond pas.';if(E)tuya(true)};
 
 /* ---------- le confort ---------- */
-function confort(){if(Date.now()-touche<1500)return;const C=E.confort;for(const k of['calme','musique','noir'])$(k).checked=!!C[k];if(document.activeElement!==$('intensite')){$('intensite').value=Math.round(C.intensite*100);$('intVal').textContent=Math.round(C.intensite*100)+' %'}}
-for(const k of['actif','calme','musique','noir'])$(k).onchange=e=>{touche=Date.now();if(E){E.confort[k]=e.target.checked;scene()}demande('confort',{[k]:e.target.checked})};
+function confort(){if(Date.now()-touche<1500)return;const C=E.confort;for(const k of['calme','musique','noir','vif'])$(k).checked=!!C[k];if(document.activeElement!==$('intensite')){$('intensite').value=Math.round(C.intensite*100);$('intVal').textContent=Math.round(C.intensite*100)+' %'}}
+for(const k of['actif','calme','musique','noir','vif'])$(k).onchange=e=>{touche=Date.now();if(E){E.confort[k]=e.target.checked;scene()}demande('confort',{[k]:e.target.checked})};
 $('intensite').oninput=e=>{touche=Date.now();$('intVal').textContent=e.target.value+' %';clearTimeout(confort.t);confort.t=setTimeout(()=>demande('confort',{intensite:e.target.value/100}),250)};
 
 /* ---------- l'écoute de la musique ---------- */
@@ -117,13 +117,23 @@ function son(){const s=E.son;for(const b of $('source').children)b.setAttribute(
     :s.etat==='ecoute'?(s.detail||'À l’écoute')+(s.bpm?' · en rythme, '+s.bpm+' battements par minute':s.force>.05?' · pas de rythme net pour l’instant':' · silence'):'Mise en route de l’écoute…'}
 $('source').onclick=e=>{const s=e.target.dataset.s;if(s){if(E){E.son.source=s;son()}demande('son',{source:s})}};
 
-/* ---------- essayer ---------- */
-const ESSAIS=['fete','danse','prairie','ocean','lave','neon','or','plateau','banquise','manoir','nuit','suspense'];
-$('ambiances').replaceChildren(...ESSAIS.map(n=>{const b=bouton('',n==='fete'?'fête':n==='ocean'?'océan':n==='neon'?'néon':n,()=>essaie(n)),i=el('i'),c=LUM.AMBIANCES[n].c;b.dataset.n=n;b.setAttribute('aria-pressed','false');
-  i.style.setProperty('--g','conic-gradient('+[...c,c[0]].join(',')+')');b.prepend(i);return b}));
-function essaie(n){essai=n;if(n)LUM.ambiance(n,3);else LUM.auto();for(const b of $('ambiances').children)b.setAttribute('aria-pressed',b.dataset.n===n);$('finEssai').hidden=!n}
+/* ---------- les ambiances de la soirée : lancées à la main, tenues par le programme jusqu'à « Automatique » ---------- */
+const SOIREE=[['Ça impressionne',['chenillard','artifice','comete','incendie','unisson','club']],['Ça bouge',['fete','arcenciel','tropiques','bonbon','galaxie','aurore','plateau']],['En rythme avec la musique',['disco','danse','neon','boite','latino','champagne']],
+    ['Tranquille',['diner','coucher','cheminee','ocean','prairie','or','slow','manoir','nuit','cinema','banquise','lave','suspense']]],
+  NOMS={chenillard:'Chenillard',artifice:'Feu d’artifice',comete:'Comète',incendie:'Incendie',unisson:'À l’unisson',club:'Club',fete:'Fête',arcenciel:'Arc-en-ciel',tropiques:'Tropiques',bonbon:'Bonbon',galaxie:'Galaxie',aurore:'Aurore boréale',plateau:'Plateau télé',disco:'Disco',danse:'Piste de danse',neon:'Néon',boite:'Boîte de nuit',latino:'Latino',
+    champagne:'Champagne',diner:'Dîner',coucher:'Coucher de soleil',cheminee:'Feu de cheminée',ocean:'Océan',prairie:'Prairie',or:'Or',slow:'Slow',manoir:'Manoir',nuit:'Nuit',cinema:'Cinéma',banquise:'Banquise',lave:'Lave',suspense:'Suspense'};
+const recent=()=>E&&parseFloat(E.v)>=1.1;
+$('ambiances').replaceChildren(...SOIREE.flatMap(([titre,L])=>{const d=el('div','pastilles');d.append(...L.map(n=>{const b=bouton('',NOMS[n]||n,()=>essaie(n)),i=el('i'),c=LUM.AMBIANCES[n].c;b.dataset.n=n;b.setAttribute('aria-pressed','false');
+  i.style.setProperty('--g','conic-gradient('+[...c,c[0]].join(',')+')');b.prepend(i);return b}));return[el('p','groupe',titre),d]}));
+/* un programme d'avant la version 1.1 ne sait pas tenir une ambiance : c'est alors cette page qui la demande, tant qu'elle reste ouverte */
+async function essaie(n){if(n&&E&&!E.lampes.some(l=>l.actif))note('Choisis d’abord au moins une lampe, plus haut.',true);essai=n;marque();
+  if(recent()){touche=Date.now();E.main=n;const r=await demande('ambiance',{a:n?{n,...LUM.AMBIANCES[n]}:null});if(r&&r.ok&&n)note('Ambiance « '+(NOMS[n]||n)+' » lancée.')}
+  else if(n)LUM.ambiance(n,3);else LUM.auto()}
+function marque(){for(const b of $('ambiances').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===essai);$('finEssai').hidden=!essai}
+function ambiances(){if(recent()&&Date.now()-touche>1500&&(E.main||'')!==essai){essai=E.main||'';marque()}
+  $('motAmb').textContent=recent()?'Lance une ambiance : elle passe devant les jeux et tient jusqu’à ce que tu en changes, même cette page fermée. « Automatique » laisse de nouveau les jeux et la musique décider.':'Une ambiance tient tant que cette page reste ouverte.'}
 $('finEssai').onclick=()=>essaie('');
-for(const b of document.querySelectorAll('[data-signe]'))b.onclick=()=>{if(E&&!E.lampes.some(l=>l.actif))return note('Choisis d’abord au moins une lampe.',true);if(essai)LUM.signe(b.dataset.signe);else{essaie('fete');setTimeout(()=>LUM.signe(b.dataset.signe),2500)}};
+for(const b of document.querySelectorAll('[data-signe]'))b.onclick=()=>{if(E&&!E.lampes.some(l=>l.actif))return note('Choisis d’abord au moins une lampe.',true);if(E&&E.m.tenu)LUM.signe(b.dataset.signe);else{essaie('fete');setTimeout(()=>LUM.signe(b.dataset.signe),2500)}};
 
 /* ---------- relier un autre écran, oublier celui-ci ---------- */
 $('invite').onclick=async()=>{if(inv){inv.ferme();inv=null;$('liaison').hidden=true;$('invite').textContent='Afficher un code';return}
@@ -134,5 +144,15 @@ $('fCode').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
   const ok=await LUM.rejoint($('code').value).catch(()=>false);b.disabled=false;if(ok){m.className='mot bon';m.textContent='Écran relié !';setTimeout(()=>location.reload(),600)}
   else{m.className='mot souci';m.textContent='Code inconnu ou expiré. Vérifie-le sur le PC fixe (dix caractères).'}};
 
-function peint(force){if(!E)return;scene();lampes(force);hue();tuya();confort();son()}
+/* ---------- le diagnostic : ce que voit cet écran, puis ce qu'a vu passer le programme ---------- */
+const VERSION_PROGRAMME=1.1;
+async function diagnostic(){const T=$('diagTexte'),L=['GEOGAME, LES LUMIÈRES : DIAGNOSTIC du '+new Date().toLocaleString('fr-FR'),'','CET ÉCRAN',...LUM.diagnostic(),'navigateur : '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,110),'','LE PROGRAMME'];
+  T.value=L.join('\n')+'\n(question posée au programme…)';const r=await LUM.demande('diagnostic',{},9000);
+  if(!r)L.push('Le programme n’a pas répondu.');else if(!r.resume)L.push('Ce programme est trop ancien pour répondre : télécharge la nouvelle version.');else L.push(...r.resume,'','SON JOURNAL (les plus récentes en bas)',...r.journal);
+  T.value=L.join('\n');T.scrollTop=0}
+$('diagOuvre').onclick=()=>{const d=$('diag');d.hidden=!d.hidden;if(!d.hidden)diagnostic()};
+$('diagRelit').onclick=diagnostic;
+$('diagCopie').onclick=async()=>{const T=$('diagTexte');try{await navigator.clipboard.writeText(T.value)}catch(e){T.select();document.execCommand('copy')}note('Diagnostic copié : colle-le dans ton message à Claude.')};
+
+function peint(force){if(!E)return;$('maj').hidden=!(parseFloat(E.v)<VERSION_PROGRAMME);scene();lampes(force);hue();tuya();confort();son();ambiances()}
 })();

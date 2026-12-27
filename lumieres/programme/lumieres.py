@@ -37,6 +37,8 @@ def main():
     print('Laisse cette fenêtre ouverte pendant la soirée. Pour arrêter : ferme-la, les lampes reprennent leur état.')
     print('Tout se règle sur la page des lumières :')
     print('  ' + a.site + 'lumieres/')
+    print()
+    print('Ce qui suit est le journal du programme (la page le montre aussi, bouton « Diagnostic ») :')
     s = Service(r, a.relais, a.discret)
     if not a.discret:
         try:
@@ -53,6 +55,15 @@ def main():
             except (ValueError, OSError):
                 pass
     if sys.platform == 'win32':
+        # un clic dans la fenêtre noire la met en « sélection », et Windows fige alors le programme à sa prochaine ligne : on l'empêche
+        try:
+            import ctypes
+            k = ctypes.windll.kernel32
+            entree, mode = k.GetStdHandle(-10), ctypes.c_uint(0)
+            if k.GetConsoleMode(entree, ctypes.byref(mode)):
+                k.SetConsoleMode(entree, (mode.value & ~0x0040) | 0x0080)
+        except Exception:
+            pass
         # la croix de la fenêtre noire ne prévient pas Python : on demande à Windows de nous laisser rendre les lampes
         try:
             import ctypes
