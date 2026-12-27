@@ -1,0 +1,34 @@
+Geogame, les lumières : ce qui vient d'autres auteurs
+======================================================
+
+1. Dans ce dossier
+   Tout ce qui se trouve dans lumieres/ a été écrit pour Geogame (voir LICENSE.md à la racine).
+   La page réutilise trois éléments du site, crédités dans CREDITS.md et lib/LICENCES.txt :
+   - MQTT.js (lib/mqtt.min.js), licence MIT ;
+   - qrcode-generator (lib/qrcode.js), licence MIT ;
+   - la police Lilita One (soiree/polices/), SIL Open Font License 1.1.
+
+2. Bibliothèques Python du programme (lumieres/programme/)
+   Elles ne sont ni dans le dépôt ni dans geogame-lumieres.zip. lancer.bat les fait installer
+   par pip, depuis PyPI (https://pypi.org), sur le PC de la personne. Chacune arrive avec le
+   texte de sa licence.
+   - TinyTuya, Jason Cox, https://github.com/jasonacox/tinytuya : MIT
+   - Eclipse Paho MQTT Python Client, Roger Light et contributeurs,
+     https://github.com/eclipse-paho/paho.mqtt.python : EPL 2.0 ou BSD 3 clauses (EDL 1.0)
+   - cryptography, The Python Cryptographic Authority et contributeurs,
+     https://github.com/pyca/cryptography : Apache 2.0 ou BSD 3 clauses
+   - NumPy, NumPy Developers, https://numpy.org : BSD 3 clauses
+   - SoundCard, Bastian Bechtold, https://github.com/bastibe/SoundCard : BSD 3 clauses
+   - python-zeroconf, The python-zeroconf authors,
+     https://github.com/python-zeroconf/python-zeroconf : LGPL 2.1 ou plus récente
+   pip installe aussi ce dont elles ont besoin (requests, cffi, ifaddr, colorama et d'autres),
+   sous licences MIT, BSD ou Apache 2.0.
+
+3. Outils d'essai (lumieres/outils/)
+   Le faux pont Hue (faux_pont.py) contrôle les ordres avec la description OpenAPI du projet
+   OpenHue (https://github.com/openhue/openhue-api, Apache 2.0). Elle est téléchargée au moment
+   de l'essai et n'est pas dans le dépôt.
+
+4. Marques
+   Philips et Philips Hue sont des marques de Koninklijke Philips N.V. Tuya et Smart Life sont
+   des marques de Tuya Inc. Geogame n'est affilié à aucune de ces sociétés.

@@ -34,13 +34,15 @@ function majRythme(p,dt){if(p.bot)return;const h=p.h,r=h.length>1&&h[h.length-1]
 function phase(n){ph=n;t0=now();
   if(n==='intro')for(const p of jeu){p.prog=p.dp=0;p.rang=0;p.fini=0;p.pris=0}
   if(n==='jeu'){S.r=0;S.leurre=false;premier=0;danseSuivante();etape('danse',8.5);reprise()}
-  if(n==='fin'){classe();fanfare();pluie()}
-  diffuse(true)}
+  if(n==='fin'){classe();fanfare();pluie();window.LUM&&LUM.signe('gagne')}
+  diffuse(true);lampes()}
+/* les lampes de la maison (lib/lumieres.js) : vertes quand on danse, orangées au « 1, 2, 3 », rouge orangé quand le tournesol regarde */
+function lampes(){const L=window.LUM;if(!L)return;if(ph!=='jeu')L.auto();else L.ambiance(S.e==='soleil'?'rouge':S.e==='compte'?'orange':'vert')}
 function partie(){for(const[id,p]of J)if(p.bot)retire(id);const H=humains().sort((a,b)=>a.arr-b.arr).slice(0,NMAX);
   let k=0;while(H.length<3){const p=nouveau('bot'+k,BOTS[k],couleurLibre([1,0,5][k],'bot'+k),true);p.arr=now()+k;J.set(p.id,p);H.push(p);k++}
   for(const p of J.values())p.part=H.includes(p);jeu=H;phase('intro')}
 function classe(){[...jeu].sort((a,b)=>(a.fini||1e9)-(b.fini||1e9)||b.prog-a.prog).forEach((p,i)=>p.rang=i+1)}
-function etape(e,dur){S.e=e;S.t=now();S.dur=dur;diffuse(true)}
+function etape(e,dur){S.e=e;S.t=now();S.dur=dur;diffuse(true);lampes()}
 function danseSuivante(){if(S.io>=S.ordre.length){S.ordre=DANSES.map((_,i)=>i).sort(()=>Math.random()-.5);S.io=0}S.d=S.ordre[S.io++]}
 function attrape(p,T){p.pris=T;p.de=p.prog;p.prog=0;flotte(p,'Repéré !','#fff','rgba(196,40,26,.94)',2.6);zap()}
 function tick(dt){const T=now();

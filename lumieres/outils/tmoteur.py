@@ -134,6 +134,10 @@ def essai_ambiance():
     verifie('une lampe n\'est pas dérangée plus de trois fois par seconde', min(ecarts) >= 0.3 - 1e-6, 'plus court : %.2f s' % min(ecarts))
     m2 = Moteur(graine=1); m2.pose_lampes(L)
     S2 = joue(m2, 50, lambda t: m2.signal({'k': 'a', 's': 'e', 'g': 2, 'a': amb}, t) if t < 10 else None)
+    m3 = Moteur(graine=1); m3.pose_lampes(L)
+    m3.signal({'k': 'a', 's': 'e', 'g': 3, 'o': 5, 'a': dict(amb, n='neuve')}, 1.0)
+    m3.signal({'k': 'a', 's': 'e', 'g': 3, 'o': 4, 'a': dict(amb, n='ancienne')}, 1.1)
+    verifie('une ambiance arrivée en retard ne remplace pas la plus récente', m3.sources['e']['a']['n'] == 'neuve')
     verifie('sans nouvelle de l\'écran, plus d\'ordre après 16 s, et les lampes sont rendues 20 s plus tard', not m2.tenu and max(t for t, _ in S2) < 27, 'dernier ordre à %.1f s' % max(t for t, _ in S2))
 
 

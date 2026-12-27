@@ -63,6 +63,7 @@ const ZIK={on:false,p:0,q:0,bpm:118,air:'bal',
 const MUSIQUE={etat:null,voulu:false,
   mode(){return CFG.son==='spotify'&&SPOT.on?'spotify':CFG.son==='silence'?'silence':'jeu'},
   joue(b){b=!!b;if(b===this.etat)return;const avant=this.etat,md=this.mode();this.etat=b;
+    if(window.LUM){if(b)LUM.auto();else LUM.ambiance('stop');LUM.tempo(b&&md==='jeu'?ZIK.bpm:0)} // les lampes de la maison (lib/lumieres.js)
     if(md==='spotify'){if(avant===null&&b)SPOT.lance();else SPOT.veut(b)}
     else if(md==='silence'){if(avant!=null&&sonOn())for(const q of b?[0]:[0,.24]){osc(sortie,ac.currentTime+q,2300,.2,.22,'square',2500);souf(sortie,ac.currentTime+q,.2,.2,2600,6)}}
     else if(sonOn()){const g=mus.gain,t=ac.currentTime;g.cancelScheduledValues(t);if(b){g.setTargetAtTime(.46,t,.03);ZIK.on=true;ZIK.q=t+.04;ZIK.p=Math.ceil(ZIK.p/16)*16}

@@ -164,8 +164,12 @@ class Moteur:
             a = ambiance_propre(m.get('a'))
             anc = self.sources.get(s)
             rang = int(_borne(m.get('g'), 0, 3, 0))        # 0 accueil, 1 appli de soirée, 2 musique, 3 jeu
+            o = _borne(m.get('o'), 0, 1e12, 0)             # le numéro de l'ambiance sur cet écran
+            if anc and o and anc['o'] > o:                 # arrivée en retard par un autre relais : elle ne remplace pas la plus récente
+                anc['vu'] = t
+                return True
             neuf = not anc or anc['a'] != a or anc['g'] != rang
-            self.sources[s] = {'s': s, 'a': a, 'g': rang, 'j': str(m.get('j') or '')[:40], 'vu': t,
+            self.sources[s] = {'s': s, 'a': a, 'g': rang, 'j': str(m.get('j') or '')[:40], 'vu': t, 'o': o,
                                'debut': t if neuf else anc['debut']}
             return True
         if k == 'f':

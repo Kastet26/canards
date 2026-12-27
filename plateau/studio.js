@@ -86,7 +86,9 @@ function geometrie(W,H){const v=cadre(W,H),I=INFO[etat.plan];return{v,mur:dans(v
 /* passage doux d'une ambiance à l'autre */
 function cible(nom){const a=A[nom],o={};for(const g of['amb','led','dos','face','pub']){const k=hex(a[g][0]);o[g]=k.map(v=>v*a[g][1])}o.mur=a.mur;o.ff=a.f[1];return o}
 etat.c=cible('attente');
-function lumiere(nom,vite=2.6){if(!A[nom])return;etat.nom=nom;etat.vite=vite}
+function lumiere(nom,vite=2.6){if(!A[nom])return;etat.nom=nom;etat.vite=vite;maison(nom)}
+/* les lampes de la maison (lib/lumieres.js) suivent les projecteurs du studio */
+function maison(nom){const L=window.LUM;if(!L)return;if(nom==='bon')L.signe('bravo');else if(nom==='faux')L.signe('erreur');else if(nom==='suspense')L.ambiance('sombre');else if(nom==='fete'||nom==='finale')L.ambiance('or');else L.auto()}
 function bouge(dt){const k=1-Math.exp(-dt*(etat.vite||2.6)),b=cible(etat.nom),c=etat.c;for(const g of['amb','led','dos','face','pub'])for(let i=0;i<3;i++)c[g][i]=mix(c[g][i],b[g][i],k);c.mur=mix(c.mur,b.mur,k);c.ff=mix(c.ff,b.ff,k);
   etat.eclF*=Math.exp(-dt*3.2);etat.zoom=mix(etat.zoom,etat.zoomV,1-Math.exp(-dt*1.1));for(let i=0;i<2;i++)etat.cv[i]=mix(etat.cv[i],etat.cuves[i],1-Math.exp(-dt*3))}
 const FX=new Float32Array(56),FC=new Float32Array(56);
@@ -112,5 +114,5 @@ function dessine(t,hud){const W=innerWidth,H=innerHeight,dt=Math.min(.1,t-dernie
   const sx=etat.secousse*Math.sin(t*61)*.004,sy=etat.secousse*Math.cos(t*53)*.006;etat.secousse*=Math.exp(-dt*2.4);gl.uniform4f(U.vue,v[0]+sx,v[1]+sy,v[2],v[3]);gl.uniform4fv(U.mur,I.mur);gl.uniform4fv(U.ban,I.bandeau);gl.uniform2f(U.sol,I.sol,I.mur[3]+(I.mur[3]-I.mur[1])*.24);
   const n=faisceaux(t);gl.uniform4fv(U.fx,FX);gl.uniform4fv(U.fc,FC);gl.uniform1i(U.nf,n);gl.uniform1f(U.fin,fin?1:0);if(fin){gl.uniform4fv(U.cu0,I.cuves[0]);gl.uniform4fv(U.cu1,I.cuves[1]);gl.uniform2f(U.niv,etat.cv[0]*.97,etat.cv[1]*.97);gl.uniform2f(U.niA,clamp((etat.cv[0]-.5)*2,0,1),clamp((etat.cv[1]-.5)*2,0,1))}
   gl.drawArrays(gl.TRIANGLES,0,3)}
-return{charge,dessine,geometrie,lumiere,etat,A,plan(p){if(T[p]&&etat.plan!==p){etat.plan=p;etat.zoom=1.05;etat.zoomV=1}},zoom(z){etat.zoomV=z},eclair(col,f=1){etat.ecl=hex(col);etat.eclF=f},cuves(a,b){etat.cuves=[clamp(a,0,1),clamp(b,0,1)]},secoue(f=1){etat.secousse=f},possible:()=>!!gl,charges:()=>Object.keys(T)}
+return{charge,dessine,geometrie,lumiere,etat,A,plan(p){if(T[p]&&etat.plan!==p){etat.plan=p;etat.zoom=1.05;etat.zoomV=1}},zoom(z){etat.zoomV=z},eclair(col,f=1){etat.ecl=hex(col);etat.eclF=f;if(window.LUM&&f>=.5&&/^#[0-9a-f]{6}$/i.test(col))LUM.signe([{c:col,l:1,f:.25,d:.45}])},cuves(a,b){etat.cuves=[clamp(a,0,1),clamp(b,0,1)]},secoue(f=1){etat.secousse=f},possible:()=>!!gl,charges:()=>Object.keys(T)}
 })();
