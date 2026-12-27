@@ -23,7 +23,7 @@ await pc.click('#roles button[data-r=salon]');await pc.waitForFunction(()=>windo
 ok(/[?&]r=salon/.test(pc.url()),'le rôle est rangé dans l’adresse');
 ok(await pc.evaluate(()=>document.getElementById('regl').open),'la première fois, l’écran montre comment relier la télécommande');await cap(pc,'reglages');
 const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].map(f=>{const r=f.getBoundingClientRect();return[f.title,r.x,r.y,r.width,r.height]}));
-ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,2150,1440],['Missions',2150,0,1290,720],['Juke-box',2150,720,1290,720]]),'photos à gauche sur 62,5 %, missions au-dessus du juke-box : '+JSON.stringify(geo));
+ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,1720,1440],['Missions',1720,0,1720,720],['Juke-box',1720,720,1720,720]]),'photos sur la moitié gauche, missions au-dessus du juke-box sur l’autre moitié : '+JSON.stringify(geo));
 const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0)),soiree=await pc.evaluate(()=>APPLIS.soiree),g=await pc.evaluate(()=>APPLIS.regie);
 ok(!lienInv.includes(g)&&lienTele.includes(g),'la clé de l’hôte est dans le lien de la télécommande, pas dans celui des invités');
 await pc.waitForFunction(()=>[...document.querySelectorAll('#zones iframe')].every(f=>f.contentWindow.APPLIS&&f.contentDocument.querySelector('#carte canvas,#dossier canvas')),null,{timeout:30000});
@@ -64,9 +64,11 @@ ok(new URL(inv.url()).pathname.endsWith('/salon/m.html'),'l’invité reste à l
 /* ----- « J'ai soif ! » ----- */
 console.log('— j’ai soif');
 await pc.mouse.click(800,700);await inv.click('#soifB');await inv.waitForSelector('#soif-f');await cap(inv,'invite-soif');await inv.click('#soif-f .bz');
+/* le mot « Ça a sonné » ne reste que trois secondes sur le téléphone : on le guette dès l'appui */
+const sonne=inv.waitForSelector('#soif-f p.ok',{timeout:9000}).then(()=>true,()=>false);
 await pc.waitForSelector('#soif.la',{timeout:8000});const txt=await pc.textContent('#soif');ok(/Élodie/.test(txt),'le bandeau s’affiche sur l’écran du salon : « '+txt.trim()+' »');await dort(700);await cap(pc,'soif-salon');
 await pt.waitForSelector('#soif.la',{timeout:4000}).then(()=>ok(true,'et sur la télé'),()=>ok(false,'et sur la télé'));
-await inv.waitForSelector('#soif-f p.ok',{timeout:6000}).then(()=>ok(true,'le téléphone apprend que ça a sonné'),()=>ok(false,'le téléphone apprend que ça a sonné'));
+ok(await sonne,'le téléphone apprend que ça a sonné');
 ok(await pc.evaluate(()=>__ensemble.etat().son===1),'la sonnette a de quoi sonner (son activé par un clic)');
 await hote.waitForSelector('#soifs li',{timeout:8000});ok(/Élodie/.test(await hote.textContent('#soifs li')),'la télécommande liste Élodie');await cap(hote,'tele-soif');
 await inv.click('#soif-f .bz',{timeout:1000}).catch(()=>{});await dort(1500);ok((await E(pc)).soifs.length===1,'un second appui dans la foulée ne resonne pas');

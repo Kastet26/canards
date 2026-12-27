@@ -65,6 +65,8 @@ h1{margin:0;font:600 calc(var(--u)*6.4)/.95 Volet,sans-serif;letter-spacing:.035
 #jauge i{display:block;height:100%;width:0;border-radius:var(--u);background:linear-gradient(90deg,#ffb52e,var(--vif));transition:width 1.2s cubic-bezier(.3,.8,.3,1)}
 #agMot{font-size:calc(var(--u)*2.15);line-height:1.2;color:rgba(255,255,255,.88)}
 #agNb{font-weight:700;font-size:calc(var(--u)*2.5);margin-top:calc(var(--u)*.7)!important}
+/* panoramique : la colonne de droite a de la hauteur, ses textes grandissent */
+body.pano #agGrade{font-size:calc(var(--u)*4.8)}body.pano #jauge{height:calc(var(--u)*1.8)}body.pano #agMot{font-size:calc(var(--u)*2.7)}body.pano #agNb{font-size:calc(var(--u)*3.1)}body.pano #regle{font-size:calc(var(--u)*2.9)}
 
 /* ---------- les commandes : elles ne paraissent que si l'on touche l'écran ---------- */
 #commandes{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,160%);display:flex;gap:8px;padding:8px;border-radius:999px;background:var(--papier);box-shadow:0 10px 40px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.3,1.2,.4,1);z-index:5;max-width:calc(100vw - 16px)}
