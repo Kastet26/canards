@@ -1,0 +1,85 @@
+@font-face{font-family:Shippori;font-weight:600;font-display:swap;src:url(polices/shippori-600.woff2) format("woff2")}
+@font-face{font-family:Shippori;font-weight:800;font-display:swap;src:url(polices/shippori-800.woff2) format("woff2")}
+@font-face{font-family:Sceau;font-display:swap;src:url(polices/sceau.woff2) format("woff2")}
+:root{--or:#f0cf7a;--or2:#c9962f;--ivoire:#fbf1dc;--laque:#2a0c08;--rouge:#b3261a}
+html,body{margin:0;height:100%;background:#120604;overflow:hidden;font:600 17px/1.5 Shippori,Georgia,serif;color:var(--ivoire)}
+body.calme{cursor:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* la lampe derrière l'écran : un halo dont l'opacité vacille */
+#lueur{position:fixed;inset:0;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(ellipse 62% 78% at var(--lx,50%) var(--ly,55%),rgba(255,238,196,1),rgba(255,214,150,.45) 50%,rgba(255,196,120,0))}
+
+/* ---------- textes au sol : grande enseigne laquée en haut, rappel retourné en bas ---------- */
+#hud{position:fixed;left:0;top:0;bottom:0;width:100%;transform-origin:0 0;pointer-events:none}
+body:not(.jeu) #hud{display:none}
+.panneau{position:absolute;box-sizing:border-box;display:flex;align-items:center;opacity:0;transition:opacity .45s;
+  background:linear-gradient(180deg,rgba(74,18,10,.97),rgba(36,9,5,.98) 55%,rgba(22,6,4,.98));border-radius:1.2vmin;
+  box-shadow:0 0 0 .26vmin #e2bb62,0 0 0 .62vmin #1a0704,0 0 0 .84vmin #8f6a22,0 1vmin 2.6vmin rgba(40,14,4,.55)}
+.panneau::before{content:"";position:absolute;inset:.8vmin;border:.13vmin solid rgba(240,207,122,.4);border-radius:.7vmin;pointer-events:none}
+.panneau.vu{opacity:1}
+#haut{gap:2vmin;padding:1.2vmin 2vmin 1.2vmin 2.2vmin}
+/* le pictogramme du gage : un médaillon suspendu à l'enseigne, qui déborde vers le bas sur une image large */
+#haut .medaillon{position:absolute;left:1.7vmin;top:1.1vmin;width:var(--med);height:var(--med);filter:drop-shadow(0 .5vmin .8vmin rgba(30,8,2,.55))}
+#haut.etroit .medaillon{top:calc(50% - var(--med)/2)}
+#haut .medaillon[hidden]{display:none}
+#haut.med{padding-left:calc(var(--med) + 3.6vmin)}
+#haut .mots{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5vmin;height:100%}
+#haut .tete{display:flex;align-items:baseline;gap:2vmin;flex-wrap:wrap}
+#haut b{font:800 5.2vmin/1.08 Shippori,Georgia,serif;letter-spacing:.02em;background:linear-gradient(180deg,#fff3c9 8%,#f0cf7a 45%,#bd8a28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .22vmin .18vmin rgba(0,0,0,.6))}
+#haut small{font:600 2.3vmin/1 Shippori,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#f3a58c}
+#haut p{margin:0;font:600 4.4vmin/1.2 Shippori,Georgia,serif;color:var(--ivoire);text-wrap:balance;text-shadow:0 .2vmin .3vmin rgba(0,0,0,.6)}
+#haut em{font:600 3vmin/1.2 Shippori,Georgia,serif;font-style:normal;color:var(--or)}
+#haut b:empty,#haut small:empty,#haut p:empty,#haut em:empty{display:none}
+/* à droite : le sceau du théâtre, remplacé par les dernières secondes */
+#haut .droite{flex:none;width:11vmin;height:100%;display:flex;align-items:center;justify-content:center}
+#haut.etroit .droite{width:9.4vmin}
+#haut .sec{font:800 8.4vmin/1 Shippori,Georgia,serif;color:var(--or);text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 .3vmin .4vmin rgba(0,0,0,.6)}
+#haut.etroit .sec{font-size:7.4vmin}
+#haut .sec:empty{display:none}
+#haut .sec:not(:empty)+.sceau{display:none}
+#haut .sceau{font:400 3.7vmin/1.04 Sceau,serif;writing-mode:vertical-rl;color:#fbe9cf;background:var(--rouge);padding:.9vmin .55vmin;border-radius:.7vmin;transform:rotate(-3deg);
+  box-shadow:inset 0 0 0 .16vmin rgba(255,224,190,.55),0 .3vmin .6vmin rgba(0,0,0,.45)}
+#haut.etroit .sceau{font-size:3.1vmin}
+#haut.centre{padding-left:13vmin}
+#haut.centre.etroit{padding-left:11.4vmin}
+/* image carrée : l'enseigne est étroite. Le numéro de l'acte passe au-dessus du titre ; avec un gage, le sceau laisse sa place au texte
+   et les dernières secondes se posent sur le médaillon */
+#haut.etroit .tete{flex-direction:column-reverse;align-items:flex-start;gap:.5vmin}
+#haut.etroit.centre .tete{align-items:center}
+#haut.etroit b,#haut.etroit.centre b{font-size:5vmin}
+#haut.etroit small{font-size:2vmin}
+#haut.etroit.med .droite{position:absolute;left:1.7vmin;top:calc(50% - var(--med)/2);width:var(--med);height:var(--med)}
+#haut.etroit.med .sceau{display:none}
+#haut.etroit.med .sec:not(:empty){width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(30,8,4,.84);font-size:9vmin}
+#haut.centre .mots{align-items:center;text-align:center}
+#haut.centre .tete{justify-content:center}
+#haut.centre b{font-size:5.5vmin}
+#bas{left:50%;bottom:4.6vmin;transform:translateX(-50%) rotate(180deg);padding:1vmin 3vmin;gap:1.6vmin;max-width:88%;width:max-content;white-space:nowrap}
+body.mur #bas{transform:translateX(-50%)}
+#bas b{font:800 3.2vmin/1.1 Shippori,Georgia,serif;letter-spacing:.03em;color:var(--or)}
+#bas span{font:600 3.2vmin/1.1 Shippori,Georgia,serif;color:var(--ivoire)}
+#bas b:empty,#bas span:empty{display:none}
+
+/* ---------- fiche du jeu (réglages) ---------- */
+#fiche{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(740px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(66,17,10,.97),rgba(26,7,4,.98));border-radius:18px;padding:24px 32px 24px;box-shadow:0 0 0 2px #c9962f,0 0 0 6px #1a0704,0 0 0 7px #7d5b1c,0 24px 70px rgba(30,8,2,.7)}
+body:not(.fiche) #fiche{display:none}
+h1{margin:0 0 8px;font:800 44px/1.1 Shippori,Georgia,serif;color:var(--or);text-wrap:balance}
+h2{margin:22px 0 8px;font:800 21px/1.2 Shippori,Georgia,serif;letter-spacing:.05em;color:var(--or)}
+p{margin:6px 0}
+.doux{color:#e2c9b4;max-width:70ch}
+ol{margin:10px 0 12px;padding-left:22px;color:#f4e4d2}
+li{margin:5px 0}
+a{color:var(--or)}
+button{font:600 15px Shippori,Georgia,serif;padding:10px 18px;border-radius:12px;border:0;background:#5a2114;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:#74301d}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button.vif{background:linear-gradient(180deg,#f8dc8c,#c9962f);color:#2a1006;font:800 20px/1 Shippori,Georgia,serif;letter-spacing:.03em;padding:16px 30px;margin-top:12px}
+button.vif:hover{background:linear-gradient(180deg,#ffe9a8,#d9a63c)}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+.ligne>span{min-width:200px;font-weight:800}
+.choix{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:#170604}
+.choix button{margin:0;background:none;color:#e2c9b4;padding:8px 14px}
+.choix button[aria-pressed=true]{background:var(--ivoire);color:#3a1208}
+#reglages{position:fixed;left:14px;bottom:14px;transition:opacity .4s}
+body:not(.jeu) #reglages,body.calme #reglages{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.panneau{transition:none}}
