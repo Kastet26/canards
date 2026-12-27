@@ -80,6 +80,8 @@ let connus=null;function nouveautes(l){const ici=new Set(l.map(f=>f[0]));if(conn
 const jeux=new Map();let dernierJeu=0;
 function prise(m){if(typeof m.id!=='string'||jeux.size>20&&!jeux.has(m.id))return;if(m.on)jeux.set(m.id,{t:now(),a:nettoie(m.a,40,'Un jeu'),s:m.s?1:0});else jeux.delete(m.id);regle()}
 function regle(){if(role!=='chef')return;const T=now();for(const[k,j]of jeux)if(T-j.t>11)jeux.delete(k);const j=[...jeux.values()].pop();if(j){dernierJeu=T;JUKE.prise(j)}else if(JUKE.jeu&&T-dernierJeu>2.5)JUKE.prise(null)}
+/* dans « Les écrans de la soirée » (ensemble/), la page autour prévient quand un jeu commence sur un des écrans, même un jeu sans Spotify */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.geogame!=='prise')return;prise({id:'ecrans',on:e.data.on?1:0,a:e.data.a,s:0})});
 
 /* ---------- qui commande ? ---------- */
 function devientChef(){if(role!=='cherche')return;role='chef';depuis=Date.now();if(SPOT.on&&veut())ls('jb_veut',null);JUKE.allume();if(ICI.voulu)ICI.allume();annonceChef();liste();etat(true);lien();if($('fiche').open)peint()}
