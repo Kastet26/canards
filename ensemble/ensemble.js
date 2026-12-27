@@ -2,7 +2,7 @@
      salon   l'écran qui reste allumé toute la soirée : photos en grand, missions et juke-box à droite, chacun dans sa zone
      tele    la bestiole à l'accueil et aux pauses, les jeux lancés depuis la télécommande, la cérémonie des Oscars
      sol     le vidéoprojecteur : une veille sombre, puis les jeux au sol
-     tout    un écran en plus (tablette…) : toutes les applis, une à la fois, comme l'ancienne page « sur un seul écran »
+     tout    un écran en plus (tablette…) : toutes les applis, une à la fois, comme l'ancienne page « sur un seul écran » (le bar : avec &bar)
    Tous les écrans rejoignent la même soirée (lib/applis.js) et obéissent à la télécommande de l'hôte (m.html) : la liaison est dans regie.js.
    Une appli déjà tenue par un autre écran (annoncée sur …/a/<dossier>) s'ouvre ici en copie (#suit=CODE) : un seul écran tient ses comptes.
 
@@ -22,7 +22,9 @@
 const DOSSIERS=['jukebox/','photos/','missions/','bar/','oscars/','bestiole/'],NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole'},
   SUIT={'jukebox/':'jb_suit','missions/':'mi_suit','oscars/':'os_suit','bestiole/':'be_suit','bar/':'bar_suit'},
   ROLES={salon:{n:'Écran du salon',zones:['photos/','missions/','jukebox/'],pleins:[],plus:['oscars/','bestiole/']},tele:{n:'Télé',zones:[],pleins:['bestiole/','oscars/'],plus:['photos/','missions/','jukebox/']},
-    sol:{n:'Vidéoprojecteur au sol',zones:[],pleins:[],plus:[]},tout:{n:'Écran en plus',zones:[],pleins:DOSSIERS,plus:[]}};
+    sol:{n:'Vidéoprojecteur au sol',zones:[],pleins:[],plus:[]},
+    /* le bar ne fait plus partie de la soirée (les invités sonnent avec « J'ai soif ! ») : il ne revient qu'avec ?bar dans l'adresse */
+    tout:{n:'Écran en plus',zones:[],pleins:DOSSIERS.filter(d=>d!=='bar/'||new URLSearchParams(location.search).has('bar')),plus:[]}};
 const TOURS=[0,20,40,60,120,300],REG={repos:20,ecart:25,maxi:120}; // secondes : écran laissé tranquille après un geste, écart entre deux demandes ordinaires, durée la plus longue d'une demande
 const SOIFS=[['Alerte sécheresse !','Le verre %d est vide.'],['%n a soif !','Qui se dévoue ?'],['Urgence au salon','%n est à sec.'],['Ding ding !','Le verre %d sonne creux.'],['S.O.S.','%n n’a plus rien à boire.'],
   ['Avis de recherche','Une boisson pour %n, vite !'],['Verre vide en vue','%n agite le sien. Barman !'],['Panne sèche','Le verre %d réclame le plein.']];

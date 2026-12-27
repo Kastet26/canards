@@ -7,7 +7,7 @@ const b=await pw.chromium.launch({args:['--no-sandbox']});let rates=0;const ok=(
 const c=await b.newContext({viewport:{width:1280,height:800}}),p=await c.newPage();
 p.on('pageerror',e=>{rates++;console.log('ERREUR',e.message)});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|404|spotify|Failed to load/i.test(m.text())){rates++;console.log('console',m.text())}});
 await p.addInitScript(()=>{try{if(!localStorage.getItem('bar_etat'))localStorage.setItem('bar_etat',JSON.stringify({cmd:[],manque:[],sans:0,nb:0,faits:{},seq:1,regle:1,annules:[],t:Date.now()}))}catch(e){}});
-await p.goto(B+'ensemble/'+RL+'&r=tout&calme');await p.waitForFunction(()=>window.__ensemble&&__ensemble.applis.length);
+await p.goto(B+'ensemble/'+RL+'&r=tout&bar&calme');await p.waitForFunction(()=>window.__ensemble&&__ensemble.applis.length);
 const la=await p.evaluate(()=>__ensemble.applis);console.log('applis trouvées :',la.join(' '));ok(la.includes('jukebox/')&&la.includes('bar/'),'le juke-box et le bar sont là');
 const cadre=d=>p.frames().find(f=>new URL(f.url()).pathname.endsWith('/'+d));
 await p.waitForFunction(()=>[...document.querySelectorAll('iframe')].every(f=>f.contentDocument&&f.contentDocument.readyState==='complete'));
