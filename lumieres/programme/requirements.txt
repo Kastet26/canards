@@ -1,0 +1,6 @@
+tinytuya>=1.17
+paho-mqtt>=2.0
+cryptography>=42
+numpy>=1.24
+SoundCard>=0.4.4
+zeroconf>=0.130

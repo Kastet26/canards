@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les lumières · Geogame</title>
+<meta name="description" content="Geogame : les lampes Philips Hue et Tuya / Smart Life de la maison suivent la musique et les jeux.">
+<meta name="theme-color" content="#14110e">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icones/geogame-192.png">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+  <header class="tete">
+    <a class="retour" href="../menu.html">← Geogame</a>
+    <h1>Les lumières</h1>
+    <span class="pastille" id="pastille" data-etat="attente"><i></i><b>Recherche du programme…</b></span>
+  </header>
+
+  <!-- 1. cet écran n'est pas encore relié au programme -->
+  <section id="vNeuf" hidden>
+    <div class="affiche">
+      <div class="halo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h2>Les lampes de la maison suivent la musique et les jeux</h2>
+      <p>Philips Hue et ampoules ou rubans Tuya / Smart Life. Un petit programme, à installer une fois sur le PC fixe, parle aux lampes ; les écrans de Geogame lui disent ce qu'ils montrent.</p>
+    </div>
+    <div class="cartes">
+      <article class="carte large">
+        <h3>Installer sur le PC fixe</h3>
+        <ol class="pas">
+          <li><b>Télécharge le programme</b> sur le PC fixe, celui qui reste allumé pendant la soirée.<br><a class="bouton" href="geogame-lumieres.zip" download>Télécharger le programme</a></li>
+          <li><b>Ouvre-le.</b> Clic droit sur le fichier .zip, « Extraire tout », puis double-clic sur <code>lancer.bat</code>. La première fois, il s'installe tout seul en 2 à 5 minutes. Si Windows affiche un avertissement bleu : « Informations complémentaires », puis « Exécuter quand même ».</li>
+          <li><b>Cette page se rouvre toute seule</b>, reliée au programme. Il ne reste qu'à appuyer sur le bouton du pont Hue et à choisir les lampes.</li>
+        </ol>
+      </article>
+      <article class="carte">
+        <h3>Le programme tourne déjà ailleurs ?</h3>
+        <p>Sur le PC fixe, ouvre cette page et choisis « Relier un autre écran ». Tape ici le code qu'elle affiche : les jeux lancés sur cet appareil parleront aux lampes.</p>
+        <form id="fCode" class="ligne">
+          <input id="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCDE-FGHJK" aria-label="Code de liaison">
+          <button class="bouton" type="submit">Relier cet écran</button>
+        </form>
+        <p class="mot" id="motCode" role="status"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 2. relié, mais le programme ne répond pas -->
+  <section id="vAbsent" hidden>
+    <div class="cartes">
+      <article class="carte large">
+        <h3 id="absTitre">Recherche du programme…</h3>
+        <p id="absMot">Un instant.</p>
+        <div id="absAide" hidden>
+          <ol class="pas">
+            <li>Sur le PC fixe, double-clic sur <code>lancer.bat</code> (dans le dossier « geogame-lumieres »). Une fenêtre noire s'ouvre et doit rester ouverte.</li>
+            <li>Vérifie que le PC fixe a bien Internet.</li>
+            <li>Tu n'as plus le programme ? <a href="geogame-lumieres.zip" download>Télécharge-le de nouveau</a>.</li>
+          </ol>
+          <p class="petit">Cet écran garde la clé des lumières. <button type="button" class="lien" id="oublie1">L'oublier sur cet écran</button></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. tout marche -->
+  <section id="vMarche" hidden>
+    <div class="scene" id="scene">
+      <div class="quoi">
+        <p class="sur" id="sceneSur">En ce moment</p>
+        <h2 id="sceneTitre">Les lampes sont au repos</h2>
+        <p id="sceneMot">Elles s'animeront dès qu'un écran de Geogame jouera.</p>
+      </div>
+      <label class="grand-inter"><input type="checkbox" id="actif"><span class="glisse" aria-hidden="true"></span><span>Lumières de la fête</span></label>
+      <div class="orbes" id="orbes" aria-hidden="true"></div>
+    </div>
+    <p class="alerte" id="alerte" hidden></p>
+
+    <div class="cartes">
+      <article class="carte large" id="cLampes">
+        <h3>Les lampes de la fête</h3>
+        <p class="sous">Choisis celles qui suivent les jeux. Les autres ne sont jamais touchées. Quand plus rien ne joue, chaque lampe reprend son état d'avant.</p>
+        <div id="lampes"></div>
+      </article>
+
+      <article class="carte" id="cHue">
+        <h3>Pont Philips Hue</h3>
+        <div id="hue"></div>
+      </article>
+
+      <article class="carte" id="cTuya">
+        <h3>Ampoules et rubans Tuya / Smart Life</h3>
+        <div id="tuya"></div>
+        <details id="tuyaAide">
+          <summary>Obtenir les deux codes (15 minutes, une seule fois)</summary>
+          <ol class="pas fin">
+            <li>Sur le PC, ouvre <b>iot.tuya.com</b> et crée un compte gratuit.</li>
+            <li>Menu <b>Cloud</b>, <b>Development</b>, <b>Create Cloud Project</b>. Nom au choix, Industry « Smart Home », Development Method « Smart Home », Data Center « Central Europe ». Garde les services proposés (dont « IoT Core »).</li>
+            <li>Dans le projet, onglet <b>Devices</b>, <b>Link App Account</b>, <b>Add App Account</b> : un QR code s'affiche. Dans l'appli Smart Life du téléphone : onglet « Moi », puis l'icône de scan en haut à droite. Scanne et confirme.</li>
+            <li>Onglet <b>Overview</b> du projet : recopie ci-dessous <b>Access ID</b> et <b>Access Secret</b>.</li>
+          </ol>
+          <form id="fTuya" class="pile">
+            <label>Région du projet<select id="tRegion"><option value="eu">Europe centrale</option><option value="eu-w">Europe de l'Ouest</option><option value="us">Amérique de l'Ouest</option><option value="us-e">Amérique de l'Est</option><option value="in">Inde</option><option value="cn">Chine</option><option value="sg">Singapour</option></select></label>
+            <label>Access ID<input id="tId" autocomplete="off" spellcheck="false"></label>
+            <label>Access Secret<input id="tSecret" type="password" autocomplete="off" spellcheck="false"></label>
+            <button class="bouton" type="submit">Récupérer mes lampes</button>
+          </form>
+          <p class="petit">Ces deux codes servent une seule fois, pour lire la clé de chaque lampe. Ils voyagent chiffrés jusqu'à ton PC et ne sont gardés nulle part. L'essai gratuit du service « IoT Core » dure un mois et se prolonge sur la même plateforme ; les lampes déjà reliées continuent de marcher sans lui.</p>
+        </details>
+        <details id="tuyaDirect" hidden>
+          <summary>Une lampe Tuya ne change pas de couleur ?</summary>
+          <p class="petit">Certaines lampes ne connaissent pas le pilotage « en fondu ». Passe-la en pilotage simple : la couleur change alors d'un coup, moins souvent.</p>
+          <div id="tuyaListe"></div>
+        </details>
+      </article>
+
+      <article class="carte" id="cConfort">
+        <h3>Confort</h3>
+        <label class="curseur">Intensité<output id="intVal">80 %</output><input type="range" id="intensite" min="10" max="100" step="5" value="80"></label>
+        <label class="inter"><input type="checkbox" id="calme"><span class="glisse" aria-hidden="true"></span><span><b>Mode calme</b><small>Aucune pulsation, des fondus très lents. Pour un invité sensible à la lumière.</small></span></label>
+        <label class="inter"><input type="checkbox" id="musique"><span class="glisse" aria-hidden="true"></span><span><b>Suivre le rythme de la musique</b><small>Les couleurs changent sur le temps, jamais plus d'une fois par seconde.</small></span></label>
+        <label class="inter"><input type="checkbox" id="noir"><span class="glisse" aria-hidden="true"></span><span><b>Autoriser le noir complet</b><small>Sinon une veilleuse reste toujours allumée.</small></span></label>
+        <p class="petit">Quoi que demande un jeu, les lampes ne clignotent jamais vite : tout passe en fondu, avec au plus une pulsation marquée par seconde.</p>
+      </article>
+
+      <article class="carte" id="cSon">
+        <h3>Écouter la musique</h3>
+        <p class="sous">Pour battre en rythme, le programme écoute ce qui sort des enceintes du PC fixe.</p>
+        <div class="choix" role="radiogroup" aria-label="Ce que le programme écoute" id="source">
+          <button type="button" role="radio" data-s="pc">Le son de ce PC</button><button type="button" role="radio" data-s="micro">Le micro</button><button type="button" role="radio" data-s="aucun">Ne pas écouter</button>
+        </div>
+        <div class="niveau" aria-hidden="true"><i id="force"></i></div>
+        <p class="mot" id="sonMot" role="status"></p>
+      </article>
+
+      <article class="carte" id="cEssai">
+        <h3>Essayer</h3>
+        <p class="sous">Une ambiance tient tant que cette page reste ouverte sur l'essai.</p>
+        <div class="pastilles" id="ambiances"></div>
+        <div class="ligne"><button type="button" class="bouton autre" data-signe="gagne">Gagné !</button><button type="button" class="bouton autre" data-signe="perdu">Perdu</button><button type="button" class="bouton autre" data-signe="boum">Boum</button><button type="button" class="bouton autre" data-signe="alerte">Alerte</button>
+          <button type="button" class="lien" id="finEssai" hidden>Arrêter l'essai</button></div>
+      </article>
+
+      <article class="carte" id="cLier">
+        <h3>Relier un autre écran</h3>
+        <p class="sous">Pour que les jeux lancés sur le PC portable ou la tablette parlent aussi aux lampes. À faire une fois par appareil.</p>
+        <button type="button" class="bouton autre" id="invite">Afficher un code</button>
+        <div id="liaison" hidden>
+          <p><b>Sur un PC :</b> ouvre Geogame, « Lumières », et tape ce code (valable dix minutes).</p>
+          <p class="code" id="leCode"></p>
+          <p><b>Sur un téléphone ou une tablette :</b> scanne ce QR code. Garde-le pour toi : il donne la main sur les lampes.</p>
+          <div class="qr" id="qr"></div>
+          <p class="mot" id="motLier" role="status"></p>
+        </div>
+        <p class="petit">Cet écran est relié. <button type="button" class="lien" id="oublie2">Oublier la clé sur cet écran</button></p>
+      </article>
+    </div>
+  </section>
+  <p class="note" id="note" role="status" hidden></p>
+</main>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/lumieres.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
