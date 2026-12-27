@@ -152,9 +152,12 @@ function montreQr(s){qrFin=Date.now()+Math.max(0,Math.min(180,+s||0))*1000;const
 setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publie()}},500);
 
 /* ---------- la liaison avec la télécommande et les autres écrans ---------- */
+/* les greffes : ce qui s'ajoute aux écrans sans alourdir ce fichier (les alertes surprises, alertes.js). Chacune peut compléter l'état publié (etat),
+   recevoir les ordres que ce fichier ne connaît pas (ordre) et lire l'état des autres écrans (surEtat) : voir ENSEMBLE, tout en bas. */
+const greffes=[],greffe=(k,o)=>{const r={};for(const g of greffes)if(g[k])try{Object.assign(r,g[k](o))}catch(e){console.warn(e)}return r};
 function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
   apps:[...pleins.map(a=>a.d),...(ROLES[role]?ROLES[role].plus.filter(d=>la.includes(d)&&!pleins.some(a=>a.d===d)):[])],zones:zones.map(a=>a.d),w:innerWidth,h:innerHeight,plein:enPlein()?1:0,son:AC&&AC.state==='running'?1:0,
-  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir()}}
+  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir(),...greffe('etat')}}
 let tPub=0;function publie(){if(!R||tPub)return;tPub=setTimeout(()=>{tPub=0;R.etat(etat())},120)}
 setInterval(publie,3000);setInterval(()=>{jetons=[REGIE.hasard(8),jetons[0]]},45e3);
 function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;teleVue();const c=o.c;
@@ -170,7 +173,7 @@ function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;teleVue();const c=o
   else if(c==='vois'){regard=Date.now()+15e3;regardZ=String(o.z||'');publie()}
   else if(c==='agit'){const w=fenetre(String(o.z||''));if(w&&o.q&&typeof o.q==='object')MIROIR.agit(w,o.q);regard=Math.max(regard,Date.now()+15e3);for(const d of[150,700,1600])setTimeout(publie,d)}
   else if(c==='clavier'){const S=surfaces(),w=fenetre(String(o.z||''))||(S[0]&&fenetre(S[0].z));if(w)MIROIR.touche(w,String(o.k));for(const d of[150,700])setTimeout(publie,d)}
-  else if(c==='mus')musOrdre(o)}
+  else if(c==='mus')musOrdre(o);else greffe('ordre',o)}
 function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.href);u.searchParams.set('r',r);
   /* de la télé au vidéoprojecteur et retour : la même fenêtre, sans rien recharger (les Oscars continuent de recevoir les votes) */
   if(pret&&(role==='tele'||role==='sol')&&(r==='tele'||r==='sol')){role=r;history.replaceState(null,'',u.href);if(r==='tele'){for(const d of ROLES.tele.pleins)if(la.includes(d)&&!pleins.some(a=>a.d===d))pleins.push(cree(d,$('#pleins')));base=pleins.length?0:-1}else base=-1;
@@ -201,7 +204,7 @@ let surNeuve=0;$('#bNeuve').onclick=async()=>{if(now()-surNeuve>5){surNeuve=now(
 /* la liaison s'ouvre dès que la page est là, avant même que l'écran ait un rôle : la télécommande peut le lui donner */
 let lie=0,canalP=null;
 const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
-    surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});if(autres.size>12)autres.delete(autres.keys().next().value)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
+    surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});if(autres.size>12)autres.delete(autres.keys().next().value);greffe('surEtat',o)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
 const existe=d=>fetch('../'+d+'index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);
 async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);
   /* Spotify se relie hors du cadre, puis lib/applis.js ramène la fenêtre ici */
@@ -223,4 +226,7 @@ if(role)demarre();else{$('#rCode').textContent=SOIREE;$('#roles').hidden=false;c
   for(const b of document.querySelectorAll('#roles button'))b.onclick=()=>{role=b.dataset.r;audio();const u=new URL(location.href);u.searchParams.set('r',role);history.replaceState(null,'',u.href);demarre()}}
 window.__ensemble={sid,get role(){return role},get zones(){return zones.map(a=>a.d)},get applis(){return pleins.map(a=>a.d)},get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get jeu(){return jeu&&jeu.h},get tenu(){return tenu},get soifs(){return[...soifs.values()]},
   get autres(){return[...autres.values()]},get lie(){return!!(R&&R.lie)},montre,lance,finJeu,REG,etat,set tour(v){tour=v;boutons()},get tour(){return tour}};
+/* pour les greffes */
+window.ENSEMBLE={sid,SUJ,greffe(g){greffes.push(g);publie()},publie,audio,musique,musOrdre,sonne:sonneIci,get role(){return role},get pret(){return pret},get jeu(){return!!jeu},
+  get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get qr(){return qrFin>Date.now()},get autres(){return[...autres.values()]},get R(){return R},get ac(){return AC}};
 })();
