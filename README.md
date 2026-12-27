@@ -725,7 +725,7 @@ Une page restée ouverte garde le programme du moment où on l'a ouverte : si le
 - la télécommande affiche une rubrique « Mise à jour » pour chaque écran en retard, avec le bouton « Mettre à jour maintenant ». Un écran d'avant `maj.js` (son état n'a pas `ve`) est rechargé par la télécommande elle-même, une fois, s'il est au calme. Elle se recharge aussi toute seule quand le site a changé ;
 - en attendant, une alerte lancée avec un écran en retard prévient l'hôte, et le son passe par le meilleur écran qui connaît les alertes (la télé si le salon ne peut pas).
 
-Rien à déclarer quand on ajoute un fichier, une appli ou un jeu. Ne sont pas suivies : les images et les données lues par programme. Banc : `ensemble/outils/tmaj.mjs` (un écran du salon resté sur l'ancienne version avec de la musique, la télé, la télécommande ; le site qui change en cours de soirée ; 51 contrôles).
+Rien à déclarer quand on ajoute un fichier, une appli ou un jeu. Ne sont pas suivies : les images et les données lues par programme. Banc : `ensemble/outils/tmaj.mjs` (un écran du salon resté sur l'ancienne version avec de la musique, la télé, la télécommande ; le site qui change en cours de soirée ; 49 contrôles).
 
 ## Le pilote automatique de la soirée
 

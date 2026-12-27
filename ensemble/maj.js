@@ -47,6 +47,8 @@ function ecran(E){let retard=false,part=false;const ne=T(),salues=new Set();
     n.style.cssText='position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:2147483000;padding:.6em 1.3em;border-radius:999px;background:#fbf6ee;color:#1d1418;font:700 clamp(15px,2.4vmin,34px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 30px #000a';
     document.body.append(n);setTimeout(()=>location.reload(),1200)}
   setInterval(()=>{if(part)return;if(retard){if(calme()&&T()-dernier()>ENTRE)recharge();return}if(T()>prochain)verifie().then(trouve)},5000);
+  /* une page qu'on vient de recharger peut tenir du navigateur des fichiers d'il y a moins de dix minutes (le site les dit bons dix minutes) : elle se vérifie aussitôt */
+  try{if(performance.getEntriesByType('navigation')[0].type==='reload')prochain=T()+8000}catch(e){}
   E.greffe({etat(){return{ve:VE,maj:retard?1:0}},
     /* « vérifie-toi » : tout de suite, ou à la fin de la pause si on vient de le faire */
     ordre(o){if(o.c!=='maj')return;if(T()-tV<PAUSE)prochain=Math.min(prochain,tV+PAUSE);else verifie().then(trouve)},
