@@ -3,11 +3,12 @@
    (cachee/outils/broker.mjs). Les durées de la soirée sont raccourcies par P.essai (annonce de 10 s au lieu de 3 min, etc.).
      node tpilote.mjs            réglages, programme, puis une soirée en accéléré (environ 6 minutes)
      JEUX=1 node tpilote.mjs     en plus court : seulement « le pilote lance-t-il chaque jeu de sa liste ? » (environ 15 minutes)
+     OSCARS=1 node tpilote.mjs   seulement la cérémonie des Oscars menée par le pilote, de l’appel au palmarès (environ 3 minutes)
      CAP=dossier                 captures en plus
    La composition du programme, elle, se teste sans navigateur : node tprog.mjs */
 import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
 const B='http://127.0.0.1:8800/',REL='ws://127.0.0.1:8899',RL='relais='+encodeURIComponent(REL),CAP=process.env.CAP?process.env.CAP.replace(/\/?$/,'/'):'';
-const b=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+const b=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 let rates=0,faits=0;const ok=(c,t)=>{faits++;if(!c){rates++;console.log('RATE',t)}else console.log('  ok',t)},dort=ms=>new Promise(f=>setTimeout(f,ms)),t00=Date.now(),chrono=()=>((Date.now()-t00)/1000).toFixed(0)+' s';
 const suit=(p,n)=>{p.on('pageerror',e=>{rates++;console.log('ERREUR',n,String(e).slice(0,300))});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|404|spotify|Failed to load|WebSocket|AudioContext|GL_|WebGL/i.test(m.text())){console.log('console',n,m.text().slice(0,200))}})};
 const cap=async(p,n)=>{if(CAP)await p.screenshot({path:CAP+n+'.jpg',type:'jpeg',quality:82})};
@@ -30,21 +31,46 @@ if(process.env.JEUX){
   console.log('— chaque jeu de la liste, lancé par le pilote');
   await pc.evaluate(E=>Object.assign(PILOTE.REG,E,{hall:6,hallMax:14,personne:70,pret:70}),ESSAI);
   const fiches=await pc.evaluate(()=>Object.keys(PILOTE_PROG.FICHES).map(h=>PILOTE_PROG.fiche(h))),cat=await pc.evaluate(()=>REGIE.catalogue()),seuls=(process.env.JEUX!=='1'?process.env.JEUX.split(','):null);
-  const A=await invite('Ana'),Z=await invite('Zoé');let i=0;const bilan=[];
+  /* INV=4 : quatre invités au lieu de deux, pour les jeux qui en demandent plus. Les faux téléphones « penchent » un peu, comme tenus en main. */
+  const INV=[];for(const n of['Ana','Zoé','Léo','Max','Iris','Paul'].slice(0,Math.max(2,+process.env.INV||2))){const p=await invite(n);await p.addInitScript(()=>setInterval(()=>{try{dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:6+Math.random(),gamma:3+Math.random()}))}catch(e){}},150));INV.push(p)}let i=0;const bilan=[];
   for(const f of fiches){if(seuls&&!seuls.includes(f.h))continue;const c=cat.find(x=>x.h===f.h);if(!c){ok(false,f.h+' : absent du catalogue de l’accueil');continue}
     const id='j'+(++i),t0=Date.now();await pc.evaluate(([id,f])=>__ensemble.ici({c:'pjeu',id,h:f.h,e:f.l==='sol'?'sol':'mur',d:25,f:'duree',att:2}),[id,f]);
     /* un jeu à téléphones : les deux invitées sont emmenées sur sa page et entrent d'un appui, comme de vraies invitées */
-    if(c.tel)for(const p of[A,Z]){await p.waitForURL(u=>!/salon/.test(u.pathname),{timeout:25000}).catch(()=>{});await p.click('#go:visible, button.gros:visible',{timeout:6000}).catch(()=>{})}
-    let ph='',n=-1,rai='';for(;;){await dort(1000);const j=await pc.evaluate(id=>PILOTE.J&&PILOTE.J.id===id?{ph:PILOTE.J.ph,n:PILOTE.J.n,rai:PILOTE.J.rai||''}:null,id);if(!j)break;ph=j.ph;n=Math.max(n,j.n);rai=j.rai;if(ph==='jeu'||ph==='fin'||ph==='fini'||ph==='echec'||Date.now()-t0>100e3)break}
+    if(c.tel)for(const p of INV){await p.waitForURL(u=>!/salon/.test(u.pathname),{timeout:25000}).catch(()=>{});await p.click('#go:visible, button.gros:visible, #cotes button:visible',{timeout:6000}).catch(()=>{});await p.click('#microOui:visible',{timeout:2500}).catch(()=>{})}
+    /* au banc, l'image en 3D est calculée sans carte graphique : un jeu qui compte son temps par image (les châteaux) a droit à de grands pas */
+    let ph='',n=-1,rai='';for(;;){await dort(1000);{const f=jeuDe(pc);if(f)await f.evaluate(()=>{window.__pasMax=1.5}).catch(()=>{})}const j=await pc.evaluate(id=>PILOTE.J&&PILOTE.J.id===id?{ph:PILOTE.J.ph,n:PILOTE.J.n,rai:PILOTE.J.rai||''}:null,id);if(!j)break;ph=j.ph;n=Math.max(n,j.n);rai=j.rai;if(ph==='jeu'||ph==='fin'||ph==='fini'||ph==='echec'||Date.now()-t0>100e3)break}
     const s=((Date.now()-t0)/1000).toFixed(0),bon=ph==='jeu'||ph==='fin'||ph==='fini',attendu=f.spo&&!bon;
-    bilan.push([f.h,ph,rai,n,s]);ok(bon||attendu,c.t+' ('+f.h+') : '+(bon?'parti en '+s+' s'+(c.tel?', '+n+' joueur(s)':''):attendu?'pas parti sans Spotify, comme prévu ('+rai+')':'PAS PARTI : '+ph+' '+rai+' après '+s+' s'));
+    bilan.push([f.h,ph,rai,n,s]);ok(bon||attendu,c.t+' ('+f.h+') : '+(bon?'parti en '+s+' s'+(c.tel?', '+n+' joueur(s)':''):attendu?'pas parti sans Spotify, comme prévu ('+rai+')':'PAS PARTI : '+ph+' '+rai+' après '+s+' s, '+n+' joueur(s) vus'));
+    if(!bon&&!attendu&&c.tel)console.log('     le premier téléphone :',await INV[0].evaluate(()=>location.pathname+' · '+[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.id||'?')+'='+b.textContent.trim().slice(0,24)).join(' | ')).catch(e=>String(e).slice(0,80)));
     if(CAP&&bon&&i%6===1)await cap(pc,'jeu-'+id);
     await pc.evaluate(id=>__ensemble.ici({c:'pfin',id}),id);await pc.waitForFunction(()=>!__ensemble.jeu,null,{timeout:8000}).catch(()=>{});
-    if(c.tel)for(const p of[A,Z])await p.waitForURL(/\/salon\/m\.html/,{timeout:20000}).catch(()=>{})}
+    if(c.tel)for(const p of INV)await p.waitForURL(/\/salon\/m\.html/,{timeout:20000}).catch(()=>{})}
   console.log(JSON.stringify(bilan));console.log(rates?rates+' contrôle(s) raté(s) sur '+faits:'tout va bien, '+faits+' contrôles');await b.close();process.exit(rates?1:0)}
 
 const pt=await ecran('portable',1280,720,'tele',S);await pc.waitForFunction(()=>__ensemble.autres.some(e=>e.r==='tele'),null,{timeout:20000});
 const E=p=>p.evaluate(()=>({role:__ensemble.role,vue:__ensemble.vue,jeu:__ensemble.jeu,pj:PILOTE.J&&PILOTE.J.ph,vues:PILOTE.vues.map(v=>v.k).join(''),dom:[...document.querySelectorAll('#pil>*')].map(e=>e.className.split(' ')[0]).join(' ')}));
+
+if(process.env.OSCARS){
+  /* ===== la cérémonie des Oscars, menée par le pilote du premier appel jusqu'au palmarès (environ 3 minutes) ===== */
+  console.log('— la cérémonie des Oscars, menée par le pilote');
+  const osc=f=>pt.evaluate(f=>{const c=__ensemble.cadreDe('oscars/'),w=c&&c.contentWindow;return w&&w.__ecran?new Function('E','return '+f)(w.__ecran):null},f);
+  await pt.waitForFunction(()=>{const c=__ensemble.cadreDe('oscars/'),w=c&&c.contentWindow;return w&&w.__ecran&&w.__ecran.role==='chef'&&w.__ecran.M},null,{timeout:30000});
+  await osc('E.M.REG.appel=12');
+  const A=await invite('Ana'),Z=await invite('Zoé');
+  for(const p of[A,Z]){await p.click('#applisT a[href*="oscars"]');await p.waitForFunction(()=>document.querySelectorAll('#cats .cat').length>=2,null,{timeout:25000})}
+  const vote=async(p,i)=>{await p.locator('#cats .cat').nth(i).click();await p.waitForSelector('#fVote[open]');await p.locator('#noms button').first().click();await p.waitForFunction(()=>!document.getElementById('fVote').open,null,{timeout:8000})};
+  await vote(A,0);await vote(Z,1);await attend(pt,()=>{const w=__ensemble.cadreDe('oscars/').contentWindow;return w.__ecran.E.nv>=2},null,15000,'les deux votes sont arrivés dans les urnes de la télé');
+  const T=Date.now()+2000;await pc.evaluate(([T,E])=>__ensemble.ici({c:'pilote',f:'prog',P:{v:1,deb:T,fin:T+3600e3,graine:1,R:{n:2,amb:1,vote:0,hote:'Geoffrey',spo:0},essai:E,S:[{id:'o1',k:'oscars',t:T+16e3,d:15,h:'oscars/',l:'tele'},{id:'cf',k:'fin',t:T+3000e3,d:0}]}}),[T,ESSAI]);
+  await attend(pt,()=>PILOTE.vues.some(v=>v.k==='a'&&/Oscars/.test(v.n)),null,20000,'la télé annonce la cérémonie');await dort(1500);await cap(pt,'oscars-1-annonce');
+  await attend(A,()=>{const e=document.getElementById('pilt-b');return e&&/Oscars/.test(e.textContent)},null,12000,'le téléphone d’une invitée, resté dans l’appli des Oscars, l’annonce aussi');
+  await attend(pt,()=>PILOTE.J&&PILOTE.J.osc&&__ensemble.vue==='oscars/',null,40000,'à l’heure dite, la télé passe sur les Oscars');
+  await attend(pt,()=>PILOTE.J&&PILOTE.J.ph==='hall',null,25000,'le pilote a lancé l’appel aux derniers votes');ok(await osc('E.E.ph')==='appel','les Oscars sont bien à l’appel');await cap(pt,'oscars-2-appel');
+  await attend(pt,()=>PILOTE.J&&PILOTE.J.ph==='jeu',null,40000,'la cérémonie commence toute seule après l’appel');await dort(9000);await cap(pt,'oscars-3-ceremonie');
+  ok((await P_(pc)).S.o1.e==='encours','pendant la cérémonie, le chef la tient pour en cours');
+  await attend(pt,()=>PILOTE.J&&(PILOTE.J.ph==='fin'||PILOTE.J.ph==='fini'),null,330000,'la cérémonie va jusqu’au palmarès sans personne');await cap(pt,'oscars-4-palmares');
+  await attend(pc,()=>PILOTE.P&&PILOTE.P.S.find(s=>s.id==='o1').e==='fait',null,30000,'le chef note la cérémonie comme faite');
+  ok(await pt.evaluate(()=>__ensemble.vue)==='oscars/','le palmarès reste affiché à la télé');
+  console.log(rates?rates+' contrôle(s) raté(s) sur '+faits:'tout va bien, '+faits+' contrôles ('+chrono()+')');await b.close();process.exit(rates?1:0)}
 
 const COURT=!!process.env.COURT;
 /* ===== la télécommande : réglages, programme, retouches ===== */
