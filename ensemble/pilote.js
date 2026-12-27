@@ -169,7 +169,9 @@ function mene(){if(!J)return;const T=Date.now();if(termine()){if(T-J.tClos>90e3)
     return}
   /* la partie est en route */
   const ecoule=(T-J.tJeu)/1000,limite=J.f==='jusqua'?(J.jusqua-J.tJeu)/1000:J.f==='duree'?J.d+J.plus:Math.max(J.d*2.2,J.d+600)+J.plus,reste=limite-ecoule;
-  if(J.f==='auto'){if(fini){if(!J.tFin)J.tFin=T;J.ph='fin';if(T-J.tFin>=reg('final')*1000)return clos('fini')}else{J.tFin=0;J.ph='jeu'}
+  if(J.f==='auto'){if(fini){if(!J.tFin)J.tFin=T;J.ph='fin';if(T-J.tFin>=reg('final')*1000)return clos('fini')}
+    /* le jeu a montré sa fin puis est reparti de lui-même (un entracte de quelques secondes) : la partie était bien finie */
+    else{if(J.tFin&&T-J.tFin>3000)return clos('fini');J.tFin=0;J.ph='jeu'}
     /* revenu à l'attente ou à sa fiche après une vraie partie : elle est finie */
     if(ecoule>8&&(fiche||(depart&&!fini)))return clos('fini')}
   if(J.f!=='jusqua'&&reste<=60&&reste>0&&!dernier&&!(J.f==='auto'&&J.ph==='fin')){dernier={k:'d',id:'d'+J.id,b:reste>45?'Dernière minute !':'On termine !',fin:T+reste*1000};vues0.set(dernier.id,T)}

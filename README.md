@@ -719,7 +719,7 @@ Les fichiers :
 
 Le pilote ne demande rien aux jeux : il lit ce qu'ils déclarent déjà. Un jeu au sol a une fiche et un bouton `#go` ou `#play` ; un jeu à téléphones déclare sa phase et son nombre de joueurs par `GEOGAME.salon` (gardés dans `GEOGAME.sal`) ; sinon le nom de la commande « la suite » suffit (`Lancer la partie`, `Commencer…` : on attend les joueurs ; `Rejouer`, `Nouvelle partie` : c'est fini). Un nouveau jeu qui suit ces usages (voir « Rythme commun ») est pilotable sans rien y ajouter.
 
-Bancs (`ensemble/outils/`) : `tprog.mjs` (la composition et le recalage, sans navigateur, 1 371 contrôles), `tpilote.mjs` (une soirée en accéléré avec un PC fixe, un portable, la télécommande et deux invitées ; `COURT=1` : seulement les commandes de l’hôte ; `JEUX=1` : le pilote lance un par un tous les jeux de sa liste ; `OSCARS=1` : la cérémonie des Oscars menée de l’appel au palmarès).
+Bancs (`ensemble/outils/`) : `tprog.mjs` (la composition et le recalage, sans navigateur, 1 372 contrôles), `tpilote.mjs` (une soirée en accéléré avec un PC fixe, un portable, la télécommande et deux invitées ; `COURT=1` : seulement les commandes de l’hôte ; `JEUX=1` : le pilote lance un par un tous les jeux de sa liste ; `OSCARS=1` : la cérémonie des Oscars menée de l’appel au palmarès ; `ENTRACTE=1` : un jeu qui repart de lui-même après sa fin est bien refermé).
 
 ## Le journal télévisé fou
 

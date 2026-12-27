@@ -4,6 +4,7 @@
      node tpilote.mjs            réglages, programme, puis une soirée en accéléré (environ 6 minutes)
      JEUX=1 node tpilote.mjs     en plus court : seulement « le pilote lance-t-il chaque jeu de sa liste ? » (environ 15 minutes)
      OSCARS=1 node tpilote.mjs   seulement la cérémonie des Oscars menée par le pilote, de l’appel au palmarès (environ 3 minutes)
+     ENTRACTE=1 node tpilote.mjs un jeu qui repart de lui-même après sa fin (les Ombres chinoises) est bien refermé
      CAP=dossier                 captures en plus
    La composition du programme, elle, se teste sans navigateur : node tprog.mjs */
 import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
@@ -19,7 +20,7 @@ const ESSAI={avance:10,avanceSol:8,plein:4,hall:4,hallMax:10,personne:45,final:5
 const ecran=async(nom,w,h,r,S)=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage();suit(p,nom);
   if(S)await c.addInitScript(S=>{try{if(!localStorage.getItem('geogame_soiree'))localStorage.setItem('geogame_soiree',JSON.stringify({code:S.s,k:S.k,g:S.g,vu:Date.now(),kt:Date.now()}))}catch(e){}},S);
   await p.goto(B+'ensemble/?r='+r+'&calme&'+RL);await p.waitForFunction(()=>window.__ensemble&&__ensemble.pret&&window.PILOTE,null,{timeout:30000});return p};
-const pc=await ecran('pc',1720,720,process.env.JEUX?'tout':'salon'),S=await pc.evaluate(()=>({s:APPLIS.soiree,k:APPLIS.cle,g:APPLIS.regie}));
+const pc=await ecran('pc',1720,720,process.env.JEUX||process.env.ENTRACTE?'tout':'salon'),S=await pc.evaluate(()=>({s:APPLIS.soiree,k:APPLIS.cle,g:APPLIS.regie}));
 const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0));
 const tel=async nom=>{const c=await b.newContext({...devices['Galaxy S9+'],hasTouch:true}),p=await c.newPage();suit(p,nom);p.on('dialog',d=>d.accept());return p};
 const invite=async nom=>{const p=await tel(nom);await p.goto(lienInv);await p.fill('#nom',nom);await p.click('#go');await p.waitForFunction(()=>document.querySelectorAll('#applisT a').length>=1,null,{timeout:20000}).catch(()=>{});return p};
@@ -46,6 +47,20 @@ if(process.env.JEUX){
     await pc.evaluate(id=>__ensemble.ici({c:'pfin',id}),id);await pc.waitForFunction(()=>!__ensemble.jeu,null,{timeout:8000}).catch(()=>{});
     if(c.tel)for(const p of INV)await p.waitForURL(/\/salon\/m\.html/,{timeout:20000}).catch(()=>{})}
   console.log(JSON.stringify(bilan));console.log(rates?rates+' contrôle(s) raté(s) sur '+faits:'tout va bien, '+faits+' contrôles');await b.close();process.exit(rates?1:0)}
+
+if(process.env.ENTRACTE){
+  /* ===== un jeu qui montre sa fin quelques secondes puis repart de lui-même (l'entracte des Ombres chinoises) : le pilote le referme ===== */
+  console.log('— un jeu qui repart tout seul après sa fin');
+  await pc.evaluate(E=>Object.assign(PILOTE.REG,E,{final:20}),ESSAI);
+  await pc.evaluate(()=>__ensemble.ici({c:'pjeu',id:'e1',h:'ombres/',e:'sol',d:480,f:'auto',att:2}));
+  await attend(pc,()=>PILOTE.J&&PILOTE.J.id==='e1'&&PILOTE.J.ph==='jeu',null,40000,'le pilote lance les Ombres chinoises');
+  /* on saute d'étape en étape jusqu'à l'entracte, comme le ferait la touche → */
+  const nom=()=>jeuDe(pc).evaluate(()=>GEOGAME.cmd&&GEOGAME.cmd.actif()?String(GEOGAME.cmd.nom()):'').catch(()=>'');let n='';
+  for(let i=0;i<400&&n!=='Rejouer';i++){await jeuDe(pc).evaluate(()=>GEOGAME.fait('suite')).catch(()=>{});await dort(700);n=await nom()}
+  ok(n==='Rejouer','le spectacle arrive à son entracte');
+  await attend(pc,()=>PILOTE.J&&PILOTE.J.ph==='fin',null,8000,'le pilote voit la fin');
+  await attend(pc,()=>PILOTE.J&&PILOTE.J.ph==='fini'&&!__ensemble.jeu,null,25000,'quand le théâtre rouvre tout seul, le pilote referme le jeu au lieu de repartir pour un tour');
+  console.log(rates?rates+' contrôle(s) raté(s) sur '+faits:'tout va bien, '+faits+' contrôles ('+chrono()+')');await b.close();process.exit(rates?1:0)}
 
 const pt=await ecran('portable',1280,720,'tele',S);await pc.waitForFunction(()=>__ensemble.autres.some(e=>e.r==='tele'),null,{timeout:20000});
 const E=p=>p.evaluate(()=>({role:__ensemble.role,vue:__ensemble.vue,jeu:__ensemble.jeu,pj:PILOTE.J&&PILOTE.J.ph,vues:PILOTE.vues.map(v=>v.k).join(''),dom:[...document.querySelectorAll('#pil>*')].map(e=>e.className.split(' ')[0]).join(' ')}));
