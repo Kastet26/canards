@@ -30,7 +30,8 @@ const lum=f=>{try{if(window.LUM)f(window.LUM)}catch(e){}};
 
 let regl=propre(lis('ens_alertes')),cours=null,coupee={n:'',t:0},derniere={i:'',t:0},prochaine=0,lancement=0,mienne='',vol=null;
 const vifs=()=>E.autres.filter(e=>e.r&&T()-e.vu<9e3);
-const chef=()=>{if(!E.role)return false;const r=RANG[E.role]??9;return!vifs().some(e=>{const q=RANG[e.r]??9;return q<r||(q===r&&e.id<E.sid)})};
+/* le chef se choisit parmi les écrans qui connaissent les alertes (leur état porte alr) : un écran resté sur une ancienne version du site ne sonnerait pas */
+const chef=()=>{if(!E.role)return false;const r=RANG[E.role]??9;return!vifs().some(e=>{if(!e.alr)return false;const q=RANG[e.r]??9;return q<r||(q===r&&e.id<E.sid)})};
 /* de la musique quelque part ? (le juke-box d'un écran de la soirée) */
 const joue=()=>{const m=E.musique();return!!(m&&m.s)||vifs().some(e=>e.mus&&e.mus.s)};
 /* un moment à ne pas couper : un jeu, la cérémonie des Oscars, le QR code affiché, une annonce ou un vote du pilote automatique (pilote.js) */

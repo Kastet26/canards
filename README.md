@@ -716,6 +716,17 @@ D'un coup, tous les écrans de la soirée et tous les téléphones des invités 
 - `lib/applis.js` : le téléphone d'un invité charge `lib/alertes.js` à la première alerte et la montre par-dessus sa page (accueil du téléphone et applis de soirée ; pas pendant un jeu).
 
 Banc (`ensemble/outils/talertes.mjs`, site sur 8800, relais local sur 8899) : PC du salon avec un faux Spotify, télé, vidéoprojecteur, télécommande et deux invités ; les trois alertes de bout en bout, l'arrêt, la sirène à la demande, le volume, les lampes, un écran allumé en retard, les alertes au hasard.
+## Les écrans se mettent à jour tout seuls
+
+Une page restée ouverte garde le programme du moment où on l'a ouverte : si le site change entre-temps, cet écran n'a pas la nouveauté, et rien ne le dit (le 27/12, les alertes surprises passaient sur la télé mais pas sur l'écran du salon, ouvert avant leur mise en ligne). `ensemble/maj.js`, chargé par les écrans et par la télécommande, règle ça sans rien demander à ceux qui publient :
+
+- chaque page note ce qu'elle fait tourner (sa propre adresse, ses scripts, ses feuilles de style, ceux des applis et des jeux de ses cadres), puis redemande ces fichiers au site toutes les dix minutes environ, et tout de suite quand un écran ou la télécommande vient d'arriver ;
+- un écran en retard le dit dans son état (`maj:1`) et se recharge au premier moment calme : pas de jeu, pas d'alerte, pas de musique qui joue dessus, pas de QR code, pas d'annonce du pilote, pas d'Oscars devant, aucun réglage ouvert. Il garde son rôle ;
+- la télécommande affiche une rubrique « Mise à jour » pour chaque écran en retard, avec le bouton « Mettre à jour maintenant ». Un écran d'avant `maj.js` (son état n'a pas `ve`) est rechargé par la télécommande elle-même, une fois, s'il est au calme. Elle se recharge aussi toute seule quand le site a changé ;
+- en attendant, une alerte lancée avec un écran en retard prévient l'hôte, et le son passe par le meilleur écran qui connaît les alertes (la télé si le salon ne peut pas).
+
+Rien à déclarer quand on ajoute un fichier, une appli ou un jeu. Ne sont pas suivies : les images et les données lues par programme. Banc : `ensemble/outils/tmaj.mjs` (un écran du salon resté sur l'ancienne version avec de la musique, la télé, la télécommande ; le site qui change en cours de soirée ; 49 contrôles).
+
 ## Le pilote automatique de la soirée
 
 L'hôte donne l'heure de début et de fin, le nombre d'invités et l'ambiance : Geogame compose un programme, puis enchaîne tout seul les jeux, les pauses et la cérémonie. Tout se fait depuis la télécommande (`ensemble/m.html`, rubrique « Pilote automatique ») ; rien n'est ajouté à l'accueil.

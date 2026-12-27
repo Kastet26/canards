@@ -41,7 +41,10 @@ const va=()=>{const T=window.TELE,A=window.ALERTES;if(!T||!A||document.getElemen
     /* le réglage le plus récent parmi les écrans ; ce qu'on vient de toucher ici garde la main quatre secondes */
     reglages=()=>{if(loc&&Date.now()-loc.t<4000)return loc.r;let r=null;for(const x of V)if(x.e.alr&&(!r||(+x.e.alr.q||0)>(+r.q||0)))r=x.e.alr;return{auto:0,ecart:30,zik:1,...r,sans:r&&Array.isArray(r.sans)?r.sans:[]}};
   function ouvre(){if(!cible())return dit('Aucun écran ne répond.');dlg.showModal()}
-  function lance(i,nom){const x=cible();dlg.close();if(!x)return dit('Aucun écran ne répond.');if(meneur())return dit('Une alerte est déjà en cours.');T.ordre(x.e.id,{c:'alerte',i});dit(i?'Alerte lancée : '+nom+'.':'Alerte surprise lancée !')}
+  function lance(i,nom){const x=cible();dlg.close();if(!x)return dit('Aucun écran ne répond.');if(meneur())return dit('Une alerte est déjà en cours.');T.ordre(x.e.id,{c:'alerte',i});
+    /* un écran resté sur une ancienne version du site ne la montrera pas (maj.js le met à jour) */
+    const vieux=V.filter(y=>y.e.r&&!y.e.alr).map(y=>T.nomDe(y));
+    if(vieux.length)dit((i?'Alerte lancée : '+nom+'.':'Alerte surprise lancée !')+' Attention, pas à jour : '+vieux.join(', ')+'. Elle ne s’y affichera pas.',7);else dit(i?'Alerte lancée : '+nom+'.':'Alerte surprise lancée !')}
   function regle(o,mot){if(!V.length){peint(V);return dit('Aucun écran ne répond.')}const r={...reglages(),...o,q:Date.now()};loc={r,t:Date.now()};T.tous({c:'alertes',auto:r.auto,ecart:r.ecart,sans:r.sans,zik:r.zik,q:r.q});if(mot)dit(mot);peint(V)}
   const duree=r=>r>=60?Math.floor(r/60)+' min '+String(r%60).padStart(2,'0'):r+' s';
   function peint(L){V=L;s.hidden=!V.some(x=>x.e.alr);if(s.hidden)return;const m=meneur(),a=m&&m.e.al,r=reglages();
