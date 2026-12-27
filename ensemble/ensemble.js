@@ -49,10 +49,11 @@ function vois(a,v){if(a.vu===v)return;a.vu=v;dit(a,v?'montre':'cache')}
 function rafraichit(){const j=!!jeu;zones.forEach(a=>vois(a,devant<0&&!j));pleins.forEach((a,i)=>{a.f.classList.toggle('vue',i===devant);vois(a,i===devant&&!j)});
   $('#veille').hidden=!(pret&&role==='sol'&&!j&&devant<0);document.title=(j?jeu.t:devant>=0?NOMS[pleins[devant].d]:ROLES[role]?ROLES[role].n:'Les écrans')+' · La soirée';boutons();publie()}
 function montre(i,manuel){if(i<-1||i>=pleins.length)return;if(i!==devant){devant=i;if(i>=0&&role==='tout')garde('ens_vue',pleins[i].d)}if(manuel){base=i;tenu=null}tourne=now();rafraichit()}
-/* la mosaïque du salon : les photos sur 62,5 % de la largeur, les missions au-dessus du juke-box (plus étroit : les photos en haut) */
+/* la mosaïque du salon. Écran large : les photos sur la moitié gauche, les missions au-dessus du juke-box sur l'autre moitié (deux bandes panoramiques,
+   que ces deux applis savent remplir). Plus étroit : les photos en haut. */
 function place(){if(!zones.length)return;const W=innerWidth,H=innerHeight,r=W/H,a=d=>zones.some(z=>z.d===d),P=a('photos/'),M=a('missions/'),J=a('jukebox/'),Z={};
-  if(r>=1.45){const x=P?Math.round(W*(M||J?.625:1)):0,y=M&&J?Math.round(H/2):M?H:0;Z['photos/']=[0,0,x,H];Z['missions/']=[x,0,W-x,y];Z['jukebox/']=[x,y,W-x,H-y]}
-  else if(r>=.9){const y=P?Math.round(H*(M||J?.56:1)):0,x=M&&J?Math.round(W/2):M?W:0;Z['photos/']=[0,0,W,y];Z['missions/']=[0,y,x,H-y];Z['jukebox/']=[x,y,W-x,H-y]}
+  if(r>=1.45){const x=P?Math.round(W*(M||J?.5:1)):0,y=M&&J?Math.round(H/2):M?H:0;Z['photos/']=[0,0,x,H];Z['missions/']=[x,0,W-x,y];Z['jukebox/']=[x,y,W-x,H-y]}
+  else if(r>=.9){const y=P?Math.round(H*(M||J?.5:1)):0,x=M&&J?Math.round(W/2):M?W:0;Z['photos/']=[0,0,W,y];Z['missions/']=[0,y,x,H-y];Z['jukebox/']=[x,y,W-x,H-y]}
   else{const y=P?Math.round(H*.4):0,v=M&&J?Math.round(y+(H-y)/2):M?H:y;Z['photos/']=[0,0,W,y];Z['missions/']=[0,y,W,v-y];Z['jukebox/']=[0,v,W,H-v]}
   for(const z of zones){const[x,y,w,h]=Z[z.d];z.f.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`}}
 addEventListener('resize',place);

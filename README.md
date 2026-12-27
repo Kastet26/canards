@@ -651,7 +651,7 @@ La statuette (un dessin original), la scène et la musique sont fabriquées par 
 
 `ensemble/` s'ouvre sur chaque écran de la maison, et chacun y reçoit un rôle, rangé dans l'adresse (`?r=…`, deux fenêtres d'un même PC peuvent ainsi en avoir deux) :
 
-- `salon` : l'écran qui reste allumé toute la soirée (PC du salon, 34 pouces). Trois zones : les photos en grand à gauche (62,5 % de la largeur), les missions au-dessus du juke-box à droite. Ses enceintes sont celles de la musique : c'est lui qui sonne.
+- `salon` : l'écran qui reste allumé toute la soirée (PC du salon, 34 pouces). Trois zones : les photos sur la moitié gauche, les missions au-dessus du juke-box sur l'autre moitié. Ces deux bandes sont panoramiques : les missions et le juke-box ont pour cela une mise en page de plus (`pano`, dès que la zone ou l'écran est au moins deux fois plus large que haut), où le tableau et la pochette prennent toute la hauteur. Ses enceintes sont celles de la musique : c'est lui qui sonne.
 - `tele` : la bestiole à l'accueil et aux pauses, les jeux à téléphones lancés depuis la télécommande, la cérémonie des Oscars.
 - `sol` : le vidéoprojecteur. Une veille sombre, puis les jeux au sol (ouverts avec `ecran=sol`). Un même PC passe de `tele` à `sol` sans recharger la page.
 - `tout` : un écran en plus (tablette, autre pièce). Toutes les applis, une à la fois, avec le tour automatique de l'ancienne page « sur un seul écran ». Le bar n'y est plus (`&bar` dans l'adresse le ramène).
