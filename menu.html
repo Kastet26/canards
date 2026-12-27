@@ -73,6 +73,8 @@
   .regle .lieu button{font-size:16px;padding:11px 18px;border:2px solid rgba(255,255,255,.22);border-radius:99px;background:transparent;color:var(--texte)}
   .regle .lieu button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#2a1a06}
   #solSeul{margin:34px 0 0;padding:16px 20px;border-radius:14px;background:var(--carte);color:var(--doux)}
+  #ecranSeul{margin:14px 0 0;padding:12px 18px;border-radius:14px;background:var(--carte);color:var(--doux)}
+  #ecranSeul button{font:inherit;font-weight:700;color:var(--or);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
   .filtres{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 -24px;padding:14px 24px;background:rgba(20,17,14,.94);backdrop-filter:blur(6px)}
   .puce{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:2px solid rgba(255,255,255,.16);border-radius:99px;padding:9px 16px;background:transparent;color:var(--texte);cursor:pointer}
   .puce small{font-weight:400;color:var(--doux);margin-left:4px}
@@ -188,6 +190,7 @@
     <button type="button" class="puce" data-f="spo" aria-pressed="false">Spotify</button>
     <button type="button" class="puce" data-f="rien" aria-pressed="false">Sans rien</button>
   </div>
+  <p id="ecranSeul" hidden></p>
   <!-- les rayons, remplis par le script avec les cartes écrites plus bas -->
   <div id="rayons"></div>
   <!-- applis:debut (à laisser affichées toute la soirée ; ce qu'elles partagent : lib/applis.js) -->
@@ -1221,6 +1224,10 @@ const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
 const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
+/* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
+   « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment
+   bien au sol s'inscrit ici. La télécommande de la soirée (ensemble/regie.js) lit cette liste, comme AU_MUR. */
+const AU_SOL_AUSSI=[];
 /* au mur, les cartes dont le texte parle du sol changent de texte : [titre ou rien, description] */
 const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L’écran annonce le chanteur, la vidéo karaoké s’ouvre avec les paroles, et le public encourage puis vote. Le moins applaudi a un gage.'],
   'serveur/':['','Le téléphone, tenu à plat, devient un plateau : à l’écran, les verres glissent à la moindre pente et se brisent. On marche pour livrer et gagner des pourboires.'],
@@ -1242,15 +1249,20 @@ if(MUR){for(const a of cartes){const h=a.getAttribute('href'),t=TXT_MUR[h];if(!A
   $('#solSeul').hidden=false;$('#solSeul').textContent=n+' autres jeux se jouent debout sur l’image (sauter, esquiver, viser avec des ballots…) : ils ne sont proposés qu’avec l’image au sol.'}
 for(const b of document.querySelectorAll('[data-lieu]')){b.setAttribute('aria-pressed',String((b.dataset.lieu==='mur')===MUR));b.onclick=()=>{if((b.dataset.lieu==='mur')===MUR)return;ECRAN.choisit(b.dataset.lieu);const u=new URL(location.href);u.searchParams.delete('ecran');location.replace(u.href)}}
 /* de quoi chaque jeu a besoin : lu dans la page, pour que les cartes ajoutées plus tard soient classées toutes seules */
-let genre='rien';
+let genre='rien',applis=false;
 for(const el of $('main').children){
-  if(el.matches('h2.section')){const t=el.textContent.toLowerCase();genre=/décor/.test(t)?'decor':/téléphone/.test(t)&&!/sans téléphone/.test(t)?'tel':'rien'}
+  if(el.matches('h2.section')){const t=el.textContent.toLowerCase();applis=/toute la soirée/.test(t);genre=/décor/.test(t)?'decor':/téléphone/.test(t)&&!/sans téléphone/.test(t)?'tel':'rien'}
   if(!el.matches('.grille'))continue;
   for(const a of el.querySelectorAll('a.jeu')){const infos=a.querySelector('.infos')?.textContent||'',spo=/spotify/i.test(infos),facultatif=/spotify possible/i.test(infos),b=[];
-    a.dataset.tel=genre==='tel'?1:'';a.dataset.spo=spo?1:'';a.dataset.decor=genre==='decor'?1:'';a.dataset.rien=genre!=='tel'&&genre!=='decor'&&(!spo||facultatif)?1:'';
+    a.dataset.tel=genre==='tel'?1:'';a.dataset.appli=applis?1:'';a.dataset.spo=spo?1:'';a.dataset.decor=genre==='decor'?1:'';a.dataset.rien=genre!=='tel'&&genre!=='decor'&&(!spo||facultatif)?1:'';
     if(genre==='tel')b.push('<i class="tel">Téléphones</i>');if(spo)b.push('<i class="spo">'+(facultatif?'Spotify possible':'Spotify')+'</i>');
     if(b.length)a.insertAdjacentHTML('afterbegin','<span class="besoin">'+b.join('')+'</span>');
     a.dataset.mots=(a.querySelector('h2')?.textContent+' '+(a.querySelector('p')?.textContent||'')+' '+infos).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}}
+/* au sol : les jeux à téléphones qu'on suit sur un écran sont mis de côté (les applis de toute la soirée restent, elles s'ouvrent d'ici sur n'importe quel écran) */
+if(!MUR){let n=0;for(const a of cartes)if(a.dataset.tel&&!a.dataset.appli&&!AU_SOL_AUSSI.includes(a.getAttribute('href'))){a.remove();n++}
+  if(n){cartes=cartes.filter(a=>a.isConnected);const e=$('#ecranSeul'),b=document.createElement('button');b.type='button';b.textContent='Les afficher';b.onclick=()=>document.querySelector('[data-lieu="mur"]').click();
+    e.textContent=n+' jeux à téléphones (karaoké, quiz, enquêtes…) se suivent sur un écran, pas debout sur l’image : ils sont rangés avec « Au mur ou sur une télé ». ';e.append(b);e.hidden=false;
+    $('#lieuMot').textContent='Image au sol : les joueurs sont tout autour de l’image et les textes sont écrits dans les deux sens. Seuls les jeux où l’on joue debout sur l’image sont affichés ici. Les '+n+' jeux à téléphones, qu’on suit sur un écran, sont rangés avec « Image au mur ou sur une télé », où les jeux qui s’y prêtent s’adaptent (textes dans un seul sens, en haut de l’écran).'}}
 for(const p of document.querySelectorAll('.puce')){const f=p.dataset.f,n=f==='tous'?cartes.length:cartes.filter(a=>a.dataset[f]).length;p.insertAdjacentHTML('beforeend','<small>'+n+'</small>')}
 /* ===== l'accueil en rayons =====
    Les cartes restent écrites plus haut, rubrique par rubrique (les créations en cours continuent d'y ajouter la leur) : ici on les range.
