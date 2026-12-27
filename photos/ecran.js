@@ -60,7 +60,9 @@ async function commande(p,m){if(p.fait.has(m.k)){const r=p.fait.get(m.k);if(r)TU
 const ACTIONS={
   photo(p,m){const id=m.i;if(!bonId(id))return{err:'inconnu'};if(ALBUM.F.has(id))return{ok:1,recu:1};if(ALBUM.retiree(id))return{err:'retiree'};if(ALBUM.F.size>=MAXI)return{err:'plein'};if(!(m.o>200&&m.o<=POIDS))return{err:'lourd'};
     if(!enRoute.has(id)){enRoute.add(id);recoitPhoto(p,m).finally(()=>enRoute.delete(id))}return{ok:1}},
-  async retire(p,m){const f=ALBUM.F.get(m.i);if(!f)return{ok:1};if(f.pid!==p.id&&!p.ecran)return{err:'pas à toi'};await enleve(f.id);if(!p.ecran)MUR.annonce(p.n+' a retiré une photo');return{ok:1}},
+  async retire(p,m){const f=ALBUM.F.get(m.i);if(!f)return{ok:1};/* l'auteur, un autre écran, ou l'hôte : sa télécommande sait fabriquer la preuve (lib/applis.js) */
+    const hote=f.pid!==p.id&&!p.ecran&&typeof m.h==='string'&&m.h.length===20&&m.h===await APPLIS.preuve('retire '+f.id);
+    if(f.pid!==p.id&&!p.ecran&&!hote)return{err:'pas à toi'};await enleve(f.id);if(!p.ecran&&!hote)MUR.annonce(p.n+' a retiré une photo');return{ok:1}},
   async coeur(p,m){const f=ALBUM.F.get(m.i);if(!f)return{err:'inconnu'};if(f.pid===p.id)return{err:'sien'};const i=f.co.indexOf(p.id);if(m.o&&i<0){f.co.push(p.id);coeurs(f.id,p.c,2)}else if(!m.o&&i>=0)f.co.splice(i,1);else return{ok:1,n:f.co.length};await ALBUM.modifie(f);MUR.change(f);n++;TUYAU.oublie('liste');etat(true);return{ok:1,n:f.co.length}},
   envol(p,m){const f=ALBUM.F.get(m.i);if(f)coeurs(f.id,p.c,clamp(m.n|0,1,4));return{ok:1}},
   /* un écran qui recopie a des photos que ce mur n'a pas : on va les chercher chez lui */

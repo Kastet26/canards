@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icones/geogame-192.png">
+<title>Le QR code de la soirée, à imprimer</title>
+<style>
+@font-face{font-family:"Bricolage";font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+*{box-sizing:border-box}[hidden]{display:none!important}
+@page{size:A4 portrait;margin:0}
+html,body{margin:0;background:#2a2026;color:#1d1418;font:600 16px/1.3 "Bricolage",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#outils{max-width:210mm;margin:0 auto;padding:18px 16px 4px;color:#fbf6ee;display:flex;flex-direction:column;gap:12px}
+#outils h1{margin:0;font:800 26px/1.1 "Bricolage",sans-serif;font-stretch:80%}
+#outils p{margin:0;font-size:15px;opacity:.85;max-width:46em}
+#outils .l{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#outils label{display:flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}#outils input{width:20px;height:20px;accent-color:#ffd23f}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:#ffd23f;color:#1d1418;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.b.d{background:#463440;color:#fbf6ee;font-weight:700}.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* la feuille : 210 × 297 mm */
+#feuille{width:210mm;height:297mm;margin:14px auto 40px;padding:17mm 16mm 13mm;background:#fffdf7;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;box-shadow:0 10px 50px #0009;
+  border:3.2mm solid #1d1418;outline:1.2mm solid #ffd23f;outline-offset:-6.4mm}
+#feuille h1{margin:2mm 0 0;font:800 25mm/.9 "Bricolage",sans-serif;font-stretch:76%;letter-spacing:-.01em;max-width:100%;outline:0}
+#feuille h2{margin:4mm 0 7mm;font:700 8.4mm/1.1 "Bricolage",sans-serif;font-stretch:86%}
+#q{width:118mm;height:118mm;flex:none}#q svg{width:100%;height:100%;display:block}
+#feuille ul{list-style:none;margin:8mm 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4.6mm 9mm;width:100%;text-align:left}
+#feuille li{display:flex;align-items:center;gap:4mm;font:700 6.1mm/1.1 "Bricolage",sans-serif;font-stretch:88%}
+#feuille li svg{flex:none;width:12.5mm;height:12.5mm;padding:2.6mm;border-radius:50%;background:#1d1418;fill:#ffd23f}
+#feuille footer{margin-top:auto;font:600 3.9mm/1.2 "Bricolage",sans-serif;color:#5a4a50}
+@media screen and (max-width:230mm){#feuille{zoom:.62}}
+@media print{html,body{background:#fff}#outils{display:none}#feuille{margin:0;box-shadow:none;zoom:1}}
+</style>
+</head>
+<body>
+<div id="outils">
+  <h1>Le QR code de la soirée</h1>
+  <p>Un seul code pour tous les invités, toute la soirée. Imprime cette feuille et pose-la bien en vue. Le titre se modifie : clique dessus.</p>
+  <div class="l" id="cases"></div>
+  <div class="l"><button type="button" class="b" id="bImp">Imprimer</button><a class="b d" href="./">Retour aux écrans</a></div>
+  <p>Ce code porte la clé qui protège les photos de tes invités : garde la feuille chez toi et ne la publie pas en photo. Il reste valable sur cet appareil tant que tu ne demandes pas une « Nouvelle soirée » dans les réglages de l’écran.</p>
+</div>
+<div id="feuille">
+  <h1 id="titre" contenteditable="true" spellcheck="false">Bienvenue !</h1>
+  <h2>Scanne ce code avec ton téléphone</h2>
+  <div id="q" role="img" aria-label="QR code de la soirée"></div>
+  <ul id="quoi"></ul>
+  <footer>Soirée <b id="code"></b> · Pas d’appli à installer, pas de compte.</footer>
+</div>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="regie.js"></script>
+<script>
+{const $=i=>document.getElementById(i),L=APPLIS.LISTE,VERRE='M5.500 2.500h13l-1.500 17.600a1.600 1.600 0 0 1-1.600 1.400H8.600A1.600 1.600 0 0 1 7 20.100zm2.400 2.200 1.200 14.600h5.800l1.200-14.600z',
+  Q=[['photos','Envoie tes photos sur le mur',L['photos/'][1],1],['jukebox','Choisis la musique',L['jukebox/'][1],1],['missions','Reçois ta mission secrète',L['missions/'][1],1],['soif','Sonne quand ton verre est vide',VERRE,1],
+     ['oscars','Vote aux Oscars de la soirée',L['oscars/'][1],1],['bestiole','Occupe-toi de la bestiole',L['bestiole/'][1],1]];
+let garde={};try{garde=JSON.parse(localStorage.getItem('ens_feuille'))||{}}catch(e){}
+if(typeof garde.t==='string'&&garde.t.trim())$('titre').textContent=garde.t.slice(0,40);
+const note=()=>{try{localStorage.setItem('ens_feuille',JSON.stringify(garde))}catch(e){}};
+$('titre').oninput=()=>{garde.t=$('titre').textContent.slice(0,40);note()};$('titre').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('titre').blur()}};
+function peint(){$('quoi').replaceChildren(...Q.filter(q=>garde[q[0]]!==0).map(q=>{const li=document.createElement('li');li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+q[2]+'"/></svg><span></span>';li.lastChild.textContent=q[1];return li}))}
+for(const q of Q){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=garde[q[0]]!==0;c.onchange=()=>{garde[q[0]]=c.checked?1:0;note();peint()};l.append(c,q[1]);$('cases').append(l)}
+peint();$('code').textContent=APPLIS.soiree;REGIE.qr($('q'),APPLIS.lienSoiree(0));$('bImp').onclick=()=>print()}
+</script>
+</body>
+</html>

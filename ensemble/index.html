@@ -1,47 +1,128 @@
 <!DOCTYPE html>
-<html lang="fr" data-appli="Tout ensemble">
+<html lang="fr" data-appli="Les écrans de la soirée">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d1418">
-<title>Toute la soirée sur un seul écran</title>
-<meta name="description" content="Le juke-box, le bar, les photos, les missions et les autres applis de la soirée sur une seule tablette : l'écran passe de l'une à l'autre.">
+<title>Les écrans de la soirée</title>
+<meta name="description" content="Un rôle par écran : les photos, les missions et le juke-box sur l'écran du salon, les jeux et la bestiole sur la télé, les jeux au sol sur le vidéoprojecteur. Le téléphone de l'hôte sert de télécommande.">
 <link rel="icon" href="../icones/geogame-192.png">
 <style>
 @font-face{font-family:"Bricolage";font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
-html,body{margin:0;height:100%;background:#1d1418;color:#fbf6ee;overflow:hidden;font:600 16px/1.3 "Bricolage",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-/* chaque appli garde sa taille réelle, même quand on ne la voit pas : elle continue de vivre, sa mise en page reste juste */
-#cadres iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;z-index:1;transition:opacity .5s}
-#cadres iframe.vue{opacity:1;pointer-events:auto;z-index:2}
-@media (prefers-reduced-motion:reduce){#cadres iframe{transition:none}}
-#choix{position:fixed;z-index:10;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:7px;border-radius:22px;
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#120d10;color:#fbf6ee;overflow:hidden;font:600 16px/1.3 "Bricolage",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+iframe{border:0;display:block}
+/* l'écran du salon : chaque appli a sa zone, à sa vraie taille */
+#zones iframe{position:fixed;z-index:1}
+/* les applis en plein écran : chacune garde sa taille réelle, même quand on ne la voit pas, et continue de vivre */
+#pleins iframe{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:2;transition:opacity .5s}
+#pleins iframe.vue{opacity:1;pointer-events:auto;z-index:3}
+#jeu iframe{position:fixed;inset:0;width:100%;height:100%;z-index:5;background:#000}
+@media (prefers-reduced-motion:reduce){#pleins iframe{transition:none}}
+#veille{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#050405;color:#8d8086}
+#roles>*,#regl>div,#veille>*{zoom:var(--k,1)}
+#veille img{width:84px;height:84px;border-radius:22px;opacity:.5}#veille b{font:800 30px/1.1 "Bricolage",sans-serif;font-stretch:82%;color:#b9aab0}#veille span{max-width:22em}
+/* la barre du haut : elle descend quand on approche la souris ou le doigt du bord */
+#choix{position:fixed;z-index:10;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-150%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:7px;border-radius:22px;
   background:#1d1418f2;box-shadow:0 10px 30px #0007,0 0 0 1px #fff2;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);overflow-x:auto;scrollbar-width:none}
 #choix::-webkit-scrollbar{display:none}
-body.touche #choix{transform:translate(-50%,0)}
-#choix button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:16px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+body.touche #choix,#choix:focus-within{transform:translate(-50%,0)}
+#choix button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:16px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 #choix button svg{width:22px;height:22px;fill:currentColor;flex:none}
 #choix button:hover{background:#fff1}
 #choix button[aria-pressed=true]{background:#ffd23f;color:#1d1418}
-#choix button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#choix button.stop{background:#e5383b;color:#fff}
+#choix button:focus-visible,.b:focus-visible,#roles button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #choix i{flex:none;width:1px;height:30px;background:#fff3;margin:0 4px}
-#tour{font-weight:600;white-space:nowrap}
-#tour b{font-weight:800}
+#tour{font-weight:600}#tour b{font-weight:800}
 #avance{position:fixed;z-index:9;left:0;top:0;height:3px;width:100%;background:#ffd23f;transform-origin:0 50%;transform:scaleX(0);opacity:0;transition:opacity .3s}
 body.touche #avance.va{opacity:.9}
-#vide{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:10px}
+#vide{position:fixed;inset:0;z-index:6;display:grid;place-content:center;text-align:center;padding:24px;gap:10px;background:#120d10}
 #vide h1{margin:0;font:800 clamp(28px,5vw,54px)/1.05 "Bricolage",system-ui,sans-serif;font-stretch:80%}
-#vide p{margin:0;opacity:.8;font-size:clamp(16px,2.2vw,22px)}
-#vide a{color:#ffd23f}
-@media (max-width:760px){#choix button span{display:none}#choix button[aria-pressed=true] span,#tour span{display:inline}#choix button{padding:0 13px}}
+#vide p{margin:0;opacity:.8;font-size:clamp(16px,2.2vw,22px)}#vide a{color:#ffd23f}
+/* « J'ai soif ! » : le bandeau qui annonce un verre vide */
+#soif{position:fixed;z-index:20;left:50%;top:clamp(14px,3.2vh,44px);display:flex;align-items:center;gap:clamp(14px,1.6vw,30px);max-width:min(94vw,1500px);padding:clamp(12px,1.6vh,22px) clamp(22px,2.6vw,48px) clamp(12px,1.6vh,22px) clamp(16px,1.8vw,34px);
+  border-radius:999px;background:linear-gradient(#fff8e6,#ffe9a6);color:#2a1410;box-shadow:0 0 0 clamp(3px,.4vh,6px) #e5383b,0 18px 50px #000a;transform:translate(-50%,-180%);transition:transform .55s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+#soif.la{transform:translate(-50%,0)}
+#soif svg{flex:none;width:clamp(44px,7.4vh,96px);height:clamp(44px,7.4vh,96px);fill:#e5383b;transform-origin:50% 90%;animation:verre .5s ease-in-out infinite alternate}
+@keyframes verre{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#soif b{display:block;font:800 clamp(22px,4.4vh,60px)/1 "Bricolage",sans-serif;font-stretch:80%;color:#c1121f}
+#soif span{display:block;margin-top:.18em;font:700 clamp(17px,3.1vh,42px)/1.1 "Bricolage",sans-serif;font-stretch:88%}
+@media (prefers-reduced-motion:reduce){#soif svg{animation:none}#soif{transition:none}}
+/* le QR code de la soirée, montré 30 secondes sur demande */
+#qrc{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:#0b0709d9;pointer-events:none}
+#qrc>div{display:flex;align-items:center;gap:clamp(20px,4vh,60px);padding:clamp(18px,4vh,54px);border-radius:clamp(18px,3vh,40px);background:#fffdf7;color:#1d1418;box-shadow:0 30px 90px #000c;max-width:92vw}
+#qrc .q{flex:none;width:min(62vh,44vw);height:min(62vh,44vw)}#qrc .q svg{width:100%;height:100%;display:block}
+#qrc h2{margin:0 0 .35em;font:800 clamp(26px,6vh,80px)/.98 "Bricolage",sans-serif;font-stretch:78%}
+#qrc p{margin:0;font-size:clamp(16px,3vh,38px);line-height:1.2;max-width:13em}
+#qrc i{display:block;height:6px;margin-top:1.4em;border-radius:3px;background:#e5383b;transform-origin:0 50%}
+@media (max-aspect-ratio:1/1){#qrc>div{flex-direction:column;text-align:center}#qrc .q{width:min(70vw,48vh);height:min(70vw,48vh)}}
+#bSon{position:fixed;z-index:8;right:16px;bottom:16px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#1d1418e6;color:#ffd23f;font:inherit;font-weight:700;box-shadow:0 0 0 1px #fff3,0 8px 24px #0008;cursor:pointer}
+/* le choix du rôle */
+#roles{position:fixed;inset:0;z-index:30;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:max(28px,env(safe-area-inset-top)) 22px 28px;background:radial-gradient(120% 80% at 50% 0,#3a2230 0,#1d1418 55%,#120d10 100%);text-align:center}
+#roles h1{margin:0;font:800 clamp(30px,5.4vw,58px)/1 "Bricolage",sans-serif;font-stretch:78%}
+#roles>p{margin:0;max-width:34em;opacity:.82;font-size:clamp(16px,1.9vw,20px)}
+#roles .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;width:min(100%,1180px);max-width:calc(96vw/var(--k,1));margin-top:8px}
+#roles button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 18px 22px;border:0;border-radius:24px;background:#2b1e25;color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px #fff2;transition:transform .15s,background .15s}
+#roles button:hover{background:#3a2832;transform:translateY(-3px)}
+#roles button svg{width:92px;height:62px;fill:none;stroke:#ffd23f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#roles button b{font:800 23px/1.1 "Bricolage",sans-serif;font-stretch:84%}
+#roles button span{opacity:.8;font-size:15.5px;line-height:1.3;text-wrap:balance}
+#roles small{opacity:.6;font-size:14px}#roles a{color:#ffd23f}
+/* les réglages de l'écran */
+dialog{border:0;padding:0;border-radius:calc(26px*var(--k,1));background:#231820;color:#fbf6ee;width:min(94vw,calc(860px*var(--k,1)));max-height:92vh;box-shadow:0 30px 90px #000c,0 0 0 1px #fff2;font:inherit}
+dialog::backdrop{background:#0b0709c7}
+#regl>div{display:flex;flex-direction:column;gap:18px;padding:26px 26px 22px}
+#regl h2{margin:0;font:800 30px/1.05 "Bricolage",sans-serif;font-stretch:80%}
+#regl h2 small{display:block;margin-top:6px;font:600 15px/1.2 "Bricolage",sans-serif;opacity:.7}
+#regl .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+#regl section{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:18px;background:#2f212a}
+#regl h3{margin:0;font:800 19px/1.1 "Bricolage",sans-serif;color:#ffd23f}
+#regl p{margin:0;font-size:15.5px;line-height:1.35;opacity:.9}
+#qrT{align-self:center;width:210px;height:210px;border-radius:12px;overflow:hidden;background:#fff}#qrT svg{width:100%;height:100%;display:block}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:14px;background:#463440;color:inherit;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.b:hover{background:#574150}.b.vif{background:#ffd23f;color:#1d1418}.b.vif:hover{background:#ffdc66}.b.rouge{background:#7c1d27}
+#regl .bas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#regl .bas .vif{margin-left:auto}
+#lienEtat{font-size:14px;opacity:.65}
 </style>
 <script src="../lib/image-sol.js"></script>
 </head>
 <body>
-<div id="cadres"></div>
+<div id="zones"></div>
+<div id="pleins"></div>
+<div id="jeu"></div>
+<div id="veille" hidden><img src="../icones/geogame-192.png" alt=""><b>Les jeux au sol</b><span>Choisis un jeu sur la télécommande : il s’ouvrira ici.</span></div>
 <div id="avance"></div>
-<nav id="choix" aria-label="Choisir l'appli affichée"></nav>
+<nav id="choix" aria-label="Commandes de cet écran"></nav>
 <div id="vide" hidden><h1>On prépare la soirée…</h1><p id="videP"></p></div>
+<div id="soif" role="status" aria-live="assertive"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5.500 2.500h13l-1.500 17.600a1.600 1.600 0 0 1-1.600 1.400H8.600A1.600 1.600 0 0 1 7 20.100zm2.400 2.200 1.200 14.600h5.800l1.200-14.600z"/></svg><div><b></b><span></span></div></div>
+<div id="qrc" hidden><div><div class="q" id="qrS"></div><div><h2>La soirée sur ton téléphone</h2><p>Scanne ce code : photos, musique, missions, et le bouton « J’ai soif ! ».</p><i id="qrBarre"></i></div></div></div>
+<button type="button" id="bSon" hidden>Clique ici pour activer la sonnette</button>
+<section id="roles" hidden>
+  <h1>Quel écran est-ce ?</h1>
+  <p>Ouvre cette page sur chaque écran de la maison et donne-lui son rôle. Ton téléphone servira ensuite de télécommande pour tous.</p>
+  <div class="g">
+    <button type="button" data-r="salon"><svg viewBox="0 0 92 62"><rect x="3" y="4" width="86" height="42" rx="4"/><path d="M56 4v42M56 25h33M36 58h20M46 46v12"/></svg><b>Écran du salon</b><span>Les photos en grand, les missions et le juke-box. Toute la soirée, avec la musique.</span></button>
+    <button type="button" data-r="tele"><svg viewBox="0 0 92 62"><rect x="6" y="4" width="80" height="46" rx="4"/><path d="M30 58h32M40 20l14 8-14 8z"/></svg><b>Télé</b><span>La bestiole à l’accueil et aux pauses, les jeux à téléphones, la cérémonie des Oscars.</span></button>
+    <button type="button" data-r="sol"><svg viewBox="0 0 92 62"><rect x="30" y="3" width="32" height="14" rx="3"/><path d="M38 17 10 58h72L54 17M46 34v12M40 40h12"/></svg><b>Vidéoprojecteur au sol</b><span>Les jeux qui se jouent debout sur l’image.</span></button>
+    <button type="button" data-r="tout"><svg viewBox="0 0 92 62"><rect x="16" y="6" width="60" height="50" rx="6"/><path d="M28 20h36M28 31h36M28 42h20"/></svg><b>Écran en plus</b><span>Une tablette, une autre pièce : une appli à la fois, celle que tu choisis.</span></button>
+  </div>
+  <small>Soirée <b id="rCode"></b> · <a href="../menu.html">Retour à Geogame</a></small>
+</section>
+<dialog id="regl" aria-labelledby="rTitre"><div>
+  <h2 id="rTitre">Cet écran<small id="lienEtat"></small></h2>
+  <div class="deux">
+    <section><h3>La télécommande</h3><div id="qrT"></div><p>Scanne ce code avec ton téléphone : il pilote tous les écrans de la soirée. Garde-le pour toi, il donne la main sur la soirée.</p></section>
+    <section><h3>Le QR code des invités</h3><p>Un seul code pour toute la soirée, à imprimer et à poser bien en vue. Les invités y trouvent les photos, la musique, les missions et le bouton « J’ai soif ! ».</p>
+      <a class="b vif" id="bImprime" href="qr.html" target="_blank" rel="noopener">Imprimer le QR code (A4)</a><button type="button" class="b" id="bQr">L’afficher 30 secondes ici</button>
+      <p id="pNeuve">Pour une autre soirée avec d’autres invités, prends un nouveau code, puis réimprime la feuille.</p><button type="button" class="b rouge" id="bNeuve">Nouvelle soirée</button></section>
+  </div>
+  <div class="bas"><button type="button" class="b" id="bPlein">Plein écran</button><button type="button" class="b" id="bRole">Changer de rôle</button><a class="b" href="../menu.html">Retour à Geogame</a><button type="button" class="b vif" id="bFerme">C’est parti</button></div>
+</div></dialog>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
 <script src="../lib/applis.js"></script>
+<script src="regie.js"></script>
 <script src="ensemble.js"></script>
 </body>
 </html>

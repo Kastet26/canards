@@ -92,13 +92,15 @@ Les invités scannent une fois, puis leur téléphone suit l'écran : quand le P
 
 ## Les applis « toute la soirée »
 
-Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la bestiole restent affichés toute la soirée, sur une tablette au mur, un PC ou la télé. Chacun y participe quand il veut depuis son téléphone. `lib/applis.js` porte ce qu'elles partagent ; il se charge par une ligne avant `relais.js`, sur la page de l'écran comme sur celle du téléphone. À l'accueil, elles ont leur rubrique, avec un repère par appli (`<!-- appli:photos -->`).
+Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la bestiole restent affichés toute la soirée, sur un PC, la télé ou une tablette (« Les écrans de la soirée », plus bas, les répartit et les pilote). Chacun y participe quand il veut depuis son téléphone. `lib/applis.js` porte ce qu'elles partagent ; il se charge par une ligne avant `relais.js`, sur la page de l'écran comme sur celle du téléphone. À l'accueil, elles ont leur rubrique, avec un repère par appli (`<!-- appli:photos -->`).
 
 - **Des onglets sur le téléphone.** Une barre, en bas, montre les applis ouvertes ce soir et passe de l'une à l'autre d'un appui, prénom et couleur gardés. Elle paraît aussi dans la page d'attente du salon, jamais dans un jeu. Sa hauteur est dans la variable CSS `--applis-bas`.
 - **Le téléphone reste dans son appli.** Chaque écran d'appli s'annonce sur `jeuxausol-soiree-v1/<soirée>/a/<dossier>`. Un téléphone qui est dans une appli y reste quand un écran en montre une autre ; seul un vrai jeu l'emmène, et il revient ensuite à l'appli où il était.
 - **Une clé secrète par soirée.** Les relais MQTT sont publics : quiconque s'y branche lit ce qui passe. Une clé de 12 caractères, gardée avec le code de la soirée, ne voyage que dans les QR codes, à la fin du lien (`#CODE-relais-CLÉ`, une partie de l'adresse qui n'est envoyée à aucun serveur). `APPLIS.coffre('nom')` chiffre et déchiffre avec elle (AES-GCM). Le QR code de la soirée la porte aussi, tant qu'une appli a servi dans les 14 dernières heures ; ceux des jeux ne la portent pas.
 - **Plusieurs écrans, une soirée.** Un lien vers un autre écran porte `#…&p=<soirée>&k=<clé>` (`APPLIS.lien()`) : l'appareil qui l'ouvre rejoint la même soirée.
-- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les réunit sur une seule tablette) n'a pas le bouton « ← Geogame » et laisse la page autour annoncer l'écran.
+- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les répartit sur les écrans de la maison) n'a pas le bouton « ← Geogame » et laisse la page autour annoncer l'écran. Avec `?qr=0`, elle ne montre pas son QR code (`APPLIS.sansQR`).
+- **L'accueil du téléphone.** Un invité qui scanne le QR code de la soirée reste sur la page de la soirée (`salon/m.html`) : une tuile par appli ouverte, et le bouton « J'ai soif ! ». Seul un jeu l'emmène.
+- **L'hôte.** Une seconde clé (`APPLIS.regie`) ne quitte pas ses écrans et sa télécommande ; `APPLIS.hote` est vrai sur son téléphone, `APPLIS.preuve('texte')` signe un ordre que les écrans vérifient (retirer une photo).
 
 Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
 
@@ -645,16 +647,31 @@ Fichiers (`oscars/`) : `categories.js` (les catégories, les discours imposés, 
 
 La statuette (un dessin original), la scène et la musique sont fabriquées par `oscars/outils/` (voir son LISEZMOI), qui contient aussi les bancs : `regles.mjs`, `soiree.mjs`, `cap.mjs`.
 
-## Toute la soirée sur un seul écran
+## Les écrans de la soirée
 
-`ensemble/` ouvre en même temps le juke-box, les photos, les missions, le bar, les Oscars et la bestiole (ceux qui existent sur le site), chacun dans son cadre à sa vraie taille, et en montre un à la fois.
+`ensemble/` s'ouvre sur chaque écran de la maison, et chacun y reçoit un rôle, rangé dans l'adresse (`?r=…`, deux fenêtres d'un même PC peuvent ainsi en avoir deux) :
 
-- Un geste sur l'écran fait descendre le choix, en haut : un bouton par appli, et le réglage du tour automatique (jamais, 20 s, 40 s, 1, 2 ou 5 minutes). Touches 1 à 6 au clavier.
-- Une appli où il se passe quelque chose demande à passer devant : `parent.postMessage({geogame:'regarde',s:12},location.origin)`. La demande attend si quelqu'un se sert de l'écran (20 s après le dernier geste) ou si une autre vient de passer (25 s). Avec `urgent:1` elle passe tout de suite, se renouvelle avant la fin pour rester, et `s:0` rend la place.
-- La page dit à chaque appli si on la voit : messages `{geogame:'montre'}` et `{geogame:'cache'}`.
-- Spotify se relie dans la fenêtre entière : depuis un cadre, l'accord ouvre la page de Spotify à la place de tout l'écran, puis revient au juke-box ; rouvrir ensuite « Toute la soirée sur un seul écran ».
+- `salon` : l'écran qui reste allumé toute la soirée (PC du salon, 34 pouces). Trois zones : les photos en grand à gauche (62,5 % de la largeur), les missions au-dessus du juke-box à droite. Ses enceintes sont celles de la musique : c'est lui qui sonne.
+- `tele` : la bestiole à l'accueil et aux pauses, les jeux à téléphones lancés depuis la télécommande, la cérémonie des Oscars.
+- `sol` : le vidéoprojecteur. Une veille sombre, puis les jeux au sol (ouverts avec `ecran=sol`). Un même PC passe de `tele` à `sol` sans recharger la page.
+- `tout` : un écran en plus (tablette, autre pièce). Toutes les applis, une à la fois, avec le tour automatique de l'ancienne page « sur un seul écran ». Le bar n'y est plus (`&bar` dans l'adresse le ramène).
 
-Pour ajouter une appli : son dossier dans `DOSSIERS` (`ensemble/ensemble.js`). Banc : `ensemble/outils/tensemble.mjs`.
+Chaque appli et chaque jeu vit dans un cadre, à sa vraie taille. Une appli déjà tenue par un autre écran s'ouvre en copie (`#suit=CODE`) : un seul écran tient ses comptes. Les applis sont ouvertes avec `?qr=0` (`APPLIS.sansQR`) : leur carte de QR code se réduit à une invitation, les invités scannent **un seul QR code, celui de la soirée, imprimé en A4** (`ensemble/qr.html`, texte modifiable avant l'impression). Ce code porte la clé qui protège les photos : la feuille reste à la maison. Il ne change que si l'on prend une nouvelle soirée.
+
+**La télécommande** (`ensemble/m.html`, script `tele.js`) est le téléphone de l'hôte : il scanne le QR code « Télécommande » des réglages d'un écran. Elle montre chaque écran et ce qu'il affiche, change d'appli, lance et arrête un jeu (la liste vient de l'accueil : jeux du mur pour la télé, tous pour le sol), appuie sur les commandes du jeu en cours, lance la cérémonie des Oscars, affiche 30 secondes le QR code des invités, coupe ou non la musique pendant les jeux, et liste les invités qui ont soif. Un autre appareil qui ouvre la page crée d'abord sa propre soirée : scanner son QR code avec la même télécommande propose de l'ajouter à la soirée en cours. Sur les pages des applis, le téléphone de l'hôte a un onglet « Régie » pour y revenir, et peut retirer n'importe quelle photo du mur.
+
+**La liaison** (`ensemble/regie.js`, mode d'emploi en tête du fichier) passe par les relais MQTT, sur `jeuxausol-regie-v1/<soirée>` : `…/e/<écran>` porte l'état de chaque écran toutes les 3 secondes (rôle, appli ou jeu devant, commandes offertes, assoiffés), `…/c` porte les ordres. Tout est chiffré (AES-GCM) avec la clé de la soirée **et** une clé d'hôte (`APPLIS.regie`) que seuls les écrans et le QR code « Télécommande » portent : un invité ne peut ni lire ni donner d'ordre. Chaque ordre porte le jeton que l'écran visé vient d'annoncer (il en change toutes les 45 secondes) : un message rejoué plus tard n'est pas obéi. Un écran n'ouvre que des adresses présentes à l'accueil (`REGIE.catalogue()`).
+
+- Ordres compris par un écran (`{a:écran,j:jeton,c:…}`) : `montre` (`d` : dossier d'appli), `jeu` (`h` : adresse de la carte de l'accueil), `fin`, `touche` (`k` : commande du jeu), `qr` (`s` : secondes), `servi` (`p` : l'invité), `regl` (`muet`), `role` (`r`), `recharge`, `soiree` (changer de soirée).
+- Une autre page de l'hôte (un pilote, une ambiance) peut écouter les états et donner des ordres avec `REGIE.canal({code,k,g,surEtat,surOrdre})`, puis `R.ordre({...})`. Pour un nouvel ordre : une ligne dans `ordre()` de `ensemble.js`.
+- Ce que la page dit à une appli : `{geogame:'montre'}`, `{geogame:'cache'}`, et au juke-box `{geogame:'prise',on:1,a:'nom du jeu'}` quand un jeu commence sur un des écrans (la musique se tait, puis reprend avec `on:0`).
+- Ce qu'une appli en plein écran peut demander : `parent.postMessage({geogame:'regarde',s:12},location.origin)` passe devant 12 secondes si personne ne se sert de l'écran (20 s après le dernier geste, 25 s après une autre demande) ; avec `urgent:1` elle passe tout de suite et se renouvelle avant la fin pour rester ; `s:0` rend la place.
+- Un jeu s'ouvre dans le cadre nommé `geogame-jeu` : `lib/salon.js` l'y laisse annoncer son code, et les téléphones le suivent comme d'habitude.
+- Spotify se relie dans la fenêtre entière : depuis un cadre, l'accord ouvre la page de Spotify à la place de tout l'écran, puis la fenêtre revient d'elle-même aux écrans de la soirée (`ens_retour`, `lib/applis.js`).
+
+**« J'ai soif ! »** remplace le bar : un bouton sur la page de la soirée du téléphone et dans la barre des applis (jamais pendant un jeu). L'appel part chiffré sur `jeuxausol-soiree-v1/<soirée>/s/<id>` ; chaque écran affiche un bandeau quelques secondes, l'écran du salon sonne et répond « vu », la télécommande garde la liste avec un bouton « Servi » qui prévient l'invité. Un appel par 30 secondes et par invité. Le bouton n'existe que si un écran de la soirée est ouvert (annonce sur `…/a/soif`).
+
+Pour ajouter une appli : son dossier dans `DOSSIERS` et dans un rôle (`ensemble/ensemble.js`), son onglet dans `lib/applis.js`. Bancs (`ensemble/outils/`, site sur 8800, relais local sur 8899) : `tecrans.mjs` (un PC fixe, un portable, la télécommande et un invité, de bout en bout, avec le faux Spotify du juke-box), `tensemble.mjs` (le rôle `tout` : cadres, tour automatique, demandes de passer devant).
 
 ## Le journal télévisé fou
 

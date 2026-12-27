@@ -134,12 +134,13 @@ function peint(){const d=new Date(),h=String(d.getHours()).padStart(2,'0')+':'+S
 
 /* la place de chaque chose, en centièmes de hauteur */
 function mesure(){const W=innerWidth,H=innerHeight,debout=W/H<1.1,u=debout?Math.min(W/100,H/152):Math.min(H/100,W/150),w=W/u,h=H/u,m=5,fp=1.8,tete=11.5,reg=debout?10:7,r=TABLEAU.ratio,
+    kd=window.APPLIS&&APPLIS.sansQR?.6:1.3, /* sans QR code (les écrans de la soirée) : le dossier n'a plus que son titre */
     px=v=>v*u+'px',met=(e,x,y,l,ht)=>{const s=$(e).style;s.left=px(x);s.top=px(y);s.width=l?px(l):'';s.height=ht?px(ht):''};
   document.documentElement.style.setProperty('--u',u+'px');document.body.classList.toggle('debout',debout);let bw,R,x0,y0,bh;
   if(!debout){R=Math.max(29,Math.min(38,w*.205));bw=Math.min(w-2*m-R-4.5-2*fp,(h-2*m-tete-reg-2*fp)/r);bh=bw*r;const lt=bw+2*fp+4.5+R,ht=tete+bh+2*fp+reg;x0=(w-lt)/2;y0=Math.max(m,(h-ht)/2);
-    met('dossier',x0+bw+2*fp+4.5,y0+3.6,R,R*1.3);met('plaque',x0+bw+2*fp+4.5,y0+3.6+R*1.3+3.4,R)}
+    met('dossier',x0+bw+2*fp+4.5,y0+3.6,R,R*kd);met('plaque',x0+bw+2*fp+4.5,y0+3.6+R*kd+3.4,R)}
   else{bw=Math.min(w-2*m-2*fp,(h-2*m-tete-reg-2*fp-58)/r);bh=bw*r;R=Math.min(38,(bw+2*fp)*.44);x0=(w-bw-2*fp)/2;y0=Math.max(m,(h-(tete+bh+2*fp+reg+4+R*1.3))/2);
-    const y=y0+tete+bh+2*fp+reg+4.5;met('dossier',x0+.5,y,R,R*1.3);met('plaque',x0+R+4.5,y+2,bw+2*fp-R-4.5)}
+    const y=y0+tete+bh+2*fp+reg+4.5;met('dossier',x0+.5,y,R,R*kd);met('plaque',x0+R+4.5,y+2,bw+2*fp-R-4.5)}
   document.documentElement.style.setProperty('--R',px(R));document.documentElement.style.setProperty('--q',px(R*.64));
   met('tete',x0,y0,bw+2*fp,tete-2);const[tl,th]=TABLEAU.taille(bw*u);met('cadre',x0+(bw-tl/u)/2,y0+tete);$('cadre').style.width=tl+2*fp*u+'px';$('cadre').style.height=th+2*fp*u+'px';met('regle',x0+.5,y0+tete+th/u+2*fp+1.6,bw+2*fp-1)}
 addEventListener('resize',mesure);

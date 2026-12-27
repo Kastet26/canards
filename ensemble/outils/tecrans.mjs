@@ -1,0 +1,122 @@
+/* Les écrans de la soirée, de bout en bout : un PC fixe (rôle salon), un portable (rôle télé, qui ouvre d'abord sa propre soirée), le téléphone de l'hôte
+   (télécommande) et celui d'un invité. Site sur 8800 (npx http-server -p 8800 -c-1), relais local sur 8899 (cachee/outils/broker.mjs).
+     node tecrans.mjs            tous les contrôles          CAP=dossier : captures en plus */
+import {createRequire} from 'module';import {fauxSpotify} from '../../jukebox/outils/faux-spotify.mjs';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
+const B='http://127.0.0.1:8800/',REL='ws://127.0.0.1:8899',RL='relais='+encodeURIComponent(REL),CAP=process.env.CAP?process.env.CAP.replace(/\/?$/,'/'):'';
+const b=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+let rates=0;const ok=(c,t)=>{if(!c){rates++;console.log('RATE',t)}else console.log('  ok',t)},dort=ms=>new Promise(f=>setTimeout(f,ms));
+const suit=(p,n)=>{p.on('pageerror',e=>{rates++;console.log('ERREUR',n,String(e).slice(0,300))});p.on('console',m=>{if(m.type()==='error'&&!/favicon|ERR_|404|spotify|Failed to load|WebSocket|AudioContext/i.test(m.text())){rates++;console.log('console',n,m.text().slice(0,200))}})};
+const Fx=fauxSpotify({duree:200});
+/* le PC fixe a Spotify (un faux, jukebox/outils/faux-spotify.mjs) : son juke-box tient la musique */
+const ecran=async(nom,w,h,r,spotify)=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage();suit(p,nom);
+  if(spotify){await c.route(/spotify\.com|scdn\.co/,Fx.vers);await c.addInitScript(()=>{try{localStorage.setItem('st_cid','0123456789abcdef0123456789abcdef');localStorage.setItem('st_tok',JSON.stringify({access:'A',refresh:'R',exp:Date.now()+3600e3,droits:'playlist-modify-private'}))}catch(e){}})}
+  await p.goto(B+'ensemble/?'+(r?'r='+r+'&':'')+RL);return p};
+const tel=async nom=>{const c=await b.newContext({...devices['Galaxy S9+'],hasTouch:true}),p=await c.newPage();suit(p,nom);return p};
+const cap=async(p,n)=>{if(CAP)await p.screenshot({path:CAP+n+'.jpg',type:'jpeg',quality:82})};
+const cadre=(p,d)=>p.frames().find(f=>f!==p.mainFrame()&&f.url().split('?')[0].endsWith('/'+d));
+const E=p=>p.evaluate(()=>({role:__ensemble.role,z:__ensemble.zones,a:__ensemble.applis,vue:__ensemble.vue,jeu:__ensemble.jeu,n:__ensemble.autres.length,soifs:__ensemble.soifs.map(s=>s.n)}));
+
+/* ----- le PC fixe : le choix du rôle, puis les trois zones ----- */
+console.log('— le PC fixe');
+const pc=await ecran('pc',3440,1440,'',true);await pc.waitForSelector('#roles:not([hidden])');await cap(pc,'roles');
+await pc.click('#roles button[data-r=salon]');await pc.waitForFunction(()=>window.__ensemble&&__ensemble.zones.length===3,null,{timeout:20000});
+ok(/[?&]r=salon/.test(pc.url()),'le rôle est rangé dans l’adresse');
+ok(await pc.evaluate(()=>document.getElementById('regl').open),'la première fois, l’écran montre comment relier la télécommande');await cap(pc,'reglages');
+const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].map(f=>{const r=f.getBoundingClientRect();return[f.title,r.x,r.y,r.width,r.height]}));
+ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,2150,1440],['Missions',2150,0,1290,720],['Juke-box',2150,720,1290,720]]),'photos à gauche sur 62,5 %, missions au-dessus du juke-box : '+JSON.stringify(geo));
+const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0)),soiree=await pc.evaluate(()=>APPLIS.soiree),g=await pc.evaluate(()=>APPLIS.regie);
+ok(!lienInv.includes(g)&&lienTele.includes(g),'la clé de l’hôte est dans le lien de la télécommande, pas dans celui des invités');
+await pc.waitForFunction(()=>[...document.querySelectorAll('#zones iframe')].every(f=>f.contentWindow.APPLIS&&f.contentDocument.querySelector('#carte canvas,#dossier canvas')),null,{timeout:30000});
+ok(await pc.evaluate(g=>[...document.querySelectorAll('#zones iframe')].every(f=>{const d=f.contentDocument,c=d.querySelector('#carte canvas,#dossier canvas');return f.contentWindow.APPLIS.sansQR&&c&&getComputedStyle(c).display==='none'}),g),'aucun QR code d’appli sur l’écran');
+
+/* le juke-box du salon joue une chanson */
+const jb=cadre(pc,'jukebox/');await jb.waitForFunction(()=>window.__ecran&&__ecran.role==='chef'&&__ecran.relaisOk>=0,null,{timeout:30000});
+await jb.evaluate(([t,p])=>{__ecran.JUKE.ajoute(t,p);__ecran.JUKE.demarre()},[{id:Fx.CAT[0].id,ti:Fx.CAT[0].name,ar:Fx.CAT[0].artists.map(a=>a.name).join(', '),im:Fx.CAT[0].album.images[0].url.split('/').pop(),mi:Fx.CAT[0].album.images[2].url.split('/').pop(),d:200,x:0},{id:'inv0',n:'Léa',c:0}]);
+await jb.waitForFunction(()=>__ecran.JUKE.ph==='joue',null,{timeout:15000});ok(true,'le juke-box du salon joue');
+
+/* ----- la télécommande ----- */
+console.log('— la télécommande');
+const hote=await tel('hote');await hote.goto(lienTele);await hote.waitForSelector('.ecran',{timeout:15000});
+ok(!hote.url().includes(g),'la clé ne reste pas dans la barre d’adresse');
+ok((await hote.textContent('.ecran .nom'))==='Écran du salon','elle voit l’écran du salon');
+await pc.waitForFunction(()=>!document.getElementById('regl').open,null,{timeout:8000}).then(()=>ok(true,'l’écran referme ses réglages dès que la télécommande est là'),()=>ok(false,'l’écran referme ses réglages'));
+await cap(hote,'tele-1');
+
+/* ----- le portable ouvre sa propre soirée, la télécommande l'ajoute à la sienne ----- */
+console.log('— le portable');
+const pt=await ecran('portable',1920,1080,'tele');await pt.waitForFunction(()=>window.__ensemble&&__ensemble.applis.length>0,null,{timeout:20000});
+const soiree2=await pt.evaluate(()=>APPLIS.soiree);ok(soiree2!==soiree,'le portable a d’abord sa propre soirée ('+soiree2+' contre '+soiree+')');
+const lien2=await pt.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0));
+await hote.goto(lien2);await hote.waitForSelector('#autre:not([hidden])');await cap(hote,'tele-ajout');await hote.click('#bAjoute');
+await pt.waitForFunction(s=>window.APPLIS&&APPLIS.soiree===s&&window.__ensemble&&__ensemble.applis.length>0,soiree,{timeout:25000});ok(true,'le portable a rejoint la soirée du PC fixe');
+await hote.waitForFunction(()=>document.querySelectorAll('.ecran:not(.muet)').length===2,null,{timeout:20000});ok(new URL(hote.url()).searchParams.get('p')===soiree,'la télécommande revient à sa soirée et voit les deux écrans');
+let e=await E(pt);ok(e.role==='tele'&&e.vue==='bestiole/'&&e.a.includes('oscars/'),'la télé montre la bestiole, les Oscars attendent derrière : '+JSON.stringify(e));
+await dort(3500);await cap(pt,'tele-ecran');await cap(hote,'tele-2');
+
+/* ----- un invité : le QR code de la soirée, l'accueil et ses tuiles ----- */
+console.log('— un invité');
+const inv=await tel('invite');await inv.goto(lienInv);await inv.fill('#nom','Élodie');await inv.click('#go');
+await inv.waitForFunction(()=>document.querySelectorAll('#applisT a').length>=4,null,{timeout:20000});
+const tuiles=await inv.$$eval('#applisT a',L=>L.map(a=>a.textContent));ok(tuiles.includes('Envoyer une photo')&&tuiles.includes('Choisir une chanson')&&tuiles.includes('Ma mission secrète'),'l’accueil propose les applis : '+tuiles.join(', '));
+await inv.waitForSelector('#soifB:not([hidden])',{timeout:10000});ok(true,'le bouton « J’ai soif ! » est là');await dort(5000);
+ok(new URL(inv.url()).pathname.endsWith('/salon/m.html'),'l’invité reste à l’accueil tant qu’il n’a rien choisi');await cap(inv,'invite-accueil');
+
+/* ----- « J'ai soif ! » ----- */
+console.log('— j’ai soif');
+await pc.mouse.click(800,700);await inv.click('#soifB');await inv.waitForSelector('#soif-f');await cap(inv,'invite-soif');await inv.click('#soif-f .bz');
+await pc.waitForSelector('#soif.la',{timeout:8000});const txt=await pc.textContent('#soif');ok(/Élodie/.test(txt),'le bandeau s’affiche sur l’écran du salon : « '+txt.trim()+' »');await dort(700);await cap(pc,'soif-salon');
+await pt.waitForSelector('#soif.la',{timeout:4000}).then(()=>ok(true,'et sur la télé'),()=>ok(false,'et sur la télé'));
+await inv.waitForSelector('#soif-f p.ok',{timeout:6000}).then(()=>ok(true,'le téléphone apprend que ça a sonné'),()=>ok(false,'le téléphone apprend que ça a sonné'));
+ok(await pc.evaluate(()=>__ensemble.etat().son===1),'la sonnette a de quoi sonner (son activé par un clic)');
+await hote.waitForSelector('#soifs li',{timeout:8000});ok(/Élodie/.test(await hote.textContent('#soifs li')),'la télécommande liste Élodie');await cap(hote,'tele-soif');
+await inv.click('#soif-f .bz',{timeout:1000}).catch(()=>{});await dort(1500);ok((await E(pc)).soifs.length===1,'un second appui dans la foulée ne resonne pas');
+await hote.click('#soifs li button');await pc.waitForFunction(()=>__ensemble.soifs.length===0,null,{timeout:8000});ok(true,'« Servi » vide la liste sur les écrans');
+await inv.waitForFunction(()=>[...document.querySelectorAll('[role=status]')].some(e=>/arrive/.test(e.textContent)),null,{timeout:6000}).then(()=>ok(true,'l’invité est prévenu que son verre arrive'),()=>ok(false,'l’invité est prévenu que son verre arrive'));
+
+/* ----- un jeu à téléphones sur la télé ----- */
+console.log('— un jeu sur la télé');
+await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu',{timeout:15000});const nb=await hote.$$eval('#liste .jeu',L=>L.length);
+ok(nb>30&&nb<70,nb+' jeux proposés sur la télé (ceux qui se jouent au mur)');await hote.fill('#cherche','petit bac');await hote.click('#liste .jeu .tete');await cap(hote,'tele-jeux');await hote.click('#liste .jeu .b.vif');
+await pt.waitForFunction(()=>__ensemble.jeu==='bac/',null,{timeout:10000});ok(true,'le jeu s’ouvre sur la télé');
+await inv.waitForURL(/\/bac\/m\.html/,{timeout:25000}).then(()=>ok(true,'le téléphone de l’invité suit le jeu'),()=>ok(false,'le téléphone de l’invité suit le jeu : '+inv.url()));
+ok(new URL(hote.url()).pathname.endsWith('/ensemble/m.html'),'la télécommande, elle, ne bouge pas');
+await jb.waitForFunction(()=>!!__ecran.JUKE.jeu,null,{timeout:9000}).then(()=>ok(true,'le juke-box du salon se tait pendant le jeu'),()=>ok(false,'le juke-box du salon se tait pendant le jeu'));
+e=await E(pc);ok(e.z.length===3&&!e.jeu,'l’écran du salon garde ses trois zones');await cap(pt,'jeu-tele');
+await hote.waitForFunction(()=>/Jeu : Le petit bac/.test(document.querySelector('.ecran:nth-child(2) .quoi').textContent),null,{timeout:8000});ok(true,'la télécommande dit quel jeu tourne');await cap(hote,'tele-3');
+await hote.click('.ecran:nth-child(2) .b.rouge');await pt.waitForFunction(()=>!__ensemble.jeu&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'« Arrêter le jeu » ramène la bestiole');
+await jb.waitForFunction(()=>!__ecran.JUKE.jeu,null,{timeout:12000}).then(()=>ok(true,'et la musique reprend'),()=>ok(false,'et la musique reprend'));
+await inv.waitForURL(/\/salon\/m\.html/,{timeout:30000}).then(()=>ok(true,'l’invité revient à l’accueil'),()=>ok(false,'l’invité revient à l’accueil : '+inv.url()));
+
+/* ----- le QR code 30 secondes, les Oscars, le sol ----- */
+console.log('— QR code, Oscars, sol');
+await hote.click('#bQrTous');await pc.waitForSelector('#qrc:not([hidden])',{timeout:6000});await pt.waitForSelector('#qrc:not([hidden])',{timeout:6000});ok(true,'le QR code de la soirée s’affiche sur les deux écrans');await dort(600);await cap(pc,'qr-salon');
+await hote.waitForFunction(()=>/Cacher/.test(document.getElementById('bQrTous').textContent),null,{timeout:6000});await hote.click('#bQrTous');await pc.waitForSelector('#qrc',{state:'hidden',timeout:6000});ok(true,'et se retire');
+await hote.click('.ecran:nth-child(2) .b.pt[aria-pressed=false]:has-text("Oscars")');await pt.waitForFunction(()=>__ensemble.vue==='oscars/',null,{timeout:8000});ok(true,'la télécommande met les Oscars devant sur la télé');await dort(2500);await cap(pt,'oscars-tele');
+await hote.waitForSelector('.ecran:nth-child(2) .cmd .b',{timeout:8000}).then(async()=>ok(/cérémonie/i.test(await hote.textContent('.ecran:nth-child(2) .cmd')),'elle peut lancer la cérémonie : « '+(await hote.textContent('.ecran:nth-child(2) .cmd')).trim()+' »'),()=>ok(false,'elle peut lancer la cérémonie'));
+await hote.click('.ecran:nth-child(2) .b.pt:has-text("au sol")');await pt.waitForFunction(()=>__ensemble.role==='sol'&&!document.getElementById('veille').hidden,null,{timeout:8000});
+ok(/[?&]r=sol/.test(pt.url())&&(await E(pt)).a.includes('oscars/'),'le portable passe au vidéoprojecteur sans recharger (les Oscars restent ouverts)');await cap(pt,'sol-veille');
+await hote.waitForFunction(()=>/Vidéoprojecteur/.test(document.querySelector('.ecran:nth-child(2) .nom').textContent),null,{timeout:8000});
+await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu');const nbSol=await hote.$$eval('#liste .jeu',L=>L.length);ok(nbSol>nb,nbSol+' jeux proposés au sol');
+await hote.fill('#cherche','sol fragile');await hote.click('#liste .jeu .tete');await hote.click('#liste .jeu .b.vif');await pt.waitForFunction(()=>__ensemble.jeu==='aventure/?jeu=fragile',null,{timeout:10000});
+const u=await pt.evaluate(()=>document.querySelector('#jeu iframe').src);ok(/ecran=sol/.test(u),'le jeu au sol s’ouvre en mode « image au sol » : '+u.replace(B,''));await dort(2500);await cap(pt,'jeu-sol');
+await hote.waitForSelector('.ecran:nth-child(2) .cmd .b',{timeout:6000}).then(async()=>console.log('   commandes du jeu au sol :',(await hote.$$eval('.ecran:nth-child(2) .cmd .b',L=>L.map(b=>b.textContent))).join(' | ')),()=>console.log('   (ce jeu n’offre pas de commande pour l’instant)'));
+await hote.click('.ecran:nth-child(2) .b.pt:has-text("sur la télé")');await pt.waitForFunction(()=>__ensemble.role==='tele'&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'retour à la télé : le jeu s’arrête, la bestiole revient');
+
+/* ----- une adresse qui n'est pas un jeu du site n'est pas ouverte ----- */
+await hote.waitForFunction(()=>[...__tele.ecrans.values()].some(x=>x.e.r==='tele'),null,{timeout:8000});
+await hote.evaluate(()=>{const id=[...__tele.ecrans.values()].find(x=>x.e.r==='tele').e.id;__tele.ordre(id,{c:'jeu',h:'https://example.org/',e:'mur'});__tele.ordre(id,{c:'jeu',h:'../ailleurs/',e:'mur'})});await dort(1500);ok(!(await E(pt)).jeu,'un ordre vers une adresse hors du catalogue est ignoré');
+
+/* ----- l'hôte retire une photo qui n'est pas la sienne ; un invité ne le peut pas ----- */
+console.log('— retirer une photo');
+const ph=cadre(pc,'photos/'),jpg=Buffer.from(await pc.evaluate(()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');x.fillStyle='#b5332e';x.fillRect(0,0,800,600);x.fillStyle='#fff';x.font='90px sans-serif';x.fillText('Essai',280,330);return c.toDataURL('image/jpeg',.8).split(',')[1]}),'base64');
+await ph.waitForFunction(()=>window.__ecran&&__ecran.role==='chef',null,{timeout:20000});await ph.setInputFiles('#fichier',[{name:'essai.jpg',mimeType:'image/jpeg',buffer:jpg}]);await ph.waitForSelector('#ajout[open]');await ph.fill('#ajoutQui','Léa');await ph.click('#ajoutOk');
+await ph.waitForFunction(()=>__ecran.ALBUM.F.size===1,null,{timeout:30000});
+const vaPhotos=async(p,clic)=>{await clic();await p.waitForURL(/\/photos\/m\.html/,{timeout:15000});await p.locator('#go:visible, #prendre:visible').first().waitFor({timeout:20000});if(await p.isVisible('#go')){await p.fill('#nom','Essai');await p.click('#go')}await p.waitForSelector('#galerie > *',{timeout:25000});await p.click('#galerie > *');await p.waitForSelector('#vue[open]')};
+await vaPhotos(inv,()=>inv.click('#applisT a:has-text("photo")'));ok(await inv.isHidden('#oter'),'un invité ne peut pas retirer la photo d’un autre');
+await hote.waitForSelector('#applis a:has-text("Photos")',{timeout:10000});await vaPhotos(hote,()=>hote.click('#applis a:has-text("Photos")'));ok(await hote.isVisible('#oter'),'l’hôte, lui, a le bouton « Retirer du mur »');
+await hote.click('#oter');await hote.click('#oter');await ph.waitForFunction(()=>__ecran.ALBUM.F.size===0,null,{timeout:10000}).then(()=>ok(true,'la photo quitte le mur'),()=>ok(false,'la photo quitte le mur'));
+await hote.click('#fermer').catch(()=>{});await hote.waitForSelector('#applis a:has-text("Régie")',{timeout:8000});await cap(hote,'hote-photos');await hote.click('#applis a:has-text("Régie")');await hote.waitForURL(/\/ensemble\/m\.html/);
+await hote.waitForSelector('.ecran',{timeout:15000});ok(true,'l’onglet « Régie » ramène l’hôte à sa télécommande');
+ok(await inv.locator('#applis button.soif').count()===1,'dans une appli, l’invité garde le bouton « J’ai soif » dans la barre du bas');await inv.click('#fermer').catch(()=>{});await cap(inv,'invite-photos');
+
+console.log(rates?rates+' contrôle(s) raté(s)':'TOUT EST BON');await b.close();process.exit(rates?1:0);

@@ -31,6 +31,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 #moment{width:100%;padding:14px 18px;border-radius:16px;background:rgba(0,0,0,.32)}
 #moment b{display:block;font:400 23px/1.15 "Lilita One",system-ui,sans-serif;color:#fff;margin:2px 0 4px}
 #etat{font-size:14px;color:#8fb0b5}
+/* les applis de la soirée (lib/applis.js) : une tuile chacune, et le buzzer des verres vides */
+#applisT{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#applisT a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:10px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font:900 17px/1.15 Nunito,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);touch-action:manipulation}
+#applisT a:active{transform:translateY(2px);background:rgba(255,255,255,.16)}
+#applisT a svg{width:34px;height:34px;fill:#ffcf50;flex:none}
+#applisT a:last-child:nth-child(odd){grid-column:1/-1}
+#applisT a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#soifB{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;border:0;border-radius:18px;background:linear-gradient(#f2545b,#c1272d);color:#fff;font:400 24px/1 "Lilita One",system-ui,sans-serif;box-shadow:0 5px 0 #7c1219;touch-action:manipulation}
+#soifB:active{transform:translateY(3px);box-shadow:0 2px 0 #7c1219}
+#soifB svg{width:28px;height:28px;fill:currentColor;flex:none}
+body.applis #lanterne{width:min(22vw,11vh,84px)}body.applis h1{font-size:30px}body.applis main{gap:12px;justify-content:flex-start}body.applis #texte{font-size:16px}
 @media (prefers-reduced-motion:reduce){#lanterne{animation:none}}
 </style>
 </head>
@@ -47,6 +58,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
   <canvas id="lanterne" width="600" height="600" aria-hidden="true"></canvas>
   <h1 id="titre"></h1>
   <p id="texte">Garde cette page ouverte. Dès qu'un jeu à téléphones commence, il s'ouvre ici tout seul.</p>
+  <nav id="applisT" aria-label="Les applis de la soirée" hidden></nav>
+  <button type="button" id="soifB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5.500 2.500h13l-1.500 17.600a1.600 1.600 0 0 1-1.600 1.400H8.600A1.600 1.600 0 0 1 7 20.100zm2.400 2.200 1.200 14.600h5.800l1.200-14.600z"/></svg>J’ai soif !</button>
   <div id="moment" role="status" hidden><span class="doux">En ce moment</span><b id="m_nom"></b><span class="doux">Ce jeu se joue sans téléphone : tu peux poser le tien.</span></div>
   <button type="button" class="lien" id="change">Changer de prénom ou de couleur</button>
   <p class="doux">Si ton téléphone se met en veille, rallume-le : tu retrouveras le jeu en cours.</p>
