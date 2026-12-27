@@ -78,7 +78,11 @@ function ajuste(){if(!G)return;const b=$('titre'),t=$('ti'),px=v=>v*G.u+'px',
 function titre(s,t,a,lien){const k=[s,t,a,lien&&lien[0]].join('|');if(k===dit)return;const neuf=!dit||k.split('|')[1]!==dit.split('|')[1];dit=k;const f=()=>{$('sur').textContent=s;$('sur').hidden=!s;$('ti').textContent=t;$('ar').textContent=a;$('ar').hidden=!a;$('agir').hidden=!lien;if(lien)$('agir').replaceChildren(Object.assign(el('a','',lien[0]),{href:lien[1]}));ajuste();$('titre').classList.remove('change')};
   if(neuf&&$('ti').textContent){$('titre').classList.add('change');clearTimeout(titre.t);titre.t=setTimeout(f,360)}else f()}
 let cases=[];
-function lacase(i,cle,f){const c=$('cases').children[i];if(!c||cases[i]===cle)return;const vide=cases[i]===undefined;cases[i]=cle;clearTimeout(c.t);const pose=()=>{c.replaceChildren(...f());c.classList.remove('change')};if(vide)return pose();c.classList.add('change');c.t=setTimeout(pose,350)}
+/* un titre long se resserre avant d'être coupé */
+function serre(b){if(b.scrollWidth<=b.clientWidth+1)return;b.style.fontStretch='75%';const r=b.clientWidth/b.scrollWidth;if(r<1)b.style.fontSize='calc(var(--u)*'+Math.max(2.6,3.32*r).toFixed(2)+')'}
+function lacase(i,cle,f){const c=$('cases').children[i];if(!c||cases[i]===cle)return;const vide=cases[i]===undefined;cases[i]=cle;clearTimeout(c.t);const pose=()=>{c.replaceChildren(...f());c.classList.remove('change');const b=c.querySelector('b');if(b)serre(b)};if(vide)return pose();c.classList.add('change');c.t=setTimeout(pose,350)}
+/* « On zappe ? » : une pastille par voix nécessaire, rouge quand elle est donnée (sans dire par qui) */
+const voix=(n,b)=>{const e=el('span','vote','On zappe ?');if(b>6)e.append(el('b','',n+' / '+b));else{const p=el('i');for(let i=0;i<b;i++)p.append(el('u',i<n?'oui':''));e.append(p)}e.setAttribute('aria-label','On zappe ? '+n+' sur '+b);return e};
 const coeurs=n=>{const e=el('em');e.append(svg(COEUR,'#fff'),String(n));return e};
 
 /* ---------- le dessin ---------- */
@@ -89,29 +93,32 @@ function dessine(){if(!G||!E)return;const ph=E.ph,c=E.c,file=L.l||[],jeu=ph==='j
   else if(ph==='depart'&&E.jo&&file.length){dep=file[0];l=file.slice(1);haut={cle:'k'+dep[0],o:{im:taille(dep[4],'b273'),mi:dep[4],c:dep[5]==='*'?'#26222a':coul(dep[7]),n:dep[5]==='*'?'':dep[6]},im:dep[4]}}
   else haut={cle:'maison',o:{art:ART,c:'#d9412f',n:''},im:''};
   if(c)l=l.filter(f=>f[0]!==c.k);
+  /* personne n'attend, mais Spotify sait ce qui vient : ce disque prend la première place (même élément quand il montera sur l'étagère du haut) */
+  const ap=c&&E.ap;if(ap)l=[['',ap.id,ap.ti,ap.ar,ap.mi,'*',ap.g,0,0,'s'+ap.ti],...l];
   /* les textes */
   const pn=E.pn&&ph!=='joue'&&ph!=='autre'&&ph!=='jeu'&&PANNES[E.pn];
   if(E.muet)titre('',E.muet[0],E.muet[1]);
   else if(pn)titre('',...pn);
   else if(jeu)titre('',cache?'Place au jeu !':'Place au jeu !',(E.j&&E.j.a?E.j.a+' a pris la musique. ':'')+'Le juke-box reprend juste après.');
   else if(ph==='connexion')titre('','Il reste à relier Spotify','Touche l’écran, puis « Réglages ».');
-  else if(ph==='joue'||ph==='pause'||ph==='autre')titre(ph==='pause'?'En pause':ph==='autre'&&file.length?'Ensuite, vos chansons':'',c?c.ti:'',c?c.ar:'');
+  else if(ph==='joue'||ph==='pause'||ph==='autre')titre(ph==='pause'?'En pause':ph==='autre'&&file.length&&!ap?'Ensuite, vos chansons':'',c?c.ti:'',c?c.ar:'');
   else if(dep)titre(E.t?'Ça démarre dans '+E.t+' s':'La musique arrive…',dep[2],dep[3]);
   else if(file.length)titre('La playlist se remplit',pl(E.nb||file.length,'chanson'),'Elles sont enregistrées au fur et à mesure dans Spotify.');
   else titre('','On écoute quoi ?','Scanne le code et ajoute ta première chanson.');
   /* qui l'a choisie, sur le bord de l'étagère */
-  const qui=c&&(ph==='joue'||ph==='pause')&&c.id!=='*'?[c.n,c.c]:dep&&dep[5]!=='*'?[dep[6],dep[7]]:null,kq=qui?qui.join('|'):'';if($('choix').dataset.k!==kq){$('choix').dataset.k=kq;$('choix').replaceChildren(...qui?[ruban('Choisie par '+qui[0],coul(qui[1]))]:[])}
-  const co=c&&(ph==='joue'||ph==='pause')?c.co:0,v=ph==='joue'&&E.pa&&E.pa[0]?'On passe ? '+E.pa[0]+'/'+E.pa[1]:'',kb=co+'|'+v;if($('bravo').dataset.k!==kb){$('bravo').dataset.k=kb;const B=[];if(co){const s=el('span');s.append(svg(COEUR,'#fff'),String(co));B.push(s)}if(v)B.push(el('span','vote',v));$('bravo').replaceChildren(...B)}
+  const qui=c&&c.k&&(ph==='joue'||ph==='pause')&&c.id!=='*'?[c.n,c.c]:dep&&dep[5]!=='*'?[dep[6],dep[7]]:null,kq=qui?qui.join('|'):'';if($('choix').dataset.k!==kq){$('choix').dataset.k=kq;$('choix').replaceChildren(...qui?[ruban('Choisie par '+qui[0],coul(qui[1]))]:[])}
+  const co=c&&(ph==='joue'||ph==='pause')?c.co:0,v=(ph==='joue'||ph==='autre')&&E.pa&&E.pa[0]?E.pa[0]+'/'+E.pa[1]:'',kb=co+'|'+v;if($('bravo').dataset.k!==kb){$('bravo').dataset.k=kb;const B=[];if(co){const s=el('span');s.append(svg(COEUR,'#fff'),String(co));B.push(s)}if(v)B.push(voix(...E.pa));$('bravo').replaceChildren(...B)}
   $('avance').style.transform='scaleX('+(c&&c.d&&(ph==='joue'||ph==='pause'||ph==='autre')?clamp(place_(),0,1):0)+')';
   /* les disques en place, ceux qui arrivent, ceux qui partent */
   const garde=new Set([haut.cle]),prete=pretAvant,voulu=[];let d=pose_.get(haut.cle);
-  for(let i=0;i<G.n;i++){const f=!cache&&l[i];voulu.push(f?{cle:'k'+f[0],f}:{cle:'v'+i+(cache?'c':''),f:null});garde.add(voulu[i].cle)}
+  for(let i=0;i<G.n;i++){const f=!cache&&l[i];voulu.push(f?{cle:f[9]||'k'+f[0],f}:{cle:'v'+i+(cache?'c':''),f:null});garde.add(voulu[i].cle)}
   for(const x of[...pose_.values()])if(!garde.has(x.cle))part(x);
   if(!d){d=fabrique(haut.cle,haut.o);place(d,-1);if(prete)arrive(d)}else if(d.rang!==-1)place(d,-1);
   const joue=ph==='joue'||ph==='autre';d.e.classList.toggle('joue',joue||ph==='pause'||haut.cle==='maison');vitesse(d,joue||haut.cle==='maison'&&(ph==='vide'||jeu)?1:0);
   teinte(haut.im?haut.cle:'maison',haut.im);
   voulu.forEach(({cle,f},i)=>{let x=pose_.get(cle);if(!x){x=fabrique(cle,f?{im:taille(f[4],'b273'),mi:f[4],c:f[5]==='*'?'#26222a':coul(f[7]),n:f[5]==='*'?'':f[6]}:{vide:1,c:['#d9412f','#f08a24','#2c9c8f','#245a86','#f7c342','#8a4a9a','#d9412f'][i]});place(x,i);if(f&&prete)arrive(x)}else if(x.rang!==i)place(x,i);
-    if(f)lacase(i,cle+'|'+f[8]+'|'+f[6],()=>{const r=[ruban(f[5]==='*'?'Spotify':f[6],f[5]==='*'?'#26222a':coul(f[7]))];if(f[8])r.push(coeurs(f[8]));const l=el('div');l.append(...r);return[l,el('b','',f[2]),el('small','',f[3])]});
+    /* le dernier titre annoncé déborde au-dessus des places vides */
+    const libre=f&&i===l.length-1?G.n-i:1;if(f)lacase(i,cle+'|'+f[8]+'|'+f[6]+'|'+libre,()=>{$('cases').children[i].style.setProperty('--l',libre>1?(libre*G.pas-2.2)*G.u+'px':'100%');const r=[ruban(f[5]==='*'?f[6]&&f[9]?f[6]:'Spotify':f[6],f[5]==='*'?'#26222a':coul(f[7]))];if(f[8])r.push(coeurs(f[8]));const l=el('div');l.append(...r);return[l,el('b','',f[2]),el('small','',f[3])]});
     else lacase(i,'v'+(cache?'c':i===l.length?l.length?'t':'p':''),()=>{const l_=el('div');if(cache)l_.append(ruban('Surprise','#1f6f68'));else if(i===l.length)l_.append(ruban(l.length?'Et toi ?':'La tienne ?','#d9412f'));return[l_]})});
   const reste=l.length-G.n;$('suivre').replaceChildren(...cache||!l.length?[]:['À suivre',...reste>0?[el('small','',' et '+pl(reste,'autre'))]:[]]);
   pretAvant=true;fil()}

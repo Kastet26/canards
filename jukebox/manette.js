@@ -44,7 +44,7 @@ $('chercher').onclick=()=>REC.ouvre();
 /* ---------- la chanson en cours ---------- */
 let envols=0;$('aime').onclick=()=>{const c=S&&S.c;if(!c)return;vib(20);if(c.k&&c.id!==moi.id&&!coeurs.has(c.k)){coeurs.add(c.k);gardeC();demande({t:'coeur',s:c.k,o:1});suit()}else envols++};
 setInterval(()=>{if(envols){demande({t:'envol',n:Math.min(4,envols)},3);envols=0}},700);
-$('passe').onclick=async()=>{$('passe').disabled=true;const r=await demande({t:'passe'},8);$('passe').disabled=false;if(r.err==='tot')dit('Laisse-lui au moins quelques secondes !');else if(r.err&&r.err!=='non')dit(ERR[r.err]||ERR.muet)};
+$('passe').onclick=async()=>{$('passe').disabled=true;const r=await demande({t:'passe'},8);$('passe').disabled=false;vib(20);if(r.z)dit('Zappée ! Au suivant.');else if(r.v)dit('Ta voix compte ! Encore '+(r.b-r.n)+' et on change.');else if(r.err==='tot')dit('Laisse-lui au moins quelques secondes !');else if(r.err&&r.err!=='non')dit(ERR[r.err]||ERR.muet)};
 $('relance').onclick=async()=>{$('relance').disabled=true;await demande({t:'relance'},8);setTimeout(()=>$('relance').disabled=false,2500)};
 function avance(){const c=S&&S.c;$('jauge').hidden=!c||!c.d;if(c&&c.d)$('jauge').firstElementChild.style.width=Math.min(100,(c.p+(S.ph==='pause'?0:now()-S.recu))/c.d*100)+'%'}
 function suit(){if(!dedans||!S)return;const c=S.c,ph=S.ph,mien=c&&c.id===moi.id;let q,t,a;
@@ -54,14 +54,19 @@ function suit(){if(!dedans||!S)return;const c=S.c,ph=S.ph,mien=c&&c.id===moi.id;
   else if(ph==='connexion')[q,t,a]=['Encore un instant','Le juke-box n’est pas encore relié à Spotify',''];else[q,t,a]=['Le juke-box t’attend','Choisis la première chanson',''];
   $('eQuoi').textContent=q;$('eTitre').textContent=t;$('eArt').textContent=a;const src=c&&c.mi?pochette(c.mi):'';$('eImg').hidden=!src;if(src&&$('eImg').getAttribute('src')!==src)$('eImg').src=src;
   $('gestes').hidden=!c||ph==='pause';$('relancer').hidden=ph!=='pause';const co=c?c.co:0,ai=c&&coeurs.has(c.k);$('aime').textContent='❤️ '+(ai||mien?co||'Bravo !':'J’aime'+(co?' · '+co:''));$('aime').setAttribute('aria-pressed',String(!!ai));
-  $('passe').hidden=!S.vp||ph!=='joue';const pa=S.pa||[0,2,[]],oui=pa[2].includes(moi.id);$('passe').textContent=mien?'Passer ma chanson':pa[0]?'On passe ? '+pa[0]+' / '+pa[1]:'On passe ?';$('passe').setAttribute('aria-pressed',String(oui));
-  $('lien').hidden=!S.url;if(S.url)$('lien').href=S.url;avance()}
+  $('passe').hidden=!S.vp||ph!=='joue'&&ph!=='autre';const pa=S.pa||[0,2,[]],oui=pa[2].includes(moi.id);$('passe').textContent=mien?'Passer ma chanson':(oui?'Voté':'Zapper')+(pa[0]?' · '+pa[0]+'/'+pa[1]:'');$('passe').setAttribute('aria-pressed',String(oui));
+  /* quelqu'un vient de lancer le vote : les autres l'apprennent sans regarder le mur */
+  if(pa[0]&&!voix&&!oui&&!mien&&!$('passe').hidden&&!REC.ouverte)dit('On zappe cette chanson ? Il faut '+pa[1]+' voix.');voix=pa[0];
+  $('lien').hidden=!S.url;if(S.url)$('lien').href=S.url;const k=S.ap?S.ap.id:'';if(k!==kAp){kAp=k;listes()}avance()}
+let voix=0,kAp='';
 /* ---------- la liste ---------- */
 function ligne(f,i){const[k,,ti,ar,mi,pid,pn,pc,co]=f,mien=pid===moi.id,d=el('div','titre'),im=el('img'),t=el('span','',ti),s=el('small');im.src=pochette(mi);im.alt='';im.loading='lazy';const p=el('i');p.style.background=(COULEURS[pc]||COULEURS[0])[1];
   if(mien)s.textContent=(i?'Passe dans '+(i+1)+' chansons':'C’est la prochaine !')+(co?' · ❤️ '+co:'');else s.append(p,pn+' · '+ar);t.append(s);d.append(im,t);
   if(mien){const b=el('button','','Retirer');b.onclick=async()=>{b.disabled=true;await demande({t:'retire',s:k});b.disabled=false};d.append(b)}
   else{const o=coeurs.has(k),b=el('button','c','❤️ '+(co||''));b.setAttribute('aria-pressed',String(o));b.setAttribute('aria-label',(o?'Enlever mon cœur de ':'Mettre un cœur à ')+ti);b.onclick=()=>{const v=!aime(k);bat(k,v);b.setAttribute('aria-pressed',String(v))};d.append(b)}return d}
+/* la suite de la playlist de l'hôte, quand aucun invité ne passe avant */
+function ligneAp(a){const d=el('div','titre'),im=el('img'),t=el('span','',a.ti);im.src=pochette(a.mi);im.alt='';t.append(el('small','',a.ar));d.append(im,t,el('em','','Juste après'));return d}
 function listes(){if(!dedans)return;const A=L.l.map((f,i)=>[f,i]),M=A.filter(([f])=>f[5]===moi.id);$('miennes').hidden=!M.length;$('mes').replaceChildren(...M.map(x=>ligne(...x)));
-  const O=A.filter(([f])=>f[5]!==moi.id);$('file').replaceChildren(...O.length?O.map(x=>ligne(...x)):[el('p','petit',M.length?'Pour l’instant, il n’y a que tes chansons.':'Rien pour l’instant : à toi de lancer la soirée !')]);REC.maj()}
+  const O=A.filter(([f])=>f[5]!==moi.id);const ap=S&&S.c&&S.ap;$('file').replaceChildren(...ap?[ligneAp(ap)]:[],...O.length?O.map(x=>ligne(...x)):[el('p','petit',M.length?'Pour l’instant, il n’y a que tes chansons.':ap?'Aucune chanson d’invité pour l’instant : ajoute la tienne !':'Rien pour l’instant : à toi de lancer la soirée !')]);REC.maj()}
 window.__manette={moi,get S(){return S},get L(){return L},REC,get resus(){return REC.resus}};
 }
