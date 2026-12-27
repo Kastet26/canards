@@ -24,7 +24,7 @@ const va=()=>{const T=window.TELE,A=window.ALERTES;if(!T||!A||document.getElemen
   plus.id='alPlus';plus.hidden=true;lEcart.append(el('span','','Environ toutes les'));lQui.append(el('span','','Lesquelles'));
   const bEcart=ECARTS.map(([m,n])=>{const b=bouton(n,()=>regle({ecart:m}),'pt');lEcart.append(b);return[m,b]}),
     bQui=Object.keys(A.LISTE).map(i=>{const b=bouton(A.LISTE[i].nom,()=>{const r=reglages(),sans=r.sans.includes(i)?r.sans.filter(k=>k!==i):[...r.sans,i];if(sans.length>=bQui.length)return dit('Garde au moins une alerte.');regle({sans})},'pt');lQui.append(b);return[i,b]});
-  plus.append(lEcart,lQui,el('p','aide','Jamais pendant un jeu ni pendant la cérémonie des Oscars. Elles s’arrêtent d’elles-mêmes au bout de huit heures.'));
+  plus.append(lEcart,lQui,el('p','aide','Jamais pendant un jeu, une annonce du pilote automatique ou la cérémonie des Oscars. Elles s’arrêtent d’elles-mêmes au bout de huit heures.'));
   carte.append(bAl,aide,enCours,lAuto,plus,lZik);s.append(el('h2','','Les alertes surprises'),carte);
   const apres=document.getElementById('sMus');if(apres)apres.after(s);else document.querySelector('main').prepend(s);
 

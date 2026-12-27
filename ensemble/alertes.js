@@ -34,7 +34,7 @@ const chef=()=>{if(!E.role)return false;const r=RANG[E.role]??9;return!vifs().so
 /* de la musique quelque part ? (le juke-box d'un écran de la soirée) */
 const joue=()=>{const m=E.musique();return!!(m&&m.s)||vifs().some(e=>e.mus&&e.mus.s)};
 /* un moment à ne pas couper : un jeu, la cérémonie des Oscars, le QR code affiché, une annonce ou un vote du pilote automatique (pilote.js) */
-const pilote=()=>{try{const P=window.PILOTE;return!!P&&(!!P.voteEnCours||!!(P.vues&&P.vues.length))}catch(e){return false}};
+const pilote=()=>{try{const P=window.PILOTE;return!!P&&(!!P.voteEnCours||!!(P.vues&&P.vues.some(v=>Date.now()<(+v.fin||0)+30e3)))}catch(e){return false}};
 const occupe=()=>!!E.jeu||(E.role==='tele'&&E.vue==='oscars/')||E.qr||pilote()||vifs().some(e=>(e.v&&(e.v.j||(e.r==='tele'&&e.v.d==='oscars/')))||e.qr>0||(e.pj&&/^(ouvre|fiche|hall|jeu)$/.test(e.pj.ph)));
 
 /* ---------- le volume du juke-box : plus fort pour danser, tout bas pour chuchoter, puis comme avant ---------- */
