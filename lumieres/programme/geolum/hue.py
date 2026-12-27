@@ -15,6 +15,7 @@ import time
 import urllib.request
 
 from . import couleur as C
+from . import journal
 
 NOM_APPLI = 'geogame#lumieres'
 
@@ -179,7 +180,8 @@ class Pont:
         self.file = queue.Queue()
         self.dernier = {}              # le dernier ordre en attente par lampe
         self.ok, self.erreur = 0.0, ''
-        self.envois = 0
+        self.envois = self.acceptes = self.refus = 0
+        self.noms = {}                 # {id de lampe: son nom}, pour le journal
         self.vivant = True
         threading.Thread(target=self._boucle, daemon=True).start()
 
@@ -219,6 +221,7 @@ class Pont:
             m['etat'] = {'rvb': rvb, 'lum': lum, 'eteint': not allume}
             m['sauve'] = dict(sauve, on={'on': allume}, dimming={'brightness': max(m['mini'], lum * 100)})
             meta['hue:' + l['id']] = m
+            self.noms['hue:' + l['id']] = (l.get('metadata') or {}).get('name') or 'Lampe'
             res.append({'id': 'hue:' + l['id'], 'nom': (l.get('metadata') or {}).get('name') or 'Lampe', 'piece': pieces.get(app, ''),
                         'genre': 'couleur' if m['couleur'] else 'blanc' if m['blanc'] else 'variateur', 'marque': 'hue'})
         self.meta = meta
@@ -252,28 +255,44 @@ class Pont:
             o = self.dernier.pop(lid, None)
             if not o:
                 continue                               # déjà parti avec un ordre plus récent
-            self._pose(lid, self.corps(o))
+            try:
+                self._pose(lid, self.corps(o))
+            except Exception as e:                     # rien ne doit arrêter ce fil : sans lui, plus aucun ordre ne part
+                self.erreur = 'ordre impossible (%s : %s)' % (type(e).__name__, e)
+                journal.note('pont Hue : %s pour « %s »' % (self.erreur, self.noms.get(lid, lid[-6:])), 'hue-ordre', 10)
 
     def _pose(self, lid, corps):
         try:
             code, j = self.l.demande('PUT', '/clip/v2/resource/light/' + lid.split(':', 1)[1], corps, self.cle)
             self.envois += 1
+            e = ''
+            if isinstance(j, dict) and j.get('errors'):
+                e = '; '.join(str(x.get('description') if isinstance(x, dict) else x) for x in j['errors'][:3])
+            nom = self.noms.get(lid, lid[-6:])
             if code in (200, 207):
                 self.ok, self.erreur = time.time(), ''
+                self.acceptes += 1
+                if e:                                  # accepté, mais le pont prévient (lampe hors d'atteinte, par exemple)
+                    journal.note('pont Hue : %s pour « %s » : %s' % (code, nom, e), 'hue-avis-' + e[:40], 30)
+                elif self.acceptes == 1:
+                    journal.note('pont Hue : premier ordre accepté (« %s », %s)' % (nom, json.dumps(corps)))
                 return True
+            self.refus += 1
             if code == 429:
                 self.erreur = 'le pont est débordé'
                 time.sleep(1.0)
             elif code in (401, 403):
                 self.erreur = 'le pont ne reconnaît plus la clé'
             else:
-                e = ((j or {}).get('errors') or [{}])[0].get('description') if isinstance(j, dict) else ''
                 self.erreur = 'le pont a répondu %s %s' % (code, e or '')
+            journal.note('pont Hue : %s pour « %s », ordre %s' % (self.erreur, nom, json.dumps(corps)), 'hue-refus-%s' % code, 10)
         except PontChange as e:
             self.erreur = str(e)
+            journal.note('pont Hue : %s' % self.erreur, 'hue-change', 30)
             time.sleep(2)
         except (OSError, http.client.HTTPException, socket.timeout) as e:
             self.erreur = 'le pont ne répond pas (%s)' % type(e).__name__
+            journal.note('pont Hue : %s %s' % (self.erreur, e), 'hue-muet', 15)
             time.sleep(1)
         return False
 
@@ -282,9 +301,10 @@ class Pont:
         self.lampes()
         return {i: self.meta[i]['etat'] for i in ids if i in self.meta}, {i: self.meta[i]['sauve'] for i in ids if i in self.meta}
 
-    def rend(self, sauves):
-        """Remet les lampes comme on les a trouvées, en une seconde."""
-        self.dernier.clear()                 # plus aucun ordre de la fête ne doit partir
+    def rend(self, sauves, tout=True):
+        """Remet les lampes comme on les a trouvées, en une seconde. tout=False : seulement celles-ci, la fête continue pour les autres."""
+        if tout:
+            self.dernier.clear()             # plus aucun ordre de la fête ne doit partir
         time.sleep(0.3)                      # celui qui était en route arrive, le pont souffle
         for lid, s in sauves.items():
             self.dernier.pop(lid, None)
@@ -299,6 +319,7 @@ class Pont:
         if not m or not m.get('appareil'):
             return False
         code, _ = self.l.demande('PUT', '/clip/v2/resource/device/' + m['appareil'], {'identify': {'action': 'identify'}}, self.cle)
+        journal.note('pont Hue : « %s » fait signe (%s)' % (self.noms.get(lid, ''), code))
         return code in (200, 207)
 
     def ferme(self):

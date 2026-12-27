@@ -21,13 +21,15 @@ SEUIL = 0.10           # un changement de clarté compte à partir de 10 % de la
 DEMI_TOUR = 0.6        # secondes au moins entre une montée et une descente marquées : au plus un éclair par seconde
 DEMI_TOUR_ROUGE = 1.0  # plus prudent encore quand un rouge vif est en jeu
 DEMI_TOUR_CALME = 2.5
+DEMI_TOUR_VIF = 0.35    # « mode vif » : au plus un éclair et demi par seconde, moitié moins que le seuil de trois (WCAG 2.3.1)
+FONDU_VIF = 0.12       # et des transitions plus sèches ; le rouge vif garde sa seconde entière
 FONDU_MIN = 0.25       # un changement marqué n'est jamais sec, sur une lampe qui sait fondre
 FONDU_CALME = 1.5
 ENTRE_SIGNES = 1.0     # secondes au moins entre deux signes
 PLANCHER = 0.03        # « noir » garde une veilleuse, sauf si le noir complet est permis
 DEBIT = {'hue': 8.0}   # ordres par seconde et par pont (Philips conseille de rester sous dix)
 
-MOUVEMENTS = ('fixe', 'derive', 'respire', 'musique', 'feu')
+MOUVEMENTS = ('fixe', 'derive', 'respire', 'musique', 'feu', 'vague')
 SOIREE = {'n': 'soiree', 'c': ['#ff9a3c', '#ff5f9e', '#8a5cff', '#3cc8ff'], 'l': 0.6, 'm': 'derive', 'p': 14}
 
 
@@ -55,6 +57,7 @@ def ambiance_propre(a):
     return {'n': str(a.get('n') or '')[:24], 'c': cs, 'l': _borne(a.get('l'), 0, 1, 0.6), 'm': m,
             'p': _borne(a.get('p'), 3 if m == 'respire' else 2, 120, 12),
             'amp': _borne(a.get('amp'), 0, 0.35, 0.18 if m in ('respire', 'feu', 'musique') else 0),
+            'u': bool(a.get('u')),          # à l'unisson : toutes les lampes prennent la même couleur au même instant
             'tr': _borne(a.get('tr'), 0.3, 8, 0.8)}
 
 
@@ -130,7 +133,7 @@ class Moteur:
         self.signe = None          # {pas, i, t} pendant un signe
         self.t_signe = -1e9
         self.signe_attente = None
-        self.reglages = {'actif': True, 'intensite': 0.8, 'calme': False, 'noir': False, 'musique': True}
+        self.reglages = {'actif': True, 'intensite': 1.0, 'calme': False, 'noir': False, 'musique': True, 'vif': True}
         self.tempo_jeu = None      # {bpm, t0, t} : une horloge de battements donnée par un jeu
         self.tempo_son = None      # la même, entendue dans la musique
         self.energie = 1.0
@@ -163,7 +166,7 @@ class Moteur:
         if k == 'a':
             a = ambiance_propre(m.get('a'))
             anc = self.sources.get(s)
-            rang = int(_borne(m.get('g'), 0, 3, 0))        # 0 accueil, 1 appli de soirée, 2 musique, 3 jeu
+            rang = int(_borne(m.get('g'), 0, 4 if m.get('main') else 3, 0))   # 0 accueil, 1 appli de soirée, 2 musique, 3 jeu, 4 choisie à la main (le service seul)
             o = _borne(m.get('o'), 0, 1e12, 0)             # le numéro de l'ambiance sur cet écran
             if anc and o and anc['o'] > o:                 # arrivée en retard par un autre relais : elle ne remplace pas la plus récente
                 anc['vu'] = t
@@ -271,12 +274,33 @@ class Moteur:
     def _etape(self, v, a, t):
         """La prochaine étape de l'ambiance pour cette lampe."""
         m, p, calme = a['m'], a['p'], self.reglages['calme']
+        vif = self.reglages.get('vif') and not calme
+        if vif and m in ('derive', 'feu'):
+            p = max(2.0, p * 0.6)
         amp = 0 if calme else a['amp']
         neuve, v.neuve = v.neuve, False
         pal = a['c']
-        bt = self._battement(t) if m == 'musique' else None
+        bt = self._battement(t) if m in ('musique', 'vague') else None
         if m == 'musique' and not bt:
             m, p = 'derive', 6
+        if m == 'vague':
+            # une crête de lumière court d'une lampe à l'autre, sur un fond sombre ; sur le rythme si on l'entend
+            n = max(1, len(self.voies))
+            d, t0 = max(1.2 if calme else 0.4, p / n), 0.0
+            if bt:
+                d, t0 = bt[0], bt[1]
+                while d < (1.2 if calme else 0.4):
+                    d *= 2
+            k = math.floor((t - t0) / d + 1e-6)
+            tour = k // n
+            crete = n == 1 and k % 2 == 0 or n > 1 and k % n == v.rang
+            # le fond garde sa couleur : seules deux lampes changent à chaque pas, le pont suit sans peine
+            c = pal[(tour + v.rang) % len(pal)] if crete else pal[(v.rang + 1) % len(pal)]
+            self._pose(v, c, a['l'] if crete else a['l'] * 0.22, a['tr'] if neuve else min(0.3, d * 0.5) if crete else min(0.8, d), t)
+            v.suiv = t0 + (k + 1) * d
+            if v.suiv - t < 0.05:
+                v.suiv += d
+            return
         if m == 'fixe':
             self._pose(v, pal[v.rang % len(pal)], a['l'], a['tr'], t)
             v.suiv = math.inf
@@ -299,7 +323,7 @@ class Moteur:
         else:                                   # la musique : un pas de couleur sur le battement
             b, t0 = bt
             k = 1
-            while k * b < (3.0 if calme else 0.9):
+            while k * b < (3.0 if calme else 0.45 if vif else 0.9):
                 k *= 2
             long = k * b
             n = math.floor((t - t0) / long + 1e-6)
@@ -310,8 +334,8 @@ class Moteur:
             if neuve or (n + v.rang) % tours == 0:
                 if not neuve:
                     v.pas += 1
-                f = a['tr'] if neuve else long if calme else max(FONDU_MIN, min(0.45 * long, 0.6))
-                self._pose(v, pal[(v.rang + v.pas) % len(pal)],
+                f = a['tr'] if neuve else long if calme else max(FONDU_VIF, min(0.3 * long, 0.25)) if vif else max(FONDU_MIN, min(0.45 * long, 0.6))
+                self._pose(v, pal[(n // tours if a.get('u') else v.rang + v.pas) % len(pal)],
                            a['l'] * (0.8 + 0.2 * self.energie) * (1 + amp if n % 2 == 0 else 1 - amp * 0.6), f, t)
             v.suiv = t0 + (n + 1) * long
             if v.suiv - t < 0.05:
@@ -366,6 +390,7 @@ class Moteur:
         vers = 0.0 if w['eteint'] else _percue(w['rvb'], w['lum'])
         fondu = w['fondu']
         calme = self.reglages['calme']
+        vif = self.reglages.get('vif') and not calme
         tour, pic = None, v.pic
         if v.connue:
             if w['rvb'] == v.rvb and abs(w['lum'] - v.lum) < 0.01 and w['eteint'] == v.eteint:
@@ -378,13 +403,13 @@ class Moteur:
                     tour = (1 if ecart > 0 else -1, vers)
             elif ecart * v.sens <= -SEUIL:          # demi-tour
                 rouge = C.rouge_vif(w['rvb']) or C.rouge_vif(v.rvb)
-                if t - v.t_sens < (DEMI_TOUR_CALME if calme else DEMI_TOUR_ROUGE if rouge else DEMI_TOUR):
+                if t - v.t_sens < (DEMI_TOUR_CALME if calme else DEMI_TOUR_ROUGE if rouge else DEMI_TOUR_VIF if vif else DEMI_TOUR):
                     return None                     # trop tôt : l'ordre attend, et le dernier demandé gagne
                 tour = (-v.sens, vers)
             elif ecart * v.sens > 0:
                 pic = vers
             if abs(vers - ici) >= SEUIL and v.fond:
-                fondu = max(fondu, FONDU_CALME if calme else FONDU_MIN)
+                fondu = max(fondu, FONDU_CALME if calme else FONDU_VIF if vif else FONDU_MIN)
         if not self._jeton(v.pont, t):
             return None                             # le pont a son compte pour l'instant
         if not v.connue:

@@ -20,6 +20,8 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
+from . import journal
+
 RELAIS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']
 FRAICHEUR = 600          # secondes : un message plus vieux (ou trop en avance) est ignoré
 
@@ -68,14 +70,27 @@ class Relais:
             if u.scheme in ('wss', 'mqtts'):
                 c.tls_set()
             c.reconnect_delay_set(2, 30)
+            c.user_data_set(u.hostname)
             c.on_connect = self._branche
+            c.on_disconnect = self._coupe
+            c.on_connect_fail = self._rate
             c.on_message = self._recu
             c.connect_async(u.hostname, u.port or (443 if u.scheme == 'wss' else 80), keepalive=25)
             c.loop_start()
             self.clients.append(c)
 
-    def _branche(self, c, *_):
+    def _branche(self, c, hote, _drapeaux=None, raison=None, *_):
+        if raison is not None and getattr(raison, 'is_failure', False):
+            journal.note('relais %s : refusé (%s)' % (hote, raison), 'relais-refus-%s' % hote, 300)
+            return
+        journal.note('relais %s : relié' % hote)
         c.subscribe([(self.coffre.sujet + 'c', 0), (self.coffre.sujet + 'q', 0)])
+
+    def _coupe(self, c, hote, _drapeaux=None, raison=None, *_):
+        journal.note('relais %s : coupé (%s)' % (hote, raison), 'relais-coupe-%s' % hote, 60)
+
+    def _rate(self, c, hote, *_):
+        journal.note('relais %s : injoignable' % hote, 'relais-rate-%s' % hote, 600)
 
     def _recu(self, c, _u, msg):
         canal = msg.topic[len(self.coffre.sujet):]
@@ -93,6 +108,7 @@ class Relais:
         if not i or age > FRAICHEUR:
             if i and age < 400 * 86400:
                 self.decale = t
+                journal.note('message écarté : l\'horloge de l\'écran qui l\'envoie a %d secondes d\'écart avec celle de ce PC' % age, 'horloge', 60)
             return
         with self.verrou:                        # le même message arrive par chacun des relais
             if i in self.vus:
@@ -103,7 +119,7 @@ class Relais:
         try:
             self.sur_message(canal, m)
         except Exception as e:                   # un message mal formé ne doit jamais arrêter le programme
-            print('  (message ignoré : %s)' % e)
+            journal.note('message ignoré (%s : %s)' % (type(e).__name__, e), 'ignore', 5)
 
     def dit(self, objet, canal='e'):
         objet = dict(objet, i=os.urandom(6).hex(), t=int(time.time() * 1000))
@@ -114,6 +130,10 @@ class Relais:
 
     def branches(self):
         return sum(1 for c in self.clients if c.is_connected())
+
+    def noms(self):
+        """Pour le diagnostic : chaque relais, et s'il est relié."""
+        return ['%s %s' % (urlparse(u).hostname, 'relié' if c.is_connected() else 'NON RELIÉ') for u, c in zip(self.urls, self.clients)]
 
     def ferme(self):
         for c in self.clients:

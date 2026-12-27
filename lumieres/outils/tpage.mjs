@@ -64,6 +64,8 @@ verifie('interrupteur général coupé : les lampes sont rendues',await jusqua(a
 verifie('la scène le dit',await jusqua(async()=>/coupées/.test(await p.locator('#sceneTitre').innerText())));
 await p.check('#actif',{force:true});await p.uncheck('#calme',{force:true});await p.fill('#intensite','80');
 verifie('rallumé : les lampes reprennent l’essai',await jusqua(async()=>(await salle('vu')).tenu));
+{const jeu=await page(fixe,'jeu');await jeu.goto(SITE+'soleil/'+REL);await dort(6000);const x=await salle('vu');
+  verifie('l’ambiance lancée à la main passe devant un jeu',x.scene==='prairie'&&Object.keys(x.sources).length===2,[x.scene,x.sources]);await jeu.close();await p.bringToFront();await dort(1500)}
 await p.click('#finEssai');
 verifie('fin de l’essai : plus aucune demande',await jusqua(async()=>Object.keys((await salle('vu')).sources).length===0));
 
@@ -101,6 +103,14 @@ verifie('le lien du QR code relie le téléphone',await jusqua(()=>t.locator('#v
 await jusqua(async()=>(await t.locator('#lampes .lampe').count())===11);
 verifie('rien ne dépasse de l’écran',await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),await t.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
 await cap(t,'5-telephone');
+
+console.log('Le diagnostic');
+await p.bringToFront();await p.locator('#diagOuvre').click();
+const dg=await jusqua(async()=>{const v=await p.locator('#diagTexte').inputValue();return /SON JOURNAL/.test(v)&&v},12000)||'';
+verifie('la page montre le journal du programme',/lampes prises/.test(dg)&&/premier ordre accepté/.test(dg)&&/relais : /.test(dg),dg.slice(0,300));
+verifie('le diagnostic ne contient aucune clé',!dg.includes(cle)&&!/application-key|local_key|"cle"/i.test(dg));
+verifie('il tient dans le téléphone',await (async()=>{await t.bringToFront();await t.locator('#diagOuvre').click();await dort(1500);return t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)})());
+await p.bringToFront();
 
 console.log('Le programme s’arrête');
 await salle('arret');

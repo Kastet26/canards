@@ -6,6 +6,9 @@ import os
 import secrets
 import sys
 import threading
+import time
+
+from . import journal
 
 ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
 
@@ -28,12 +31,13 @@ def cle_neuve():
 class Reglages:
     """Un petit fichier JSON, relu au lancement et réécrit à chaque changement."""
     DEFAUT = {'cle': '', 'hue': {}, 'tuya': [], 'choix': {}, 'ordre': [],
-              'confort': {'actif': True, 'intensite': 0.8, 'calme': False, 'noir': False, 'musique': True},
+              'confort': {'actif': True, 'intensite': 1.0, 'calme': False, 'noir': False, 'musique': True, 'vif': True},      # vif : choix de Geoffrey du 27/12
               'son': {'source': 'pc'}}
 
     def __init__(self, chemin=None):
         self.chemin = chemin or os.path.join(dossier(), 'reglages.json')
         self.verrou = threading.RLock()
+        self.souci = ''
         self.d = json.loads(json.dumps(self.DEFAUT))
         try:
             with open(self.chemin, encoding='utf-8') as f:
@@ -55,11 +59,22 @@ class Reglages:
             self.neuf = False
 
     def garde(self):
+        """Écrit le fichier. Sous Windows, un antivirus qui relit le fichier peut refuser un instant qu'on le remplace : on
+        redemande, et un échec ne casse rien (le réglage reste en mémoire, il sera écrit au prochain changement)."""
         with self.verrou:
             tmp = self.chemin + '.tmp'
-            with open(tmp, 'w', encoding='utf-8') as f:
-                json.dump(self.d, f, ensure_ascii=False, indent=1)
-            os.replace(tmp, self.chemin)
+            for essai in range(6):
+                try:
+                    with open(tmp, 'w', encoding='utf-8') as f:
+                        json.dump(self.d, f, ensure_ascii=False, indent=1)
+                    os.replace(tmp, self.chemin)
+                    self.souci = ''
+                    return True
+                except OSError as e:
+                    self.souci = '%s : %s' % (type(e).__name__, e)
+                    time.sleep(0.15)
+            journal.note('réglages : enregistrement impossible (%s)' % self.souci, 'reglages', 30)
+            return False
 
     def __getitem__(self, k):
         return self.d[k]

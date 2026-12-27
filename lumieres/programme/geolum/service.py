@@ -2,10 +2,12 @@
 
 La page « Lumières » du site (lumieres/) est sa seule interface : elle pose ses questions par le relais chiffré (canal q), et le
 service répond sur le canal e, où il donne aussi son état toutes les quelques secondes."""
+import platform
+import sys
 import threading
 import time
 
-from . import VERSION, hue, tuya
+from . import VERSION, couleur, hue, journal, tuya
 from .moteur import Moteur
 from .relais import Relais
 from .son import Ecoute
@@ -35,14 +37,20 @@ class Service:
         self.relais = Relais(self.r['cle'], self._recu, urls)
         self.discret = discret
         self.fini = False
+        self.main = None                   # l'ambiance lancée à la main depuis la page : elle tient jusqu'à « Automatique »
+        self.t_main = 0.0
+        self.dit_ecran = {}                # {écran: sa dernière ambiance}, pour n'écrire au journal que les changements
+        self.dit_attente = ''              # la raison pour laquelle une ambiance demandée n'allume rien
 
     # ---- démarrage ------------------------------------------------------------------------------------------------------------
     def lance(self):
+        journal.note('programme %s, Python %s, %s' % (VERSION, platform.python_version(), platform.platform()))
         self.relais.branche()
         self._ouvre_pont()
         self._ouvre_tuya()
         self._ouvre_son()
         self._relit_lampes()
+        journal.note('%d lampe(s) connue(s), %d choisie(s) pour la fête' % (len(self.liste), len(self.moteur.voies)))
         try:
             while self.vivant:
                 self._tour()
@@ -150,6 +158,10 @@ class Service:
             with self.verrou:
                 self._pose_lampes()            # une ampoule Tuya vient peut-être de dire qu'elle n'a pas de couleurs
                 self.moteur.pris(etats)
+            journal.note('lampes prises : %d (état relu pour %d) : %s' % (len(ids), len(etats), ', '.join(self._nom(i) for i in ids)[:160]))
+        except Exception as e:
+            journal.note('prise des lampes impossible (%s : %s)' % (type(e).__name__, e), 'prise', 10)
+            time.sleep(1.0)
         finally:
             self.occupe = False
             self.change = True
@@ -163,6 +175,9 @@ class Service:
                     a.rend()
                     a.sauve = None
             self.sauves = {}
+            journal.note('lampes rendues à leur état d\'avant')
+        except Exception as e:
+            journal.note('rendu des lampes impossible (%s : %s)' % (type(e).__name__, e), 'rendu', 10)
         finally:
             self.occupe = False
             self.change = True
@@ -172,8 +187,19 @@ class Service:
         t = time.monotonic()
         with self.verrou:
             m = self.moteur
+            if self.main and t - self.t_main >= 4.0:          # redite comme le ferait un écran
+                self.t_main = t
+                m.signal({'k': 'a', 's': 'soiree', 'g': 4, 'main': True, 'j': 'soiree', 'a': self.main}, t)
             veut = m.veut_tenir(t) and bool(m.voies)
             ordres = []
+            pourquoi = ''
+            if m.sources and not m.tenu:
+                pourquoi = ('l\'interrupteur « Lumières de la fête » est coupé' if not m.reglages['actif'] else
+                            'aucune lampe n\'est choisie pour la fête' if not m.voies else '')
+            if pourquoi != self.dit_attente:
+                self.dit_attente = pourquoi
+                if pourquoi:
+                    journal.note('une ambiance est demandée, mais ' + pourquoi)
             if not self.occupe:
                 if veut and not m.tenu:
                     self.occupe = True
@@ -218,7 +244,7 @@ class Service:
                 L.append(d)
             h = self.r['hue']
             e = self.ecoute
-            etat = {'k': 'e', 'v': VERSION, 'lampes': L, 'm': m, 'confort': dict(self.moteur.reglages),
+            etat = {'k': 'e', 'v': VERSION, 'lampes': L, 'm': m, 'main': str((self.main or {}).get('n') or '')[:24], 'confort': dict(self.moteur.reglages),
                     'hue': {'etat': 'absent'} if not self.pont else
                            {'etat': 'souci' if self.pont.erreur else 'ok', 'nom': h.get('nom', ''), 'modele': h.get('modele', ''), 'souci': self.pont.erreur},
                     'tuya': {'n': len(self.r['tuya']), 'lampes': len(self.ampoules)}, 'decale': time.time() - self.relais.decale < 60,
@@ -230,15 +256,42 @@ class Service:
     # ---- ce qui arrive du site ------------------------------------------------------------------------------------------------
     def _recu(self, canal, msg):
         if canal == 'c':
+            msg.pop('main', None)              # le rang « choisie à la main » ne se demande que par la page des lumières
             with self.verrou:
                 self.moteur.signal(msg, time.monotonic())
+            self._note_ecran(msg)
             return
         q, n = msg.get('q'), msg.get('n')
+        if q != 'regard':
+            journal.note('page des lumières : %s' % str(q)[:30], 'q-%s' % str(q)[:30], 2)
         f = getattr(self, 'q_' + str(q).replace('-', '_'), None)
         if not f or not isinstance(q, str):
             return
         # une recherche sur le réseau peut durer : chaque question a son fil, la boucle des lumières ne s'arrête jamais
         threading.Thread(target=self._repond, args=(f, msg, n), daemon=True).start()
+
+    def _note_ecran(self, m):
+        """Au journal : ce que demandent les écrans, sans répéter ce qu'ils redisent toutes les cinq secondes."""
+        s, k = str(m.get('s') or '')[:16], m.get('k')
+        if k == 'a':
+            a = m.get('a') if isinstance(m.get('a'), dict) else {}
+            mot = '« %s » (rang %s, écran %s)' % (str(a.get('n') or 'sur mesure')[:20], m.get('g'), str(m.get('j') or '?')[:30])
+            if self.dit_ecran.get(s) != mot:
+                if len(self.dit_ecran) > 50:
+                    self.dit_ecran.clear()
+                self.dit_ecran[s] = mot
+                journal.note('ambiance demandée : ' + mot)
+        elif k == 'f':
+            if self.dit_ecran.pop(s, None):
+                journal.note('un écran se tait')
+        elif k == 's':
+            journal.note('signe demandé (%d étape(s))' % len(m.get('e') or []), 'signe', 2)
+
+    def _nom(self, i):
+        for l in self.liste:
+            if l['id'] == i:
+                return l['nom']
+        return i[-6:]
 
     def _repond(self, f, msg, n):
         try:
@@ -246,6 +299,7 @@ class Service:
             rep.setdefault('ok', True)
         except Exception as e:
             rep = {'ok': False, 'souci': str(e) or type(e).__name__}
+            journal.note('question « %s » : erreur %s : %s' % (str(msg.get('q'))[:30], type(e).__name__, e))
         if n is not None:
             self.relais.dit(dict(rep, k='r', r=n))
         self.change = True
@@ -290,11 +344,42 @@ class Service:
         for i, v in (m.get('c') or {}).items():
             if i in connues:
                 c[i] = bool(v)
-        self.r['choix'] = c
+        avant = set(self._actives())
+        self.r.d['choix'] = c
         if isinstance(m.get('ordre'), list):
-            self.r['ordre'] = [i for i in m['ordre'] if i in connues][:200]
+            self.r.d['ordre'] = [i for i in m['ordre'] if i in connues][:200]
         with self.verrou:
+            tenu = self.moteur.tenu and not self.occupe
+            apres = set(self._actives())
+            if tenu:                           # en pleine ambiance : on note l'état de celles qui arrivent, pour le leur rendre
+                self._accueille(apres - avant)
             self._pose_lampes()
+        if tenu:                               # et celles qui partent reprennent tout de suite leur état d'avant
+            self._libere(avant - apres)
+        journal.note('lampes de la fête : %d choisie(s)' % len(apres), 'choix', 1)
+        self.r.garde()
+
+    def _accueille(self, ids):
+        hues = [i for i in ids if i.startswith('hue:')]
+        if hues and self.pont:
+            try:
+                _, s = self.pont.etats(hues)
+                self.sauves.update(s)
+            except Exception as e:
+                self.pont.erreur = str(e) or type(e).__name__
+        for i in ids:
+            a = self.ampoules.get(i)
+            if a and not a.sauve:
+                a.etat()
+
+    def _libere(self, ids):
+        for i in ids:
+            if i.startswith('hue:') and self.pont and i in self.sauves:
+                self.pont.rend({i: self.sauves.pop(i)}, tout=False)
+            a = self.ampoules.get(i)
+            if a and a.sauve:
+                a.rend()
+                a.sauve = None
 
     def q_repere(self, m):
         i = str(m.get('id') or '')
@@ -312,7 +397,7 @@ class Service:
 
     def q_confort(self, m):
         c = dict(self.r['confort'])
-        for k in ('actif', 'calme', 'noir', 'musique'):
+        for k in ('actif', 'calme', 'noir', 'musique', 'vif'):
             if k in m:
                 c[k] = bool(m[k])
         if 'intensite' in m:
@@ -320,9 +405,57 @@ class Service:
                 c['intensite'] = min(1.0, max(0.1, float(m['intensite'])))
             except (TypeError, ValueError):
                 pass
-        self.r['confort'] = c
+        self.r.d['confort'] = c
         with self.verrou:
             self.moteur.regle(**c)
+        journal.note('confort : %s' % ', '.join('%s=%s' % kv for kv in sorted(c.items())), 'confort', 1)
+        self.r.garde()
+
+    def q_ambiance(self, m):
+        """L'ambiance de la soirée, lancée à la main : elle passe devant les jeux et tient sans qu'aucune page reste ouverte."""
+        a = m.get('a')
+        t = time.monotonic()
+        with self.verrou:
+            if isinstance(a, dict) and a.get('c'):
+                self.main, self.t_main = a, t
+                self.moteur.signal({'k': 'a', 's': 'soiree', 'g': 4, 'main': True, 'j': 'soiree', 'a': a}, t)
+                journal.note('ambiance de la soirée : « %s »' % str(a.get('n') or 'sur mesure')[:24])
+            else:
+                self.main = None
+                self.moteur.signal({'k': 'f', 's': 'soiree'}, t)
+                journal.note('ambiance de la soirée : automatique (les jeux et la musique décident)')
+
+    def q_diagnostic(self, m):
+        """Tout ce qui aide à comprendre une panne, en clair et sans aucune clé."""
+        t = time.monotonic()
+        with self.verrou:
+            mo = self.moteur
+            src = sorted(mo.sources.values(), key=lambda d: (-d['g'], -d['debut']))
+            R = ['programme %s, Python %s, %s' % (VERSION, platform.python_version(), platform.platform()),
+                 'relais : ' + ' ; '.join(self.relais.noms()),
+                 'interrupteur général : %s ; lampes tenues : %s ; prise ou rendu en cours : %s' % (
+                     'allumé' if mo.reglages['actif'] else 'COUPÉ', 'oui' if mo.tenu else 'non', 'oui' if self.occupe else 'non'),
+                 'confort : ' + ', '.join('%s=%s' % kv for kv in sorted(mo.reglages.items())),
+                 'écrans qui demandent une ambiance : %d' % len(src)]
+            for d in src[:6]:
+                R.append('  « %s », rang %s, écran %s, redit il y a %.0f s' % ((d['a'] or {}).get('n', '?'), d['g'], d['j'] or '?', t - d['vu']))
+            R.append('lampes connues : %d ; choisies : %d' % (len(self.liste), len(mo.voies)))
+            for v in mo.voies[:40]:
+                R.append('  %s : %s, dernier ordre %s' % (self._nom(v.id), ('%s à %d %%' % (couleur.en_hexa(v.rvb), round(v.lum * 100)) if v.connue else 'pas encore d\'ordre'),
+                                                         ('il y a %.0f s' % (t - v.t_envoi)) if v.t_envoi > -1e8 else 'jamais'))
+            p = self.pont
+            R.append('pont Hue : ' + ('non relié' if not p else '%s (%s), %d ordres envoyés, %d acceptés, %d refusés, dernière réponse %s%s' % (
+                self.r['hue'].get('nom', ''), self.r['hue'].get('modele', ''), p.envois, p.acceptes, p.refus,
+                ('il y a %.0f s' % (time.time() - p.ok)) if p.ok else 'jamais', (' ; souci : ' + p.erreur) if p.erreur else '')))
+            R.append('Tuya : %d appareil(s) dans les réglages, %d pilotable(s)' % (len(self.r['tuya']), len(self.ampoules)))
+            for a in list(self.ampoules.values())[:40]:
+                R.append('  %s : %s, %s%s' % (self._nom(a.id), 'couleurs' if a.couleur else 'blancs', 'fondu' if a.fondu else 'pilotage simple',
+                                             (' ; souci : ' + a.erreur) if a.erreur else ''))
+            e = self.ecoute
+            R.append('écoute : %s, %s %s' % (self.r['son'].get('source', 'pc'), e.etat if e else 'arrêt', (e.detail if e else '')[:120]))
+            if self.r.souci:
+                R.append('réglages : dernier enregistrement raté (%s)' % self.r.souci)
+        return {'resume': R, 'journal': journal.lignes(120)}
 
     def q_son(self, m):
         s = m.get('source')
