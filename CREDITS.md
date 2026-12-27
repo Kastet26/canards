@@ -15,6 +15,19 @@ Les textes complets des trois licences les plus courantes sont dans le dossier `
 
 Détails : `lib/LICENCES.txt` et `chateaux/LICENCES.txt`.
 
+Le programme des lumières (`lumieres/programme/`, à installer sur le PC) s'appuie sur des bibliothèques Python. **Elles ne sont pas dans le dépôt ni dans le fichier à télécharger** : `lancer.bat` les fait installer par pip, depuis PyPI, sur le PC de la personne. Chacune arrive avec sa propre licence.
+
+| Bibliothèque | Rôle | Auteurs | Licence |
+|---|---|---|---|
+| TinyTuya | parler aux ampoules et rubans Tuya / Smart Life | Jason Cox (https://github.com/jasonacox/tinytuya) | MIT |
+| Eclipse Paho MQTT | liaison avec les écrans par les relais | Roger Light et contributeurs (https://github.com/eclipse-paho/paho.mqtt.python) | EPL 2.0 ou BSD 3 clauses |
+| cryptography | chiffrement des messages | The Python Cryptographic Authority et contributeurs (https://github.com/pyca/cryptography) | Apache 2.0 ou BSD 3 clauses |
+| NumPy | calcul du rythme de la musique | NumPy Developers (https://numpy.org) | BSD 3 clauses |
+| SoundCard | écoute du son du PC | Bastian Bechtold (https://github.com/bastibe/SoundCard) | BSD 3 clauses |
+| python-zeroconf | recherche du pont Hue sur le réseau | The python-zeroconf authors (https://github.com/python-zeroconf/python-zeroconf) | LGPL 2.1 ou plus récente |
+
+La page des lumières (`lumieres/`) réutilise MQTT.js et qrcode-generator, cités plus haut, et la police Lilita One, citée plus bas. Détails : `lumieres/LICENCES.txt`.
+
 ## Polices
 
 Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquets Fontsource, rangés dans le dossier `polices/` du jeu indiqué. Elles restent sous leur licence : SIL Open Font License 1.1, ou Apache 2.0 pour Special Elite.
@@ -43,6 +56,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
 | Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
+| Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
@@ -57,6 +71,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/`, `repondeur/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
+| Shippori Mincho B1 | Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho) | SIL OFL 1.1 | `ombres/` |
 | Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `ouinon/`, `repondeur/`, `tueur/` |
 | VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
 | Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |
@@ -114,6 +129,8 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 - **Spotify** : les titres, les artistes et les pochettes viennent en direct de l'API de Spotify avec le compte de la personne qui joue. Rien n'est enregistré dans le site. Spotify et son logo sont des marques de Spotify AB.
 - **YouTube** : les vidéos du karaoké sont lues par le lecteur officiel de YouTube, sans rien par-dessus. YouTube est une marque de Google LLC.
 - **QR Code** est une marque déposée de DENSO WAVE INCORPORATED.
+- **Philips Hue** : le programme des lumières parle au pont Hue de la maison par son interface locale, avec une clé créée en appuyant sur le bouton du pont. Philips et Philips Hue sont des marques de Koninklijke Philips N.V., l'éclairage Hue est conçu par Signify.
+- **Tuya et Smart Life** : le programme parle aux ampoules et rubans sur le réseau de la maison. Leurs clés se lisent une fois avec le compte de la personne sur la plateforme de Tuya. Tuya et Smart Life sont des marques de Tuya Inc.
 
 Geogame n'est affilié à aucune de ces sociétés et n'est approuvé par aucune d'elles.
 

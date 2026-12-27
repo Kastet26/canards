@@ -23,7 +23,7 @@ await pc.click('#roles button[data-r=salon]');await pc.waitForFunction(()=>windo
 ok(/[?&]r=salon/.test(pc.url()),'le rôle est rangé dans l’adresse');
 ok(await pc.evaluate(()=>document.getElementById('regl').open),'la première fois, l’écran montre comment relier la télécommande');await cap(pc,'reglages');
 const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].map(f=>{const r=f.getBoundingClientRect();return[f.title,r.x,r.y,r.width,r.height]}));
-ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,2150,1440],['Missions',2150,0,1290,720],['Juke-box',2150,720,1290,720]]),'photos à gauche sur 62,5 %, missions au-dessus du juke-box : '+JSON.stringify(geo));
+ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,1720,1440],['Missions',1720,0,1720,720],['Juke-box',1720,720,1720,720]]),'photos sur la moitié gauche, missions au-dessus du juke-box sur l’autre moitié : '+JSON.stringify(geo));
 const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0)),soiree=await pc.evaluate(()=>APPLIS.soiree),g=await pc.evaluate(()=>APPLIS.regie);
 ok(!lienInv.includes(g)&&lienTele.includes(g),'la clé de l’hôte est dans le lien de la télécommande, pas dans celui des invités');
 await pc.waitForFunction(()=>[...document.querySelectorAll('#zones iframe')].every(f=>f.contentWindow.APPLIS&&f.contentDocument.querySelector('#carte canvas,#dossier canvas')),null,{timeout:30000});
@@ -42,6 +42,30 @@ ok((await hote.textContent('.ecran .nom'))==='Écran du salon','elle voit l’é
 await pc.waitForFunction(()=>!document.getElementById('regl').open,null,{timeout:8000}).then(()=>ok(true,'l’écran referme ses réglages dès que la télécommande est là'),()=>ok(false,'l’écran referme ses réglages'));
 await cap(hote,'tele-1');
 
+/* ----- tout depuis le téléphone : la musique, puis les boutons et les réglages de ce que montre l'écran ----- */
+console.log('— la musique et les boutons de l’écran, depuis le téléphone');
+await hote.waitForSelector('#sMus:not([hidden]) #muP:not([hidden])',{timeout:10000});ok((await hote.textContent('#muT'))===Fx.CAT[0].name,'la télécommande affiche la chanson en cours : « '+(await hote.textContent('#muT'))+' »');
+await hote.click('#muP');await jb.waitForFunction(()=>__ecran.JUKE.ph==='pause',null,{timeout:8000}).then(()=>ok(true,'« Pause » arrête la musique du salon'),()=>ok(false,'« Pause » arrête la musique du salon'));
+await hote.waitForFunction(()=>document.getElementById('muP').textContent==='Reprendre',null,{timeout:8000});await hote.click('#muP');
+await jb.waitForFunction(()=>__ecran.JUKE.ph==='joue',null,{timeout:8000}).then(()=>ok(true,'« Reprendre » la relance'),()=>ok(false,'« Reprendre » la relance'));
+await hote.waitForSelector('#muVol:not([hidden])',{timeout:8000});await hote.$eval('#muV',e=>{e.value=30;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});
+await jb.waitForFunction(()=>__ecran.JUKE.lec&&__ecran.JUKE.lec.vol===30,null,{timeout:8000}).then(()=>ok(true,'le curseur règle le volume'),()=>ok(false,'le curseur règle le volume'));await cap(hote,'tele-musique');
+await hote.click('.ecran .b:has-text("Boutons et réglages")');await hote.waitForSelector('#piCorps .parts .b',{timeout:10000});
+ok((await hote.$$eval('#piCorps .parts .b',L=>L.map(b=>b.textContent))).join()==='Photos,Missions,Juke-box','« Boutons et réglages » propose les trois applis de l’écran du salon');
+const mi=cadre(pc,'missions/');await hote.click('#piCorps .parts .b:has-text("Missions")');await hote.waitForSelector('#piCorps .parts .b[aria-pressed=true]:has-text("Missions")',{timeout:8000});
+await hote.click('#piCorps .b:has-text("Réglages")');await mi.waitForSelector('#fiche[open]',{timeout:8000}).then(()=>ok(true,'« Réglages », touché sur le téléphone, ouvre les réglages des missions sur l’écran'),()=>ok(false,'« Réglages » ouvre les réglages des missions sur l’écran'));
+await hote.waitForSelector('#piCorps .rang:has-text("Ton des missions")',{timeout:8000});await cap(hote,'tele-boutons');
+await hote.click('#piCorps .b:has-text("Entre amis")');await hote.waitForSelector('#piCorps .b[aria-pressed=true]:has-text("Entre amis")',{timeout:8000}).then(()=>ok(true,'un réglage choisi sur le téléphone est pris par l’écran, et le téléphone le montre'),()=>ok(false,'un réglage choisi sur le téléphone est pris par l’écran'));
+ok(await mi.evaluate(()=>[...document.querySelectorAll('#fiche button')].some(b=>b.textContent.trim()==='Entre amis'&&b.getAttribute('aria-pressed')==='true')),'sur l’écran, « Entre amis » est bien choisi');
+await hote.click('#piCorps .b:has-text("Pour tout le monde")');await hote.waitForSelector('#piCorps .b[aria-pressed=true]:has-text("Pour tout le monde")',{timeout:8000});
+await hote.click('#piCorps .b:has-text("Fermer")');await mi.waitForSelector('#fiche:not([open])',{state:'attached',timeout:8000}).then(()=>ok(true,'« Fermer » referme le panneau sur l’écran'),()=>ok(false,'« Fermer » referme le panneau sur l’écran'));
+/* un champ de texte : le nom de l'album de photos */
+const ph0=cadre(pc,'photos/');await hote.click('#piCorps .parts .b:has-text("Photos")');await hote.waitForSelector('#piCorps .parts .b[aria-pressed=true]:has-text("Photos")',{timeout:8000});
+await hote.click('#piCorps .b:has-text("Réglages")');await hote.waitForSelector('#piCorps .saisie input',{timeout:8000});await hote.fill('#piCorps .saisie input','Réveillon chez nous');await hote.click('#piCorps .saisie button');
+await ph0.waitForFunction(()=>[...document.querySelectorAll('dialog[open] input[type=text],dialog[open] input:not([type])')].some(i=>i.value==='Réveillon chez nous'),null,{timeout:8000}).then(()=>ok(true,'un texte tapé sur le téléphone arrive dans le champ de l’écran (nom de l’album)'),()=>ok(false,'un texte tapé sur le téléphone arrive dans le champ de l’écran'));
+await hote.waitForSelector('#piCorps .b:has-text("Fermer")');await hote.click('#piCorps .b:has-text("Fermer")');await ph0.waitForSelector('dialog[open]',{state:'detached',timeout:8000}).catch(()=>{});
+ok(!(await ph0.$('dialog[open]')),'les réglages des photos sont refermés');await hote.click('#piFerme');
+
 /* ----- le portable ouvre sa propre soirée, la télécommande l'ajoute à la sienne ----- */
 console.log('— le portable');
 const pt=await ecran('portable',1920,1080,'tele');await pt.waitForFunction(()=>window.__ensemble&&__ensemble.applis.length>0,null,{timeout:20000});
@@ -56,7 +80,8 @@ await dort(3500);await cap(pt,'tele-ecran');await cap(hote,'tele-2');
 /* ----- un invité : le QR code de la soirée, l'accueil et ses tuiles ----- */
 console.log('— un invité');
 const inv=await tel('invite');await inv.goto(lienInv);await inv.fill('#nom','Élodie');await inv.click('#go');
-await inv.waitForFunction(()=>document.querySelectorAll('#applisT a').length>=4,null,{timeout:20000});
+/* chaque appli s'annonce à son tour : on attend les trois du salon */
+await inv.waitForFunction(()=>{const L=[...document.querySelectorAll('#applisT a')].map(a=>a.textContent);return['Envoyer une photo','Choisir une chanson','Ma mission secrète'].every(t=>L.includes(t))},null,{timeout:20000}).catch(()=>{});
 const tuiles=await inv.$$eval('#applisT a',L=>L.map(a=>a.textContent));ok(tuiles.includes('Envoyer une photo')&&tuiles.includes('Choisir une chanson')&&tuiles.includes('Ma mission secrète'),'l’accueil propose les applis : '+tuiles.join(', '));
 await inv.waitForSelector('#soifB:not([hidden])',{timeout:10000});ok(true,'le bouton « J’ai soif ! » est là');await dort(5000);
 ok(new URL(inv.url()).pathname.endsWith('/salon/m.html'),'l’invité reste à l’accueil tant qu’il n’a rien choisi');await cap(inv,'invite-accueil');
@@ -64,9 +89,11 @@ ok(new URL(inv.url()).pathname.endsWith('/salon/m.html'),'l’invité reste à l
 /* ----- « J'ai soif ! » ----- */
 console.log('— j’ai soif');
 await pc.mouse.click(800,700);await inv.click('#soifB');await inv.waitForSelector('#soif-f');await cap(inv,'invite-soif');await inv.click('#soif-f .bz');
+/* le mot « Ça a sonné » ne reste que trois secondes sur le téléphone : on le guette dès l'appui */
+const sonne=inv.waitForSelector('#soif-f p.ok',{timeout:9000}).then(()=>true,()=>false);
 await pc.waitForSelector('#soif.la',{timeout:8000});const txt=await pc.textContent('#soif');ok(/Élodie/.test(txt),'le bandeau s’affiche sur l’écran du salon : « '+txt.trim()+' »');await dort(700);await cap(pc,'soif-salon');
 await pt.waitForSelector('#soif.la',{timeout:4000}).then(()=>ok(true,'et sur la télé'),()=>ok(false,'et sur la télé'));
-await inv.waitForSelector('#soif-f p.ok',{timeout:6000}).then(()=>ok(true,'le téléphone apprend que ça a sonné'),()=>ok(false,'le téléphone apprend que ça a sonné'));
+ok(await sonne,'le téléphone apprend que ça a sonné');
 ok(await pc.evaluate(()=>__ensemble.etat().son===1),'la sonnette a de quoi sonner (son activé par un clic)');
 await hote.waitForSelector('#soifs li',{timeout:8000});ok(/Élodie/.test(await hote.textContent('#soifs li')),'la télécommande liste Élodie');await cap(hote,'tele-soif');
 await inv.click('#soif-f .bz',{timeout:1000}).catch(()=>{});await dort(1500);ok((await E(pc)).soifs.length===1,'un second appui dans la foulée ne resonne pas');
@@ -83,7 +110,9 @@ ok(new URL(hote.url()).pathname.endsWith('/ensemble/m.html'),'la télécommande,
 await jb.waitForFunction(()=>!!__ecran.JUKE.jeu,null,{timeout:9000}).then(()=>ok(true,'le juke-box du salon se tait pendant le jeu'),()=>ok(false,'le juke-box du salon se tait pendant le jeu'));
 e=await E(pc);ok(e.z.length===3&&!e.jeu,'l’écran du salon garde ses trois zones');await cap(pt,'jeu-tele');
 await hote.waitForFunction(()=>/Jeu : Le petit bac/.test(document.querySelector('.ecran:nth-child(2) .quoi').textContent),null,{timeout:8000});ok(true,'la télécommande dit quel jeu tourne');await cap(hote,'tele-3');
-await hote.click('.ecran:nth-child(2) .b.rouge');await pt.waitForFunction(()=>!__ensemble.jeu&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'« Arrêter le jeu » ramène la bestiole');
+ok(await hote.$eval('#pilote',d=>d.open),'après un lancement, les boutons du jeu s’ouvrent tout seuls sur le téléphone');
+await hote.waitForSelector('#piCorps .b:has-text("Thème")',{timeout:10000}).then(()=>ok(true,'les réglages du salon d’attente du jeu sont là (thème, temps, manches)'),()=>ok(false,'les réglages du salon d’attente du jeu sont là'));await cap(hote,'tele-jeu-boutons');
+await hote.click('#piCorps .b.rouge');await pt.waitForFunction(()=>!__ensemble.jeu&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'« Arrêter le jeu » ramène la bestiole');await hote.click('#piFerme');
 await jb.waitForFunction(()=>!__ecran.JUKE.jeu,null,{timeout:12000}).then(()=>ok(true,'et la musique reprend'),()=>ok(false,'et la musique reprend'));
 await inv.waitForURL(/\/salon\/m\.html/,{timeout:30000}).then(()=>ok(true,'l’invité revient à l’accueil'),()=>ok(false,'l’invité revient à l’accueil : '+inv.url()));
 
@@ -96,11 +125,27 @@ await hote.waitForSelector('.ecran:nth-child(2) .cmd .b',{timeout:8000}).then(as
 await hote.click('.ecran:nth-child(2) .b.pt:has-text("au sol")');await pt.waitForFunction(()=>__ensemble.role==='sol'&&!document.getElementById('veille').hidden,null,{timeout:8000});
 ok(/[?&]r=sol/.test(pt.url())&&(await E(pt)).a.includes('oscars/'),'le portable passe au vidéoprojecteur sans recharger (les Oscars restent ouverts)');await cap(pt,'sol-veille');
 await hote.waitForFunction(()=>/Vidéoprojecteur/.test(document.querySelector('.ecran:nth-child(2) .nom').textContent),null,{timeout:8000});
-await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu');const nbSol=await hote.$$eval('#liste .jeu',L=>L.length);ok(nbSol>nb,nbSol+' jeux proposés au sol');
+await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu');const sols=await hote.$$eval('#liste .jeu',L=>L.map(d=>d.textContent)),nbSol=sols.length;
+ok(nbSol>40&&!sols.some(t=>/Avec téléphones|Karaoké|DJ fou/.test(t)),nbSol+' jeux proposés au sol, tous sans téléphone (ni karaoké, ni DJ fou)');ok(await hote.$eval('#filtres',e=>e.hidden),'au sol, le tri « avec ou sans téléphones » disparaît');
 await hote.fill('#cherche','sol fragile');await hote.click('#liste .jeu .tete');await hote.click('#liste .jeu .b.vif');await pt.waitForFunction(()=>__ensemble.jeu==='aventure/?jeu=fragile',null,{timeout:10000});
 const u=await pt.evaluate(()=>document.querySelector('#jeu iframe').src);ok(/ecran=sol/.test(u),'le jeu au sol s’ouvre en mode « image au sol » : '+u.replace(B,''));await dort(2500);await cap(pt,'jeu-sol');
-await hote.waitForSelector('.ecran:nth-child(2) .cmd .b',{timeout:6000}).then(async()=>console.log('   commandes du jeu au sol :',(await hote.$$eval('.ecran:nth-child(2) .cmd .b',L=>L.map(b=>b.textContent))).join(' | ')),()=>console.log('   (ce jeu n’offre pas de commande pour l’instant)'));
+const fr=()=>pt.frames().find(f=>/aventure\//.test(f.url()));
+await hote.waitForSelector('#piCorps .cmd .b.vif:has-text("Lancer la partie")',{timeout:10000}).then(()=>ok(true,'la fiche du jeu arrive sur le téléphone, « Lancer la partie » en tête'),()=>ok(false,'la fiche du jeu arrive sur le téléphone, « Lancer la partie » en tête'));
+ok(await fr().evaluate(()=>!(GEOGAME.cmd&&(!GEOGAME.cmd.actif||GEOGAME.cmd.actif()))),'la partie n’a pas encore commencé');await cap(hote,'tele-fiche-jeu');
+await hote.click('#piCorps .rang:has-text("Joueurs") + .ligne .b:text-is("2")');await hote.waitForSelector('#piCorps .rang:has-text("Joueurs") + .ligne .b[aria-pressed=true]:text-is("2")',{timeout:8000}).then(()=>ok(true,'un réglage du jeu se change depuis le téléphone (2 joueurs)'),()=>ok(false,'un réglage du jeu se change depuis le téléphone (2 joueurs)'));
+await hote.click('#piCorps .cmd .b.vif:has-text("Lancer la partie")');await fr().waitForFunction(()=>!!(GEOGAME.cmd&&(!GEOGAME.cmd.actif||GEOGAME.cmd.actif())),null,{timeout:10000}).then(()=>ok(true,'« Lancer la partie », touché sur le téléphone, démarre le jeu au sol'),()=>ok(false,'« Lancer la partie » démarre le jeu au sol'));
+await fr().evaluate(()=>{window.__k=[];addEventListener('keydown',e=>__k.push(e.key))});await hote.click('#piClavier [data-k=Escape]');
+await fr().waitForFunction(()=>__k.includes('Escape'),null,{timeout:8000}).then(()=>ok(true,'une touche du clavier frappée sur le téléphone arrive au jeu'),()=>ok(false,'une touche du clavier frappée sur le téléphone arrive au jeu'));
+await hote.waitForSelector('#piCorps .cmd .b',{timeout:6000}).then(async()=>console.log('   commandes du jeu au sol :',(await hote.$$eval('#piCorps .cmd .b',L=>L.map(b=>b.textContent))).join(' | ')),()=>console.log('   (ce jeu n’offre pas de commande pour l’instant)'));
+await hote.click('#piFerme');
 await hote.click('.ecran:nth-child(2) .b.pt:has-text("sur la télé")');await pt.waitForFunction(()=>__ensemble.role==='tele'&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'retour à la télé : le jeu s’arrête, la bestiole revient');
+
+/* ----- un écran qui vient d'ouvrir la page reçoit son rôle de la télécommande ----- */
+console.log('— un nouvel écran');
+const neuf=await pc.context().newPage();suit(neuf,'neuf');await neuf.setViewportSize({width:1280,height:800});await neuf.goto(B+'ensemble/?'+RL);await neuf.waitForSelector('#roles:not([hidden])');
+await hote.waitForSelector('.ecran:has-text("Nouvel écran") .b:has-text("Écran en plus")',{timeout:15000}).then(()=>ok(true,'la télécommande voit l’écran qui n’a pas encore de rôle'),()=>ok(false,'la télécommande voit l’écran qui n’a pas encore de rôle'));await cap(hote,'tele-nouvel-ecran');
+await hote.click('.ecran:has-text("Nouvel écran") .b:has-text("Écran en plus")');await neuf.waitForFunction(()=>window.__ensemble&&__ensemble.role==='tout'&&__ensemble.applis.length>0,null,{timeout:25000}).then(()=>ok(/[?&]r=tout/.test(neuf.url()),'et lui donne son rôle sans qu’on y touche'),()=>ok(false,'et lui donne son rôle sans qu’on y touche'));
+await neuf.close();
 
 /* ----- une adresse qui n'est pas un jeu du site n'est pas ouverte ----- */
 await hote.waitForFunction(()=>[...__tele.ecrans.values()].some(x=>x.e.r==='tele'),null,{timeout:8000});

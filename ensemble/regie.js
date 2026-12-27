@@ -11,8 +11,9 @@
      R.etat(o)   publie l'état de cet écran          R.ordre({a:écran,j:jeton,c:'…',…})   donne un ordre (redit une fois, les doublons sont ignorés)
      R.dit(sujet,objet)   un message en clair sur un autre sujet            R.lie, R.relais (le premier relais qui répond)
 
-   LE CATALOGUE. REGIE.catalogue() lit l'accueil (menu.html) et rend les jeux [{h,t,p,i,tel,spo,mur}] : la télécommande les propose, l'écran
-   refuse d'ouvrir une adresse qui n'y est pas. */
+   LE CATALOGUE. REGIE.catalogue() lit l'accueil (menu.html) et rend les jeux [{h,t,p,i,tel,spo,mur,sol}] : la télécommande les propose, l'écran
+   refuse d'ouvrir une adresse qui n'y est pas. mur : le jeu se suit sur une télé (liste AU_MUR de l'accueil). sol : on y joue debout sur l'image
+   (tous, sauf les jeux à téléphones qu'on suit sur un écran ; exceptions dans AU_SOL_AUSSI). */
 (()=>{
 const RACINE=new URL('../',document.currentScript.src),ESSAI=new URLSearchParams(location.search).get('relais'),
   RELAIS=ESSAI?[ESSAI]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],
@@ -44,12 +45,12 @@ async function canal({code,k,g,sujets=[],surEtat,surOrdre,surAutre,surLien}){
 
 let cat=null;
 function catalogue(){return cat||(cat=fetch(RACINE+'menu.html',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
-  const doc=new DOMParser().parseFromString(t,'text/html'),M=new Set([...((/AU_MUR=\[([^\]]*)\]/.exec(t)||[])[1]||'').matchAll(/'([^']*)'/g)].map(m=>m[1])),L=[];let genre='rien',applis=false;
+  const doc=new DOMParser().parseFromString(t,'text/html'),lis=n=>new Set([...((new RegExp(n+'=\\[([^\\]]*)\\]').exec(t)||[])[1]||'').matchAll(/'([^']*)'/g)].map(m=>m[1])),M=lis('AU_MUR'),S=lis('AU_SOL_AUSSI'),L=[];let genre='rien',applis=false;
   for(const el of doc.querySelector('main')?.children||[]){
     if(el.matches('h2.section')){const s=el.textContent.toLowerCase();applis=/toute la soirée/.test(s);genre=/décor/.test(s)?'decor':/téléphone/.test(s)&&!/sans téléphone/.test(s)?'tel':'rien';continue}
     if(!el.matches('.grille')||applis)continue;
     for(const a of el.querySelectorAll('a.jeu')){const h=a.getAttribute('href')||'',infos=a.querySelector('.infos')?.textContent||'';if(!h||!/^(\.\/|[a-z0-9-]+\/)(\?jeu=[a-z0-9-]+)?$/.test(h))continue;
-      L.push({h,t:(a.querySelector('h2')?.textContent||h).trim(),p:(a.querySelector('p')?.textContent||'').trim(),i:a.querySelector('img')?.getAttribute('src')||'',tel:genre==='tel',spo:/spotify/i.test(infos)&&!/spotify possible/i.test(infos),mur:M.size?M.has(h):genre==='tel'})}}
+      L.push({h,t:(a.querySelector('h2')?.textContent||h).trim(),p:(a.querySelector('p')?.textContent||'').trim(),i:a.querySelector('img')?.getAttribute('src')||'',tel:genre==='tel',spo:/spotify/i.test(infos)&&!/spotify possible/i.test(infos),mur:M.size?M.has(h):genre==='tel',sol:genre!=='tel'||S.has(h)})}}
   return L}).catch(()=>{cat=null;return[]}))}
 
 /* le dessin d'un QR code, net à toute taille (lib/qrcode.js) */
