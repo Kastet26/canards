@@ -48,7 +48,7 @@ B.pas=()=>SONS.pas();
 B.erreur=(m,p,pen,x)=>{B.fin-=pen;if(p){p.err++;p.er++;p.em=x+' −'+pen+' s';envoie(p)}B.message((p&&!x.startsWith(p.n)?p.n+' : ':'')+x+' −'+pen+' s',true);B.choc=now();SONS.erreur()};
 
 /* ---------- déroulé ---------- */
-function phase(n){ph=n;t0=now();tous()}
+function phase(n){ph=n;t0=now();tous();if(window.LUM&&(n==='gagne'||n==='boum'))LUM.signe(n)} // les lampes de la maison (lib/lumieres.js)
 function mission(){B.niv=1;B.vies=VIES;B.gagnees=0;B.bonus=1;B.gage=null;for(const p of J.values())p.ok=p.err=0;brief()}
 function brief(){SCENE.finExplose();const n=J.size>=7?2:1;B.slots=Array.from({length:n},()=>({m:null,ouvert:false,v:0,fini:0,attend:0}));for(const p of J.values()){p.slot=-1;p.equ=-1}
   const s=()=>hasard([...'BCDFGHJKLMNPRSTVXZ']);B.serie=s()+(Math.random()<.5?hasard([...'AEIOU']):s())+'-'+(10+Math.random()*90|0)+s()+(Math.random()*10|0);

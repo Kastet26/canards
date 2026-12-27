@@ -115,7 +115,7 @@ function dessine(){if(!G||!E)return;const ph=E.ph,c=E.c,file=L.l||[],jeu=ph==='j
   for(const x of[...pose_.values()])if(!garde.has(x.cle))part(x);
   if(!d){d=fabrique(haut.cle,haut.o);place(d,-1);if(prete)arrive(d)}else if(d.rang!==-1)place(d,-1);
   const joue=ph==='joue'||ph==='autre';d.e.classList.toggle('joue',joue||ph==='pause'||haut.cle==='maison');vitesse(d,joue||haut.cle==='maison'&&(ph==='vide'||jeu)?1:0);
-  teinte(haut.im?haut.cle:'maison',haut.im);
+  teinte(haut.im?haut.cle:'maison',haut.im);if(window.LUM)LUM.musique(haut.im||'',joue); // les lampes de la maison (lib/lumieres.js)
   voulu.forEach(({cle,f},i)=>{let x=pose_.get(cle);if(!x){x=fabrique(cle,f?{im:taille(f[4],'b273'),mi:f[4],c:f[5]==='*'?'#26222a':coul(f[7]),n:f[5]==='*'?'':f[6]}:{vide:1,c:['#d9412f','#f08a24','#2c9c8f','#245a86','#f7c342','#8a4a9a','#d9412f'][i]});place(x,i);if(f&&prete)arrive(x)}else if(x.rang!==i)place(x,i);
     /* le dernier titre annoncé déborde au-dessus des places vides */
     const libre=f&&i===l.length-1?G.n-i:1;if(f)lacase(i,cle+'|'+f[8]+'|'+f[6]+'|'+libre,()=>{$('cases').children[i].style.setProperty('--l',libre>1?(libre*G.pas-2.2)*G.u+'px':'100%');const r=[ruban(f[5]==='*'?f[6]&&f[9]?f[6]:'Spotify':f[6],f[5]==='*'?'#26222a':coul(f[7]))];if(f[8])r.push(coeurs(f[8]));const l=el('div');l.append(...r);return[l,el('b','',f[2]),el('small','',f[3])]});
