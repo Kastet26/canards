@@ -57,6 +57,7 @@ html.r-ouverte{overflow:hidden}
 .titre button{flex:none;padding:8px 14px;min-height:48px;font-size:15px;background:#e9dfd1;color:var(--encre)}.titre button.plus{background:var(--vif)}
 .titre button.c{min-width:64px}.titre button.c[aria-pressed=true]{background:var(--rouge);color:#fff}
 .titre em{font-size:14px;line-height:1.2;font-weight:600;font-style:normal;color:var(--doux);max-width:92px;text-align:center}
+#file>.petit{margin-top:12px}
 #pied{margin-top:32px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 #pied svg{width:104px;height:32.5px;fill:#fff;display:block}
 #dit{position:fixed;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--applis-bas,0px));margin:auto;max-width:520px;background:var(--vif);color:var(--encre);font-weight:700;border-radius:14px;padding:15px 18px;text-align:center;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -79,7 +80,7 @@ html.r-ouverte{overflow:hidden}
   <div id="ecoute">
     <div class="haut"><img id="eImg" alt="" hidden><div class="qui"><small id="eQuoi">Connexion…</small><div id="eTitre">On cherche le juke-box</div><p class="petit" id="eArt"></p></div></div>
     <div id="jauge" hidden><i></i></div>
-    <div class="rang" id="gestes" hidden><button type="button" id="aime">❤️ J'aime</button><button type="button" id="passe">On passe ?</button></div>
+    <div class="rang" id="gestes" hidden><button type="button" id="aime">❤️ J'aime</button><button type="button" id="passe">Zapper</button></div>
     <div class="rang" id="relancer" hidden><button type="button" id="relance" class="plus">Relancer la musique</button></div>
   </div>
   <div id="miennes" hidden><h2>Tes chansons</h2><div id="mes"></div></div>
