@@ -10,6 +10,7 @@
 <title>Le bar de la soirée</title>
 <meta name="description" content="Le bar de la soirée, à laisser affiché au mur. Chacun commande son verre depuis son téléphone, le mur montre la recette et les commandes en attente.">
 <link rel="stylesheet" href="mur.css">
+<link rel="stylesheet" href="atelier.css">
 <script src="../lib/image-sol.js"></script>
 </head>
 <body>
@@ -55,6 +56,7 @@
     <h2 id="stockT">Ce qu’il y a au bar</h2>
     <p>Décoche ce que tu n’as pas : la carte ne propose que ce qu’on peut vraiment servir. <b id="combien"></b></p>
     <div id="stock"></div>
+    <div class="ligne"><span>Il manque une boisson ou un ingrédient ? Ajoute, modifie ou retire ce que tu veux.</span><button type="button" id="bCarte" class="vif">Modifier la carte</button></div>
     <h2>La soirée</h2>
     <div class="ligne"><span>La carte</span><div class="pastilles" id="sans"><button type="button" data-v="0">Avec et sans alcool</button><button type="button" data-v="1">Sans alcool seulement</button></div></div>
     <div class="ligne"><span>Les commandes de ce soir</span><button type="button" id="neuve">Tout effacer</button></div>
@@ -67,6 +69,22 @@
   <div class="ligne" style="justify-content:flex-start"><button type="button" data-image-sol data-mur="Régler l'image">Régler l'image</button></div>
   <p class="petit">L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
 </div></dialog>
+<dialog class="feuille" id="atelier" aria-labelledby="atelierT"><div>
+  <div class="entete"><h1 id="atelierT">La carte du bar</h1><button type="button" data-ferme>Fermer</button></div>
+  <div class="pastilles" id="aOnglets"><button type="button" data-o="b">Les boissons</button><button type="button" data-o="i">Les ingrédients</button></div>
+  <div id="aCorps"></div>
+</div></dialog>
+<dialog class="feuille" id="aFiche" aria-labelledby="aFicheT"><div>
+  <div class="entete"><h1 id="aFicheT"></h1><button type="button" id="aAnnule">Annuler</button></div>
+  <form id="aForm" autocomplete="off"></form>
+</div></dialog>
+<dialog id="aIngr" aria-labelledby="aIngrT"><form id="aIngrF" autocomplete="off">
+  <h2 id="aIngrT"></h2>
+  <input type="text" id="aIngrNom" maxlength="26" placeholder="Par exemple : Jus de mangue" aria-label="Nom de l’ingrédient">
+  <div class="pastilles" id="aIngrG"></div>
+  <p id="aIngrMot"></p>
+  <div class="ligne" style="justify-content:flex-start"><button type="submit" class="vif" id="aIngrOk">Enregistrer</button><button type="button" id="aIngrSuppr">Supprimer</button><button type="button" id="aIngrNon">Annuler</button></div>
+</form></dialog>
 <div id="dit" role="status" hidden></div>
 <script>window.JEU_SUJET="jeuxausol-bar-v1/"</script>
 <script src="../lib/mqtt.min.js"></script>
@@ -77,5 +95,6 @@
 <script src="teintes.js"></script>
 <script src="mur.js"></script>
 <script src="ecran.js"></script>
+<script src="atelier.js"></script>
 </body>
 </html>

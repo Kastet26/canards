@@ -25,11 +25,13 @@ let code=suit||ls('bar_code');if(!CODE.test(code||'')){code=gen();ls('bar_code',
 const MOI='mur'+Math.random().toString(36).slice(2,9).padEnd(7,'0');let relaisOk=-1,E=null,vuE=0;
 
 /* ---------- le bar : les commandes, le stock ---------- */
+/* la carte personnelle de l'hôte (carte.js, atelier.js) : gardée sans limite de temps, elle sert d'une soirée à l'autre */
+let P=appliqueCarte(suit?null:(()=>{try{return JSON.parse(ls('bar_carte')||'null')}catch(e){return null}})());
 let S={cmd:[],manque:stockDepart(),sans:0,nb:0,faits:{},seq:0,regle:0,annules:[]};
 if(!suit)try{const o=JSON.parse(ls('bar_etat')||'null');if(o&&Array.isArray(o.cmd)&&Date.now()-(o.vu||0)<REG.garde)S={...S,...o}}catch(e){}
 const garde=()=>{if(!suit)ls('bar_etat',JSON.stringify({...S,vu:Date.now()}))};
 const J=new Map(),presents=()=>[...J.values()].filter(p=>p.n&&now()-p.vu<14);
-const manque=()=>new Set(S.manque),dispo=b=>!!b&&servable(b,manque(),S.sans);
+const manqueS=()=>new Set(S.manque),manque=()=>new Set([...S.manque,...ABSENT]),enStock=k=>STOCK.some(([,L])=>L.some(x=>x[0]===k)),dispo=b=>!!b&&servable(b,manque(),S.sans);
 const moi=p=>({id:p.id,n:p.n||'Invité',c:p.c|0}),cmd=k=>S.cmd.find(o=>o.k===k);
 let change=false;const bouge=()=>{change=true};
 const BAR={
@@ -44,9 +46,12 @@ const BAR={
     if(!o.q)o.q=hote?null:moi(p);o.e=2;o.t2=Date.now();S.nb++;if(o.q){const f=S.faits[o.q.id]||(S.faits[o.q.id]={n:o.q.n,c:o.q.c,nb:0});f.n=o.q.n;f.c=o.q.c;f.nb++}bouge();return{ok:1}},
   recu(p,k,hote){const o=cmd(k);if(o&&o.e===2&&(hote||o.p.id===p.id)){S.cmd=S.cmd.filter(x=>x!==o);bouge()}return{ok:1}},
   /* il n'y en a plus : les verres qui en ont besoin quittent la carte, et les commandes en attente sont rendues à leurs invités */
-  stock(cle,on){if(!Object.hasOwn(NOM_STOCK,cle))return{err:'inconnu'};const m=manque();on?m.delete(cle):m.add(cle);S.manque=[...m];S.regle=1;
-    if(!on)for(const o of[...S.cmd])if(o.e<2&&!dispo(BOISSON[o.b])){S.cmd=S.cmd.filter(x=>x!==o);S.annules.push([o.p.id,o.b,cle,Date.now()])}bouge();return{ok:1}},
-  sans(v){S.sans=v?1:0;if(v)for(const o of[...S.cmd])if(o.e<2&&!BOISSON[o.b]?.s){S.cmd=S.cmd.filter(x=>x!==o);S.annules.push([o.p.id,o.b,'',Date.now()])}bouge()},
+  stock(cle,on){if(!enStock(cle))return{err:'inconnu'};const m=manqueS();on?m.delete(cle):m.add(cle);S.manque=[...m];S.regle=1;
+    if(!on)for(const o of[...S.cmd])if(o.e<2&&!dispo(BOISSON[o.b])){S.cmd=S.cmd.filter(x=>x!==o);S.annules.push([o.p.id,o.b,cle,Date.now(),BOISSON[o.b].n])}bouge();return{ok:1}},
+  sans(v){S.sans=v?1:0;if(v)for(const o of[...S.cmd])if(o.e<2&&!BOISSON[o.b]?.s){S.cmd=S.cmd.filter(x=>x!==o);S.annules.push([o.p.id,o.b,'',Date.now(),BOISSON[o.b]?BOISSON[o.b].n:''])}bouge()},
+  /* l'hôte a retouché la carte : une commande en attente d'un verre retiré, ou qu'on ne peut plus servir, est rendue à son invité */
+  carte(N){const noms=new Map(S.cmd.map(o=>[o.k,BOISSON[o.b]?BOISSON[o.b].n:'']));P=appliqueCarte({...N,v:Date.now()});ls('bar_carte',JSON.stringify(P));S.manque=S.manque.filter(enStock);
+    for(const o of[...S.cmd])if(o.e<2&&!dispo(BOISSON[o.b])){S.cmd=S.cmd.filter(x=>x!==o);S.annules.push([o.p.id,o.b,'*',Date.now(),noms.get(o.k)])}bouge();return P},
   efface(){S.cmd=[];S.nb=0;S.faits={};S.annules=[];bouge()},
   menage(){const T=Date.now(),n=S.cmd.length;S.cmd=S.cmd.filter(o=>BOISSON[o.b]&&(o.e===2?T-o.t2<REG.pretGarde*1e3:o.e===1?T-o.t1<REG.prepaMax*1e3:T-o.t<REG.attenteMax*1e3));S.annules=S.annules.filter(a=>T-a[3]<90e3).slice(-12);if(S.cmd.length!==n)bouge()}};
 
@@ -56,7 +61,7 @@ const publie=(suj,m)=>{const s=JSON.stringify(m);for(const c of clients)if(c.con
 function relie(){const R=suit?[SUJET+code+'/m/+',SUJET+code+'/e',SUJET+code+'/r/'+MOI]:[SUJET+code+'/j/+',SUJET+code+'/a/+'];
   listeRelais().forEach((url,i)=>clients.push(brancheRelais(url,R,recoit,e=>{if(e!=='ok')return;if(relaisOk<0||i<relaisOk)relaisOk=i;lien();if(!suit)etat(true);else demande({t:'bonjour'})})))}
 function recoit(t,m){if(!m||typeof m!=='object')return;const g=t.slice((SUJET+code).length);
-  if(suit){if(g==='/e'){E=m;vuE=now();MUR.montre(m)}else if(g.startsWith('/r/')){const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}return}
+  if(suit){if(g==='/e'){E=m;vuE=now();suisCarte(m);MUR.montre(m)}else if(g.startsWith('/r/')){const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}return}
   if(typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.id))return;let p=J.get(m.id);
   if(!p){if(J.size>=140)return;p={id:m.id,fait:new Map()};J.set(m.id,p)}
   p.vu=now();p.n=m.id.startsWith('mur')?'':nettoie(m.n,12,'Invité');p.c=clamp(m.c|0,0,COULEURS.length-1);p.b=m.b?1:0;if(g.startsWith('/a/')&&typeof m.k==='string'&&m.k.length<20)demandeRecue(p,m)}
@@ -64,15 +69,17 @@ function recoit(t,m){if(!m||typeof m!=='object')return;const g=t.slice((SUJET+co
 function demandeRecue(p,m){if(p.fait.has(m.k))return salle('/r/'+p.id,p.fait.get(m.k));const r={k:m.k,...agit(p,m)};p.fait.set(m.k,r);if(p.fait.size>60)p.fait.delete(p.fait.keys().next().value);salle('/r/'+p.id,r);etat(true)}
 function agit(p,m){const hote=p.id.startsWith('mur'),qui=m.q&&typeof m.q==='object'&&hote?{id:String(m.q.id||'').slice(0,12),n:nettoie(m.q.n,12,'Invité'),c:clamp(m.q.c|0,0,COULEURS.length-1)}:p;
   try{switch(m.t){case'commande':return BAR.commande(qui,String(m.b));case'annule':return BAR.annule(p,m.s|0,hote);case'prend':return BAR.prend(p,m.s|0);case'lache':return BAR.lache(p,m.s|0);
-    case'pret':return BAR.pret(p,m.s|0,hote);case'recu':return BAR.recu(p,m.s|0,hote);case'stock':return BAR.stock(String(m.i),!!m.o);case'bonjour':return{ok:1};default:return{err:'inconnu'}}}catch(e){console.warn(e);return{err:'muet'}}}
+    case'pret':return BAR.pret(p,m.s|0,hote);case'recu':return BAR.recu(p,m.s|0,hote);case'stock':return BAR.stock(String(m.i),!!m.o);case'bonjour':return{ok:1};case'carte':return{ok:1,cv:P.v||0,carte:P};default:return{err:'inconnu'}}}catch(e){console.warn(e);return{err:'muet'}}}
 
 /* ce que voient les téléphones et les écrans qui recopient */
 let derE=0;
 function vue(){const T=Date.now(),top=Object.values(S.faits).sort((a,b)=>b.nb-a.nb)[0];
-  return{v:1,np:presents().length,sa:S.sans,m:S.manque,nb:S.nb,rg:S.regle,top:top?[top.n,top.c,top.nb]:0,bm:presents().filter(p=>p.b).slice(0,6).map(p=>[p.n,p.c]),x:S.annules.map(a=>a.slice(0,3)),
+  return{v:1,cv:P.v||0,np:presents().length,sa:S.sans,m:[...manque()],nb:S.nb,rg:S.regle,top:top?[top.n,top.c,top.nb]:0,bm:presents().filter(p=>p.b).slice(0,6).map(p=>[p.n,p.c]),x:S.annules.map(a=>[a[0],a[1],a[2],a[4]||'']),
     c:S.cmd.map(o=>[o.k,o.b,o.p.id,o.p.n,o.p.c,o.e,o.q?o.q.id:'',o.q?o.q.n:'',o.q?o.q.c:0,Math.round((T-(o.e===2?o.t2:o.t))/1000)])}}
 function etat(force){if(suit)return;BAR.menage();if(change){change=false;force=true;garde()}const T=now();if(!force&&T-derE<4)return;derE=T;E=vue();MUR.montre(E);salle('/e',E);if($('fiche').open)peint()}
-/* un écran qui recopie passe par le chef, comme un téléphone */
+/* un écran qui recopie passe par le chef, comme un téléphone ; il lui demande aussi sa carte quand elle a changé */
+let cvVu=0,cvDemande=-99;
+function suisCarte(m){if((m.cv||0)===cvVu||now()-cvDemande<6)return;cvDemande=now();demande({t:'carte'}).then(r=>{if(!r||r.err)return;P=appliqueCarte(r.carte);cvVu=r.cv||0;MUR.refait()})}
 const attente=new Map();
 function demande(m){if(!suit){const r=agit({id:MOI,n:'',c:0},m);etat(true);return Promise.resolve(r)}return new Promise(fin=>{const k=Math.random().toString(36).slice(2,12),f=()=>salle('/a/'+MOI,{id:MOI,...m,k});attente.set(k,{fin,e:now()+10,t:now(),f});f()})}
 setInterval(()=>{const T=now();for(const[k,a]of attente)if(T>a.e){attente.delete(k);a.fin({err:'muet'})}else if(T-a.t>2.5){a.t=T;a.f()}
@@ -145,5 +152,7 @@ if(suit&&QUOI!=='ordinateur'&&!CADRE&&!matchMedia('(display-mode:fullscreen)').m
 /* la première fois, on demande ce qu'il y a dans les placards (sauf dans la page qui réunit les applis : elle ne doit pas s'ouvrir sur une feuille) */
 if(!suit&&!S.regle&&!CADRE||new URLSearchParams(location.search).has('reglages'))ouvre(true);
 if(!document.body.classList.contains('touche'))document.body.classList.add('calme');
+/* pour l'atelier de la carte (atelier.js) */
+window.BARCHEF={get P(){return P},get suit(){return!!suit},change(N){const r=BAR.carte(N);MUR.refait();etat(true);return r},dit,manque:()=>manqueS()};
 window.__ecran={BAR,J,MUR,demande,etat,presents,get code(){return code},get relaisOk(){return relaisOk},get E(){return E},get suit(){return suit},get adresse(){return adresse},get S(){return S}};
 }

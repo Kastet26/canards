@@ -19,3 +19,4 @@ Node avec Playwright, site servi sur le port 8800 (`python3 -m http.server 8800`
 
 - `tbar.mjs` : un écran, trois téléphones, une télé qui recopie. Commander, prendre, prêt, servi, annuler, bouteille vide, soirée sans alcool, commande depuis l'écran, pages rechargées. `CAP=1` garde des captures.
 - `tmise.mjs` : l'écran sur neuf formats, noms courts et très longs, rien ne déborde ni ne se chevauche.
+- `tcarte.mjs` : l'atelier de la carte (`../atelier.js`). L'hôte ajoute, modifie et retire des ingrédients et des boissons ; un téléphone et une télé qui recopie suivent ; carte gardée après rechargement ; carte d'origine retrouvée.

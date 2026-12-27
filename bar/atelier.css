@@ -1,0 +1,54 @@
+/* L'atelier de la carte (atelier.js) : la liste des boissons et des ingrédients, la fiche d'une boisson. */
+#atelier>div,#aFiche>div{width:min(760px,100vw)}
+#aOnglets{display:inline-flex;margin:6px 0 4px}
+#aNeuve{margin:6px 0 0}
+.aListe{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.aRang{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:68px;padding:8px 14px 8px 8px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #e3d9c9;text-align:left;white-space:normal;font-weight:500}
+button.aRang:hover{background:#fff;box-shadow:inset 0 0 0 2px var(--noir)}
+.aRang img{width:52px;height:52px;border-radius:12px;flex:none;object-fit:cover}
+.aRang>div{flex:1 1 auto;min-width:0}
+.aRang b{display:block;font-weight:800;font-stretch:88%;font-size:17px;line-height:1.1}
+.aRang small{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:#66545b;font-weight:600}
+.aRang small.alerte,.feuille p.alerte{color:#a3271a}
+.aRang button{min-height:42px;padding:0 14px;border-radius:13px;flex:none}
+.aPuces{display:flex;flex-wrap:wrap;gap:8px}
+.aPuces button{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #d6cab8;font-weight:600}
+.aPuces button.plus{background:none;box-shadow:inset 0 0 0 2px #cfc3b2;color:#66545b}
+.aPuces button.barre{background:none;color:#66545b;box-shadow:inset 0 0 0 1px #d6cab8}
+@media(hover:hover){.aPuces button:hover{background:#fff;box-shadow:inset 0 0 0 2px var(--noir)}}
+
+/* la fiche d'une boisson */
+#aForm{display:block}
+.aTete{display:flex;gap:18px;align-items:center;margin:10px 0 4px}
+.aTete>div{flex:1 1 auto;min-width:0}
+#aPhoto{width:132px;height:132px;border-radius:20px;flex:none;object-fit:cover}
+#aPhotoB{min-height:42px;padding:0 14px;border-radius:13px;margin-top:4px}
+.aPhotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:10px 0;padding:10px;border-radius:18px;background:#ece4d8}
+.aPhotos[hidden]{display:none}
+.aPhotos button{display:block;min-height:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:none}
+.aPhotos img{display:block;width:100%;height:100%;object-fit:cover}
+.aPhotos button[aria-pressed=true]{outline:4px solid var(--noir);outline-offset:-4px}
+.aChamp{display:block;margin:12px 0 0}
+.aChamp>span{display:block;font-weight:700;font-size:14px;color:#66545b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.aChamp .pastilles{display:inline-flex}
+.aDuo{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end}.aDuo .aChamp{flex:1 1 240px}
+.aCoche{display:inline-flex;align-items:center;gap:8px;min-height:52px;font-weight:600;white-space:nowrap;cursor:pointer}
+.aCoche input{width:24px;height:24px;accent-color:#1d1418;margin:0;flex:none}
+.feuille p.aide{font-size:15px;color:#66545b;margin-top:0}
+.aLigne{display:grid;grid-template-columns:104px minmax(0,1fr) auto;grid-template-areas:"dose quoi x" "stock stock fac";gap:0 8px;align-items:center;padding:6px 0 10px;border-bottom:1px solid #e3d9c9}
+.aLigne .dose{grid-area:dose}.aLigne .quoi{grid-area:quoi}.aLigne select{grid-area:stock}.aLigne .aCoche{grid-area:fac;min-height:46px}.aLigne .rond{grid-area:x;width:46px;min-height:46px;padding:0;border-radius:50%;font-size:22px;font-weight:500}
+.feuille .aLigne input[type=text]{padding:11px 12px;font-size:17px;margin:4px 0}
+.feuille select,.feuille textarea{width:100%;font:600 16px/1.35 Bricolage,system-ui,sans-serif;padding:11px 12px;border-radius:14px;border:2px solid #cfc3b2;background:#fff;color:var(--noir)}
+.feuille select:focus,.feuille textarea:focus{outline:none;border-color:var(--noir)}
+.feuille textarea{font-size:17px;resize:vertical;min-height:130px}
+#aPlus{margin-top:12px}
+.aBas{margin-top:26px}
+
+/* un ingrédient : petite fenêtre au milieu */
+#aIngr{width:min(520px,calc(100vw - 32px));border:0;border-radius:24px;padding:26px 28px;background:var(--papier);color:var(--noir);box-shadow:0 30px 90px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
+#aIngr::backdrop{background:rgba(20,10,14,.55)}
+#aIngr h2{margin:0 0 10px;font-weight:800;font-stretch:88%;font-size:24px;line-height:1.1}
+#aIngr input[type=text]{width:100%;font:600 18px Bricolage,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #cfc3b2;background:#fff;color:var(--noir);margin:0 0 10px}
+#aIngr input:focus{outline:none;border-color:var(--noir)}
+#aIngr p{margin:10px 0 0;color:#66545b}
+#aIngr .pastilles[hidden]{display:none}

@@ -1,7 +1,8 @@
 /* La carte du bar : ce qu'il peut y avoir dans les placards (STOCK) et les boissons (CARTE). Chargé par l'écran et par les téléphones.
    Une boisson n'est proposée que si tout ce qu'elle demande est coché dans « Ce qu'il y a au bar » ; un ingrédient marqué 1 en fin de ligne
    est facultatif. Les doses sont celles d'un verre (4 cl d'alcool fort au plus).
-   Pour ajouter une boisson : une entrée ici, sa photo dans img/ (outils/verres.py et outils/images.py) et sa teinte dans teintes.js. */
+   Pour ajouter une boisson d'origine : une entrée ici, sa photo dans img/ (outils/verres.py et outils/images.py) et sa teinte dans teintes.js.
+   L'hôte, lui, retouche la carte depuis l'écran du bar (atelier.js) : voir « la carte personnelle » en bas de ce fichier. */
 const STOCK=[
   ['Les bouteilles',[['rhum','Rhum blanc',1],['whisky','Whisky',1],['vodka','Vodka',1],['gin','Gin',1],['tequila','Tequila',0],['aperol','Aperol',1],['cassis','Crème de cassis',1],['triplesec','Triple sec',0],['pastis','Pastis',1],['bulles','Champagne ou crémant',1],['vinblanc','Vin blanc',1],['vinrouge','Vin rouge',1],['biere','Bière',1]]],
   ['Sans alcool',[['gazeuse','Eau gazeuse',1],['limonade','Limonade',1],['tonic','Tonic',1],['cola','Cola',1],['gingerbeer','Ginger beer',0],['jorange','Jus d’orange',1],['jananas','Jus d’ananas',1],['jpomme','Jus de pomme',1],['pommepet','Jus de pomme pétillant',0],['coco','Lait de coco',0],['lait','Lait',1],['cafe','Café',1]]],
@@ -120,3 +121,33 @@ const RUBRIQUES=[['s','Sans alcool'],['c','Cocktails'],['v','Tout simple']];
 /* ce qu'on peut servir : manque = Set des clés décochées, sans = soirée (ou invité) sans alcool */
 function servable(b,manque,sans){return!(sans&&!b.s)&&b.i.every(x=>!x[2]||x[3]||!manque.has(x[2]))}
 const stockDepart=()=>{const m=[];for(const[,L]of STOCK)for(const[k,,on]of L)if(!on)m.push(k);return m};
+
+/* ---------- la carte personnelle ----------
+   L'hôte ajoute, modifie et retire des boissons et des ingrédients depuis l'écran du bar (« Modifier la carte », atelier.js). Ses retouches
+   tiennent dans un petit objet P, gardé par l'écran et envoyé aux téléphones et aux écrans qui recopient :
+     v  : version (une date)                       st : {clé:[nom, rang du groupe]} ingrédients ajoutés ou renommés
+     sx : [clés] ingrédients supprimés             b  : {clé:boisson} boissons ajoutées ou modifiées          bx : [clés] boissons d'origine retirées
+   Une boisson ajoutée emprunte la photo d'une boisson d'origine (ph). Un ingrédient supprimé dont une boisson a besoin compte comme manquant
+   pour de bon (ABSENT) : la boisson quitte la carte jusqu'à ce qu'on la modifie. appliqueCarte(P) refait STOCK, NOM_STOCK, CARTE et BOISSON
+   à partir des listes d'origine ; tout ce qui vient de P est nettoyé et borné (LIM), d'où qu'il vienne. */
+const STOCK0=JSON.parse(JSON.stringify(STOCK)),CARTE0=JSON.parse(JSON.stringify(CARTE)),ORIGINE={},STOCK0K={},ABSENT=new Set();
+for(const b of CARTE0)ORIGINE[b.k]=b;STOCK0.forEach(([,L],g)=>{for(const[k,n]of L)STOCK0K[k]=[n,g]});
+const LIM={boissons:70,stock:90,nom:26,phrase:90,verre:22,ingr:7,dose:20,texte:40,gestes:5,geste:90,nomStock:26} /* au-delà, la recette ne se lit plus au mur (outils/tmise.mjs) */,CLE=/^[a-z0-9]{2,12}$/;
+const propre=(x,l)=>String(x??'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,l);
+function boissonPropre(o,k){if(!o||typeof o!=='object'||!CLE.test(k))return null;const n=propre(o.n,LIM.nom);if(!n)return null;const s=o.s?1:0,g=['s','c','v'].includes(o.g)?o.g:s?'s':'c';
+  const i=(Array.isArray(o.i)?o.i:[]).slice(0,LIM.ingr).map(x=>Array.isArray(x)?[propre(x[0],LIM.dose),propre(x[1],LIM.texte),CLE.test(x[2]||'')?x[2]:'',...(x[3]?[1]:[])]:null).filter(x=>x&&x[1]);if(!i.length)return null;
+  const b={k,n,s,g:!s&&g==='s'?'c':g};if(o.c)b.c=1;b.v=propre(o.v,LIM.verre)||'Verre';b.d=propre(o.d,LIM.phrase);b.i=i;b.p=(Array.isArray(o.p)?o.p:[]).slice(0,LIM.gestes).map(x=>propre(x,LIM.geste)).filter(Boolean);
+  const ph=ORIGINE[o.ph]?o.ph:ORIGINE[k]?k:'eau';if(ph!==k)b.ph=ph;return b}
+function cartePropre(P){const R={v:0,st:{},sx:[],b:{},bx:[]};if(!P||typeof P!=='object')return R;R.v=+P.v||0;let n=0;
+  for(const[k,x]of Object.entries(P.st&&typeof P.st==='object'?P.st:{})){if(n>=LIM.stock)break;if(!CLE.test(k)||!Array.isArray(x))continue;const nom=propre(x[0],LIM.nomStock);if(!nom)continue;R.st[k]=[nom,STOCK0K[k]?STOCK0K[k][1]:Math.max(0,Math.min(STOCK0.length-1,x[1]|0))];n++}
+  R.sx=[...new Set(Array.isArray(P.sx)?P.sx:[])].filter(k=>STOCK0K[k]||R.st[k]);R.bx=[...new Set(Array.isArray(P.bx)?P.bx:[])].filter(k=>ORIGINE[k]);n=0;
+  for(const[k,o]of Object.entries(P.b&&typeof P.b==='object'?P.b:{})){if(n>=LIM.boissons)break;const b=boissonPropre(o,k);if(b){R.b[k]=b;n++}}return R}
+function appliqueCarte(P){P=cartePropre(P);const sx=new Set(P.sx),bx=new Set(P.bx),la=new Set();
+  STOCK.length=0;for(const k in NOM_STOCK)delete NOM_STOCK[k];
+  STOCK0.forEach(([t,L],g)=>{const l=[];for(const[k,n,on]of L){const nom=P.st[k]?P.st[k][0]:n;NOM_STOCK[k]=nom;if(!sx.has(k)){l.push([k,nom,on]);la.add(k)}}
+    for(const[k,[nom,gg]]of Object.entries(P.st))if(!STOCK0K[k]&&gg===g){NOM_STOCK[k]=nom;if(!sx.has(k)){l.push([k,nom,1]);la.add(k)}}STOCK.push([t,l])});
+  CARTE.length=0;for(const k in BOISSON)delete BOISSON[k];
+  for(const b of CARTE0)if(!bx.has(b.k))CARTE.push(P.b[b.k]||JSON.parse(JSON.stringify(b)));for(const[k,b]of Object.entries(P.b))if(!ORIGINE[k])CARTE.push(b);
+  ABSENT.clear();for(const b of CARTE){BOISSON[b.k]=b;for(const x of b.i)if(x[2]&&!la.has(x[2]))ABSENT.add(x[2])}return P}
+/* la photo d'une boisson : la sienne, ou celle qu'elle emprunte */
+const imageDe=k=>BOISSON[k]&&BOISSON[k].ph||(ORIGINE[k]?k:'eau');

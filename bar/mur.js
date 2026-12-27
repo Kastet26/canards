@@ -10,9 +10,9 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
   pl=(n,m)=>n+' '+m+(n>1?'s':''),coul=c=>(COULEURS[c]||COULEURS[0])[1];
 /* un texte se lit toujours : encre noire sur les couleurs claires, blanche sur les autres */
 const lum=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
-const teinte=k=>TEINTES[k]||'#1f5b46',encre=k=>lum(teinte(k))>.36?'#1d1418':'#ffffff';
+const teinte=k=>TEINTES[imageDe(k)]||'#1f5b46',encre=k=>lum(teinte(k))>.36?'#1d1418':'#ffffff';
 function ruban(t,c,cl){const e=el('span','ruban'+(cl?' '+cl:''),t);e.style.setProperty('--c',c);const cl_=lum(c)>.27;e.style.setProperty('--t',cl_?'#1d1418':'#fff');e.style.setProperty('--o',cl_?'rgba(255,255,255,.35)':'rgba(0,0,0,.38)');return e}
-const photo=(k,petit)=>'img/'+(petit?'p/':'')+k+'.webp';
+const photo=(k,petit)=>'img/'+(petit?'p/':'')+imageDe(k)+'.webp'; // imageDe (carte.js) : une boisson ajoutée par l'hôte emprunte la photo d'une autre
 
 /* ---------- la place de chaque chose, en centièmes de hauteur ---------- */
 let G=null,E=null,sur={},cache=false;
@@ -47,7 +47,7 @@ function ecrit(h){const b=h.b,dans=$('sur');vide(dans);$('phrase').classList.rem
     if(recette||h.t==='carte'){for(const[d,t,k,f]of b.i){if(f&&k&&manque.has(k))continue;const q=el('span','',t);if(f)q.append(el('i','',' · si tu veux'));$('ingr').append(el('b','',d),q)}}
     if(recette&&h.t!=='carte')for(const p of b.p)$('gestes').append(el('li','',p))}
   $('phrase').textContent=phrase;$('phrase').hidden=!phrase;$('ingr').hidden=!$('ingr').children.length;$('gestes').hidden=!$('gestes').children.length;$('recette').hidden=$('ingr').hidden&&$('gestes').hidden;ajuste()}
-function montreHeros(h,vite){const cle=h.t+'|'+(h.o?h.o[0]+'|'+h.o[5]+'|'+h.o[6]:h.b?h.b.k:'');if(cle===heros)return;const meme=heros.split('|')[1]===cle.split('|')[1]&&h.o;heros=cle;
+function montreHeros(h,vite){const cle=h.t+'|'+(h.o?h.o[0]+'|'+h.o[5]+'|'+h.o[6]:h.b?h.b.k:'')+'|'+(E.m||[]).join(); /* ce qui manque au bar change les lignes « si tu veux » */if(cle===heros)return;const meme=heros.split('|')[1]===cle.split('|')[1]&&h.o;heros=cle;
   const k=h.b?h.b.k:'pommechaude',r=document.documentElement.style;r.setProperty('--fond',teinte(k));r.setProperty('--encre',encre(k));document.querySelector('meta[name=theme-color]').content=teinte(k);
   const a=$('ph'+img),src=photo(k);if(!a.src.endsWith(src)){const n=$('ph'+(img^=1)),o=a;n.onload=()=>{n.classList.add('on');o.classList.remove('on')};n.src=src;if(n.complete&&n.naturalWidth)n.onload()}else a.classList.add('on');
   if(h.t==='pret'){$('photo').classList.remove('pret');$('photo').offsetWidth;$('photo').classList.add('pret')}
@@ -92,5 +92,7 @@ function annonce(t,c){if(enAttente>3||cache)return;enAttente++;filR=filR.then(()
 let qrU='';
 function qr(cv,u){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=8;cv.width=cv.height=n*k;const x=cv.getContext('2d');x.clearRect(0,0,n*k,n*k);x.fillStyle='#17100f';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(j,i))x.fillRect(i*k,j*k,k,k)}
 addEventListener('resize',mesure);document.fonts.ready.then(ajuste);
-return{mesure,montre(e){E=e;nouveautes();dessine()},annonce,qr,lien(u){if(u!==qrU){qrU=u;qr($('qr'),u)}},coul,el,pl,lum,ruban,teinte,encre,photo,sur,set cache(v){cache=v;document.body.classList.toggle('cache',v)},get G(){return G},get E(){return E},get heros(){return heros}};
+/* la carte a changé (noms, recettes, photos) : on redessine tout */
+function refait(){heros='';for(const[k,b]of bons){b.e.remove();bons.delete(k)}if(E)dessine(true)}
+return{mesure,refait,montre(e){E=e;nouveautes();dessine()},annonce,qr,lien(u){if(u!==qrU){qrU=u;qr($('qr'),u)}},coul,el,pl,lum,ruban,teinte,encre,photo,sur,set cache(v){cache=v;document.body.classList.toggle('cache',v)},get G(){return G},get E(){return E},get heros(){return heros}};
 })();

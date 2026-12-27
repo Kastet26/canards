@@ -7,7 +7,7 @@ const h=location.hash.slice(1).split('-'),code=(h[0]||'').toUpperCase().replace(
 const moi={id:ls('cn_id')||Math.random().toString(36).slice(2,10).padEnd(8,'0'),n:ls('cn_nom')||'',c:+(ls('cn_coul')??(Math.random()*COULEURS.length|0))};ls('cn_id',moi.id);if(!COULEURS[moi.c])moi.c=0;
 let E=null,vu=0,dedans=false,sam=ls('bar_sam')==='1',barman=ls('bar_barman')===code;
 const lum=x=>{const[r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
-const teinte=k=>TEINTES[k]||'#1f5b46',encre=k=>lum(teinte(k))>.36?'#1d1418':'#ffffff',photo=(k,p)=>'img/'+(p?'p/':'')+k+'.webp',habille=(e,k)=>{e.style.setProperty('--c',teinte(k));e.style.setProperty('--t',encre(k))};
+const teinte=k=>TEINTES[imageDe(k)]||'#1f5b46',encre=k=>lum(teinte(k))>.36?'#1d1418':'#ffffff',photo=(k,p)=>'img/'+(p?'p/':'')+imageDe(k)+'.webp',habille=(e,k)=>{e.style.setProperty('--c',teinte(k));e.style.setProperty('--t',encre(k))};
 function ruban(t,c){const e=el('span','ruban',t),k=(COULEURS[c]||COULEURS[0])[1];e.style.setProperty('--c',k);e.style.setProperty('--t',lum(k)>.27?'#1d1418':'#fff');return e}
 let tDit=0;const dit=(t,d=5)=>{$('dit').textContent=t;$('dit').hidden=false;clearTimeout(tDit);tDit=setTimeout(()=>$('dit').hidden=true,d*1000)};
 
@@ -22,7 +22,7 @@ if(!code){$('pascode').textContent='Scanne le QR code du bar pour entrer.';$('go
 /* ---------- relais ---------- */
 let client=null,ok=false;const attente=new Map();
 function connecte(i,essai){const R=listeRelais(),url=R[i%R.length];ok=false;
-  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){const a=E;E=m;vu=now();suit(a)}else{const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}},e=>{if(c!==client)return;if(e==='ok'){ok=true;coucou()}else ok=false});
+  const c=brancheRelais(url,[SUJET+code+'/e',SUJET+code+'/r/'+moi.id],(t,m)=>{if(c!==client)return;if(t.endsWith('/e')){const a=E;E=m;vu=now();suisCarte();suit(a)}else{const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}},e=>{if(c!==client)return;if(e==='ok'){ok=true;coucou()}else ok=false});
   if(client)try{client.end(true)}catch(e){}client=c;setTimeout(()=>{if(client===c&&(!ok||!vu)&&essai<R.length*4)connecte(i+1,essai+1)},8000)}
 const publie=(g,m)=>{if(client&&ok)client.publish(SUJET+code+g+moi.id,JSON.stringify({id:moi.id,n:moi.n,c:moi.c,b:barman?1:0,...m}),{qos:0})},coucou=()=>{if(dedans)publie('/j/',{})};
 /* une demande est répétée jusqu'à la réponse de l'écran */
@@ -33,6 +33,14 @@ setInterval(coucou,4000);document.addEventListener('visibilitychange',()=>{if(do
 const ERR={muet:'Le bar n’a pas répondu. Réessaie.',rupture:'Il manque un ingrédient pour ce verre. Choisis-en un autre.',sans:'Ce soir, la carte est sans alcool.',deja:'Tu as déjà un verre en commande. Un seul à la fois !',plein:'Il y a trop de commandes en attente. Reviens dans un instant.',inconnu:'Ce verre n’est plus à la carte.',parti:'Cette commande n’est plus là.',pris:'Quelqu’un s’en occupe déjà.',occupe:'Tu prépares déjà un verre : termine-le d’abord.',pasatoi:'Ce n’est pas ta commande.'};
 const faute=r=>dit(r.err==='pris'&&r.par?r.par+' s’en occupe déjà.':ERR[r.err]||ERR.muet,6);
 
+/* ---------- la carte de l'hôte ----------
+   Il peut l'avoir retouchée (boissons et ingrédients ajoutés, modifiés, retirés : carte.js). L'état du bar porte sa version (cv) :
+   quand elle change, on demande la carte à l'écran, et on la garde pour rouvrir la page sans attendre. */
+let cvVu=0,cvDemande=-99;
+try{const o=JSON.parse(ls('bar_carteT')||'null');if(o&&o.c===code&&o.P){appliqueCarte(o.P);cvVu=o.cv||0}}catch(e){}
+function suisCarte(){if(!dedans||!E||(E.cv||0)===cvVu||now()-cvDemande<6)return;cvDemande=now();
+  demande({t:'carte'},10).then(r=>{if(!r||r.err||!r.carte)return;appliqueCarte(r.carte);cvVu=r.cv||0;ls('bar_carteT',JSON.stringify({c:code,cv:cvVu,P:r.carte}));cleMien=cleCarte=cleBar=cleCours=cleStock='';if(E){monVerre();carte();bar();if(!$('vBar').hidden)stock()}})}
+
 /* ---------- l'état du bar arrive ---------- */
 const C=()=>E&&E.c||[],mienne=()=>C().find(o=>o[2]===moi.id),enMain=()=>C().find(o=>o[5]===1&&o[6]===moi.id),manque=()=>new Set(E&&E.m||[]);
 let dits=new Set(),plusHaut=-1;
@@ -41,7 +49,7 @@ function suit(avant){if(!dedans||!E)return;
   const m=mienne(),a=avant&&(avant.c||[]).find(o=>o[2]===moi.id);
   if(m&&a&&m[0]===a[0]){const b=BOISSON[m[1]];if(b&&m[5]===2&&a[5]!==2){vib([220,120,220,120,400]);dit('Ton '+b.n+' est prêt ! Viens le chercher au bar.',9)}
     else if(b&&m[5]===1&&a[5]===0&&m[6]!==moi.id){vib(60);dit(m[7]+' prépare ton '+b.n+'.')}}
-  for(const[pid,b,k]of E.x||[]){const cle=pid+b+k;if(pid===moi.id&&!dits.has(cle)){dits.add(cle);const n=BOISSON[b]?BOISSON[b].n:'verre';vib([80,60,80]);dit(k?'Il n’y a plus de '+NOM_STOCK[k].toLowerCase()+' : ton '+n+' ne peut pas être préparé. Choisis autre chose !':'La carte est passée sans alcool : choisis un autre verre.',10)}}
+  for(const[pid,b,k,nom]of E.x||[]){const cle=pid+b+k;if(pid===moi.id&&!dits.has(cle)){dits.add(cle);const n=nom||(BOISSON[b]?BOISSON[b].n:'verre');vib([80,60,80]);dit(k==='*'?'Ton '+n+' n’est plus à la carte : choisis autre chose !':k?'Il n’y a plus de '+(NOM_STOCK[k]||'cet ingrédient').toLowerCase()+' : ton '+n+' ne peut pas être préparé. Choisis autre chose !':'La carte est passée sans alcool : choisis un autre verre.',10)}}
   const haut=Math.max(0,...C().map(o=>o[0]));if(plusHaut>=0&&barman)for(const o of C())if(o[0]>plusHaut&&o[5]===0&&o[2]!==moi.id&&BOISSON[o[1]]){vib([120,80,120]);dit('Nouvelle commande : '+BOISSON[o[1]].n+' pour '+o[3]+'.',7)}plusHaut=haut;
   monVerre();carte();bar()}
 
@@ -59,7 +67,7 @@ async function prends(k){const r=await demande({t:'prend',s:k});if(r.err)return 
 
 /* ---------- la carte ---------- */
 let cleCarte='';
-function carte(){const m=manque(),sa=E.sa||sam,cle=[...m].sort().join()+'|'+sa;if(cle===cleCarte)return;cleCarte=cle;const R=[];
+function carte(){const m=manque(),sa=E.sa||sam,cle=[...m].sort().join()+'|'+sa+'|'+cvVu;if(cle===cleCarte)return;cleCarte=cle;const R=[];
   for(const[g,t]of RUBRIQUES){const L=CARTE.filter(b=>b.g===g&&servable(b,m,sa));if(!L.length)continue;const d=el('div','verres');
     for(const b of L){const x=el('button'),i=el('img'),n=el('b');habille(x,b.k);i.src=photo(b.k,1);i.alt='';i.loading='lazy';i.width=i.height=300;const s=b.s&&g!=='s'?'Sans alcool':b.c?'Servi chaud':'';if(s)n.append(el('small','',s));n.append(b.n);x.append(i,n);x.onclick=()=>fiche(b);d.append(x)}R.push(el('h2','',t),d)}
   if(!R.length)R.push(el('p','petit',E.rg?'Il n’y a plus rien à la carte pour l’instant.':'Le bar ouvre bientôt : l’hôte doit d’abord dire ce qu’il y a dans les placards.'));
@@ -101,7 +109,7 @@ function bar(){const L=C().filter(o=>BOISSON[o[1]]),n=L.filter(o=>o[5]===0).leng
     s.append(x[5]===2?'C’est prêt !':x[5]===1?(x[6]===x[2]?'Le prépare lui-même':x[7]+' s’en occupe'):'En attente '+depuis(x[9]));t.append(el('b','',b.n),ruban(x[2]===moi.id?'Moi':x[3],x[4]),s);d.append(i,t);
     if(x[5]===0&&!o){const k=el('button','sombre','Je m’en occupe');k.onclick=async()=>{k.disabled=true;await prends(x[0]);k.disabled=false};d.append(k)}return d}):[el('p','petit',o?'Rien d’autre pour l’instant.':'Aucune commande en attente : tout le monde est servi.')])
   stock()}
-function manqueOuvre(b){const K=[...new Set(b.i.filter(x=>x[2]).map(x=>x[2]))];$('manqueL').replaceChildren(...K.map(k=>{const x=el('button','sombre','Plus de '+NOM_STOCK[k].toLowerCase());x.onclick=async()=>{x.disabled=true;const r=await demande({t:'stock',i:k,o:0});$('manque').close();if(r.err)faute(r);else dit('C’est noté. Les verres qui en demandent quittent la carte.',6)};return x}));$('manque').showModal()}
+function manqueOuvre(b){const K=[...new Set(b.i.filter(x=>x[2]&&NOM_STOCK[x[2]]&&!ABSENT.has(x[2])).map(x=>x[2]))];$('manqueL').replaceChildren(...K.map(k=>{const x=el('button','sombre','Plus de '+NOM_STOCK[k].toLowerCase());x.onclick=async()=>{x.disabled=true;const r=await demande({t:'stock',i:k,o:0});$('manque').close();if(r.err)faute(r);else dit('C’est noté. Les verres qui en demandent quittent la carte.',6)};return x}));$('manque').showModal()}
 let cleStock='';
 function stock(){const m=manque(),cle=[...m].sort().join();if(cle===cleStock&&$('stock').children.length)return;cleStock=cle;const R=[];
   for(const[t,L]of STOCK){const d=el('div','puces');for(const[k,n]of L){const b=el('button','',n);b.setAttribute('aria-pressed',String(!m.has(k)));b.onclick=async()=>{b.disabled=true;const r=await demande({t:'stock',i:k,o:m.has(k)?1:0});if(r.err)faute(r)};d.append(b)}R.push(el('h4','',t),d)}$('stock').replaceChildren(...R)}
