@@ -58,21 +58,24 @@ function ecran(E){let retard=false,part=false;const ne=T(),salues=new Set();
   window.__maj={vu,verifie:()=>{tV=0;return verifie().then(trouve)},calme,get retard(){return retard},get part(){return part}}}
 
 /* ---------- la télécommande ---------- */
-function tele(Tl){const{el,bouton,dit}=Tl,s=el('section'),carte=el('div','carte'),connus=new Map();let sig='',retard=false,part=false;
+function tele(Tl){const{el,bouton,dit}=Tl,s=el('section'),carte=el('div','carte'),connus=new Map(),tard=new Map(),partis=new Map();let sig='',retard=false,part=false;
   const st=el('style');st.textContent='#sMaj .carte{box-shadow:inset 0 0 0 2px #ffb38a}#sMaj p b{font-weight:800}#sMaj .un{display:flex;flex-direction:column;gap:10px}#sMaj .un+.un{padding-top:12px;border-top:1px solid #ffffff1f}#sMaj .b{width:100%}';document.head.append(st);
   s.id='sMaj';s.hidden=true;s.append(el('h2','','Mise à jour'),carte);const page=document.getElementById('page');if(!page)return;page.prepend(s);
   const occupe=e=>!!(e.v&&(e.v.j||e.v.d==='oscars/'))||!!(e.mus&&e.mus.s)||e.qr>0||!!e.al||!!(e.pj&&/^(ouvre|fiche|hall|jeu|fin)$/.test(e.pj.ph));
   const faits=()=>{try{return JSON.parse(sessionStorage.getItem('maj_auto'))||{}}catch(e){return{}}};
-  const metAJour=x=>{Tl.ordre(x.e.id,{c:'recharge'});dit(Tl.nomDe(x)+' : mise à jour en cours.')};
+  const metAJour=x=>{partis.set(x.e.id,T());Tl.ordre(x.e.id,{c:'recharge'});dit(Tl.nomDe(x)+' : mise à jour en cours.')};
   function peint(V){const t=T();
     /* un écran qu'on découvre : s'il sait se vérifier, on le lui demande */
     for(const x of V)if(!connus.has(x.e.id)){connus.set(x.e.id,t);if(x.e.ve)Tl.ordre(x.e.id,{c:'maj'})}
-    for(const[id,q]of connus)if(t-q>3600e3&&!Tl.ecrans.has(id))connus.delete(id);
-    const L=V.filter(x=>!x.e.ve||x.e.maj);
+    for(const[id,q]of connus)if(t-q>3600e3&&!Tl.ecrans.has(id)){connus.delete(id);tard.delete(id);partis.delete(id)}
+    const L=V.filter(x=>!x.e.ve||x.e.maj);for(const x of V)if(!L.includes(x))tard.delete(x.e.id);else if(!tard.has(x.e.id))tard.set(x.e.id,t);
     /* un écran d'avant maj.js, au calme : on le recharge d'ici, une seule fois par quart d'heure (son nouvel état dira « ve ») */
     for(const x of L)if(!x.e.ve&&!occupe(x.e)&&t-connus.get(x.e.id)>4000){const k=(x.e.r||'-')+' '+x.e.w+'x'+x.e.h,F=faits();if(t-(F[k]||0)>900e3){F[k]=t;try{sessionStorage.setItem('maj_auto',JSON.stringify(F))}catch(e){}metAJour(x)}}
-    const k=JSON.stringify(L.map(x=>[x.e.id,Tl.nomDe(x),x.e.ve?1:0,occupe(x.e)]));if(k===sig)return;sig=k;s.hidden=!L.length;
-    carte.replaceChildren(...L.map(x=>{const d=el('div','un'),p=el('p'),o=occupe(x.e);p.append(el('b','',Tl.nomDe(x)),' : pas à jour. Il manque à cet écran les dernières nouveautés du site.');
+    /* la rubrique ne montre que les écrans qui attendent vraiment : occupés, ou en retard depuis plus de douze secondes. Un écran au calme se met à jour
+       en quelques secondes, et celui qu'on vient de recharger disparaît de lui-même : inutile de les afficher le temps d'un éclair */
+    const M=L.filter(x=>!(t-(partis.get(x.e.id)||0)<30e3)&&(occupe(x.e)||t-tard.get(x.e.id)>12e3));
+    const k=JSON.stringify(M.map(x=>[x.e.id,Tl.nomDe(x),x.e.ve?1:0,occupe(x.e)]));if(k===sig)return;sig=k;s.hidden=!M.length;
+    carte.replaceChildren(...M.map(x=>{const d=el('div','un'),p=el('p'),o=occupe(x.e);p.append(el('b','',Tl.nomDe(x)),' : pas à jour. Il manque à cet écran les dernières nouveautés du site.');
       d.append(p,el('p','aide',o?(x.e.ve?'Il se mettra à jour tout seul dès qu’il sera au calme (plus de jeu ni de musique dessus).':'Un jeu ou de la musique tourne dessus : à toi de choisir le moment.')+' Sa page se recharge en quelques secondes ; la musique jouée par cet écran peut s’interrompre.':'Il se met à jour dans un instant.'),
         bouton('Mettre à jour maintenant',()=>metAJour(x),'vif'));return d}))}
   Tl.peints.push(peint);
