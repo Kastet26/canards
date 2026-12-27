@@ -15,11 +15,13 @@ const cadre=f=>!f?.8:f.w/f.h>1.18?4/3:f.w/f.h<.86?.75:1,large=it=>G.hp*(cadre(it
 
 /* ---------- la place de chaque chose ---------- */
 function mesure(){W=innerWidth;H=innerHeight;const debout=H>W*1.1;u=debout?W/64:Math.min(H/100,W/122);const Wu=W/u,Hu=H/u,n=debout?(reg.taille?4:3):(reg.taille?3:2);
-  /* la carte du QR code, en bas à droite (en bas, couchée, sur un écran debout) : sa hauteur suit son texte */
-  const s=document.documentElement.style;s.setProperty('--u',u+'px');const q=debout?19:n>2?15.500:20,cw=debout?Math.min(58,Wu-8):q+6,cx=debout?(Wu-cw)/2:Wu-3.200-cw,c=$('carte');
-  c.classList.toggle('couchee',debout);c.style.cssText=`left:${cx*u}px;bottom:${3*u}px;width:${cw*u}px;--q:${q*u}px`;
-  const ch=c.offsetHeight/u,carte={x:cx,y:Hu-3-ch,w:cw,h:ch,q},haut=4.500,bas=debout?carte.y-1:Hu-2.500,pas=(bas-haut)/n,hp=(pas-7.200)/1.27,fleche=2.200;
-  const rangs=[...Array(n)].map((_,r)=>{const y=haut+r*pas,sous=y+2+1.27*hp+fleche>carte.y-1&&!debout;return{y,x0:3.500,x1:sous?carte.x-3.500:Wu-3.500}});
+  /* la carte du QR code, en bas à droite (en bas, couchée, sur un écran debout) : sa hauteur suit son texte. Sans QR code (les écrans de la soirée),
+     elle n'a que deux lignes : elle reste petite, en bas à droite, même debout, et les photos gardent toute la hauteur. */
+  const couche=debout&&!(window.APPLIS&&APPLIS.sansQR);
+  const s=document.documentElement.style;s.setProperty('--u',u+'px');const q=couche?19:n>2||debout?15.500:20,cw=couche?Math.min(58,Wu-8):q+6,cx=couche?(Wu-cw)/2:Wu-3.200-cw,c=$('carte');
+  c.classList.toggle('couchee',couche);c.style.cssText=`left:${cx*u}px;bottom:${3*u}px;width:${cw*u}px;--q:${q*u}px`;
+  const ch=c.offsetHeight/u,carte={x:cx,y:Hu-3-ch,w:cw,h:ch,q},haut=4.500,bas=couche?carte.y-1:Hu-2.500,pas=(bas-haut)/n,hp=(pas-7.200)/1.27,fleche=2.200;
+  const rangs=[...Array(n)].map((_,r)=>{const y=haut+r*pas,sous=y+2+1.27*hp+fleche>carte.y-1&&!couche;return{y,x0:3.500,x1:sous?carte.x-3.500:Wu-3.500}});
   G={Wu,Hu,debout,n,hp,pas,fleche,rangs,carte};
   s.setProperty('--hp',hp*u+'px');
   /* les fils et leurs petites lampes */
