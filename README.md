@@ -53,6 +53,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Meurtre au manoir : https://kastet26.github.io/canards/manoir/
 - Vaisseau en détresse : https://kastet26.github.io/canards/vaisseau/
 - Le grand braquage : https://kastet26.github.io/canards/braquage/
+- Le fantôme de la maison : https://kastet26.github.io/canards/fantome/
 - Les urgences : https://kastet26.github.io/canards/urgences/
 - La bataille de châteaux : https://kastet26.github.io/canards/chateaux/
 - Le tueur de la ville : https://kastet26.github.io/canards/tueur/
@@ -366,7 +367,7 @@ Pour un nouveau jeu : charger `../lib/image-sol.js` dans le `<head>` et ajouter 
 - Les téléphones apprennent le mode par le QR code : `paramsManette(r)` de `relais.js` ajoute `ecran=mur` au lien, et la manette lit `AU_MUR` (ses éléments `data-mur` changent de texte aussi).
 - Jeux adaptés : les quinze jeux à téléphones, le Blind test (on répond en levant 1 à 4 doigts), L'hypnotiseur (sans les épreuves où l'on marche sur l'image, vote à gauche ou à droite de la pièce), Tu préfères ? et neuf jeux de soirée (tous sauf Le juste chiffre). À l'accueil, leur liste est `AU_MUR` dans le script de `menu.html` : les autres jeux se jouent debout sur l'image et ne sont proposés qu'au sol.
 - Nouveau jeu : lire `const MUR=!!(window.ECRAN&&ECRAN.mur)`, ne rien dessiner à l'envers quand `MUR` est vrai, puis l'inscrire dans `AU_MUR`.
-- Dans l'autre sens, « Image au sol » ne montre plus les jeux à téléphones (karaoké, DJ fou, quiz, enquêtes…) : on les suit sur un écran, téléphone en main, pas debout sur l'image. Une note le dit et un bouton les affiche (il passe en mode mur). Les applis « Toute la soirée » restent dans les deux modes. Un jeu à téléphones qui se joue vraiment sur l'image s'inscrit dans `AU_SOL_AUSSI` (vide pour l'instant) ; la télécommande des écrans de la soirée lit les deux listes (`REGIE.catalogue()`, champs `mur` et `sol`).
+- Dans l'autre sens, « Image au sol » ne montre plus les jeux à téléphones (karaoké, DJ fou, quiz, enquêtes…) : on les suit sur un écran, téléphone en main, pas debout sur l'image. Une note le dit et un bouton les affiche (il passe en mode mur). Les applis « Toute la soirée » restent dans les deux modes. Un jeu à téléphones qui se joue vraiment sur l'image s'inscrit dans `AU_SOL_AUSSI` (pour l'instant : Le fantôme de la maison, dont l'image au sol est une pièce de plus) ; la télécommande des écrans de la soirée lit les deux listes (`REGIE.catalogue()`, champs `mur` et `sol`).
 
 ## L'imposteur
 
@@ -872,3 +873,31 @@ Déjà branchés : 1, 2, 3 soleil (vert, orange, rouge), La bombe à désamorcer
 Fichiers : `lumieres/index.html`, `page.js`, `page.css` (la page) ; `lumieres/programme/` (le programme : `lumieres.py`, `lancer.bat`, et `geolum/` avec `moteur.py` le moteur et son garde-fou, `hue.py`, `tuya.py`, `son.py` l'écoute de la musique du PC, `relais.py`, `service.py`). Après toute retouche du programme : `python lumieres/outils/paquet.py` refait `geogame-lumieres.zip`.
 
 Bancs (`lumieres/outils/`, sans vraies lampes) : `thue.py` (faux pont Hue), `ttuya.py` (fausses ampoules), `tmoteur.py` (garde-fou), `tson.py` (rythme), `tbout.py` (programme entier). Dans un navigateur, avec le relais local (8899), le site (8800) et la salle d'essai `salle.py` : `tpage.mjs` (la page, salle neuve) et `tjeux.mjs` (les jeux, `salle.py --relie`).
+
+## Le fantôme de la maison
+
+Un jeu coopératif à téléphones qui se joue sur plusieurs écrans à la fois (`fantome/`), de 1 à 12 joueurs, 5 à 9 minutes, personne à l'ordinateur. Chaque écran de la maison montre une pièce d'un manoir hanté, la nuit : le salon, la bibliothèque et la chambre sur les écrans au mur (télé, écran du PC, tablette), la cave vue de dessus sur l'image au sol. Cinq fantômes à mettre en bocal avant minuit. Le jeu reste complet avec un seul écran : le fantôme change alors de cachette dans la même pièce.
+
+Une chasse, pour chaque fantôme :
+
+- il traverse les écrans (il sort par un bord de l'un et entre par le bord opposé du suivant) puis se cache dans un des six meubles d'une pièce ;
+- des signes le trahissent sur l'écran de cette pièce, de plus en plus nets : le meuble tremble, luit, deux yeux s'y ouvrent, et les bruits viennent de cet écran-là. D'autres meubles bougent pour tromper ;
+- sur son téléphone, on choisit la pièce (un onglet par écran) et on touche le meuble. Fausse piste : quelques secondes de moins à l'horloge. S'il n'est pas trouvé à temps, il change de cachette ;
+- débusqué, il faut l'aspirer ensemble : ceux qui regardent cette pièce tiennent le bouton ASPIRER (un aspirateur tenu trop longtemps surchauffe et se bloque 3 secondes) ;
+- affaibli, il fuit vers une autre pièce. La rune qui lui barre la route s'affiche sur l'écran d'arrivée : ceux qui la voient la crient, les autres la touchent parmi trois ou quatre. Une mauvaise rune hante le téléphone (on le secoue pour s'en libérer). Passage barré : le fantôme est sonné et se vide plus vite. Sinon il s'échappe, reprend des forces et se recache.
+
+Cinq fantômes de plus en plus coriaces (le dernier souffle les bougies et ne se montre qu'aux éclairs). À la fin : trois trophées (le flair, l'aspirateur, la clé des runes) et un gage pour le plus maladroit, ou pour tout le monde si minuit sonne avant le cinquième bocal.
+
+**Plusieurs écrans.** Le premier écran ouvert mène la partie ; les téléphones ne parlent qu'à lui. Les autres le trouvent seuls quand ils sont dans la même soirée Geogame (même navigateur, ou écrans réunis par « Les écrans de la soirée ») : avec `ensemble/`, l'écran qui mène ouvre lui-même le jeu sur les autres écrans, et les rend à leurs applis à la fin. Sinon, bouton « Relier » : on tape le code de 4 lettres affiché sous le QR code de l'autre écran, ou on scanne son QR code avec un téléphone déjà entré (il propose de réunir les deux). `?seul` empêche un écran d'en suivre un autre, `#suit=CODE` l'y oblige. Si l'écran qui mène s'en va, un autre reprend la main.
+
+Un écran qui suit ne calcule pas la partie : il reçoit l'état (trajet du fantôme en points de passage datés, signes, faisceaux, textes) avec l'heure de l'écran qui mène, et dessine la même chose au même instant. Sujets MQTT : `jeuxausol-fantome-v1/maison/<soirée>` (annonce de l'écran qui mène), `…/<code>/etat` (l'état, pour les écrans), `…/<code>/ecran/<id>` (présence des écrans), `…/<code>/j/<id>` (gestes des téléphones) et `…/<code>/r/<id>` (ce que chaque téléphone affiche).
+
+Fichiers (`fantome/`) :
+
+- `commun.js` : les pièces, les cinq fantômes (`SPECTRES` : vitesse, temps caché, vigueur, leurres), les runes, les gages, et le vol du fantôme (`FANTOME.vol`), commun aux écrans et aux téléphones.
+- `ecran.js` : la partie (réglages en tête : `ATTENTE`, `DUREES` par niveau, `DRAIN`, `CHAUFFE`, `PEN`…), les téléphones, l'élection de l'écran qui mène, l'invitation des autres écrans. Bouton « Niveau » : facile, normal, difficile.
+- `affiche.js` : ce que montre un écran à partir de l'état (textes en haut, rappel à l'envers en bas au sol seulement, horloge, bocaux, accueil, bilan) et les bruits de sa pièce.
+- `scene.js` : le rendu WebGL. Chaque pièce est une image calculée avec Blender en cinq passes de lumière (lune, feu, trois faisceaux) que le jeu mélange en direct : bougies qui vacillent, noir complet, éclairs, lueur des aspirateurs à la couleur des joueurs. Le fantôme est un voile dessiné par le shader, les meubles hantés sont repérés par une carte d'identifiants.
+- `sons.js` : tous les sons, fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
+- `img/` : les quatre pièces, leurs passes et les vignettes des meubles. `outils/` : les scripts Blender qui les calculent et les bancs d'essai, voir `outils/LISEZMOI.md`.
+- Polices : `fantome/polices/LICENCES.txt`. Lampes de la maison : ambiance « manoir » et signes aux grands moments (`lib/lumieres.js`).
