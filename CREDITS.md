@@ -40,12 +40,12 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bazar/`, `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bazar/`, `bruitages/`, `crime/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
-| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `traducteur/`, `voyante/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/`, `pensees/`, `tombeau/`, `traducteur/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |

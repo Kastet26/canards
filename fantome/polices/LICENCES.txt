@@ -1,0 +1,12 @@
+Polices du Fantôme de la maison
+
+Sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Cinzel 700 et 900 (cinzel-700.woff2, cinzel-900.woff2),
+  Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+- Barlow Semi Condensed 600 et 700 (barlow-semi-600.woff2, barlow-semi-700.woff2),
+  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Fichiers repris de ../../tombeau/polices/ et ../../bazar/polices/ (sous-ensembles latins au format WOFF2).
+Les pièces du manoir, leurs meubles et leurs vignettes sont des images calculées par outils/piece.py (Blender).
+Le fantôme est dessiné par programme (scene.js) et tous les sons sont fabriqués par le navigateur (sons.js), sans fichier.
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../../lib/LICENCES.txt.
