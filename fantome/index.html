@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le fantôme de la maison</title>
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(polices/cinzel-700.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:900;src:url(polices/cinzel-900.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#020305;overflow:hidden}
+body.calme{cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#barre button,dialog button{font:600 18px "Barlow Semi",system-ui,sans-serif;padding:10px 18px;border-radius:8px;border:1px solid #57617a;background:rgba(8,11,18,.95);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button.vif,dialog button.vif{background:#f3d28a;border-color:#f3d28a;color:#1a1404}
+#barre button:focus-visible,dialog button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+dialog{border:1px solid #57617a;border-radius:14px;background:#0a0e17;color:#fff;font:600 20px/1.35 "Barlow Semi",system-ui,sans-serif;padding:26px 30px;max-width:520px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 10px;font:700 26px Cinzel,Georgia,serif;color:#f3d28a}
+dialog p{margin:0 0 16px;color:#cfd8ea}
+dialog input{font:700 40px "Barlow Semi",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;width:6.2em;padding:8px 14px;border-radius:8px;border:2px solid #57617a;background:#05070c;color:#fff;text-align:center}
+dialog input:focus{outline:3px solid #f3d28a;outline-offset:1px}
+dialog .rang{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="barre"><button id="plein" class="vif">Plein écran et son</button><button id="niveau" hidden></button><button id="relier" hidden>Relier à un autre écran</button><button id="nouveau" hidden>Nouveau code</button><button id="seul" hidden>Mener une partie ici</button><button type="button" data-image-sol>Régler l'image</button></div>
+<dialog id="lier"><form id="lform" method="dialog"><h2>Relier à un autre écran</h2><p>Tapez le code de 4 lettres affiché sous le QR code de l’autre écran : cet écran-ci deviendra une autre pièce de la même maison.</p><input id="lcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de l’autre écran"><div class="rang"><button type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="vif">Relier</button></div></form></dialog>
+<script>window.JEU_SUJET="jeuxausol-fantome-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../ensemble/regie.js"></script>
+<script src="img/pieces.js"></script>
+<script src="commun.js"></script>
+<script src="sons.js"></script>
+<script src="scene.js"></script>
+<script src="affiche.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>
