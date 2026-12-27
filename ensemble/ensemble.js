@@ -232,5 +232,5 @@ window.__ensemble={sid,get role(){return role},get zones(){return zones.map(a=>a
   get R(){return R},get pret(){return pret},get cadre(){return jeu&&jeu.f},cadreDe:d=>{const a=[...pleins,...zones].find(a=>a.d===d);return a?a.f:null},ici:o=>ordre({...o,a:sid,j:jetons[0]}),publie,set tour(v){tour=v;boutons()},get tour(){return tour}};
 /* pour les greffes */
 window.ENSEMBLE={sid,SUJ,greffe(g){greffes.push(g);publie()},publie,audio,musique,musOrdre,sonne:sonneIci,get role(){return role},get pret(){return pret},get jeu(){return!!jeu},
-  get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get qr(){return qrFin>Date.now()},get autres(){return[...autres.values()]},get R(){return R},get ac(){return AC}};
+  get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get qr(){return qrFin>Date.now()},get autres(){return[...autres.values()]},get R(){return R},get ac(){return AC},get suivi(){return Date.now()<regard}};
 })();
