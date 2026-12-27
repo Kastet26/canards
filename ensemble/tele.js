@@ -148,5 +148,6 @@ function peintPilote(){if(!pil||!$('pilote').open)return;const x=ecrans.get(pil)
   const vue=ui?ui.z+'|'+(ui.L[0]?(ui.L[0].g||'')+'|'+ui.L[0].n:''):'',haut=vue===pilVue?$('piCorps').scrollTop:0;pilVue=vue;$('piCorps').replaceChildren(...C);$('piCorps').scrollTop=haut}
 for(const b of $('piClavier').querySelectorAll('button'))b.onclick=()=>{const x=ecrans.get(pil);if(x)ordre(pil,{c:'clavier',z:(x.e.ui&&x.e.ui.z)||'',k:b.dataset.k})};
 $('piFerme').onclick=()=>$('pilote').close();$('pilote').addEventListener('close',()=>{pil=''});
-window.__tele={ecrans,ordre,tous,ouvrePilote,get lie(){return R.lie}};
+/* dit, nomDe, vif : pour le pilote automatique (pilote-tele.js), qui ajoute sa rubrique à cette page */
+window.__tele={ecrans,ordre,tous,ouvrePilote,dit,nomDe,vif,get lie(){return R.lie}};
 })();

@@ -154,7 +154,7 @@ setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publ
 /* ---------- la liaison avec la télécommande et les autres écrans ---------- */
 function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
   apps:[...pleins.map(a=>a.d),...(ROLES[role]?ROLES[role].plus.filter(d=>la.includes(d)&&!pleins.some(a=>a.d===d)):[])],zones:zones.map(a=>a.d),w:innerWidth,h:innerHeight,plein:enPlein()?1:0,son:AC&&AC.state==='running'?1:0,
-  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir()}}
+  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir(),...(window.PILOTE?PILOTE.etat():{})}}
 let tPub=0;function publie(){if(!R||tPub)return;tPub=setTimeout(()=>{tPub=0;R.etat(etat())},120)}
 setInterval(publie,3000);setInterval(()=>{jetons=[REGIE.hasard(8),jetons[0]]},45e3);
 function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;teleVue();const c=o.c;
@@ -170,7 +170,9 @@ function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;teleVue();const c=o
   else if(c==='vois'){regard=Date.now()+15e3;regardZ=String(o.z||'');publie()}
   else if(c==='agit'){const w=fenetre(String(o.z||''));if(w&&o.q&&typeof o.q==='object')MIROIR.agit(w,o.q);regard=Math.max(regard,Date.now()+15e3);for(const d of[150,700,1600])setTimeout(publie,d)}
   else if(c==='clavier'){const S=surfaces(),w=fenetre(String(o.z||''))||(S[0]&&fenetre(S[0].z));if(w)MIROIR.touche(w,String(o.k));for(const d of[150,700])setTimeout(publie,d)}
-  else if(c==='mus')musOrdre(o)}
+  else if(c==='mus')musOrdre(o)
+  /* le pilote automatique (pilote.js) : pilote, pvue, pjeu, posc, pfin, pplus */
+  else if(window.PILOTE)PILOTE.ordre(o)}
 function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.href);u.searchParams.set('r',r);
   /* de la télé au vidéoprojecteur et retour : la même fenêtre, sans rien recharger (les Oscars continuent de recevoir les votes) */
   if(pret&&(role==='tele'||role==='sol')&&(r==='tele'||r==='sol')){role=r;history.replaceState(null,'',u.href);if(r==='tele'){for(const d of ROLES.tele.pleins)if(la.includes(d)&&!pleins.some(a=>a.d===d))pleins.push(cree(d,$('#pleins')));base=pleins.length?0:-1}else base=-1;
@@ -179,7 +181,7 @@ function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.hr
 /* un autre écran (« Nouvelle soirée ») ou la télécommande (« ajouter cet écran à ma soirée ») nous donne la soirée à rejoindre */
 function rejoint(o){if(!REGIE.CODE.test(o.code||'')||!REGIE.CLE.test(o.k||'')||!REGIE.CLE.test(o.g||''))return;garde('geogame_soiree',JSON.stringify({code:o.code,k:o.k,g:o.g,vu:Date.now(),kt:Date.now()}));setTimeout(()=>location.reload(),300)}
 function teleVue(){if(lis('ens_tele','')!==SOIREE)garde('ens_tele',SOIREE);if(reglAuto&&$('#regl').open){reglAuto=false;$('#regl').close()}}
-function autre(t,m,url){if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
+function autre(t,m,url){if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
   if(m.fin)tenues.delete(d);else if(REGIE.CODE.test(m.c||'')&&!miens.has(d))tenues.set(d,{c:m.c,t:Date.now()})}
 
 /* ---------- les réglages de l'écran ---------- */
@@ -200,7 +202,7 @@ let surNeuve=0;$('#bNeuve').onclick=async()=>{if(now()-surNeuve>5){surNeuve=now(
 /* ---------- le démarrage ---------- */
 /* la liaison s'ouvre dès que la page est là, avant même que l'écran ait un rôle : la télécommande peut le lui donner */
 let lie=0,canalP=null;
-const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
+const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+',SUJ+'/v/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
     surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});if(autres.size>12)autres.delete(autres.keys().next().value)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
 const existe=d=>fetch('../'+d+'index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);
 async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);
@@ -222,5 +224,7 @@ $('#bSon').onclick=()=>audio();
 if(role)demarre();else{$('#rCode').textContent=SOIREE;$('#roles').hidden=false;canal();
   for(const b of document.querySelectorAll('#roles button'))b.onclick=()=>{role=b.dataset.r;audio();const u=new URL(location.href);u.searchParams.set('r',role);history.replaceState(null,'',u.href);demarre()}}
 window.__ensemble={sid,get role(){return role},get zones(){return zones.map(a=>a.d)},get applis(){return pleins.map(a=>a.d)},get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get jeu(){return jeu&&jeu.h},get tenu(){return tenu},get soifs(){return[...soifs.values()]},
-  get autres(){return[...autres.values()]},get lie(){return!!(R&&R.lie)},montre,lance,finJeu,REG,etat,set tour(v){tour=v;boutons()},get tour(){return tour}};
+  get autres(){return[...autres.values()]},get lie(){return!!(R&&R.lie)},montre,lance,finJeu,REG,etat,
+  /* pour le pilote automatique (pilote.js) : la liaison, le cadre du jeu, le cadre d'une appli, un ordre donné à cet écran sans passer par le relais */
+  get R(){return R},get pret(){return pret},get cadre(){return jeu&&jeu.f},cadreDe:d=>{const a=[...pleins,...zones].find(a=>a.d===d);return a?a.f:null},ici:o=>ordre({...o,a:sid,j:jetons[0]}),publie,set tour(v){tour=v;boutons()},get tour(){return tour}};
 })();
