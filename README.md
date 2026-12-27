@@ -696,6 +696,26 @@ Chaque appli et chaque jeu vit dans un cadre, à sa vraie taille. Une appli déj
 
 Pour ajouter une appli : son dossier dans `DOSSIERS` et dans un rôle (`ensemble/ensemble.js`), son onglet dans `lib/applis.js`. Bancs (`ensemble/outils/`, site sur 8800, relais local sur 8899) : `tecrans.mjs` (un PC fixe, un portable, la télécommande et un invité, de bout en bout, avec le faux Spotify du juke-box), `tensemble.mjs` (le rôle `tout` : cadres, tour automatique, demandes de passer devant).
 
+## Les alertes surprises
+
+D'un coup, tous les écrans de la soirée et tous les téléphones des invités annoncent la même consigne, avec le son et les lumières. Trois alertes :
+
+- **Le sol est en lave** : 5 secondes pour ne plus toucher le sol, on tient 10 secondes, puis le gage de ceux qui ont posé le pied.
+- **Alerte générale de danse** : 60 secondes, six pas de danse de dix secondes montrés par des danseurs (dont un assis : chaque pas a sa version pour ceux qui ne se lèvent pas), puis le gage de ceux qui n'ont pas dansé.
+- **Alerte chuchotement** : on ne parle plus qu'en chuchotant jusqu'à la sirène de fin, qui tombe sans prévenir au bout d'une à deux minutes et demie. L'alerte se réduit à un bandeau, l'écran reste visible derrière.
+
+**Pour l'hôte.** Sur la télécommande (`ensemble/m.html`), rubrique « Les alertes surprises » : le bouton « Alerte ! » ouvre le choix (ou « Au hasard »), et pendant l'alerte « Arrêter l'alerte » ou « Sirène de fin maintenant ». « Des alertes au hasard pendant la soirée » en lance une toute seule environ toutes les 15, 30, 45 ou 60 minutes, parmi celles qu'on garde, jamais pendant un jeu, une annonce ou un vote du pilote automatique, la cérémonie des Oscars ou l'affichage du QR code, et s'éteint d'elle-même au bout de huit heures. Le son sort d'un seul écran, celui du salon : il faut y avoir cliqué une fois. Pour la danse, le volume du juke-box monte un peu, et si rien ne joue l'alerte met sa propre musique (réglage) ; pour le chuchotement il baisse, puis revient.
+
+**Rien ne clignote.** Fondus d'au moins un quart de seconde, décors qui coulent lentement, au plus un battement par seconde ; côté lampes, c'est le programme du PC qui lisse tout. Le banc `PARTIE=eclats` filme chaque alerte et compte les sautes de clarté.
+
+**Ajouter une alerte** : une entrée dans `LISTE`, en tête de `lib/alertes.js` (son nom, sa consigne, ses deux couleurs, son décor, l'ambiance des lampes, la suite de ses étapes : annonce, compte à rebours, minuteur, danse, bandeau, gage). Elle paraît toute seule sur la télécommande et dans le tirage au hasard. Les gages (`GAGES`, chacun avec la pose du mannequin qui l'illustre), les poses (`POSES`) et les pas de danse (`PAS`) sont dans le même fichier.
+
+- `lib/alertes.js` : le catalogue et tout ce qui montre une alerte (décors en shaders, textes, minuteurs, mannequins, sons et musique fabriqués par Web Audio). Sert aux écrans, aux téléphones et à la télécommande.
+- `ensemble/alertes.js` : sur chaque écran, greffé sur `ensemble.js` (`ENSEMBLE.greffe`) : lance l'alerte partout à la même heure, la rattrape sur un écran allumé en retard, prévient les téléphones (sujet `…/a/alerte`, chiffré avec la clé de la soirée), tient le son, le volume du juke-box et les lampes (un seul écran, le chef), et lance les alertes au hasard. Les ordres sont décrits en tête du fichier.
+- `ensemble/alertes-tele.js` : la rubrique de la télécommande, greffée sur `tele.js` (`TELE`).
+- `lib/applis.js` : le téléphone d'un invité charge `lib/alertes.js` à la première alerte et la montre par-dessus sa page (accueil du téléphone et applis de soirée ; pas pendant un jeu).
+
+Banc (`ensemble/outils/talertes.mjs`, site sur 8800, relais local sur 8899) : PC du salon avec un faux Spotify, télé, vidéoprojecteur, télécommande et deux invités ; les trois alertes de bout en bout, l'arrêt, la sirène à la demande, le volume, les lampes, un écran allumé en retard, les alertes au hasard.
 ## Le pilote automatique de la soirée
 
 L'hôte donne l'heure de début et de fin, le nombre d'invités et l'ambiance : Geogame compose un programme, puis enchaîne tout seul les jeux, les pauses et la cérémonie. Tout se fait depuis la télécommande (`ensemble/m.html`, rubrique « Pilote automatique ») ; rien n'est ajouté à l'accueil.

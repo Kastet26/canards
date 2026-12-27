@@ -35,7 +35,7 @@ if(mien.code&&mien.code!==SOIREE&&Date.now()-(mien.t||0)<H14&&REGIE.CLE.test(cle
 ecrit('geogame_tele',{code:SOIREE,t:Date.now()});$('page').hidden=false;etat('Soirée '+SOIREE+' · on cherche les écrans…');
 
 /* ---------- la liaison ---------- */
-const ecrans=new Map(),servis=new Map();let sig='',sigS='',cat=null,pour='',filtre='tous',connus=null;
+const ecrans=new Map(),servis=new Map(),peints=[];let sig='',sigS='',cat=null,pour='',filtre='tous',connus=null;
 const R=await REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+'],surLien:()=>peint(),
   surAutre(t,m,url){if(t===SUJ+'/a/'+String(m.j).slice(0,-1))APPLIS.entend(m,url)},
   surEtat(o){if(typeof o.r!=='string'||!o.v||typeof o.v!=='object')return;const a=ecrans.get(o.id);if(a&&!(o.q>a.e.q))return;if(!a&&ecrans.size>=12)return;
@@ -46,6 +46,8 @@ const R=await REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'
 if(!R){etat('La liaison ne s’ouvre pas sur ce téléphone');return}
 const vif=x=>Date.now()-x.vu<10e3,ordre=(id,o)=>{const x=ecrans.get(id);if(x)R.ordre({...o,a:id,j:x.e.jt})},tous=o=>{for(const[id,x]of ecrans)if(vif(x))ordre(id,o)};
 const nomDe=x=>{const L=[...ecrans.values()].filter(y=>y.e.r===x.e.r).sort((a,b)=>a.e.id<b.e.id?-1:1),i=L.indexOf(x);return(ROLES[x.e.r]||'Nouvel écran')+(i>0?' '+(i+1):'')};
+/* pour ce qui s'ajoute à la télécommande sans alourdir ce fichier (les alertes surprises, alertes-tele.js) : peints, ce qu'il faut redessiner à chaque état reçu */
+window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE};document.dispatchEvent(new Event('tele-prete'));
 const quoi=e=>!e.r?'Il attend son rôle':e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
 
 /* ---------- ce qu'on voit ---------- */
@@ -68,7 +70,7 @@ function peint(){const L=[...ecrans.values()].sort((a,b)=>ORDRE.indexOf(a.e.r)-O
   if(s!==sig){sig=s;$('ecrans').replaceChildren(...L.map(carte));$('aucun').hidden=!!L.length}
   etat('Soirée '+SOIREE+(V.length?' · '+V.length+(V.length>1?' écrans':' écran'):R.lie?' · aucun écran pour l’instant':' · on cherche le relais…'),R.lie&&V.length>0);
   if(V.length&&document.activeElement!==$('muet'))$('muet').checked=!!V[0].e.muet;
-  peintMusique(V);peintPilote();
+  peintMusique(V);peintPilote();for(const f of peints)try{f(V)}catch(e){console.warn(e)}
   $('bQrTous').textContent=V.some(x=>x.e.qr>0)?'Cacher le QR code':'Sur tous les écrans, 30 s';
   /* ceux qui ont soif : chaque écran tient la même liste, on les réunit */
   const S=new Map(),T=Date.now();for(const x of V)for(const o of x.e.soifs||[])if(o&&typeof o.id==='string'&&!(T-(servis.get(o.id)||0)<8e3)){const age=Math.max(0,x.e.q-o.t)+(T-x.vu);if(!S.has(o.id)||age<S.get(o.id).age)S.set(o.id,{id:o.id,n:String(o.n||'Quelqu’un').slice(0,12),age})}
