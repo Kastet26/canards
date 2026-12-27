@@ -56,6 +56,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
 | Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
+| Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
@@ -70,6 +71,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/`, `repondeur/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
+| Shippori Mincho B1 | Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho) | SIL OFL 1.1 | `ombres/` |
 | Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `ouinon/`, `repondeur/`, `tueur/` |
 | VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
 | Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |

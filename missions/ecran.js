@@ -133,16 +133,23 @@ function peint(){const d=new Date(),h=String(d.getHours()).padStart(2,'0')+':'+S
   $('agNb').textContent=E.n?pl(E.n,'agent')+' en mission':'Aucun agent pour l’instant';$('sous').textContent=E.fin===2?'Les agents sont dévoilés':'L’agence de la soirée'}
 
 /* la place de chaque chose, en centièmes de hauteur */
-function mesure(){const W=innerWidth,H=innerHeight,debout=W/H<1.1,u=debout?Math.min(W/100,H/152):Math.min(H/100,W/150),w=W/u,h=H/u,m=5,fp=1.8,tete=11.5,reg=debout?10:7,r=TABLEAU.ratio,
+function mesure(){const W=innerWidth,H=innerHeight,debout=W/H<1.1,u=debout?Math.min(W/100,H/152):Math.min(H/100,W/150),w=W/u,h=H/u,fp=1.8,tete=11.5,reg=debout?10:7,r=TABLEAU.ratio,
     kd=window.APPLIS&&APPLIS.sansQR?.6:1.3, /* sans QR code (les écrans de la soirée) : le dossier n'a plus que son titre */
+    /* panoramique (une zone ou un écran plus de deux fois plus large que haut) : le tableau prend toute la hauteur, le titre, le dossier, la plaque
+       et la règle passent dans une colonne à droite. On ne le choisit que si le tableau y gagne. */
+    bwL=Math.min(w-10-Math.max(29,Math.min(38,w*.205))-4.5-2*fp,(h-10-tete-reg-2*fp)/r),bwP=Math.min((h-8-2*fp)/r,w-8-2*fp-4.5-40),pano=!debout&&bwP>bwL*1.04,m=pano?4:5,
     px=v=>v*u+'px',met=(e,x,y,l,ht)=>{const s=$(e).style;s.left=px(x);s.top=px(y);s.width=l?px(l):'';s.height=ht?px(ht):''};
-  document.documentElement.style.setProperty('--u',u+'px');document.body.classList.toggle('debout',debout);let bw,R,x0,y0,bh;
-  if(!debout){R=Math.max(29,Math.min(38,w*.205));bw=Math.min(w-2*m-R-4.5-2*fp,(h-2*m-tete-reg-2*fp)/r);bh=bw*r;const lt=bw+2*fp+4.5+R,ht=tete+bh+2*fp+reg;x0=(w-lt)/2;y0=Math.max(m,(h-ht)/2);
+  document.documentElement.style.setProperty('--u',u+'px');document.body.classList.toggle('debout',debout);document.body.classList.toggle('pano',pano);let bw,R,x0,y0,bh,yc,col=null;
+  if(pano){bw=bwP;bh=bw*r;const Rc=Math.max(40,Math.min(60,w-2*m-bw-2*fp-4.5)),lt=bw+2*fp+4.5+Rc,ht=bh+2*fp;x0=(w-lt)/2;y0=Math.max(m,(h-ht)/2);yc=y0;col={x:x0+bw+2*fp+4.5,l:Rc,h:ht};R=Math.min(Rc*.82,46,(ht-55)/kd)}
+  else if(!debout){R=Math.max(29,Math.min(38,w*.205));bw=bwL;bh=bw*r;const lt=bw+2*fp+4.5+R,ht=tete+bh+2*fp+reg;x0=(w-lt)/2;y0=Math.max(m,(h-ht)/2);yc=y0+tete;
     met('dossier',x0+bw+2*fp+4.5,y0+3.6,R,R*kd);met('plaque',x0+bw+2*fp+4.5,y0+3.6+R*kd+3.4,R)}
-  else{bw=Math.min(w-2*m-2*fp,(h-2*m-tete-reg-2*fp-58)/r);bh=bw*r;R=Math.min(38,(bw+2*fp)*.44);x0=(w-bw-2*fp)/2;y0=Math.max(m,(h-(tete+bh+2*fp+reg+4+R*1.3))/2);
+  else{bw=Math.min(w-2*m-2*fp,(h-2*m-tete-reg-2*fp-58)/r);bh=bw*r;R=Math.min(38,(bw+2*fp)*.44);x0=(w-bw-2*fp)/2;y0=Math.max(m,(h-(tete+bh+2*fp+reg+4+R*1.3))/2);yc=y0+tete;
     const y=y0+tete+bh+2*fp+reg+4.5;met('dossier',x0+.5,y,R,R*kd);met('plaque',x0+R+4.5,y+2,bw+2*fp-R-4.5)}
   document.documentElement.style.setProperty('--R',px(R));document.documentElement.style.setProperty('--q',px(R*.64));
-  met('tete',x0,y0,bw+2*fp,tete-2);const[tl,th]=TABLEAU.taille(bw*u);met('cadre',x0+(bw-tl/u)/2,y0+tete);$('cadre').style.width=tl+2*fp*u+'px';$('cadre').style.height=th+2*fp*u+'px';met('regle',x0+.5,y0+tete+th/u+2*fp+1.6,bw+2*fp-1)}
+  const[tl,th]=TABLEAU.taille(bw*u),T=$('tete');met('cadre',x0+(bw-tl/u)/2,yc);$('cadre').style.width=tl+2*fp*u+'px';$('cadre').style.height=th+2*fp*u+'px';
+  if(col){const k=Math.min(1,col.l/84),yd=y0+(tete-2)*k+5.2,e=$('regle');met('tete',col.x,y0+.3,col.l/k,tete-2);T.style.transformOrigin='0 0';T.style.transform='scale('+k+')';
+    met('dossier',col.x+(col.l-R)/2,yd,R,R*kd);met('plaque',col.x,yd+R*kd+3.6,col.l);met('regle',col.x+.5,0,col.l-1);e.style.top=px(y0+col.h-e.offsetHeight/u-.3)}
+  else{T.style.transform='';met('tete',x0,y0,bw+2*fp,tete-2);met('regle',x0+.5,yc+th/u+2*fp+1.6,bw+2*fp-1)}}
 addEventListener('resize',mesure);
 
 /* ---------- toucher le mur ---------- */

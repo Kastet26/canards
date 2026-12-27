@@ -76,6 +76,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le sol qui lit dans les pensées (sans téléphone) : https://kastet26.github.io/canards/pensees/
 - Tu préfères ? (sans téléphone) : https://kastet26.github.io/canards/preferes/
 - La voyante (sans téléphone) : https://kastet26.github.io/canards/voyante/
+- Ombres chinoises (sans téléphone) : https://kastet26.github.io/canards/ombres/
 - La France géante (avec des ballotins) : https://kastet26.github.io/canards/france/
 - L'Europe géante (avec des ballotins) : https://kastet26.github.io/canards/europe/
 - Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
@@ -322,6 +323,18 @@ Une table de tarot géante vue du dessus, sans téléphone et sans arbitre (`voy
 - `arcanes.js` : les 37 cartes, dessinées par le code (aucune image chargée). `decor.js` : nappe, bougies, boule de cristal. `effets.js` : la scène de chaque prophétie. `sons.js` : musique et bruitages fabriqués sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
 - Réglages dans la page : nombre de cartes, séance courte, normale ou longue, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `voyante_reg`). « Forme de l'image au sol : carrée » si l'image projetée est carrée alors que l'écran est large : la table est composée pour un carré, les cartes et les ronds gardent leurs proportions. Les prédictions déjà vues ne reviennent pas tant que la liste n'est pas épuisée.
 - Polices Cinzel, Cinzel Decorative et Lora (OFL) dans `voyante/polices/`.
+
+## Ombres chinoises
+
+Un théâtre d'ombres géant à projeter au sol, sans téléphone et sans arbitre (`ombres/`) : https://kastet26.github.io/canards/ombres/
+
+- Un écran de papier de riz éclairé par-derrière, dans un cadre de bois. Une ombre arrive (une marionnette de théâtre d'ombres) : tout le groupe doit se glisser dedans avant le gong. Deux bâtons d'encens brûlent de chaque côté pour compter le temps, un bloc de bois presse le pas, les cinq dernières secondes s'affichent.
+- Le jeu ne voit personne. Au gong, « Plus un geste ! », puis la lumière revient : l'ombre pâlit, il n'en reste que le contour à l'encre, et ce sont les joueurs qui voient qui dépasse du trait. Qui est pris joue l'ombre suivante avec un gage (à cloche-pied, en canard, en robot : 22 gages, chacun avec son pantin dessiné). À la fin, un grand gage pour qui a le plus traîné dans la lumière.
+- Quatre actes : les ombres sages (immobiles : lune, éventail, théière, pagode, lotus, chat), les ombres vivantes (carpes qui tournent, papillon, crabe, tortue, moulin, yin et yang), les ombres farceuses (grenouille, lune qui maigrit, poisson-globe, tangram, lanternes qui s'envolent, sablier), puis le grand dragon qui court après sa perle. Salut final, entracte de 12 secondes, et le théâtre recommence seul avec d'autres ombres. Environ 7 minutes en spectacle normal.
+- Chaque ombre est taillée en mètres carrés pour le nombre de joueurs réglé, en comptant une image d'environ 2,50 m de large (`L.ppm` dans `jeu.js`, surface par joueur `a` de chaque tableau). Sur une image large et peu haute, une ombre trop petite pour le groupe est doublée ou triplée (« ombres jumelles »). Réglage « Ombres » : larges, normales ou étroites (surface et temps).
+- `textes.js` : les consignes, les gages et tous les mots du jeu, c'est le fichier à modifier. `formes.js` : les silhouettes, le dragon, le tangram et les pantins, dessinés par le code (aucune image chargée). `tableaux.js` : la vie de chaque ombre (taille, durée, mouvements). `decor.js` : le papier, la lampe, l'encens et le calcul des ombres (cœur net, pénombre, contour). `sons.js` : cithare et percussions fabriquées sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
+- Réglages dans la page : niveau de départ (acte), nombre de joueurs, spectacle court, normal ou long (2, 3 ou 4 ombres par acte), ombres, gages, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `ombres_reg`). Touche → : passer l'étape en cours ; ← : revenir à l'acte précédent ; Échap : la fiche.
+- Polices Shippori Mincho B1 et Ma Shan Zheng (OFL) dans `ombres/polices/`. Jeu au sol seulement : il n'est pas proposé en mode « au mur / télé ».
 
 ## Jeux d'aventure
 
@@ -651,7 +664,7 @@ La statuette (un dessin original), la scène et la musique sont fabriquées par 
 
 `ensemble/` s'ouvre sur chaque écran de la maison, et chacun y reçoit un rôle, rangé dans l'adresse (`?r=…`, deux fenêtres d'un même PC peuvent ainsi en avoir deux) :
 
-- `salon` : l'écran qui reste allumé toute la soirée (PC du salon, 34 pouces). Trois zones : les photos en grand à gauche (62,5 % de la largeur), les missions au-dessus du juke-box à droite. Ses enceintes sont celles de la musique : c'est lui qui sonne.
+- `salon` : l'écran qui reste allumé toute la soirée (PC du salon, 34 pouces). Trois zones : les photos sur la moitié gauche, les missions au-dessus du juke-box sur l'autre moitié. Ces deux bandes sont panoramiques : les missions et le juke-box ont pour cela une mise en page de plus (`pano`, dès que la zone ou l'écran est au moins deux fois plus large que haut), où le tableau et la pochette prennent toute la hauteur. Ses enceintes sont celles de la musique : c'est lui qui sonne.
 - `tele` : la bestiole à l'accueil et aux pauses, les jeux à téléphones lancés depuis la télécommande, la cérémonie des Oscars.
 - `sol` : le vidéoprojecteur. Une veille sombre, puis les jeux au sol (ouverts avec `ecran=sol`). Un même PC passe de `tele` à `sol` sans recharger la page.
 - `tout` : un écran en plus (tablette, autre pièce). Toutes les applis, une à la fois, avec le tour automatique de l'ancienne page « sur un seul écran ». Le bar n'y est plus (`&bar` dans l'adresse le ramène).
