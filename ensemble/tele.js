@@ -96,5 +96,6 @@ function listeJeux(){const x=ecrans.get(pour);if(!x||!cat)return;const sol=x.e.r
   if(!L.length)$('liste').append(el('p','aide',sol?'Aucun jeu ne correspond.':'Aucun jeu ne correspond. Les jeux où l’on se tient debout sur l’image ne sont proposés qu’au sol.'))}
 $('cherche').oninput=listeJeux;$('jFerme').onclick=()=>$('jeux').close();
 for(const b of $('filtres').children)b.onclick=()=>{filtre=b.dataset.f;for(const o of $('filtres').children)o.setAttribute('aria-pressed',String(o===b));listeJeux()};
-window.__tele={ecrans,ordre,tous,get lie(){return R.lie}};
+/* dit, nomDe, vif : pour le pilote automatique (pilote-tele.js), qui ajoute sa rubrique à cette page */
+window.__tele={ecrans,ordre,tous,dit,nomDe,vif,get lie(){return R.lie}};
 })();
