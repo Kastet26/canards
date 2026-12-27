@@ -4,6 +4,7 @@
    - La playlist Spotify suit la liste : ajouts, retraits et ordre. Ce que l'hôte ajoute ou retire dans Spotify est repris ici.
    - Spotify enchaîne tout seul. Avant la fin de chaque chanson, on vérifie que la suivante est la bonne ; sinon on la lance pile à la fin.
    La liste survit à une page rechargée et à un détour par un autre jeu (localStorage jb_etat).
+   - La chanson suivante est toujours connue : celle d'un invité, ou, si personne n'attend, celle que Spotify jouera de lui-même (JUKE.apres).
    - Un seul écran commande Spotify : rien ne part tant que ecran.js n'a pas appelé JUKE.allume() (voir la règle des écrans, dans ecran.js).
    - Un jeu du site prend la musique (blind test, chaises musicales…) : JUKE.prise(…) fige le juke-box, JUKE.prise(null) le fait reprendre où il en était. */
 const JUKE=(()=>{
@@ -124,17 +125,22 @@ async function regarde(){if(regardeEnCours||!SPOT.on||Date.now()<SPOT.frein)retu
     const j=await r.json().catch(()=>null),x=piste(j&&j.item),av=lec;if(!x){lec=null;dit('lecture');return}
     /* la chanson s'est arrêtée au bout (pas de lecture automatique) : ce n'est pas une pause voulue */
     if(av&&av.joue&&!j.is_playing&&(av.d-(av.p+T()-av.t)<9||av.id!==x.id))fin=T();if(j.is_playing)fin=0;
-    lec={...x,p:(j.progress_ms||0)/1000,t:(t0+T())/2,joue:!!j.is_playing,ctx:j.context&&j.context.uri||'',app:j.device&&j.device.name||'',aid:j.device&&j.device.id||'',vol:j.device&&j.device.supports_volume!==false?j.device.volume_percent??-1:-1};if(lec.joue)panne='';
+    lec={...x,p:(j.progress_ms||0)/1000,t:(t0+T())/2,joue:!!j.is_playing,ctx:j.context&&j.context.uri||'',app:j.device&&j.device.name||'',aid:j.device&&j.device.id||'',boucle:j.repeat_state==='track',vol:j.device&&j.device.supports_volume!==false?j.device.volume_percent??-1:-1};if(lec.joue)panne='';
     if(!(jeu&&jeu.s)&&!sourd)suivre();dit('lecture')}finally{regardeEnCours=false}}
 /* la chanson entendue devient la chanson en cours */
-function suivre(){if(!lec||!actif)return;const i=trouve(lec),c=encours();if(!lec.joue&&i!==c)return;
-  if(i===c){return}
+let entendue='';
+/* une chanson de l'hôte, entendue puis mise en pause en cours de route (et non un vieux titre resté là dans Spotify) */
+const hotePause=()=>!!(lec&&!lec.joue&&!fin&&!encours()&&lec.id===entendue&&reste()>9);
+function suivre(){if(!lec||!actif)return;const i=trouve(lec)||null,c=encours();if(!lec.joue&&i!==c)return;
+  /* une chanson de l'hôte après l'autre : les voix et les vérifications valaient pour la précédente */
+  if(i===c){if(!i&&lec.joue&&lec.id!==entendue){entendue=lec.id;passeurs.clear();verifie=null;force=false;dit('morceau',null)}return}
+  entendue=lec.id;
   if(c){c.e=2;c.jt=c.jt||Date.now()}
   /* de retour sur la page après d'autres jeux : ce qui précède dans la playlist a été joué pendant l'absence */
   if(i&&i.e===0&&absence>60e3&&!S.repris&&S.id&&lec.ctx.endsWith(S.id))for(const a of suite())if(a===i)break;else if(S.dist.indexOf(a.u)<S.dist.indexOf(i.u)){a.e=2;a.jt=Date.now()-1000+a.k%900}
   S.repris=1;
   if(i&&i.e!==2){i.e=1;i.jt=Date.now();if(S.id&&lec.ctx.endsWith(S.id))S.marche=1}
-  passeurs.clear();verrou=null;verifie=null;force=false;change();dit('morceau',i||null)}
+  passeurs.clear();verrou=null;verifie=null;force=false;change();dit('morceau',i)}
 const corpsDe=i=>S.id&&S.dist.includes(i.u)&&SPOT.peut('playlist-modify-private')?{context_uri:'spotify:playlist:'+S.id,offset:{uri:i.u},position_ms:0}:{uris:[i.u,...suite().filter(x=>x!==i).slice(0,39).map(x=>x.u)],position_ms:0};
 /* lance une chanson de la playlist ; s'il le faut, réveille l'application Spotify ouverte quelque part */
 async function lance(i,de=0){if(lance_||!i||!SPOT.on||!actif||jeu)return;lance_=true;verrou=i.k;tEssai=T();
@@ -148,8 +154,20 @@ async function lance(i,de=0){if(lance_||!i||!SPOT.on||!actif||jeu)return;lance_=
   finally{lance_=false}}
 /* avant la fin : la suivante est-elle la bonne ? */
 async function controle(n){verifie=lec.id;verrou=n.k;await synchro();const f=await SPOT.file(),x=f[0];if(!lec||verifie!==lec.id)return;const s=suite()[0];force=!(s&&x&&(x.id===s.id||net(x.nom)===net(s.ti)))}
+/* ---------- la chanson suivante ---------- */
+/* un invité attend et le juke-box mène la danse : c'est la première de la liste. Sinon Spotify enchaîne tout seul, et sa file d'attente dit avec quoi. */
+let apres=null,tFile=-9,nFile=0;const mene=()=>!!(REG.joue&&(S.marche||depart)&&suite().length);
+async function regardeFile(){tFile=T();const de=lec.id,r=await SPOT.api('GET','/me/player/queue'),j=r&&r.status===200?await r.json().catch(()=>null):null;if(!lec||lec.id!==de)return;
+  /* juste après un changement de chanson, la file peut encore parler de la précédente : on redemande */
+  if(j?.currently_playing?.id&&j.currently_playing.id!==de&&++nFile<4)return;nFile=0;
+  let x=piste(j?.queue?.[0]);const mienne=S.id&&lec.ctx.endsWith(S.id);
+  /* au bout d'une playlist, la file de Spotify repart du début alors qu'il ne la rejouera pas : on n'annonce pas une chanson déjà passée dans la nôtre */
+  if(x&&(x.id===de||lec.boucle||mienne&&trouve(x)?.e))x=null;
+  const g=!mienne&&/:playlist:/.test(lec.ctx)?'Playlist':/:album:/.test(lec.ctx)?'Album':'Spotify',avant=apres?.x?.id;apres={de,x,g};if(avant!==x?.id)dit('apres')}
+/* k : elle est dans la liste des invités (le juke-box ne fait que remplir la playlist, et Spotify la joue à son idée) */
+function laSuivante(){if(jeu||!lec||!apres||apres.de!==lec.id||!apres.x||mene())return null;const x=apres.x,i=attente().find(i=>meme(i,x));return{...x,g:apres.g,k:i?i.k:0}}
 function passer(){if(!actif||jeu)return;const n=suite()[0];if(n)return lance(n);if(SPOT.on)SPOT.api('POST','/me/player/next').then(()=>setTimeout(regarde,900))}
-function demarre(){if(!actif||jeu)return;depart=0;const c=encours(),n=suite()[0];if(lec&&!lec.joue&&c&&trouve(lec)===c)return reprend();if(n)lance(n)}
+function demarre(){if(!actif||jeu)return;depart=0;const c=encours(),n=suite()[0];if(hotePause()||lec&&!lec.joue&&c&&trouve(lec)===c)return reprend();if(n)lance(n)}
 async function reprend(){fin=0;await SPOT.joue();setTimeout(regarde,800)}
 async function pause(){if(!actif||jeu)return;depart=0;if(lec){lec.p=pos();lec.t=T();lec.joue=false}dit('lecture');await SPOT.pause();setTimeout(regarde,800)}
 /* le volume de l'appareil qui joue (certaines enceintes le refusent : lec.vol vaut alors -1) */
@@ -167,16 +185,19 @@ async function retour(g,s){const i=S.items.find(i=>i.k===g.k&&i.e===1);
   if(i&&(!lec||trouve(lec)!==i&&!(lec.joue&&S.id&&lec.ctx.endsWith(S.id))))return lance(i,g.p);if(i&&lec&&!lec.joue)return reprend();if(!encours()||!lec||!lec.joue){const n=suite()[0];if(n)lance(n)}}
 /* un invité veut changer de chanson : la moitié des présents suffit, et celui qui l'a proposée décide seul */
 const besoin=n=>Math.max(n<2?1:2,Math.ceil(n/2));
-function veutPasser(id,presents){const c=encours();if(jeu)return{err:'jeu'};if(!REG.passe)return{err:'non'};if(!lec||!lec.joue)return{ok:1};if(pos()<5)return{err:'tot'};if(passeurs.has(id))passeurs.delete(id);else passeurs.add(id);if(passeurs.has(id)&&(c&&c.p.id===id||passeurs.size>=besoin(presents))){passeurs.clear();dit('passe',c);passer()}return{ok:1}}
+function veutPasser(id,presents){const c=encours();if(jeu)return{err:'jeu'};if(!REG.passe)return{err:'non'};if(!lec||!lec.joue)return{ok:1};if(pos()<5)return{err:'tot'};if(passeurs.has(id))passeurs.delete(id);else passeurs.add(id);if(passeurs.has(id)&&(c&&c.p.id===id||passeurs.size>=besoin(presents))){passeurs.clear();dit('passe',c);passer();return{ok:1,z:1}}return{ok:1,n:passeurs.size,b:besoin(presents),v:passeurs.has(id)?1:0}}
 
 function tick(){if(!SPOT.on||!actif)return;const n=suite()[0],r=reste(),t=T();
   if(t-tRegard>(lec&&lec.joue?r<7?1.6:5:6))regarde();
+  if(lec&&!jeu&&Date.now()>=SPOT.frein&&!mene()&&t-tFile>(apres&&apres.de===lec.id?lec.joue?15:60:1.5))regardeFile();
   if(!REG.joue||jeu)return;
+  /* l'hôte écoutait déjà quelque chose : on ne le coupe pas, la première chanson des invités passe juste après */
+  if(depart&&n&&lec&&lec.joue&&!encours()){depart=0;S.marche=1;garde();dit('lecture')}
   if(depart&&t>=depart){if(n)lance(n);else depart=0;if(depart)depart=t+10;return}
   if(!S.marche||lance_)return;
   if(n&&lec&&lec.joue){if(r<Math.min(VERIF,lec.d*.4)&&verifie!==lec.id)controle(n);if(force&&r<1.1&&t-tEssai>4)lance(n)}
   /* tout s'est arrêté au bout de la liste, et une chanson attend */
-  else if(n&&(fin||!lec||(!lec.joue&&!encours()))&&t-tEssai>(panne?12:3))lance(n)}
+  else if(n&&(fin||!lec||(!lec.joue&&!encours()&&!hotePause()))&&t-tEssai>(panne?12:3))lance(n)}
 setInterval(tick,250);setInterval(()=>{if(S.id&&!lance_)relit()},45e3);setInterval(()=>{if(actif)garde()},30e3);
 addEventListener('pagehide',()=>{if(actif)garde()});
 /* la page qui jouait elle-même la musique vient d'être rechargée : on reprend la chanson là où elle en était */
@@ -186,7 +207,7 @@ function allume(){if(actif)return;actif=true;if(!SPOT.on)return;regarde();if(S.i
 function neuve(){S=neuf();lec=lec&&{...lec};verrou=null;depart=0;passeurs.clear();garde();dit('liste');dit('playlist')}
 return{REG,allume,prise,pause,volume,son,reprise,get actif(){return actif},get jeu(){return jeu},regle(k,v){REG[k]=v;ls('jb_reg',JSON.stringify(REG));if(k==='garde')partage();if(k==='joue'&&!v)depart=0;if(k==='joue'&&v&&suite().length&&!S.marche)depart=T()+DEPART;dit('liste')},
   sur:f=>sur.push(f),get S(){return S},suite,encours,ordre,cherche,artiste,album,propose,ajoute,retire,coeur,passer,demarre,reprend,veutPasser,besoin,passeurs:()=>passeurs,neuve,nomme,synchro,relit,regarde,
-  get lec(){return lec},pos,reste,get depart(){return depart},get panne(){return panne},get souci(){return souci},get droits(){return SPOT.peut('playlist-modify-private')},get force(){return force},get verifie(){return verifie},
+  get lec(){return lec},get apres(){return laSuivante()},pos,reste,get depart(){return depart},get panne(){return panne},get souci(){return souci},get droits(){return SPOT.peut('playlist-modify-private')},get force(){return force},get verifie(){return verifie},
   /* ce que l'on montre : connexion, vide, depart, joue, pause, autre (Spotify joue une musique qui ne vient pas d'ici) */
-  get ph(){if(!SPOT.on)return'connexion';if(jeu)return'jeu';const c=encours();if(lec&&lec.joue)return c&&trouve(lec)===c?'joue':'autre';if(depart)return'depart';if(lec&&!lec.joue&&c&&!fin)return'pause';return suite().length?'depart':'vide'}}
+  get ph(){if(!SPOT.on)return'connexion';if(jeu)return'jeu';const c=encours();if(lec&&lec.joue)return c&&trouve(lec)===c?'joue':'autre';if(depart)return'depart';if(lec&&!lec.joue&&c&&!fin||hotePause())return'pause';return suite().length?'depart':'vide'}}
 })();
