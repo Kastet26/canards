@@ -814,3 +814,27 @@ Les manches montent : lingots simples, puis doubles, puis triples. Dans la manch
 Réglages (sur les téléphones avant le départ, ou boutons de l'écran) : partie courte, normale ou grande soirée (trois, quatre ou six manches), questions tout public, soirée ou mélange, rythme rapide, normal ou tranquille. La touche → de l'ordinateur passe l'étape en cours.
 
 Fichiers (`sondage/`) : `questions.js` (50 questions de sondage avec leurs réponses attendues, 42 questions éclair, 16 gages ; mode d'emploi en tête, c'est le fichier des textes), `moteur.js` (regroupement des réponses, tableau, jugement d'une proposition, public de la régie), `ecran.js` (déroulé, relais, affichage ; réglages en tête : `DUREES`, `THEMES`, `RYTHMES`, `T_…`), `decor.js` (plateau, lumières, lingots), `sons.js`, `m.html` et `manette.js` (le téléphone), `img/`, `son/`, `outils/` (décor Blender, musique, bancs : voir `outils/LISEZMOI.md`). Ce qui vient d'ailleurs : `sondage/LICENCES.txt`.
+
+## Les lumières de la maison
+
+Les lampes Philips Hue (par le pont Hue) et les ampoules et rubans Tuya / Smart Life suivent les jeux et la musique. Un navigateur ne peut parler ni au pont (certificat fait maison) ni aux ampoules Tuya (protocole local sans rapport avec le web) : un petit programme, installé sur le PC fixe, s'en charge. Tout se règle sur la page `lumieres/` du site (lien « Lumières » en haut de l'accueil).
+
+**Confort.** Le programme lisse tout ce que demandent les écrans : rien ne clignote. Tout passe en fondu (un quart de seconde au moins), une lampe ne fait jamais plus d'un aller-retour marqué par seconde (moins encore pour un rouge vif), et le « mode calme » de la page retire toute pulsation. Ces limites suivent le critère 2.3.1 des règles d'accessibilité WCAG (pas plus de trois éclairs par seconde), avec de la marge. Elles sont dans `lumieres/programme/geolum/moteur.py` et ne doivent pas être assouplies. Quand plus aucun écran ne joue, les lampes reprennent leur état d'avant.
+
+**Installer** (une fois, sous Windows) : télécharger `geogame-lumieres.zip` depuis la page, l'extraire, double-cliquer sur `lancer.bat`. Il installe Python et les bibliothèques, lance le programme et ouvre la page des lumières avec la clé du programme dans l'ancre du lien (`#l=…`). La page fait le reste : chercher le pont et appuyer sur son bouton, choisir les lampes, et pour Tuya suivre les étapes qui donnent les clés des ampoules (compte gratuit sur la plateforme Tuya, un quart d'heure). `avec-windows.bat` lance le programme à chaque démarrage. Les réglages et les clés restent dans `%APPDATA%\GeogameLumieres\reglages.json`, **jamais dans le dépôt**.
+
+**Les autres écrans** (PC portable, tablette) : sur la page, « Relier un autre écran » donne un code à dix lettres valable dix minutes, ou un QR code. Sans la clé des lumières, un écran ne dit rien aux lampes et n'ouvre aucune liaison.
+
+**Ce qu'un jeu peut dire** (`lib/lumieres.js`, chargé par `lib/app.js` sur toutes les pages d'écran ; mode d'emploi en tête du fichier). Chaque page a déjà son ambiance, d'après son dossier (table `PAGES`, à compléter pour un nouveau jeu). Un jeu peut en plus appeler, toujours sous la forme `window.LUM&&LUM.…` :
+
+- `LUM.ambiance('lave')` ou `LUM.ambiance({c:['#ff7a00','#ffd23f'],l:.7,m:'derive',p:12})` : une ambiance du catalogue, ou la sienne ; `LUM.auto()` revient à celle de la page ;
+- `LUM.signe('gagne')` : un court moment (gagne, bravo, perdu, erreur, alerte, boum, buzz, depart, noir, suspense, minuit), puis retour à l'ambiance ;
+- `LUM.musique(urlPochette,joue)` : les couleurs de la pochette (le juke-box) ; `LUM.tempo(bpm)` : le jeu joue sa propre musique.
+
+Déjà branchés : 1, 2, 3 soleil (vert, orange, rouge), La bombe à désamorcer, Le monstre qui dort, Le grand plateau télé (éclairage du plateau), Les chaises musicales (la musique s'arrête) et le juke-box (pochette). Les autres jeux ont l'ambiance de leur page.
+
+**La liaison** passe par les relais MQTT, sur `jeuxausol-lumieres-v1/<condensé de la clé>/` : `c` les écrans (ambiance redite toutes les 5 secondes, signes), `q` les questions de la page, `e` l'état détaillé et les réponses du programme, `p` sa présence. Tout est chiffré de bout en bout (AES-GCM, clé dérivée de la clé des lumières) ; la clé ne voyage que dans l'ancre d'un lien ou par le code de liaison.
+
+Fichiers : `lumieres/index.html`, `page.js`, `page.css` (la page) ; `lumieres/programme/` (le programme : `lumieres.py`, `lancer.bat`, et `geolum/` avec `moteur.py` le moteur et son garde-fou, `hue.py`, `tuya.py`, `son.py` l'écoute de la musique du PC, `relais.py`, `service.py`). Après toute retouche du programme : `python lumieres/outils/paquet.py` refait `geogame-lumieres.zip`.
+
+Bancs (`lumieres/outils/`, sans vraies lampes) : `thue.py` (faux pont Hue), `ttuya.py` (fausses ampoules), `tmoteur.py` (garde-fou), `tson.py` (rythme), `tbout.py` (programme entier). Dans un navigateur, avec le relais local (8899), le site (8800) et la salle d'essai `salle.py` : `tpage.mjs` (la page, salle neuve) et `tjeux.mjs` (les jeux, `salle.py --relie`).
