@@ -128,6 +128,7 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 
 - **Spotify** : les titres, les artistes et les pochettes viennent en direct de l'API de Spotify avec le compte de la personne qui joue. Rien n'est enregistré dans le site. Spotify et son logo sont des marques de Spotify AB.
 - **YouTube** : les vidéos du karaoké sont lues par le lecteur officiel de YouTube, sans rien par-dessus. YouTube est une marque de Google LLC.
+- **LRCLIB** (https://lrclib.net) : les paroles affichées à côté d'une version originale du karaoké sont demandées en direct à ce service libre, sans clé. Rien n'est copié dans le site ; les paroles restent la propriété de leurs auteurs et éditeurs.
 - **QR Code** est une marque déposée de DENSO WAVE INCORPORATED.
 - **Philips Hue** : le programme des lumières parle au pont Hue de la maison par son interface locale, avec une clé créée en appuyant sur le bouton du pont. Philips et Philips Hue sont des marques de Koninklijke Philips N.V., l'éclairage Hue est conçu par Signify.
 - **Tuya et Smart Life** : le programme parle aux ampoules et rubans sur le réseau de la maison. Leurs clés se lisent une fois avec le compte de la personne sur la plateforme de Tuya. Tuya et Smart Life sont des marques de Tuya Inc.

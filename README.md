@@ -149,6 +149,15 @@ Les invités scannent le QR code, choisissent une vidéo karaoké et entrent dan
 
 Recherche : sans clé, l'invité cherche dans YouTube et colle le lien. Avec une clé YouTube Data API v3 (bouton « Réglages »), il cherche directement depuis la page, dans la limite de 100 recherches par jour. La clé reste dans le navigateur du PC : c'est l'écran qui interroge YouTube et envoie les résultats aux téléphones. Ne jamais l'écrire dans ce dépôt.
 
+De meilleures versions (28/12), pour ne plus tomber sur un instrumental loin de l'original :
+
+- Tri : avec une clé, les chaînes préférées passent en premier (KaraFun, Sing King, Stingray Karaoke au départ, liste modifiable dans « Réglages »), l'ordre de YouTube est gardé pour le reste, et les chaînes ou vidéos écartées ne sont plus proposées.
+- Extrait : sur le téléphone, toucher une version ouvre le lecteur YouTube pour l'écouter avant de dire « Je la chante ! ». Il ne démarre jamais seul.
+- « Mauvaise version » : bouton de l'écran, donc aussi de la télécommande de l'hôte. Il écarte la vidéo en cours pour toutes les soirées et prend la version suivante de la même recherche (sans nouvelle recherche facturée). S'il n'y en a pas, le chanteur garde sa place et choisit autre chose. Une chaîne écartée deux fois passe en fin de liste.
+- Version originale : le téléphone propose « Karaoké » ou « Version originale » (le clip, avec la voix du chanteur). Les paroles viennent de LRCLIB (`karaoke/paroles.js`, sans clé) et s'affichent dans un panneau à droite de la vidéo, jamais dessus. Elles sont minutées pour l'enregistrement du disque : si le clip a une introduction, « Paroles : 1re phrase maintenant », « plus tôt » et « plus tard » les recalent, et le décalage est retenu pour cette vidéo. Sans paroles trouvées, la vidéo passe seule.
+
+Ces choix (chaînes, vidéos écartées, décalages) sont gardés dans le navigateur du PC sous `kr_tri`, à part de la soirée : « Nouvelle soirée » ne les efface pas. Les paroles restent la propriété de leurs auteurs ; elles sont lues à la demande et ne sont pas copiées dans ce dépôt.
+
 Règles de YouTube à respecter en modifiant `karaoke/` : rien par-dessus la vidéo (les réactions restent dans les colonnes de côté), lecture seulement quand elle est visible, publicités laissées telles quelles, page servie en https. Les gages, notes et idées de chansons sont dans `karaoke/listes.js`.
 
 ## Le serveur maladroit
