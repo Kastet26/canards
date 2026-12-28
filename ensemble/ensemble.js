@@ -157,10 +157,17 @@ setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publ
 const greffes=[],greffe=(k,o)=>{const r={};for(const g of greffes)if(g[k])try{Object.assign(r,g[k](o))}catch(e){console.warn(e)}return r};
 function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
   apps:[...pleins.map(a=>a.d),...(ROLES[role]?ROLES[role].plus.filter(d=>la.includes(d)&&!pleins.some(a=>a.d===d)):[])],zones:zones.map(a=>a.d),w:innerWidth,h:innerHeight,plein:enPlein()?1:0,son:AC&&AC.state==='running'?1:0,
-  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir(),...(window.PILOTE?PILOTE.etat():{}),...greffe('etat')}}
+  soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir(),...(cleYt()?{yt:1}:{}),...(window.PILOTE?PILOTE.etat():{}),...greffe('etat')}}
 let tPub=0;function publie(){if(!R||tPub)return;tPub=setTimeout(()=>{tPub=0;R.etat(etat())},120)}
 setInterval(publie,3000);setInterval(()=>{jetons=[REGIE.hasard(8),jetons[0]]},45e3);
-function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;teleVue();const c=o.c;
+/* LA CLÉ YOUTUBE DU KARAOKÉ, saisie une fois sur un écran de l'hôte, sert sur tous ses écrans : un écran qui ne l'a pas la demande à un écran qui l'annonce (yt dans son état).
+   Elle ne voyage que par cette liaison chiffrée avec la clé de l'hôte, que les invités n'ont pas ; elle n'est jamais dans un QR code ni dans le dépôt. */
+const CLE_YT=/^[\w-]{20,80}$/;function cleYt(){try{const k=localStorage.getItem('kr_cle')||'';return CLE_YT.test(k)?k:''}catch(e){return''}}
+let tCleYt=0;function demandeCle(o){if(!R||!o.yt||!o.jt||cleYt()||Date.now()<tCleYt)return;tCleYt=Date.now()+60e3;R.ordre({a:o.id,j:o.jt,c:'cle?',de:sid})}
+function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;
+  if(o.c==='cle?'){const k=cleYt(),e=autres.get(String(o.de||''));if(k&&e&&Date.now()-e.vu<12e3&&R)R.ordre({a:e.id,j:e.jt,c:'cle',v:k});return}
+  if(o.c==='cle'){if(!cleYt()&&CLE_YT.test(String(o.v||'')))try{localStorage.setItem('kr_cle',o.v)}catch(e){}publie();return}
+  teleVue();const c=o.c;
   /* un écran sans rôle n'entend que ce qui lui en donne un */
   if(!role&&c!=='role'&&c!=='recharge'&&c!=='soiree')return;
   if(c==='montre'){finJeu(true);if(!o.d)return montre(role==='tout'||role==='tele'?Math.min(0,pleins.length-1):-1,true);let i=pleins.findIndex(a=>a.d===o.d);
@@ -206,7 +213,7 @@ let surNeuve=0;$('#bNeuve').onclick=async()=>{if(now()-surNeuve>5){surNeuve=now(
 /* la liaison s'ouvre dès que la page est là, avant même que l'écran ait un rôle : la télécommande peut le lui donner */
 let lie=0,canalP=null;
 const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+',SUJ+'/v/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
-    surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});if(autres.size>12)autres.delete(autres.keys().next().value);greffe('surEtat',o)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
+    surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});demandeCle(o);if(autres.size>12)autres.delete(autres.keys().next().value);greffe('surEtat',o)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
 const existe=d=>fetch('../'+d+'index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);
 async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);
   /* Spotify se relie hors du cadre, puis lib/applis.js ramène la fenêtre ici */

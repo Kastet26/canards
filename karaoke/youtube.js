@@ -21,13 +21,13 @@ const YTB={
   temps(){const p=this.position(),t=performance.now()/1000;if(p!==this.dp){this.dp=p;this.dw=t}return this.joue?p+Math.min(1,t-this.dw):p},
 
   /* ---------- recherche ---------- */
-  cle:localStorage.getItem('kr_cle')||'',memoire:new Map(),epuise:0,
+  cle:localStorage.getItem('kr_cle')||'',memoire:new Map(),epuise:0,panne:'',
   get cherchable(){return!!this.cle&&Date.now()>this.epuise},
   async api3(chemin,q){const u=new URL('https://www.googleapis.com/youtube/v3/'+chemin);for(const k in q)u.searchParams.set(k,q[k]);u.searchParams.set('key',this.cle);
     let r,j;try{r=await fetch(u);j=await r.json()}catch(e){throw Error('reseau')}
     if(!r.ok){const m=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason||'';throw Error(/quota|rateLimit/i.test(m)||r.status===429?'quota':'cle')}return j},
   /* une clé acceptée répond à cette demande, qui n'entame pas les 100 recherches du jour */
-  async essaie(cle){const avant=this.cle;this.cle=cle;try{await this.api3('videos',{part:'id',id:'dQw4w9WgXcQ'});localStorage.setItem('kr_cle',cle);this.epuise=0;return''}catch(e){this.cle=avant;return e.message}},
+  async essaie(cle){const avant=this.cle;this.cle=cle;try{await this.api3('videos',{part:'id',id:'dQw4w9WgXcQ'});localStorage.setItem('kr_cle',cle);this.epuise=0;this.panne='';return''}catch(e){this.cle=avant;return e.message}},
   oublie(){this.cle='';localStorage.removeItem('kr_cle')},
   secondes(iso){const m=/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0},
   texte(h){return new DOMParser().parseFromString(String(h||''),'text/html').documentElement.textContent},
@@ -39,6 +39,6 @@ const YTB={
       if(ids.length){const b=await this.api3('videos',{part:'snippet,contentDetails,status',id:ids.join()}),D=new Map((b.items||[]).map(i=>[i.id,i]));
         L=ids.map(i=>D.get(i)).filter(i=>i&&i.status.embeddable!==false&&i.snippet.liveBroadcastContent==='none').map(i=>({v:i.id,ti:this.texte(i.snippet.title).slice(0,90),ch:this.texte(i.snippet.channelTitle).slice(0,40),s:this.secondes(i.contentDetails.duration)})).filter(i=>i.s>30&&i.s<=600)
           .filter(i=>!orig||!/karaok|instrumental/i.test(i.ti)).map(i=>({...i,of:orig&&(/vevo$| - topic$/i.test(i.ch)||/\b(official|officiel|clip)\b/i.test(i.ti))?1:0}))}
-      this.memoire.set(c,L);return L}
-    catch(e){if(e.message==='quota'){this.epuise=Date.now()+3600e3}throw e}}
+      this.memoire.set(c,L);this.panne='';return L}
+    catch(e){if(e.message==='quota'){this.epuise=Date.now()+3600e3}if(e.message!=='reseau')this.panne=e.message;throw e}}
 };

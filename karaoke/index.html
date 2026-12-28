@@ -24,6 +24,7 @@ button:hover{background:#6a2338}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcb52;outline-offset:2px}
 button.vif{background:#ffcb52;color:#2b1204}
 /* souris au repos : la barre sort de l'image par le bas (elle n'est pas rendue invisible, pour que la télécommande de l'hôte garde ses boutons) */
+#avisCle{position:fixed;right:1.5vw;top:27vh;z-index:6;max-width:30vw;white-space:normal;padding:8px 14px;border-radius:12px;border:2px solid #ffcf5a;background:#2a0d16;color:#ffe9b0;font:600 15px/1.25 inherit;text-align:left;cursor:pointer}
 body.calme #barre{transform:translate(-50%,calc(100% + 40px));pointer-events:none}
 #panneau{position:fixed;inset:0;margin:auto;width:min(720px,94vw);height:fit-content;max-height:92vh;overflow:auto;box-sizing:border-box;background:#260d16;border:2px solid #ffcb52;border-radius:22px;padding:24px 30px}
 #panneau[hidden]{display:none}
@@ -43,6 +44,7 @@ input{width:100%;box-sizing:border-box;font:16px ui-monospace,Consolas,monospace
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="video"><div id="lecteur"></div></div>
+<button type="button" id="avisCle" hidden></button>
 <div id="barre"><button type="button" id="plein" class="vif">Plein écran et son</button><button type="button" id="suite" hidden>Passer</button><button type="button" id="mauvaise" hidden>Mauvaise version</button><button type="button" id="pCale" hidden>Paroles : 1re phrase maintenant</button><button type="button" id="pTot" hidden>Paroles plus tôt</button><button type="button" id="pTard" hidden>Paroles plus tard</button><button type="button" id="reglages">Réglages</button><button type="button" data-image-sol>Régler l'image</button></div>
 <div id="panneau" role="dialog" aria-label="Réglages du karaoké" hidden>
   <h1>Réglages du karaoké</h1>
@@ -65,6 +67,7 @@ input{width:100%;box-sizing:border-box;font:16px ui-monospace,Consolas,monospace
   <input id="ecart" type="text" autocomplete="off" spellcheck="false" placeholder="Noms séparés par des virgules">
   <p><span id="nBan"></span> <button type="button" id="ouBan" hidden>Tout réautoriser</button></p>
   <h2>La soirée</h2>
+  <div class="ligne"><span>Version originale (clip avec la voix, paroles à côté)</span><div class="choix" data-k="orig"><button type="button" data-v="1">Proposée</button><button type="button" data-v="0">Non</button></div></div>
   <div class="ligne"><span>Vote du public</span><div class="choix" data-k="vote"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></div></div>
   <div class="ligne"><span>Gage du moins applaudi</span><div class="choix" data-k="serie"><button type="button" data-v="3">Toutes les 3 chansons</button><button type="button" data-v="5">Toutes les 5</button><button type="button" data-v="0">Jamais</button></div></div>
   <div class="ligne"><button type="button" id="zero">Nouvelle soirée (vide la file et les notes)</button><button type="button" id="ferme" class="vif">Fermer</button></div>
