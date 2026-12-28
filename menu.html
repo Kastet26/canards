@@ -274,6 +274,17 @@
       </div>
     </a>
     <!-- /appli:bestiole -->
+    <!-- appli:tableau -->
+    <a class="jeu" href="tableau/" data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/tableau.jpg" alt="Dans un cadre doré, le portrait d'un jeune homme de la Renaissance qui fait un clin d'œil, un nez rouge de clown sur le nez et un petit chapeau pointu sur son béret ; sur la plaque de laiton : Moi ? Je n'ai pas bougé." loading="lazy">
+      <div class="corps">
+        <h2>Le tableau vivant</h2>
+        <p>Un vrai portrait de 1530 dans son cadre doré, sur une tablette accrochée au mur. Il suit les gens du regard, cligne de l'œil, louche quand on lui touche le nez, rit quand on le chatouille et boude si on l'embête. Dès qu'on a le dos tourné, un détail change : un nez rouge, une moustache, une araignée… Le premier qui le repère et le touche marque des points. Sans téléphone ; la caméra de la tablette est facultative et rien ne sort de l'appareil.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Sur une tablette</span></div>
+        <span class="lancer">Accrocher le tableau</span>
+      </div>
+    </a>
+    <!-- /appli:tableau -->
   </div>
   <!-- applis:fin -->
   <h2 class="section">Jeux avec les téléphones</h2>
@@ -1231,7 +1242,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le choix vaut pour tous les jeux (lib/image-sol.js, window.ECRAN).
    Au mur, seuls les jeux adaptés restent à l'accueil : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const MUR=!!(window.ECRAN&&ECRAN.mur),AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','tableau/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment
@@ -1263,8 +1274,9 @@ for(const el of $('main').children){
   if(el.matches('h2.section')){const t=el.textContent.toLowerCase();applis=/toute la soirée/.test(t);genre=/décor/.test(t)?'decor':/téléphone/.test(t)&&!/sans téléphone/.test(t)?'tel':'rien'}
   if(!el.matches('.grille'))continue;
   for(const a of el.querySelectorAll('a.jeu')){const infos=a.querySelector('.infos')?.textContent||'',spo=/spotify/i.test(infos),facultatif=/spotify possible/i.test(infos),b=[];
-    a.dataset.tel=genre==='tel'?1:'';a.dataset.appli=applis?1:'';a.dataset.spo=spo?1:'';a.dataset.decor=genre==='decor'?1:'';a.dataset.rien=genre!=='tel'&&genre!=='decor'&&(!spo||facultatif)?1:'';
-    if(genre==='tel')b.push('<i class="tel">Téléphones</i>');if(spo)b.push('<i class="spo">'+(facultatif?'Spotify possible':'Spotify')+'</i>');
+    const ge=a.dataset.besoin||genre;      // data-besoin="rien" : une carte rangée avec les applis à téléphones mais qui n'en demande pas (le tableau vivant)
+    a.dataset.tel=ge==='tel'?1:'';a.dataset.appli=applis?1:'';a.dataset.spo=spo?1:'';a.dataset.decor=ge==='decor'?1:'';a.dataset.rien=ge!=='tel'&&ge!=='decor'&&(!spo||facultatif)?1:'';
+    if(ge==='tel')b.push('<i class="tel">Téléphones</i>');if(spo)b.push('<i class="spo">'+(facultatif?'Spotify possible':'Spotify')+'</i>');
     if(b.length)a.insertAdjacentHTML('afterbegin','<span class="besoin">'+b.join('')+'</span>');
     a.dataset.mots=(a.querySelector('h2')?.textContent+' '+(a.querySelector('p')?.textContent||'')+' '+infos).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}}
 /* au sol : les jeux à téléphones qu'on suit sur un écran sont mis de côté (les applis de toute la soirée restent, elles s'ouvrent d'ici sur n'importe quel écran) */

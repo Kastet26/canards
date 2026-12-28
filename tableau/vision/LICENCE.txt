@@ -1,0 +1,7 @@
+pico.js et la cascade « facefinder » (facefinder.bin)
+Copyright (c) Nenad Markuš
+https://github.com/nenadmarkus/picojs et https://github.com/nenadmarkus/pico
+Diffusés sous licence MIT (texte complet : licences/MIT.txt, à la racine du dépôt).
+
+Sert à repérer, dans la tablette elle-même, où se trouvent les visages devant le tableau.
+Aucune image ne quitte l'appareil.

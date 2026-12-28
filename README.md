@@ -118,6 +118,22 @@ Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dan
 
 Fichiers : `creature.js` (le dessin en 3D : fourrure en couches, yeux, gestes, accessoires, quatre pelages), `moteur.js` (sa vie ; tous les réglages sont en tête, dans `REGL`), `ecran.js` et `ecran.css` (l'écran, les bêtises, plusieurs écrans), `sons.js` (sa voix, fabriquée sur place), `m.html` et `manette.js` (le téléphone). Un seul écran fait vivre la bestiole ; les autres (réglages, « Ouvrir sur un autre écran ») recopient. Le rendu s'allège seul si l'appareil peine. Bancs dans `outils/` (LISEZMOI.md).
 
+## Le tableau vivant
+
+Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on choisit « Avec la caméra » ou « Sans caméra », et il reste là toute la soirée.
+
+- **Il regarde.** Ses yeux suivent le doigt qui se promène sur l'écran. Avec la caméra de la tablette (facultative), il suit les visages des gens qui passent, se penche quand on s'approche trop, reprend la pose quand la pièce est vide, puis s'endort. L'image de la caméra est réduite à 320 points de large, regardée cinq fois par seconde dans l'appareil et aussitôt oubliée : rien n'est enregistré, rien n'est envoyé (`vision.js`, `vision/fil.js`, détection pico.js).
+- **Il réagit.** Un doigt sur le nez : il louche. Dans l'œil : il le ferme. Sur la bouche : il rougit. On peut lui tirer la joue, le chatouiller, lui donner le tournis en tournant autour de son visage, chasser la mouche qui se pose sur son nez. Au bout de six tapes, il boude et tourne la tête.
+- **Il triche.** Dès que personne ne le regarde, un détail change : nez rouge, lunettes noires, moustache, béret devenu rouge, araignée, yeux bleus, tableau de travers… 22 changements, du plus voyant au plus discret. Si on ne le quitte pas des yeux, il crie « Derrière vous ! » et change pendant qu'on se retourne. Le premier qui touche ce qui a changé marque 1 à 3 points (un de plus en moins de 45 secondes), écrit son prénom, et le classement « Les yeux de lynx » s'ouvre en touchant le cartel de laiton, avec les réglages (son, caméra, rythme du jeu, farces discrètes, cadre).
+
+Comment c'est fait : la tête est recomposée à chaque image (globe de l'œil, iris, reflet, paupière choisie parmi huit ouvertures, accessoires), puis tableau et tête sont dessinés sur deux filets de triangles que le programme déforme (tête qui tourne, sourire, sourcils, joues, mâchoire, respiration, peau tirée par un doigt). WebGL 1 seulement, 30 images par seconde au plus : c'est fait pour une tablette modeste.
+
+Fichiers : `rendu.js` (le dessin, mode d'emploi en tête), `tableau.js` (sa vie : regard, gestes `GESTES`, changements `CH`, metteur en scène `regie`, scores), `textes.js` (tout ce que dit le cartel, et la liste des changements avec leurs points), `sons.js`, `rig.js` et `acc.js` (repères fabriqués, ne pas retoucher à la main). Les images se refabriquent avec `outils/` : `fabrique.py` (toile, tête, planche des yeux, à partir de l'original du musée et des repères de `rig.py`), `objets.py` (accessoires en volume, Blender), `accessoires.py` (planche des accessoires et leur place), `cadre.py` (le cadre doré, Blender).
+
+Pour ajouter un changement : son image et sa place dans `accessoires.py`, une entrée dans `CH` (`tableau.js` : zone à toucher, objets montrés ou expression tenue) et sa ligne dans `TEXTES.changements` (`textes.js`). Adresse : `?vite=8` accélère la soirée pour les essais, `?essai=1` saute l'accueil.
+
+Banc : `node tableau/outils/ttableau.mjs` (site servi sur le port 8800 ; 53 contrôles : farces au doigt, les 22 changements, scores, caméra simulée, tablette debout et couchée ; `FILM=visage.y4m` essaie la vraie détection avec une fausse caméra).
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.

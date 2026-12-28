@@ -1,0 +1,10 @@
+Polices utilisées par « Le tableau vivant », sous licence SIL Open Font License 1.1.
+
+Cinzel (cinzel.woff2)
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+Lora (lora.woff2, lora-italique.woff2)
+Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Le texte complet de la licence est dans licences/OFL-1.1.txt, à la racine du dépôt.
