@@ -7,7 +7,7 @@ const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return loc
   clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a),hasard=L=>L[Math.random()*L.length|0],TAU=Math.PI*2,now=()=>performance.now()/1000;
 const LET='ABCDEFGHJKLMNPQRSTUVWXYZ',gen=()=>[...Array(4)].map(()=>LET[Math.random()*LET.length|0]).join('');
 let code=ls('kr_code');if(!/^[A-Z]{4}$/.test(code||'')){code=gen();ls('kr_code',code)}
-const REG={vote:1,serie:3};try{Object.assign(REG,JSON.parse(ls('kr_reg')||'{}'))}catch(e){}
+const REG={vote:1,serie:3,orig:1};try{Object.assign(REG,JSON.parse(ls('kr_reg')||'{}'))}catch(e){}
 /* le tri des versions, gardé d'une soirée à l'autre : chaînes préférées (proposées en premier), chaînes écartées (jamais proposées),
    vidéos écartées par « Mauvaise version » (avec leur chaîne), calage des paroles déjà réglé pour une vidéo */
 const TRI={pref:['KaraFun','Sing King','Stingray Karaoke'],ecart:[],bannies:{},cal:{}};try{Object.assign(TRI,JSON.parse(ls('kr_tri')||'{}'))}catch(e){}
@@ -48,7 +48,7 @@ async function commande(p,m){if(p.fait.has(m.k)){const r=p.fait.get(m.k);if(r)pu
   p.fait.set(m.k,null);if(p.fait.size>60)p.fait.delete(p.fait.keys().next().value);
   const r={k:m.k,...await(ACTIONS[m.t]?ACTIONS[m.t](p,m):{err:'inconnu'})};p.fait.set(m.k,r);publie('/r/'+p.id,r);diffuse(true)}
 const ACTIONS={
-  async cherche(p,m){if(!YTB.cherchable)return{err:'cle'};const q=nettoie(m.q,60),o=m.o?1:0;if(!q)return{res:[]};try{return{res:trie(await YTB.cherche(q,o),o)}}catch(e){return{err:e.message}}},
+  async cherche(p,m){if(!YTB.cherchable)return{err:'cle'};const q=nettoie(m.q,60),o=m.o&&REG.orig?1:0;if(!q)return{res:[]};try{return{res:trie(await YTB.cherche(q,o),o)}}catch(e){return{err:e.message}}},
   ajoute(p,m){if(!/^[\w-]{11}$/.test(m.v||''))return{err:'lien'};if(S.refus.includes(m.v))return{err:'refus'};if(bannie(m.v))return{err:'bannie'};
     if(S.file.some(s=>s.v===m.v)||ch&&ch.v===m.v&&ph!=='refus')return{err:'double'};if(S.file.filter(s=>s.id===p.id).length>=PARPERS)return{err:'trop'};if(S.file.length>=FILEMAX)return{err:'plein'};
     /* une chanson refusée par YouTube laisse sa place à la suivante du même invité */
@@ -64,7 +64,7 @@ const ACTIONS={
 let derDiff=0;
 function reste(){const T=now()-t0;return ph==='annonce'?ANNONCE-T:ph==='vote'?VOTE-T:ph==='attente'?depart?depart-now():0:0}
 function diffuse(force){const T=now();if(!force&&T-derDiff<1)return;derDiff=T;
-  publie('/e',{ph,t:+Math.max(0,reste()).toFixed(1),cle:YTB.cherchable,vt:REG.vote,ch:ch&&{sid:ch.sid,id:ch.id,n:ch.n,c:ch.c,duo:ch.duo,ti:court(titre(ch.ti),60),o:ch.o?1:0},pr:!!pretA,re:reacs,ca:ph==='refus'?cause:'',
+  publie('/e',{ph,t:+Math.max(0,reste()).toFixed(1),cle:YTB.cherchable,og:REG.orig?1:0,vt:REG.vote,ch:ch&&{sid:ch.sid,id:ch.id,n:ch.n,c:ch.c,duo:ch.duo,ti:court(titre(ch.ti),60),o:ch.o?1:0},pr:!!pretA,re:reacs,ca:ph==='refus'?cause:'',
     no:ph==='resultat'&&T-t0>SUSP?note:null,ga:ph==='gage'?[gage.id,gage.n,...gage.g]:null,file:S.file.map(s=>[s.sid,s.id,s.n,s.c,court(titre(s.ti),46),s.duo,s.o?1:0])})}
 
 /* ---------- déroulé ---------- */
@@ -104,7 +104,10 @@ async function mauvaise(){if(enEchange||!ch||ph!=='annonce'&&ph!=='chant')return
   if(!n){if(ph==='chant'){YTB.stop();S.pass[c.id]=Math.max(0,(S.pass[c.id]||1)-1)}const p=J.get(c.id);if(p)p.arr0=c.arr;cause='version';garde();SON.trombone();return phase('refus')}
   Object.assign(c,{v:n.v,ti:n.ti,cha:n.ch,s:n.s});garde();info={t:now(),x:'Autre version : '+n.ch};SON.ajout();chargeParoles();
   if(ph==='chant'){chantDepuis=0;bloque=false;t0=now();place();YTB.lance(c.v)}else t0=Math.max(t0,now()-(ANNONCE-8));boutons();diffuse(true)}
-function boutons(){const par=aParoles();$('mauvaise').hidden=ph!=='annonce'&&ph!=='chant';$('pCale').hidden=$('pTot').hidden=$('pTard').hidden=!par}
+/* pourquoi les invités doivent coller un lien : dit en clair sur l'écran, hors de la chanson (rien ne se pose sur la vidéo) */
+function avisCle(){const pq=!YTB.cle?'Pas de clé YouTube sur cet écran : les invités doivent coller un lien.':!YTB.cherchable?'Recherches YouTube du jour épuisées : les invités collent un lien.':YTB.panne==='cle'?'Clé YouTube refusée par Google : les invités doivent coller un lien.':'';
+  $('avisCle').textContent=pq&&pq+' Ouvrir les réglages';$('avisCle').hidden=!pq||ph!=='attente'||!$('panneau').hidden}
+function boutons(){avisCle();const par=aParoles();$('mauvaise').hidden=ph!=='annonce'&&ph!=='chant';$('pCale').hidden=$('pTot').hidden=$('pTard').hidden=!par}
 
 function refuse(c){if(ph!=='chant')return;YTB.stop();cause=c;const p=J.get(ch.id);S.pass[ch.id]=Math.max(0,(S.pass[ch.id]||1)-1);
   if(c==='video'){if(!S.refus.includes(ch.v))S.refus.push(ch.v);if(p)p.arr0=ch.arr}else S.file.push(ch);garde();SON.trombone();phase('refus')}
@@ -239,8 +242,11 @@ function peint(){$('cleEtat').textContent=YTB.cle?YTB.cherchable?DIT['']:DIT.quo
 const chaines=t=>t.split(/[,;\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,30);
 $('pref').onchange=()=>{TRI.pref=chaines($('pref').value);gardeTri()};$('ecart').onchange=()=>{TRI.ecart=chaines($('ecart').value);gardeTri()};$('ouBan').onclick=()=>{TRI.bannies={};gardeTri();peint()};
 for(const g of document.querySelectorAll('.choix'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;REG[g.dataset.k]=+b.dataset.v;ls('kr_reg',JSON.stringify(REG));peint()};
-$('reglages').onclick=()=>{$('panneau').hidden=false;$('barre').hidden=true;peint()};$('ferme').onclick=()=>{$('panneau').hidden=true;$('barre').hidden=false;bouge=now()};
-$('cleOk').onclick=async()=>{const k=$('cle').value.trim();if(!k)return;$('cleEtat').textContent='Essai en cours…';const r=await YTB.essaie(k);if(!r)$('cle').value='';peint();$('cleEtat').textContent=DIT[r]||DIT.cle;diffuse(true)};
+/* une clé saisie sur un autre écran de l'hôte arrive ici par la page des écrans de la soirée (elle l'écrit dans ce navigateur) */
+addEventListener('storage',e=>{if(e.key==='kr_cle'&&e.newValue&&!YTB.cle){YTB.cle=e.newValue;YTB.epuise=0;YTB.panne='';peint();avisCle();diffuse(true)}});setInterval(avisCle,5000);setTimeout(avisCle,0);
+$('avisCle').onclick=()=>{$('reglages').click();avisCle()};
+$('reglages').onclick=()=>{$('panneau').hidden=false;$('barre').hidden=true;peint()};$('ferme').onclick=()=>{$('panneau').hidden=true;setTimeout(avisCle,0);$('barre').hidden=false;bouge=now()};
+$('cleOk').onclick=async()=>{const k=$('cle').value.trim();if(!k)return;$('cleEtat').textContent='Essai en cours…';const r=await YTB.essaie(k);if(!r)$('cle').value='';peint();$('cleEtat').textContent=DIT[r]||DIT.cle;avisCle();diffuse(true)};
 $('cleNon').onclick=()=>{YTB.oublie();peint();diffuse(true)};
 let sur=0;$('zero').onclick=()=>{if(now()-sur>5){sur=now();$('zero').textContent='Clique encore pour tout vider';setTimeout(()=>$('zero').textContent='Nouvelle soirée (vide la file et les notes)',5000);return}
   YTB.stop();S={file:[],pass:{},notes:[],serie:[],refus:[],sid:S.sid};garde();code=gen();ls('kr_code',code);J.clear();ch=null;depart=0;sur=0;phase('attente');rends();relais()};
