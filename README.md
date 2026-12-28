@@ -364,6 +364,16 @@ Un théâtre d'ombres géant à projeter au sol, sans téléphone et sans arbitr
 - Réglages dans la page : niveau de départ (acte), nombre de joueurs, spectacle court, normal ou long (2, 3 ou 4 ombres par acte), ombres, gages, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `ombres_reg`). Touche → : passer l'étape en cours ; ← : revenir à l'acte précédent ; Échap : la fiche.
 - Polices Shippori Mincho B1 et Ma Shan Zheng (OFL) dans `ombres/polices/`. Jeu au sol seulement : il n'est pas proposé en mode « au mur / télé ».
 
+## Saute-carrés
+
+Le « square jump » des fêtes, projeté au sol, sans téléphone et sans arbitre (`carres/`) : https://kastet26.github.io/canards/carres/
+
+- Des feuilles blanches en quadrillage (une à trois files de deux colonnes, quatre à six rangées). On entre à la queue leu leu par le bas de l'image et on traverse en sautant en musique ; plusieurs joueurs sont dans le quadrillage en même temps.
+- Le jeu ne voit personne : une paire de baskets par joueur (une couleur chacun) montre où entrer et quel pas faire, et les feuilles s'allument à l'atterrissage. Arrivé en haut, on ressort et on revient en bas attendre ses baskets.
+- Six chorégraphies : le change-côté, l'écart-serré, le pas du crabe, le cloche-pied, le croisé, le tourniquet. Pour chacune, le tempo monte par paliers. Elles sont décrites en tête de `jeu.js` (table `PAS`) : c'est là qu'on en ajoute.
+- Réglages (gardés dans `carres_reg`) : niveau de départ, joueurs, files, rangées, paliers, vitesse, temps de lecture, forme de l'image, rappel retourné, musique. Touche → : pas suivant ; ← : pas précédent ; Échap : la fiche.
+- Polices Bebas Neue et Barlow Semi Condensed (OFL) dans `carres/polices/`. Jeu au sol seulement.
+
 ## Jeux d'aventure
 
 La page `aventure/` regroupe des jeux 3D vus du dessus, sans téléphone ni Spotify : on saute, on casse, on esquive en rythme. `kit.js` est le moteur commun (cadrage, défilement calé sur la musique, niveaux, textes, particules, sons), `matieres.js` fabrique les matières ; un fichier par jeu.

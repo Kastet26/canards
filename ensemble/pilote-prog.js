@@ -42,7 +42,7 @@ const FICHES={
   'musique/?jeu=vague3d':['sol',6,0,3,'esquive','d'],'musique/?jeu=lasers':['sol',6,0,3,'esquive','d'],'musique/?jeu=geant':['sol',6,0,3,'esquive','d'],
   'musique/?jeu=dalles':['sol',6,0,2,'equilibre','d'],'musique/?jeu=lave3d':['sol',6,0,2,'equilibre','d'],'musique/?jeu=nenuphar':['sol',6,0,2,'equilibre','d'],'musique/?jeu=pont':['sol',6,0,2,'equilibre','d'],
   'musique/?jeu=corde3d':['sol',6,0,3,'rythme','d'],'musique/?jeu=marelle':['sol',6,0,3,'rythme','d'],'musique/?jeu=echo':['sol',6,0,2,'rythme','d'],'musique/?jeu=noeuds':['sol',7,0,2,'rire','d'],
-  'flipper/':['sol',8,0,3,'esquive',''],'casse/':['sol',10,0,2,'infiltration',''],'chifoumi/':['sol',8,0,2,'duel',''],'voyante/':['sol',10,0,1,'magie',''],'pensees/':['sol',8,0,1,'magie',''],'ombres/':['sol',8,0,1,'pose',''],
+  'flipper/':['sol',8,0,3,'esquive',''],'casse/':['sol',10,0,2,'infiltration',''],'chifoumi/':['sol',8,0,2,'duel',''],'voyante/':['sol',10,0,1,'magie',''],'pensees/':['sol',8,0,1,'magie',''],'ombres/':['sol',8,0,1,'pose',''],'carres/':['sol',7,0,3,'rythme','d'],
   'aventure/?jeu=fragile':['sol',6,0,3,'esquive',''],'aventure/?jeu=ninja':['sol',7,0,3,'esquive',''],'aventure/?jeu=flaques':['sol',6,0,3,'esquive',''],'aventure/?jeu=banquise':['sol',6,0,3,'esquive',''],
   'aventure/?jeu=fruits':['sol',6,0,3,'esquive',''],'aventure/?jeu=tempete':['sol',6,0,3,'esquive',''],'aventure/?jeu=popcorn':['sol',6,0,3,'esquive','']};
 const MINUIT='soiree/?jeu=minuit',OSCARS='oscars/';
