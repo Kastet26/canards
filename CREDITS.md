@@ -12,6 +12,7 @@ Les textes complets des trois licences les plus courantes sont dans le dossier `
 | MQTT.js 5.18.0 | `lib/mqtt.min.js` | Copyright (c) 2015-2016 MQTT.js contributors (https://github.com/mqttjs/MQTT.js) | MIT |
 | qrcode-generator 1.4.4 | `lib/qrcode.js` | Copyright (c) 2009 Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator) | MIT |
 | Rapier 3D 0.21 (`@dimforge/rapier3d-compat`) | `chateaux/rapier/` | Dimforge et contributeurs (https://rapier.rs) | Apache 2.0, voir `chateaux/rapier/LICENSE` |
+| pico.js, avec sa cascade de détection de visages « facefinder » | `tableau/vision/pico.js`, `tableau/vision/facefinder.bin` | Copyright (c) Nenad Markuš (https://github.com/nenadmarkus/picojs, https://github.com/nenadmarkus/pico) | MIT, voir `tableau/vision/LICENCE.txt` |
 
 Détails : `lib/LICENCES.txt` et `chateaux/LICENCES.txt`.
 
@@ -45,7 +46,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
-| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/`, `pensees/`, `tombeau/`, `traducteur/`, `voyante/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/`, `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
@@ -55,7 +56,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
-| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
+| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `tableau/`, `voyante/` |
 | Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
@@ -90,6 +91,8 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 ## Photos
 
 - **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
+
+- **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
 
 ## Cartes et données
 
