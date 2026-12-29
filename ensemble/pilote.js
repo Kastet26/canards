@@ -214,7 +214,7 @@ function installe(o){if(!o||!Array.isArray(o.S)||o.S.length>80)return;const S=[]
 /* la fin : la télécommande doit pouvoir distinguer un programme terminé d'un écran éteint, on garde donc une marque */
 function arrete(){if(!P)return;fini={deb:P.deb,t:Date.now()};P.on=0;vote=null;demande=null;sigVues='x';vuesPourTous([]);P=null;range({s:SOIREE,r:E.role,fini});telFin=Date.now()+8000;E.publie()}
 
-const consigne=s=>s.k==='minuit'?'Servez les coupes : tout le monde devant '+(lieuDuPortable()==='sol'?'l’image au sol':'la télé'):s.k==='oscars'?'Derniers votes sur vos téléphones, puis tous devant la télé':
+const consigne=s=>s.k==='minuit'?(window.MINUIT_E?'Servez les coupes : le compte à rebours arrive sur tous les écrans':'Servez les coupes : tout le monde devant '+(lieuDuPortable()==='sol'?'l’image au sol':'la télé')):s.k==='oscars'?'Derniers votes sur vos téléphones, puis tous devant la télé':
   s.l==='sol'?'Sans téléphone : tout le monde autour de l’image au sol':(carte(s.h)||{}).tel?'Prenez vos téléphones, rendez-vous devant la télé':'Sans téléphone : tout le monde devant la télé';
 const lieuDuPortable=()=>{const p=portable();return p&&p.r==='sol'?'sol':'tele'};
 const avanceDe=s=>s.vite?20:s.k==='minuit'?reg('minuit'):s.k==='oscars'?Math.min(60,reg('avance')):s.l==='sol'?reg('avanceSol'):reg('avance');
@@ -246,6 +246,9 @@ setInterval(ditAuxTelephones,3000);
 
 /* ---------- l'horloge ---------- */
 function lance(s,T){
+  /* minuit : Minuit partout (minuit.js) tient tous les écrans, les téléphones, le son et les lampes ; le pilote lui donne l'heure et lui laisse la place.
+     Si l'hôte l'a refusé pour ce soir, le compte à rebours d'avant prend l'écran du portable. */
+  if(s.k==='minuit'&&window.MINUIT_E&&MINUIT_E.rendezVous((s.t0||s.t)+8*MIN)){s.mp=1;s.ec='';return true}
   if(s.k==='oscars'){const ec=ecrans().find(e=>e.r==='tele')||ecrans().find(e=>e.r==='tout');if(!ec)return false;envoie(ec,{c:'posc',id:s.id});s.ec=ec.id;return true}
   const ec=s.k==='minuit'?portable():ecranPour(s.l);if(!ec)return false;const f=PP.fiche(s.h);
   envoie(ec,{c:'pjeu',id:s.id,h:s.h,e:ec.r==='sol'?'sol':'mur',d:s.d*60,f:s.k==='minuit'?'jusqua':s.dur||(f&&f.dur)?'duree':'auto',att:Math.min(12,P.R.n),...(s.k==='minuit'?{reste:Math.max(30,(s.t0+s.d*MIN-T)/1000)}:{})});s.ec=ec.id;return true}
@@ -253,6 +256,9 @@ function finis(s,T,e,rai){s.e=e;if(rai)s.rai=rai;s.tf=T;delete s.vite;if(BLOQUE(
 function tic(){if(!P||!P.on)return;const T=Date.now();
   let cours=P.S.find(s=>s.e==='encours'&&BLOQUE(s.k));
   /* --- le jeu en cours : où en est son écran ? --- */
+  if(cours&&cours.mp){
+    /* Minuit partout : le rendez-vous dure tant que le feu d'artifice dure (ou jusqu'à ce que l'hôte l'arrête) */
+    cours.vuE=T;if(!window.MINUIT_E||!MINUIT_E.attendu((cours.t0||cours.t)+8*MIN)){finis(cours,T,'fait');recale(T);sauve()}if(cours.e!=='encours')cours=null}
   if(cours){const ec=ecrans().find(e=>e.id===cours.ec),pjE=ec&&etatDe(ec).pj;
     if(pjE&&pjE.id===cours.id){cours.vuE=T;cours.ph=pjE.ph;cours.nj=pjE.n;
       if(pjE.ph==='fini'){finis(cours,T,'fait');recale(T);sauve()}
