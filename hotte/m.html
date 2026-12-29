@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120e22">
+<link rel="icon" href="data:,">
+<title>La créature de la cuisine</title>
+<style>
+@font-face{font-family:Lora;font-weight:400 700;src:url(../nappe/polices/lora.woff2) format("woff2")}
+:root{--fond:#120e22;--carte:#2a2150;--bord:#5a4c96;--creme:#f6f0e4;--doux:#c3b9e2;--or:#ffb43a;--encre:#1a1030}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--fond);color:var(--creme);font:500 17px/1.35 Lora,Georgia,serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+button{font:inherit;font-weight:600;color:var(--creme);background:var(--carte);border:1px solid var(--bord);border-radius:12px;min-height:48px;padding:6px 8px;line-height:1.15;touch-action:manipulation}
+button:active{background:#43367c}button:focus-visible{outline:3px solid var(--or);outline-offset:1px}button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--encre)}
+h1{font-size:23px;line-height:1.15;margin:2px 0 8px;text-wrap:balance}h2{font-size:16px;color:var(--doux);margin:16px 0 7px;font-weight:600}
+#pad{display:block;width:100%;aspect-ratio:16/10;background:#000;border:1px solid var(--bord);border-radius:16px;touch-action:none}
+.aide{color:var(--doux);font-size:15px;margin:7px 2px 0;text-wrap:pretty}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.plat{padding:6px 2px 7px;font-size:14px;display:grid;justify-items:center;gap:2px}.plat i{display:block;width:62px;height:62px;background:url(img/bouchees.webp) 0 0/400% 300%}.plat:disabled{opacity:.42}
+.fort{background:var(--or);border-color:var(--or);color:var(--encre);font-weight:700}
+#vote{background:#3a1c4c;border:1px solid #a066c0;border-radius:16px;padding:12px;margin:12px 0}#vote p{margin:0 0 9px;font-weight:700}#vote small{display:block;font-weight:500;opacity:.85}
+#dit{min-height:1.4em;font-weight:700;color:var(--or);margin:9px 2px 0}
+#onglets{position:sticky;top:0;z-index:3;background:var(--fond);padding:6px 0;margin-bottom:4px}
+.croix{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,58px);gap:7px;max-width:280px;margin:0 auto}
+.croix button{font-size:26px;border:0;color:#10292a}.h{grid-area:1/2;background:#ffd36b}.g{grid-area:2/1;background:#7fd68a}.d{grid-area:2/3;background:#7cc4ff}.b{grid-area:3/2;background:#ff9ec4}.croix .pas{grid-area:2/2;background:var(--carte);color:var(--creme);font-size:14px;border:1px solid var(--bord)}
+label{display:flex;gap:12px;align-items:center;min-height:46px}input[type=checkbox]{width:24px;height:24px;accent-color:var(--or);flex:none}input[type=range]{flex:1;min-width:0;accent-color:var(--or);height:36px}
+#att{position:fixed;inset:0;background:var(--fond);display:grid;place-content:center;justify-items:center;gap:10px;padding:26px;text-align:center;z-index:9}#att b{font-size:26px;line-height:1.15}
+#qr{background:#fff;border-radius:14px;padding:14px;width:220px;height:220px;margin:8px auto}#qr svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<main id="invite" hidden>
+  <h1 id="hum">Elle te regarde</h1>
+  <canvas id="pad"></canvas>
+  <p class="aide">Promène ton doigt : elle le suit des yeux. Frotte vite pour la chatouiller.</p>
+  <p id="dit" role="status"></p>
+  <section id="vote" hidden><p></p><div class="g3"></div></section>
+  <h2>Lance-lui quelque chose</h2><div class="g4" id="menu"></div>
+  <h2>Et aussi</h2><div class="g2"><button id="tape">Tape le rythme<br>de la musique</button><button id="peur">Fais-lui peur</button></div>
+</main>
+<main id="hote" hidden>
+  <div id="onglets" class="g3" role="group" aria-label="Que veux-tu faire ?"><button data-o="vivre">Vivre</button><button data-o="cale">Caler</button><button data-o="regle">Régler</button></div>
+  <section data-p="vivre">
+    <h1 id="humH"></h1>
+    <h2>Une surprise maintenant</h2><div class="g3" id="moments"></div>
+    <h2>Donne-lui à manger</h2><div class="g4" id="menuH"></div>
+    <h2>Les invités</h2><p class="aide" id="combien"></p><div id="qr"></div>
+    <div class="g2"><button id="montre">Montrer ce code sur la hotte</button><button id="bVote">Lancer un vote</button></div>
+    <h2>Son humeur</h2><div class="g3" id="humeurs"></div>
+  </section>
+  <section data-p="cale" hidden>
+    <h1>Cale l’image sur la hotte</h1>
+    <p class="aide">1. Règle d’abord « Tout » pour que le dessin tombe à peu près sur la hotte. 2. Amène ensuite chaque rond sur son coin : 1 à 6 font le tour de la hotte, 7 à 10 le carrelage du fond.</p>
+    <canvas id="plan" style="display:block;width:100%;aspect-ratio:16/9;margin:8px 0;background:#000;border:1px solid var(--bord);border-radius:14px"></canvas>
+    <div class="g4"><button data-i="-1">Tout</button><button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button></div>
+    <div class="g4" style="margin-top:8px"><button data-i="3">4</button><button data-i="4">5</button><button data-i="5">6</button><button data-i="10">Yeux</button></div>
+    <div class="g4" style="margin:8px 0 12px"><button data-i="6">7</button><button data-i="7">8</button><button data-i="8">9</button><button data-i="9">10</button></div>
+    <div class="croix"><button class="h" data-d="0,-1" aria-label="Monter">↑</button><button class="g" data-d="-1,0" aria-label="À gauche">←</button><button class="pas" id="pas">grand pas</button><button class="d" data-d="1,0" aria-label="À droite">→</button><button class="b" data-d="0,1" aria-label="Descendre">↓</button></div>
+    <div id="gTout" class="g4" style="margin-top:12px"><button data-g="moins">Plus petit</button><button data-g="plus">Plus grand</button><button data-g="gauche">Penche ↺</button><button data-g="droite">Penche ↻</button></div>
+    <div id="gYeux" class="g4" style="margin-top:12px"><button data-g="petits">Petits</button><button data-g="grands">Grands</button><button data-g="serre">Serrés</button><button data-g="ecarte">Écartés</button></div>
+    <div class="g2" style="margin-top:12px"><button data-g="remet">Repartir du début</button><button class="fort" id="cale">C’est calé</button></div>
+  </section>
+  <section data-p="regle" hidden>
+    <h2>Sa peau</h2><div class="g3" id="peaux"></div><h2>Ses yeux</h2><div class="g3" id="lesyeux"></div>
+    <h2>Les surprises</h2><div class="g3" id="calmes"><button data-v="0">Rares</button><button data-v="1">Normales</button><button data-v="2">Sans arrêt</button></div>
+    <h2>Le reste</h2>
+    <label><input type="checkbox" data-k="evolue"> Elle change de couleur ou d’yeux au fil de la soirée</label>
+    <label><input type="checkbox" data-k="copains"> D’autres petits yeux dans le noir</label>
+    <label><input type="checkbox" data-k="bouche"> La bouche sur le carrelage</label>
+    <label><input type="checkbox" data-k="son"> Les bruits</label>
+    <label>Volume <input type="range" data-n="volume" min="0" max="1" step="0.05"></label><label>Clarté <input type="range" data-n="clarte" min="0.5" max="1.8" step="0.05"></label>
+    <p class="aide">Minuit : le 31 décembre, le compte à rebours part tout seul à 23 h 59.</p><button id="minuit" style="width:100%">Répéter minuit (15 secondes)</button>
+  </section>
+</main>
+<div id="att"><b id="attT">Je cherche la créature…</b><span id="attS">La page doit être ouverte sur le projecteur de la cuisine.</span></div>
+<script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
+<script>window.JEU_SUJET='jeuxausol-hotte-v1/'</script><script src="../relais.js"></script><script src="manette.js"></script>
+</body>
+</html>
