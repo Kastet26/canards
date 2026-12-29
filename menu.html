@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Geogame qu'on vient d'ouvrir (icône, favori, adresse tapée) commence par le démarrage guidé : « Quel écran est-ce ? » la première fois, puis chaque
+   appareil reprend son rôle (demarrer/). Quand on vient d'une autre page de Geogame, ou avec ?catalogue, c'est bien le catalogue des jeux qu'on veut.
+   Une fois vu, le catalogue reste ouvert dans cet onglet, même rechargé. Sans connexion, dans un cadre ou avec une ancre (#reglages) : le catalogue. */
+(()=>{try{const Q=new URLSearchParams(location.search),dedans=document.referrer.startsWith(new URL('./',location.href).href);
+  if(window!==top||dedans||Q.has('catalogue')||location.hash||navigator.onLine===false||sessionStorage.getItem('geogame_catalogue')){sessionStorage.setItem('geogame_catalogue','1');return}
+  const r=Q.get('relais');location.replace('demarrer/'+(r?'?relais='+encodeURIComponent(r):''))}catch(e){}})();
+</script>
 <title>Geogame · tous les jeux au sol, au mur ou sur la télé</title>
 <meta name="description" content="Geogame : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
 <meta name="theme-color" content="#14110e">
@@ -1320,7 +1328,7 @@
   <h2 id="mesT">Mes écrans</h2>
   <p>Tout ce qui relie Geogame à tes écrans, aux téléphones des invités et à tes lampes.</p>
   <div class="choix">
-    <div><p><b>Les écrans de la soirée.</b> Un rôle par écran (salon, télé, vidéoprojecteur, tablette), et ton téléphone les pilote tous. À ouvrir sur chaque écran.</p><a class="bouton" href="ensemble/">Ouvrir sur cet écran</a></div>
+    <div><p><b>Les écrans de la soirée.</b> Un rôle par écran (salon, télé, vidéoprojecteur, tablette), et ton téléphone les pilote tous. Ouvre Geogame sur chaque écran : il te demande lequel c'est, puis s'en souvient.</p><a class="bouton" href="demarrer/">Démarrer cet écran</a></div>
     <div><p><b>Le QR code des invités.</b> Ils le scannent une seule fois, puis leur téléphone suit chaque jeu que tu lances.</p><button type="button" class="bouton autre" id="ouvreQr">Afficher le QR code</button></div>
     <div><p><b>Les lumières.</b> Tes lampes Hue et Tuya suivent la musique et les jeux.</p><a class="bouton autre" href="lumieres/">Régler les lumières</a></div>
   </div>

@@ -184,9 +184,11 @@ function ordre(o){if(o.a!==sid||!jetons.includes(o.j))return;
   else if(c==='mus')musOrdre(o)
   /* le pilote automatique (pilote.js) : pilote, pvue, pjeu, posc, pfin, pplus */
   else{if(window.PILOTE)PILOTE.ordre(o);greffe('ordre',o)}}
+/* le démarrage guidé (demarrer/) rouvrira cet écran dans le rôle qu'on vient de lui donner, d'ici ou de la télécommande */
+function retient(){try{const p=JSON.parse(lis('geogame_poste','null'));if(p&&ROLES[p.r]&&p.r!==role)garde('geogame_poste',JSON.stringify({...p,r:role}))}catch(e){}}
 function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.href);u.searchParams.set('r',r);
   /* de la télé au vidéoprojecteur et retour : la même fenêtre, sans rien recharger (les Oscars continuent de recevoir les votes) */
-  if(pret&&(role==='tele'||role==='sol')&&(r==='tele'||r==='sol')){role=r;history.replaceState(null,'',u.href);if(r==='tele'){for(const d of ROLES.tele.pleins)if(la.includes(d)&&!pleins.some(a=>a.d===d))pleins.push(cree(d,$('#pleins')));base=pleins.length?0:-1}else base=-1;
+  if(pret&&(role==='tele'||role==='sol')&&(r==='tele'||r==='sol')){role=r;retient();history.replaceState(null,'',u.href);if(r==='tele'){for(const d of ROLES.tele.pleins)if(la.includes(d)&&!pleins.some(a=>a.d===d))pleins.push(cree(d,$('#pleins')));base=pleins.length?0:-1}else base=-1;
     tenu=null;finJeu(true);montre(base,true);return}
   location.replace(u.href)}
 /* un autre écran (« Nouvelle soirée ») ou la télécommande (« ajouter cet écran à ma soirée ») nous donne la soirée à rejoindre */
@@ -216,7 +218,7 @@ let lie=0,canalP=null;
 const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+',SUJ+'/v/+',SUJ+'/f/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
     surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});demandeCle(o);if(autres.size>12)autres.delete(autres.keys().next().value);greffe('surEtat',o)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
 const existe=d=>fetch('../'+d+'index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);
-async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);
+async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);retient();
   /* Spotify se relie hors du cadre, puis lib/applis.js ramène la fenêtre ici */
   const retour=()=>{try{sessionStorage.setItem('ens_retour',JSON.stringify({u:location.href,t:Date.now()}))}catch(e){}};retour();setInterval(retour,300e3);
   const P=ROLES[role],veut=[...new Set([...P.zones,...P.pleins,...P.plus])],
