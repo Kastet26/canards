@@ -753,6 +753,24 @@ D'un coup, tous les écrans de la soirée et tous les téléphones des invités 
 - `lib/applis.js` : le téléphone d'un invité charge `lib/alertes.js` à la première alerte et la montre par-dessus sa page (accueil du téléphone et applis de soirée ; pas pendant un jeu).
 
 Banc (`ensemble/outils/talertes.mjs`, site sur 8800, relais local sur 8899) : PC du salon avec un faux Spotify, télé, vidéoprojecteur, télécommande et deux invités ; les trois alertes de bout en bout, l'arrêt, la sirène à la demande, le volume, les lampes, un écran allumé en retard, les alertes au hasard.
+## Minuit partout
+
+À l'heure choisie, toute la maison bascule ensemble : une pastille « Minuit dans… » huit minutes avant, la dernière minute sur tous les écrans
+(télé, écran du salon, image au sol) et sur les téléphones des invités, les dix dernières secondes en grand, puis le feu d'artifice partout,
+avec le son sur un seul écran, la musique du juke-box qui se baisse puis revient, et les lampes qui suivent.
+
+- **Le 31 décembre**, le rendez-vous de minuit se prend tout seul (à partir de midi) et le vœu est « Bonne année » avec l'année. Les autres soirs,
+  on choisit l'heure et le message sur la télécommande, rubrique « Minuit partout ». « Répétition générale (2 min) » joue tout de suite la dernière
+  minute et le feu d'artifice ; « Arrêter » coupe tout, partout.
+- **L'heure exacte** : chaque appareil la demande au site (en-têtes de réponse) et se cale au dixième de seconde ; un appareil qui n'y arrive pas
+  prend celle de l'écran qui tient le rendez-vous. L'horloge d'un appareil déréglé ne compte donc pas.
+- **Confort** : aucun éclair. Les fondus durent au moins un quart de seconde et rien ne bat plus d'une fois par seconde, sur les écrans comme
+  sur les lampes. À revérifier après toute retouche visuelle : `PARTIE=eclats node ensemble/outils/tminuit.mjs`.
+- **Fichiers** : `lib/minuit.js` (heure exacte, déroulé, ciel et feu d'artifice en WebGL, sons fabriqués, vue des téléphones),
+  `ensemble/minuit.js` (greffe des écrans : rendez-vous, chef, son, volume, lampes), `ensemble/minuit-tele.js` (rubrique de la télécommande).
+  Le pilote automatique lui confie son rendez-vous de minuit. Mode d'emploi en tête de chaque fichier.
+- **Banc** : `node ensemble/outils/tminuit.mjs` (site sur 8800, relais local sur 8899), `PARTIE=son` pour le niveau sonore.
+
 ## Les écrans se mettent à jour tout seuls
 
 Une page restée ouverte garde le programme du moment où on l'a ouverte : si le site change entre-temps, cet écran n'a pas la nouveauté, et rien ne le dit (le 27/12, les alertes surprises passaient sur la télé mais pas sur l'écran du salon, ouvert avant leur mise en ligne). `ensemble/maj.js`, chargé par les écrans et par la télécommande, règle ça sans rien demander à ceux qui publient :

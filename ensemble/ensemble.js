@@ -152,8 +152,9 @@ function montreQr(s){qrFin=Date.now()+Math.max(0,Math.min(180,+s||0))*1000;const
 setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publie()}},500);
 
 /* ---------- la liaison avec la télécommande et les autres écrans ---------- */
-/* les greffes : ce qui s'ajoute aux écrans sans alourdir ce fichier (les alertes surprises, alertes.js). Chacune peut compléter l'état publié (etat),
-   recevoir les ordres que ce fichier ne connaît pas (ordre) et lire l'état des autres écrans (surEtat) : voir ENSEMBLE, tout en bas. */
+/* les greffes : ce qui s'ajoute aux écrans sans alourdir ce fichier (les alertes surprises, alertes.js ; Minuit partout, minuit.js). Chacune peut
+   compléter l'état publié (etat), recevoir les ordres que ce fichier ne connaît pas (ordre), lire l'état des autres écrans (surEtat) et recevoir ce
+   que les téléphones publient sur …/f/<id> (autre, avec {t: le sujet, m: le message}) : voir ENSEMBLE, tout en bas. */
 const greffes=[],greffe=(k,o)=>{const r={};for(const g of greffes)if(g[k])try{Object.assign(r,g[k](o))}catch(e){console.warn(e)}return r};
 function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
   apps:[...pleins.map(a=>a.d),...(ROLES[role]?ROLES[role].plus.filter(d=>la.includes(d)&&!pleins.some(a=>a.d===d)):[])],zones:zones.map(a=>a.d),w:innerWidth,h:innerHeight,plein:enPlein()?1:0,son:AC&&AC.state==='running'?1:0,
@@ -191,7 +192,7 @@ function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.hr
 /* un autre écran (« Nouvelle soirée ») ou la télécommande (« ajouter cet écran à ma soirée ») nous donne la soirée à rejoindre */
 function rejoint(o){if(!REGIE.CODE.test(o.code||'')||!REGIE.CLE.test(o.k||'')||!REGIE.CLE.test(o.g||''))return;garde('geogame_soiree',JSON.stringify({code:o.code,k:o.k,g:o.g,vu:Date.now(),kt:Date.now()}));setTimeout(()=>location.reload(),300)}
 function teleVue(){if(lis('ens_tele','')!==SOIREE)garde('ens_tele',SOIREE);if(reglAuto&&$('#regl').open){reglAuto=false;$('#regl').close()}}
-function autre(t,m,url){if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
+function autre(t,m,url){if(t.startsWith(SUJ+'/f/'))return greffe('autre',{t,m});if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
   if(m.fin)tenues.delete(d);else if(REGIE.CODE.test(m.c||'')&&!miens.has(d))tenues.set(d,{c:m.c,t:Date.now()})}
 
 /* ---------- les réglages de l'écran ---------- */
@@ -212,7 +213,7 @@ let surNeuve=0;$('#bNeuve').onclick=async()=>{if(now()-surNeuve>5){surNeuve=now(
 /* ---------- le démarrage ---------- */
 /* la liaison s'ouvre dès que la page est là, avant même que l'écran ait un rôle : la télécommande peut le lui donner */
 let lie=0,canalP=null;
-const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+',SUJ+'/v/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
+const canal=()=>canalP||(canalP=REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+',SUJ+'/s/+',SUJ+'/v/+',SUJ+'/f/+'],surOrdre:ordre,surAutre:autre,surLien(){if(!lie)lie=Date.now();publie()},
     surEtat(o){if(o.id===sid)return;const a=autres.get(o.id);if(a&&!(o.q>a.q))return;autres.set(o.id,{...o,vu:Date.now()});demandeCle(o);if(autres.size>12)autres.delete(autres.keys().next().value);greffe('surEtat',o)}}).catch(()=>null).then(c=>{R=c;publie();return c}));
 const existe=d=>fetch('../'+d+'index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);
 async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#videP').textContent=ROLES[role].n;garde('ens_role',role);
