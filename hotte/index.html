@@ -16,8 +16,9 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.meta
 <main id="accueil" class="panneau">
   <div><h1>Les yeux dans le noir</h1>
   <p>Une créature vit dans ta hotte. Elle regarde, réclame, mange ce qu’on lui lance et s’occupe seule toute la soirée.</p>
-  <ol><li>Scanne ce code avec <b>ton</b> téléphone : c’est ta télécommande.</li><li>Appuie sur « Réveiller » avec la télécommande du projecteur.</li><li>Cale l’image sur la hotte depuis ton téléphone, puis éteins la lumière de la cuisine.</li></ol>
-  <div class="rang"><button id="bGo" class="fort">Réveiller la créature</button><button id="bCale">Caler ici, sans téléphone</button></div>
+  <p id="tourne"><b>Tourne l’appareil à l’horizontale.</b></p>
+  <ol><li>Scanne ce code avec <b>ton</b> téléphone : c’est ta télécommande.</li><li>Appuie sur « Réveiller » sur l’écran qui envoie l’image.</li><li>Cale l’image sur la hotte depuis la télécommande, ou ici même avec « Caler sur cet écran », puis éteins la lumière de la cuisine.</li></ol>
+  <div class="rang"><button id="bGo" class="fort">Réveiller la créature</button><button id="bCale">Caler sur cet écran</button></div>
   <p class="petit" id="telEtat">Aucun téléphone relié pour l’instant.</p></div>
   <span id="qrHote" class="qr"></span>
 </main>

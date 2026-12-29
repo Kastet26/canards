@@ -225,6 +225,8 @@ Banc : `node hotte/outils/thotte.mjs` (site sur le port 8800, relais MQTT local 
 
 Adresse : https://kastet26.github.io/canards/hotte/
 
+Depuis un téléphone recopié sur le projecteur : `RENDU.boite()` garde l'image en 16 × 9 sur toute la largeur d'un écran plus allongé (le haut et le bas qui dépassent ne sont pas montrés), et le calage se fait au doigt en tirant les ronds.
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
