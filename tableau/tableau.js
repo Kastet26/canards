@@ -153,7 +153,7 @@ function parle(txt,prio,o){prio=prio||1;if(prio<parole.prio&&temps<parole.min)re
   const mots=txt.trim().split(/\s+/).length,dur=Math.max(6,2.5+mots*.55)*(o&&o.long?1.4:1),voix=Math.min(dur-1.5,.5+mots*.3);
   parole.prio=prio;parole.min=temps+Math.min(3.5,dur*.5);parole.cache=temps+dur;parole.fin=etat.dort?0:temps+voix;parole.vit=alea(26,33);
   placeBulle();bulle.classList.remove('montre');clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bTexte.textContent=txt;bulle.classList.toggle('long',txt.length>60);bulle.hidden=false;void bulle.offsetWidth;bulle.classList.add('montre')},bulle.hidden?0:260);
-  if(!etat.dort)SON.voix(voix,REGL.voix||1);
+  if(!etat.dort)SON.voix(voix,API.ton||1);
   if(o&&o.alerte){cartel.classList.remove('alerte');void cartel.offsetWidth;cartel.classList.add('alerte')}
   return true}
 function tait(){if(!bulle.hidden&&temps>parole.cache){bulle.classList.remove('montre');parole.prio=0;clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bulle.hidden=true},500)}}
@@ -318,12 +318,12 @@ const CH={
   sourcil:{fige:{sourcilG:1.6},zone:[1288,572,120,70]},
 };
 let chg=null,prochainChg=0,sac=[],faits=0,attenteRegard=0;
-const visibleCh=id=>{const c=CH[id];if(c.obj&&c.obj.some(n=>!ACC[n]))return false;if(c.zone==='tout')return!document.body.classList.contains('nu')||true;const v0=R.cadre0;return c.zone[0]>v0[0]+v0[2]*.04&&c.zone[0]<v0[0]+v0[2]*.96&&c.zone[1]>v0[1]+10&&c.zone[1]<v0[1]+v0[3]*.93};
+const visibleCh=id=>{const c=CH[id];if(API.interdit&&API.interdit(id))return false;if(c.obj&&c.obj.some(n=>!ACC[n]))return false;if(c.zone==='tout')return!document.body.classList.contains('nu')||true;const v0=R.cadre0;return c.zone[0]>v0[0]+v0[2]*.04&&c.zone[0]<v0[0]+v0[2]*.96&&c.zone[1]>v0[1]+10&&c.zone[1]<v0[1]+v0[3]*.93};
 function suivantCh(){
   const ok=id=>visibleCh(id)&&T.changements[id].farce<=REGL.farces;
   if(faits===0){const faciles=['nez','lunettes','chapeau','moustache'].filter(ok);if(faciles.length)return pioche(faciles)}
   if(!sac.length){sac=Object.keys(CH).filter(ok);for(let i=sac.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sac[i],sac[j]]=[sac[j],sac[i]]}}
-  return sac.pop()||null}
+  let id;while((id=sac.pop())&&!ok(id));return id||null}
 function poseCh(id,net){
   if(chg)oteCh(true);const c=CH[id];if(!c)return;
   chg={id,c,depuis:temps,pret:false,rates:0,indices:0,prochainIndice:temps+150/VITE};
