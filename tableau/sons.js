@@ -39,7 +39,16 @@ const J={
   tic(){const t=ac.currentTime;ton(900,t,.03,{type:'square',vol:.05,coupe:3000})},
   bisou(){const t=ac.currentTime;bruit(t,.09,{f:2400,f2:5200,vol:.12,q:3});ton(1500,t+.02,.07,{vol:.05,f2:2600})},
   clin(){const t=ac.currentTime;ton(1568,t,.25,{vol:.07});ton(2093,t+.06,.3,{vol:.05})},
+  /* sa voix : un marmonnement de syllabes, comme un personnage de dessin animé. Aucun mot : on lit la bulle. h = hauteur (1 = jeune homme) */
+  voix(dur,h){const t=ac.currentTime;let x=.05;h=h||1;while(x<dur){const d=.07+Math.random()*.06,f=(138+Math.random()*52)*h*(1+.12*Math.sin(x*3)),fo=[620,880,1150,1500][Math.floor(Math.random()*4)]*Math.sqrt(h);
+      const os=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();os.type='sawtooth';os.frequency.setValueAtTime(f,t+x);os.frequency.linearRampToValueAtTime(f*(.9+Math.random()*.25),t+x+d);
+      bp.type='bandpass';bp.frequency.value=fo;bp.Q.value=2.2;g.gain.setValueAtTime(.0001,t+x);g.gain.linearRampToValueAtTime(.2,t+x+.018);g.gain.linearRampToValueAtTime(.0001,t+x+d);
+      os.connect(bp);bp.connect(g);g.connect(sortie);os.start(t+x);os.stop(t+x+d+.03);x+=d+(Math.random()<.16?.16:.035)}},
+  psst(){const t=ac.currentTime;bruit(t,.16,{f:5200,vol:.07,q:1.5});bruit(t+.2,.3,{f:6000,vol:.08,q:1.2,att:.04})},
+  gong(){const t=ac.currentTime;for(const[f,v]of[[110,.2],[220.6,.1],[331,.06],[443,.035]])ton(f,t,3.2,{vol:v,att:.01});bruit(t,.08,{f:900,vol:.05})},
+  hum(){const t=ac.currentTime;ton(196,t,.5,{type:'triangle',vol:.08,f2:262,glisse:.3,coupe:1200,att:.06})},
   fanfare(){const t=ac.currentTime;[[392,0],[523.25,.14],[659.25,.28],[783.99,.42],[659.25,.6],[783.99,.74],[1046.5,.9]].forEach(([f,d])=>{ton(f,t+d,.32,{type:'sawtooth',vol:.07,coupe:2600,att:.015});ton(f/2,t+d,.3,{type:'triangle',vol:.06})})}};
 const api={init,regle(v){actif=!!v},get pret(){return!!oui()}};
-for(const k in J)api[k]=(...a)=>{if(oui())try{J[k](...a)}catch(e){}};
+/* SON.dernier : quand il a fait du bruit pour la dernière fois (son micro ne doit pas s'écouter lui-même) */
+api.dernier=0;for(const k in J)api[k]=(...a)=>{if(oui())try{J[k](...a);api.dernier=performance.now()+(k==='voix'?a[0]*1000:k==='gong'?2500:600)}catch(e){}};
 return api})();
