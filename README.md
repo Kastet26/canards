@@ -209,6 +209,22 @@ Banc : `node nappe/craque/outils/tcraque.mjs` (mêmes besoins que celui de la na
 
 Adresse : https://kastet26.github.io/canards/nappe/?ambiance=craque
 
+## Les yeux dans le noir
+
+Une créature projetée sur la hotte de la cuisine (`hotte/`) : deux yeux sur la hotte, une bouche sur le carrelage du fond. Elle vit seule pendant des heures et les invités jouent avec elle depuis leur téléphone. Pensée pour un petit projecteur et un Fire Stick : grandes formes, fond noir, dessin en WebGL 1 sans calque caché, image de 960 points de large au départ sur un Fire Stick, qui baisse seule si l'appareil peine.
+
+**Sur un Fire Stick** : ouvrir l'adresse dans le navigateur Silk, touche Menu puis « Plein écran », et mettre l'économiseur d'écran sur « Jamais » (Réglages, Affichage et sons). La page de départ montre le code de la télécommande de l'hôte.
+
+- **Le calage** : dix ronds, 1 à 6 autour de la hotte (deux pans), 7 à 10 sur le carrelage ; « Tout » les déplace ensemble. Depuis le téléphone de l'hôte, ou au pointeur : un clic choisit un rond, le suivant le pose. Les yeux se règlent à part. Tout est gardé dans le navigateur.
+- **Sa soirée** : somnolente l'après-midi, curieuse à 17 h 30, affamée à 20 h, en fête à 22 h 30, folle à 1 h 30, endormie à 3 h. Une petite action toutes les 13 à 28 s, une vraie surprise toutes les 5 à 9 minutes, l'heure qui sonne, une nouvelle couleur ou de nouveaux yeux toutes les 50 minutes. Le 31 décembre à 23 h 59, le compte à rebours part seul.
+- **Les invités** (second code, à montrer sur la hotte ou sur le téléphone de l'hôte) : douze choses à lui lancer, chacune avec son effet, la chatouiller, lui faire peur, taper le rythme pour la faire danser, voter.
+
+Fichiers : `rendu.js` (peau, œil, bouche en deux couches, givre, lutins), `vie.js` (humeurs, scènes : `VIE.moment('mouche')`, `VIE.mange('piment')`), `hotte.js` (calage, réglages, téléphones, vote), `sons.js` (bruits calculés, sans voix), `m.html` et `manette.js` (hôte et invités). Images : `outils/matieres.py` (numpy) et `outils/bouchees.py` (Blender). Ajouter une scène : une fonction génératrice dans `SC`, et son nom dans `GRANDS` ou `PETITS`.
+
+Banc : `node hotte/outils/thotte.mjs` (site sur le port 8800, relais MQTT local sur 8899 ; `vie` ou `tel` pour une moitié, `CAP=dossier` garde des images).
+
+Adresse : https://kastet26.github.io/canards/hotte/
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
