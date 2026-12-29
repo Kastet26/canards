@@ -61,6 +61,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffd23f}
 .vol{display:flex;align-items:center;gap:12px}.vol span{flex:none}
 #cherche{width:100%;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid #5a4551;background:#1d1418;color:inherit;font:inherit}
 #liste{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.fam{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:10px 16px;border-radius:16px;background:#2f212a;color:inherit;text-align:left;font-size:18px}
+.fam small{color:#c9b9c0;font-size:15px}.fam[aria-expanded=true]{background:#43303c}.fam[aria-expanded=true] b{color:#ffcf50}
 .jeu{padding:8px;border-radius:16px;background:#2f212a}
 .jeu .tete{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;align-items:center;width:100%;padding:0;background:none;text-align:left}
 .jeu img{grid-row:span 2;width:86px;height:56px;object-fit:cover;border-radius:10px;background:#1d1418}
@@ -105,6 +107,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffd23f}
 <script src="../lib/mqtt.min.js"></script>
 <script src="../lib/qrcode.js"></script>
 <script src="../lib/applis.js"></script>
+<script src="../lib/rangement.js"></script>
 <script src="regie.js"></script>
 <script src="tele.js"></script>
 <script src="pilote-prog.js"></script>
