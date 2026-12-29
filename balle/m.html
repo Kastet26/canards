@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>La balle magique : ma main</title>
+<style>
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+:root{--c:#ffd23a;--or:#ffd98a;--fond:#05060a;--bord:#2b3248;--gris:#a9b0bf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#000;color:#f4f1ea;font:600 18px/1.3 "Barlow Semi",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom));overflow-y:auto}
+.ecran.on{display:flex}
+#accueil{background:radial-gradient(120% 60% at 50% 0,#1b2030,#05060a 65%);justify-content:safe center;text-align:center;touch-action:manipulation}
+h1{margin:0;font:700 36px/1.05 "Barlow Semi",system-ui,sans-serif;color:var(--or);text-wrap:balance}
+p{margin:0;max-width:24em;text-wrap:pretty}
+.petit{font-size:16px;color:var(--gris)}
+#bille{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 4%,transparent 9%),radial-gradient(circle at 40% 34%,#ffd23a,#e8423a 46%,#3a7be8 78%,#132a66);box-shadow:8px 14px 22px rgba(0,0,0,.6);flex:none}
+input{font:600 24px "Barlow Semi",system-ui,sans-serif;width:min(84vw,340px);padding:13px 16px;border-radius:10px;border:2px solid var(--bord);text-align:center;color:#fff;background:#0a0d16}
+input:focus{outline:3px solid var(--or);outline-offset:1px}
+.couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px;justify-content:center}
+.couleurs button{width:44px;height:44px;border-radius:50%;border:3px solid #232a3e;padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 3px var(--fond),0 0 0 5px #fff}
+.gros{font:700 22px "Barlow Semi",system-ui,sans-serif;padding:16px 26px;border-radius:12px;border:0;background:var(--or);color:#1a1404;min-width:240px}
+.gros:active{transform:translateY(2px)}
+.gros[disabled]{opacity:.45}
+.gros.second{background:transparent;color:#f4f1ea;border:2px solid var(--bord);font-size:18px}
+#lie{display:none;flex-direction:column;align-items:center;gap:12px;border:2px solid var(--or);border-radius:14px;padding:16px;background:rgba(10,13,22,.9)}
+#lie.on{display:flex}
+/* la main : la balle est dessinée dans tout l'écran, les textes viennent par-dessus */
+#jeu{padding:0;gap:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#portes{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));height:0;pointer-events:none;transition:opacity .3s}
+#portes span{position:absolute;top:8px;transform:translateX(-50%);font:700 15px/1 "Barlow Semi",system-ui,sans-serif;color:var(--k);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;text-shadow:0 2px 6px #000}
+#portes span::before{content:"▲";display:block;text-align:center;font-size:12px;margin-bottom:3px}
+#msg{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 22px;text-align:center;pointer-events:none;transition:opacity .35s}
+#m_ti{font:700 30px/1.08 "Barlow Semi",system-ui,sans-serif;color:#fff;text-wrap:balance}
+#m_tx{font-size:19px;color:#d0d5e0;max-width:20em;text-wrap:pretty}
+#m_tx b{color:var(--k,#fff)}
+#msg.chaud #m_ti{color:#ff7a4a}
+#aide{position:absolute;left:0;right:0;top:15%;text-align:center;font:700 21px/1.15 "Barlow Semi",system-ui,sans-serif;color:var(--or);padding:0 26px;pointer-events:none;opacity:0;transition:opacity .4s;text-wrap:balance;text-shadow:0 2px 8px #000}
+#aide.on{opacity:1}
+#pied{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none}
+#pied button{pointer-events:auto;font:700 17px "Barlow Semi",system-ui,sans-serif;padding:11px 18px;border-radius:99px;border:2px solid #7a3a22;background:rgba(30,12,6,.92);color:#ffb38a;touch-action:manipulation}
+#pied button:active{transform:translateY(2px)}
+#pied button[hidden]{display:none}
+#p_tx{font-size:15px;color:var(--gris);text-align:center;text-shadow:0 2px 6px #000}
+#qui{position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));display:none}
+#etat{position:absolute;left:0;right:0;bottom:max(70px,env(safe-area-inset-bottom));text-align:center;font-size:15px;color:#ffb38a;pointer-events:none}
+#boum{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#ffb347,#e8421c 45%,#3a0c04 90%);animation:boum .5s ease-out}
+#boum.on{display:flex}
+#boum b{font:700 76px/1 "Barlow Semi",system-ui,sans-serif;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+#boum span{font-size:22px;color:#fff;max-width:16em}
+@keyframes boum{0%{transform:scale(1.5);opacity:0}60%{transform:scale(.96);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#boum{animation:none}}
+</style>
+</head>
+<body>
+<div id="accueil" class="ecran on">
+  <div id="bille"></div>
+  <h1>La balle magique</h1>
+  <p id="intro" data-mur="Elle saute d’écran en écran et va tomber dans ton téléphone. Relance-la d’un geste vers l’écran de ton choix.">Elle saute d’écran en écran et va tomber dans ton téléphone. Relance-la d’un geste vers l’écran de ton choix.</p>
+  <div id="lie"><p><b>Ajouter cet écran à la partie <span id="l_code"></span> ?</b></p><p class="petit">La balle passera aussi par lui.</p><button id="l_oui" class="gros">Oui, relier cet écran</button><button id="l_non" class="gros second">Non, jouer ici</button></div>
+  <input id="nom" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div id="couleurs" class="couleurs"></div>
+  <button id="go" class="gros">Tendre la main</button>
+  <p id="pascode" class="petit"></p>
+</div>
+<div id="jeu" class="ecran">
+  <canvas id="gl"></canvas>
+  <div id="portes"></div>
+  <div id="aide"></div>
+  <div id="msg"><div id="m_ti"></div><div id="m_tx"></div></div>
+  <div id="etat"></div>
+  <div id="pied"><div id="p_tx"></div><button id="b_patate" hidden>🔥 Défier tout le monde : patate chaude</button></div>
+  <div id="boum"><b>BOUM !</b><span>Elle a explosé dans tes mains. Ton gage t’attend à l’écran.</span></div>
+</div>
+<script>window.JEU_SUJET="jeuxausol-balle-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="commun.js"></script>
+<script src="sons.js"></script>
+<script src="rendu.js"></script>
+<script src="poste.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>
