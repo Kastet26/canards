@@ -10,18 +10,21 @@
 const RIG=window.TABLEAU_RIG,ACC=window.TABLEAU_ACC||{},V=RENDU.V,T=TEXTES;
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),CADRE=window!==parent;
 const VITE=Math.max(1,+Q.get('vite')||1),ESSAI=Q.has('essai');
+/* l'heure qu'il est : ?date=2026-12-31T23:59:40 fait comme s'il était cette heure-là (essais de minuit et des humeurs) */
+const DECAL=Q.get('date')?new Date(Q.get('date')).getTime()-Date.now():0,maintenant=()=>new Date(Date.now()+DECAL);
 const alea=(a,b)=>a+Math.random()*(b-a),pioche=L=>L[Math.floor(Math.random()*L.length)],borne=(x,a,b)=>x<a?a:x>b?b:x;
 const mem={lit(k,d){try{const v=localStorage.getItem('tv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},ecrit(k,v){try{localStorage.setItem('tv_'+k,JSON.stringify(v))}catch(e){}}};
-const REGL=Object.assign({son:1,camera:null,miroir:1,rythme:1,farces:2,cadre:1},mem.lit('regl',{}));
+const REGL=Object.assign({son:1,camera:0,micro:null,miroir:1,rythme:1,farces:2,cadre:1,bavard:1,piquant:1,invites:''},mem.lit('regl',{}));if(REGL.camera===null)REGL.camera=0;
 const garde=()=>mem.ecrit('regl',REGL);
 
 /* ================= le dessin ================= */
 const toile=$('toile'),calques=$('calques'),accroche=$('accroche');
 let R=null,E=RENDU.ETAT();
-const H={},G={};                       // humeur (fond) et geste (par-dessus)
+const H={},G={},HUM={};                // état du moment, geste (par-dessus) et humeur de la soirée (dessous)
+const apres=[],surRegie=[];            // greffes de vie.js : après le calcul d'une image, à chaque tour du metteur en scène
 const L={};                            // valeurs lissées
 const VIT={sourire:6,sourcilG:9,sourcilD:9,fronce:7,joues:7,moue:7,machoire:8,louche:5,zoom:1.7,yaw:3.2,pitch:3.2,rot:3,tx:4,ty:6,paup:9,clinG:16,clinD:16,irisAlt:1.2};
-const v=p=>p in G?G[p]:(p in H?H[p]:0);
+const v=p=>p in G?G[p]:p in H?H[p]:p in HUM?HUM[p]:0;
 const ressort={nezPince:{x:0,v:0},beret:{x:0,v:0}};
 let temps=0,dernierDessin=0;
 
@@ -100,6 +103,9 @@ function calcule(dt){
   E.tx=liss('tx',Math.sin(temps*.31+2)*1.6*calme+v('tx'));E.ty=liss('ty',v('ty'));
   for(const p of['sourire','sourcilG','sourcilD','fronce','joues','moue','machoire','zoom'])E[p]=liss(p,v(p));
   E.irisAlt=liss('irisAlt',v('irisAlt'));
+  // il parle : la mâchoire bat au rythme des syllabes
+  if(temps<parole.fin){const b=.5+.5*Math.sin(temps*parole.vit+Math.sin(temps*7.3)*1.4);E.machoire=Math.max(E.machoire,.12+.42*b*b)}
+  for(const f of apres)f(dt,E);
   for(const n in ressort){const r=ressort[n],cible=v(n);r.v+=((cible-r.x)*260-r.v*13)*dt;r.x+=r.v*dt;E[n]=r.x}
   // la toile tirée par un doigt revient comme un ressort
   for(let i=tirs.length-1;i>=0;i--){const q=tirs[i];if(q.tenu)continue;
@@ -135,9 +141,23 @@ const cartel=$('cartel'),cTexte=$('cTexte');
 let cartelFin=0,cartelPrio=0,cartelMin=0,ambiance=0,cartelTimer=0;
 function ecrit(m){cTexte.classList.add('change');clearTimeout(cartelTimer);cartelTimer=setTimeout(()=>{
     const b=document.createElement('b'),s=document.createElement('small');b.textContent=m.b;cTexte.replaceChildren(b);if(m.s){s.textContent=m.s;cTexte.append(s)}
-    cTexte.classList.toggle('parle',!m.grave);cTexte.classList.toggle('long',(m.b||'').length>34);cTexte.classList.remove('change')},cTexte.textContent?380:0)}
+    cTexte.classList.toggle('parle',!m.grave);cTexte.classList.toggle('gros',!!m.gros);cTexte.classList.toggle('long',(m.b||'').length>34);cTexte.classList.remove('change')},cTexte.textContent?380:0)}
 /* dit('…') ou dit({b,s}) : durée selon la longueur, au moins six secondes (les textes doivent pouvoir être lus en entier) */
-function dit(m,prio,o){prio=prio||1;if(typeof m==='string')m={b:m};
+const bulle=$('bulle'),bTexte=$('bTexte'),parole={fin:0,vit:30,cache:0,prio:0,min:0};let bulleTimer=0;
+function placeBulle(){if(!R)return;const c=toile.getBoundingClientRect(),debout=c.height>c.width*1.05,[bx,by]=R.versEcran(V.boucheG[0]+80,V.boucheG[1]);
+  bulle.classList.toggle('cote',!debout);
+  if(debout){const[,y]=R.versEcran(1372,1345);bulle.style.cssText=`left:6%;right:6%;top:${(y/c.height*100).toFixed(1)}%;--qx:${((bx-c.width*.06)/(c.width*.88)*100).toFixed(1)}%`}
+  else{const[x]=R.versEcran(1800,0),[,y]=R.versEcran(0,560);bulle.style.cssText=`left:${(x/c.width*100).toFixed(1)}%;right:2.5%;top:${(y/c.height*100).toFixed(1)}%;--qy:${Math.max(12,Math.min(80,(by-y)/c.height*100*2.2)).toFixed(0)}%`}}
+/* parle('…') : il le dit lui-même, dans une bulle, la bouche qui bouge et la voix qui marmonne. Même règle de durée que le cartel. */
+function parle(txt,prio,o){prio=prio||1;if(prio<parole.prio&&temps<parole.min)return false;
+  const mots=txt.trim().split(/\s+/).length,dur=Math.max(6,2.5+mots*.55)*(o&&o.long?1.4:1),voix=Math.min(dur-1.5,.5+mots*.3);
+  parole.prio=prio;parole.min=temps+Math.min(3.5,dur*.5);parole.cache=temps+dur;parole.fin=etat.dort?0:temps+voix;parole.vit=alea(26,33);
+  placeBulle();bulle.classList.remove('montre');clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bTexte.textContent=txt;bulle.classList.toggle('long',txt.length>60);bulle.hidden=false;void bulle.offsetWidth;bulle.classList.add('montre')},bulle.hidden?0:260);
+  if(!etat.dort)SON.voix(voix,REGL.voix||1);
+  if(o&&o.alerte){cartel.classList.remove('alerte');void cartel.offsetWidth;cartel.classList.add('alerte')}
+  return true}
+function tait(){if(!bulle.hidden&&temps>parole.cache){bulle.classList.remove('montre');parole.prio=0;clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bulle.hidden=true},500)}}
+function dit(m,prio,o){prio=prio||1;if(typeof m==='string')return parle(m,prio,o);
   if(prio<cartelPrio&&temps<cartelMin)return false;
   const mots=((m.b||'')+' '+(m.s||'')).trim().split(/\s+/).length,dur=Math.max(6,2.5+mots*.55)*(o&&o.long?1.5:1);
   cartelPrio=prio;cartelMin=temps+Math.min(3.5,dur*.5);cartelFin=temps+dur;ecrit(m);
@@ -147,7 +167,7 @@ function cartelAmbiance(){
   if(temps<cartelFin)return;cartelPrio=0;
   const liste=REGL.rythme>0?T.ambiance:T.sansJeu,n=ambiance++;
   let m;if(n%3===0)m=T.titre;else if(n%3===2&&meneur())m=meneur();else m=liste[Math.floor(n/3*2+n%3)%liste.length];
-  if(new Date().getHours()<5&&n%7===5)m={b:pioche(T.tard)};
+  
   ecrit(m);cartelFin=temps+(m===T.titre?9:11)}
 
 /* ================= les gestes ================= */
@@ -367,7 +387,7 @@ function regie(){
   if(presence.regarde){if(!presence.vuDepuis)presence.vuDepuis=temps}else presence.vuDepuis=0;
   const seul=temps-presence.absentDepuis;
   const bloque=!signature.hidden||!$('carnet').hidden||!$('accueil').hidden;
-  if(bloque)return;
+  if(bloque){tait();return}
   /* seul : il reprend la pose du tableau, puis s'endort */
   if(cam){
     const pose=!presence.present&&seul>18/Math.min(VITE,3);if(pose!==etat.pose){etat.pose=pose;if(pose){H.pose=1;H.louche=1;H.calme=1}else{delete H.pose;delete H.louche;if(!etat.dort)delete H.calme}}
@@ -378,7 +398,7 @@ function regie(){
     if(!etat.sieste)etat.sieste=temps+alea(420,700)/VITE;
     if(!etat.dort&&temps>etat.sieste&&temps-presence.touche>90/VITE&&libre()&&!chg)endort();
     if(etat.dort&&temps>etat.sieste+alea(50,80)/VITE){etat.sieste=temps+alea(420,700)/VITE;reveille()}}
-  if(etat.dort){if(Math.random()<.04){SON.ronfle();const r=calques.getBoundingClientRect(),[ex,ey]=R.versEcran(1560,560);const z=marque('zzz',ex,ey);z.textContent='z';setTimeout(()=>z.remove(),3200)}return}
+  if(etat.dort){tait();if(Math.random()<.04){SON.ronfle();const r=calques.getBoundingClientRect(),[ex,ey]=R.versEcran(1560,560);const z=marque('zzz',ex,ey);z.textContent='z';setTimeout(()=>z.remove(),3200)}return}
   /* tout près : il se penche, puis trouve qu'on exagère */
   if(cam&&libre()){if(camera.taille>.62){geste('recule',3);dit(pioche(T.pres),3)}else if(camera.taille>.42&&presence.vuDepuis&&temps-presence.vuDepuis>1.2){geste('penche',2);if(Math.random()<.5)dit(pioche(T.pres),2)}
     else if(presence.vuDepuis&&temps-presence.vuDepuis>40&&Math.random()<.02)geste('duel',2)}
@@ -386,7 +406,7 @@ function regie(){
   /* ses petites manies */
   if(!etat.manie)etat.manie=temps+alea(9,20);
   if(libre()&&temps>etat.manie&&(presence.present||!cam)&&!doigt.actif){etat.manie=temps+alea(14,34);
-    const tard=new Date().getHours()<5,L=['clin','sourit','dedain','gonfle','louche','sourit','clin'];if(tard)L.push('baille','baille');if(REGL.farces>1&&ACC.langue)L.push('langue');
+    const tard=maintenant().getHours()<5,L=(API.manies||['clin','sourit','dedain','gonfle','louche','sourit','clin']).slice();if(tard)L.push('baille','baille');if(REGL.farces>1&&ACC.langue)L.push('langue');
     const g=pioche(L);geste(g,1);if(g==='clin'&&Math.random()<.5)dit(pioche(T.clin),1);if(g==='langue')dit(pioche(T.langue),1)}
   /* la mouche */
   if(!etat.mouche)etat.mouche=temps+alea(100,200)/VITE;
@@ -409,7 +429,8 @@ function regie(){
       if(temps>chg.prochainIndice&&libre()&&presence.present){chg.prochainIndice=temps+alea(35,60)/VITE;const m=T.indice[Math.min(chg.indices,2)];chg.indices++;dit(m,2);
         if(chg.indices>=2&&chg.c.zone!=='tout')geste('indice',2,chg.c.zone[0],chg.c.zone[1])}
       if(age>600/VITE&&!presence.regarde&&temps-presence.touche>20){const q=T.changements[chg.id].quoi;oteCh(false);dit(T.perdu(q),2);prochainChg=temps+delaiCh()*.5}}}
-  cartelAmbiance()}
+  for(const f of surRegie)f();
+  tait();cartelAmbiance()}
 function diversion(){attenteRegard=temps;dit(pioche(T.derriere),4,{alerte:1});geste('alerte',4)}
 function arrivee(absence){
   if(etat.dort)return;
@@ -426,7 +447,7 @@ function ouvreCarnet(){
   if(!c.length){const li=document.createElement('li');li.className='vide';li.textContent=REGL.rythme>0?'Personne n’a encore rien trouvé.':'Le jeu des changements est arrêté.';ol.append(li)}
   c.slice(0,8).forEach((j,i)=>{const li=document.createElement('li'),r=document.createElement('i'),n=document.createElement('b'),p=document.createElement('span'),k=document.createElement('small');
     r.textContent=(i+1)+'.';n.textContent=j.n;p.textContent=j.p+' pt'+(j.p>1?'s':'');k.textContent=j.k+' trouvaille'+(j.k>1?'s':'');li.append(r,n,k,p);ol.append(li)});
-  $('rSon').value=REGL.son?'1':'0';$('rCam').value=REGL.camera?'1':'0';$('rMiroir').value=REGL.miroir?'1':'0';$('rRythme').value=String(REGL.rythme);$('rFarces').value=String(REGL.farces);$('rCadre').value=REGL.cadre?'1':'0';
+  $('rSon').value=REGL.son?'1':'0';$('rCam').value=REGL.camera?'1':'0';$('rMiroir').value=REGL.miroir?'1':'0';$('rRythme').value=String(REGL.rythme);$('rInvites').value=REGL.invites||'';$('rPiquant').value=REGL.piquant?'1':'0';$('rBavard').value=String(REGL.bavard);$('rMicro').value=REGL.micro?'1':'0';etatMicro();$('rFarces').value=String(REGL.farces);$('rCadre').value=REGL.cadre?'1':'0';
   etatCam();carnet.hidden=false;document.documentElement.classList.add('tv-carnet')}
 function fermeCarnet(){carnet.hidden=true;document.documentElement.classList.remove('tv-carnet')}
 function etatCam(){const e=VISION.etat;$('etatCam').textContent=e.erreur||(e.actif?(e.visages.length?'Il voit '+e.visages.length+' visage'+(e.visages.length>1?'s':'')+'.':'La caméra tourne. Il ne voit personne de face pour l’instant.')+' L’image reste dans la tablette.':'La caméra est éteinte.')}
@@ -435,6 +456,11 @@ $('bFerme').onclick=()=>{fermeCarnet();presence.touche=temps};
 carnet.addEventListener('pointerdown',e=>{if(e.target===carnet){fermeCarnet()}});
 $('rSon').onchange=e=>{REGL.son=+e.target.value;SON.regle(REGL.son);garde()};
 $('rCam').onchange=async e=>{REGL.camera=+e.target.value;garde();if(REGL.camera){await VISION.demarre();if(!VISION.etat.actif){REGL.camera=0;e.target.value='0';garde()}}else VISION.arrete();etatCam()};
+function etatMicro(){const e=OREILLES.etat;$('etatMicro').textContent=e.erreur||(e.actif?'Le micro écoute'+(e.musique?' : il entend de la musique.':'.')+' Il mesure le bruit, rien n’est enregistré.':'Le micro est éteint.')}
+$('rMicro').onchange=async e=>{REGL.micro=+e.target.value;garde();if(REGL.micro){await OREILLES.demarre();if(!OREILLES.etat.actif){REGL.micro=0;e.target.value='0';garde()}}else OREILLES.arrete();etatMicro()};
+$('rInvites').onchange=e=>{REGL.invites=e.target.value.trim();garde()};
+$('rPiquant').onchange=e=>{REGL.piquant=+e.target.value;garde()};
+$('rBavard').onchange=e=>{REGL.bavard=+e.target.value;garde()};
 $('rMiroir').onchange=e=>{REGL.miroir=+e.target.value;garde()};
 $('rRythme').onchange=e=>{REGL.rythme=+e.target.value;garde();if(!REGL.rythme&&chg)oteCh(false);prochainChg=0};
 $('rFarces').onchange=e=>{REGL.farces=+e.target.value;garde();sac=[]};
@@ -456,16 +482,17 @@ async function charge(){
   elMouche=document.createElement('i');elMouche.id='mouche';elMouche.hidden=true;calques.append(elMouche);
   H.louche=1;H.pose=1;H.calme=1;                                 // avant qu'on l'accroche : la pose du tableau, telle que Bronzino l'a peinte
   requestAnimationFrame(boucle);setInterval(regie,250)}
-async function accrocher(avecCamera){
+async function accrocher(avecMicro){
   SON.init();SON.regle(REGL.son);plein();$('accueil').hidden=true;document.documentElement.classList.add('tv-vivant');
-  if(avecCamera!==undefined){REGL.camera=avecCamera?1:0;garde()}
-  if(REGL.camera){const ok=await VISION.demarre();if(!ok){REGL.camera=0;garde();dit({b:'Je n’ai pas accès à la caméra.',s:T.sansCam},3,{long:1})}}
+  if(avecMicro!==undefined){REGL.micro=avecMicro?1:0;REGL.invites=$('aInvites').value.trim();garde()}
+  if(REGL.camera){const ok=await VISION.demarre();if(!ok){REGL.camera=0;garde()}}
+  if(REGL.micro){const ok=await OREILLES.demarre();if(!ok){REGL.micro=0;garde();dit({b:'Je n’ai pas accès au micro.',s:'On peut le rallumer dans les réglages.'},3,{long:1})}}
   delete H.louche;delete H.pose;delete H.calme;presence.touche=temps;presence.absentDepuis=temps;
   setTimeout(()=>{cligne();geste('sourit',2)},700);SON.ding()}
 $('bAvec').onclick=()=>accrocher(true);$('bSans').onclick=()=>accrocher(false);$('bAccroche').onclick=()=>accrocher();
-if(REGL.camera!==null){$('choixCam').hidden=true;$('reprise').hidden=false}
+if(REGL.micro!==null){$('choixCam').hidden=true;$('reprise').hidden=false}
 if(CADRE)$('noteAccueil').textContent='Touchez le cartel doré, en bas, pour le classement et les réglages.';
 charge().then(()=>{if(ESSAI){$('accueil').hidden=true;document.documentElement.classList.add('tv-vivant');delete H.louche;delete H.pose;delete H.calme}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dernierDessin=performance.now()});
-window.__tv={E,H,G,REGL,OBJ,CH,geste,dit,poseCh,oteCh,montre,lacheMouche,presence,etat,get chg(){return chg},get scene(){return nomScene},get mouche(){return mouche},get cartel(){return cTexte.textContent},visibleCh,get R(){return R},get temps(){return temps},avance(s){for(let i=0;i<s*30;i++)calcule(1/30);R.dessine(E)},scores:()=>scores,touche,signe,finSigne};
+const API=window.TABLEAU=window.__tv={HUM,apres,surRegie,GESTES,parle,libre,pioche,alea,maintenant,VITE,mem,garde,marque,calques,reveille,classe,get bulle(){return bulle.hidden?'':bTexte.textContent},get dort(){return etat.dort},get occupe(){return!signature.hidden||!carnet.hidden||!$('accueil').hidden},get parleJusqu(){return parole.cache},get attente(){return attenteRegard},E,H,G,REGL,OBJ,CH,geste,dit,poseCh,oteCh,montre,lacheMouche,presence,etat,get chg(){return chg},get scene(){return nomScene},get mouche(){return mouche},get cartel(){return cTexte.textContent},visibleCh,get R(){return R},get temps(){return temps},avance(s){for(let i=0;i<s*30;i++)calcule(1/30);R.dessine(E)},scores:()=>scores,touche,signe,finSigne};
 })();

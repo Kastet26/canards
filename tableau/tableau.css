@@ -103,3 +103,17 @@ body.nu #cartel{bottom:1.2vmin}
 
 /* une fois le tableau accroché, le retour vers Geogame ne se montre qu'avec les réglages : un tableau n'a pas de bouton */
 html.tv-vivant:not(.tv-carnet) #geogame-barre{opacity:0!important;pointer-events:none!important}
+
+/* la bulle : ce qu'il dit lui-même. Debout, elle s'étale sur son pourpoint, la pointe vers sa bouche ; couché, elle se met à sa droite. */
+#bulle{position:absolute;z-index:2;padding:2.1vmin 3vmin;border-radius:2.4vmin;background:linear-gradient(175deg,#fffaf0,#f1e2bd);color:var(--encre);text-align:center;
+  box-shadow:0 1vmin 2.6vmin rgba(0,0,0,.62),inset 0 0 0 .22vmin rgba(120,84,22,.5);opacity:0;transform:translateY(1.6vmin) scale(.94);transform-origin:var(--qx,50%) 0;transition:opacity .28s ease,transform .28s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+#bulle[hidden]{display:none}
+#bulle.montre{opacity:1;transform:none}
+#bulle p{margin:0;font:italic 600 4.8vmin/1.2 Lora,Georgia,serif;text-wrap:balance}
+#bulle.long p{font-size:4.1vmin}
+#cTexte.gros b{font-size:6.4vmin;line-height:1}
+#bulle::before{content:"";position:absolute;left:var(--qx,50%);top:-3.6vmin;margin-left:-2vmin;border:2vmin solid transparent;border-top-width:0;border-bottom:3.8vmin solid #fffaf0;filter:drop-shadow(0 -.25vmin 0 rgba(120,84,22,.5))}
+#bulle.cote{transform-origin:0 var(--qy,40%)}
+#bulle.cote::before{left:-3.4vmin;top:var(--qy,40%);margin:-1.8vmin 0 0;border:1.8vmin solid transparent;border-left-width:0;border-right:3.6vmin solid #f8eed6;filter:drop-shadow(-.25vmin 0 0 rgba(120,84,22,.5))}
+.champ{width:100%;box-sizing:border-box;font:500 2.6vmin/1.2 Lora,Georgia,serif;padding:1.2vmin 1.6vmin;border-radius:1vmin;border:.2vmin solid #8f6a28;background:#fffdf6;color:var(--encre);margin:.4vmin 0 1vmin}
+.ligne.colonne{flex-direction:column;align-items:stretch;gap:.4vmin}

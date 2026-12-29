@@ -30,12 +30,13 @@ console.log('1. Accueil, tablette debout (800 x 1280)');
   const ctx = await nav.newContext({ viewport: { width: 800, height: 1280 }, hasTouch: true }); const p = await ctx.newPage();
   p.on('console', m => { if (m.type() === 'error') erreurs.push(m.text()) }); p.on('pageerror', e => erreurs.push('page : ' + e.message));
   await p.goto(SITE + 'index.html'); await p.waitForFunction('window.__tv&&window.__tv.R', null, { timeout: 30000 });
-  v(await p.isVisible('#accueil'), 'l’accueil propose la caméra ou non');
-  v((await p.textContent('#accueil')).includes('rien n\'est envoyé') || (await p.textContent('#accueil')).includes('rien n’est envoyé'), 'l’accueil dit que l’image reste dans la tablette');
+  v(await p.isVisible('#accueil') && await p.isVisible('#bAvec') && await p.isVisible('#aInvites'), 'l’accueil demande les prénoms des invités et propose le micro');
+  v((await p.textContent('#accueil')).includes('rien n\'est envoyé') || (await p.textContent('#accueil')).includes('rien n’est envoyé'), 'l’accueil dit que rien n’est enregistré ni envoyé');
   v(await p.evaluate('__tv.E.louche>.9||__tv.H.louche===1'), 'avant le départ, il garde la pose peinte par Bronzino');
   await photo(p, '1-accueil');
-  await p.click('#bSans'); await p.waitForTimeout(1500);
-  v(!(await p.isVisible('#accueil')), '« Sans caméra » lance le tableau');
+  await p.fill('#aInvites', 'Léa, Marco , Papi Jo'); await p.click('#bSans'); await p.waitForTimeout(1500);
+  v(!(await p.isVisible('#accueil')), '« Sans le micro » lance le tableau');
+  v(await p.evaluate('__tv.REGL.micro===0&&!OREILLES.etat.actif&&__tv.invites().join()==="Léa,Marco,Papi Jo"'), 'le micro reste éteint, les trois prénoms sont retenus', await p.evaluate('__tv.invites()'));
   v(await p.evaluate('__tv.REGL.camera===0&&!VISION.etat.actif'), 'la caméra reste éteinte');
   const px = await p.evaluate(() => { const c = document.getElementById('toile'), d = document.createElement('canvas'); d.width = 64; d.height = 64; const x = d.getContext('2d'); __tv.R.dessine(__tv.E); x.drawImage(c, 0, 0, 64, 64); const a = x.getImageData(0, 0, 64, 64).data; let mi = 255, ma = 0; for (let i = 0; i < a.length; i += 4) { mi = Math.min(mi, a[i]); ma = Math.max(ma, a[i]) } return [mi, ma] });
   v(px[1] - px[0] > 80, 'la toile est bien peinte (pas un écran noir)', px);
@@ -55,7 +56,7 @@ console.log('2. Le regard suit le doigt, il réagit quand on le touche');
   await p.waitForTimeout(400); await calme(p);
   await tape(p, 1372, 790); await p.waitForTimeout(250);
   v(await p.evaluate('__tv.scene') === 'pince', 'un doigt sur le nez : il louche', await p.evaluate('__tv.scene'));
-  await p.waitForTimeout(500); const txt = await p.evaluate('__tv.cartel'); v(txt.length > 3 && !txt.startsWith('Portrait'), 'et le cartel proteste', txt);
+  await p.waitForTimeout(500); const txt = await p.evaluate('__tv.bulle'); v(txt.length > 3 && await p.isVisible('#bulle'), 'et il proteste dans une bulle', txt);
   await calme(p); await tape(p, 1260, 650); await p.waitForTimeout(300);
   v(await p.evaluate('__tv.scene') === 'oeilTouche' && await p.evaluate('__tv.E.paupG>.6'), 'un doigt dans l’œil : il le ferme'); await photo(p, '2-oeil');
   await calme(p); await tape(p, 1445, 330); await p.waitForTimeout(200); v(await p.evaluate('__tv.scene') === 'beret', 'le béret sursaute');
@@ -98,7 +99,7 @@ console.log('3. Le jeu : un détail change, le premier qui le touche gagne');
   const nom = await p.textContent('#sNom'); v(nom === 'LEA' || nom === 'Lea', 'le clavier écrit le prénom', nom);
   await p.click('#sOK'); await p.waitForTimeout(500);
   const sc = await p.evaluate('__tv.scores().j'); const cle = Object.keys(sc)[0]; v(cle && sc[cle].p >= 2 && sc[cle].k === 1, 'les points sont notés', sc);
-  v(await p.evaluate('!__tv.chg&&Object.values(__tv.OBJ).every(o=>o.c===0)'), 'le détail est remis en place');
+  v(await p.evaluate('!__tv.chg&&Object.values(__tv.OBJ).every(o=>o.c===0)'), 'le détail est remis en place', await p.evaluate('[__tv.chg&&__tv.chg.c.id,Object.entries(__tv.OBJ).filter(e=>e[1].c).map(e=>e[0]),__tv.humeur,__tv.scene]'));
   // un deuxième, trouvé par quelqu'un d'autre puis par la même
   await p.evaluate('__tv.poseCh("ballon",true)'); await p.waitForTimeout(500); await tape(p, 880, 470); await p.waitForTimeout(2200);
   v(await p.isVisible('#sNoms button'), 'au suivant, les prénoms déjà inscrits sont proposés'); await photo(p, '3-signature-noms');
@@ -131,7 +132,7 @@ console.log('3. Le jeu : un détail change, le premier qui le touche gagne');
 console.log('4. Avec la caméra : il suit les gens et change quand personne ne regarde');
 {
   const p = await page(800, 1280, 'index.html?essai=1&vite=10');
-  await p.evaluate('localStorage.removeItem("tv_scores");__tv.REGL.camera=1;__tv.REGL.miroir=1');
+  await p.evaluate('localStorage.removeItem("tv_scores");__tv.REGL.camera=1;__tv.REGL.miroir=1;__tv.REGL.bavard=0;__tv.REGL.rythme=0;__tv.etat.manie=1e9;__tv.etat.mouche=1e9');     // le jeu attend la fin des essais du regard
   const vois = (x, y, s) => p.evaluate(([x, y, s]) => { clearInterval(window.__sim); const f = () => VISION.simule(s ? [{ x, y, s }] : [], null); f(); window.__sim = setInterval(f, 200) }, [x, y, s]);
   await vois(.15, .45, .2); await p.waitForTimeout(900); const g = await p.evaluate('__tv.E.regard[0]');
   await vois(.85, .45, .2); await p.waitForTimeout(900); const d = await p.evaluate('__tv.E.regard[0]');
@@ -141,6 +142,7 @@ console.log('4. Avec la caméra : il suit les gens et change quand personne ne r
   await calme(p); await vois(.5, .45, .5); await p.waitForTimeout(2200); v(await p.evaluate('__tv.scene==="penche"&&__tv.E.zoom>.3'), 'un visage tout près : il se penche pour mieux voir', await p.evaluate('[__tv.scene,__tv.E.zoom]')); await photo(p, '4-penche');
   await vois(.5, .45, .2); await p.waitForFunction('!__tv.scene', null, { timeout: 12000 }).catch(() => { });
   // on le regarde sans arrêt : diversion
+  await p.evaluate('__tv.REGL.rythme=1');
   await p.waitForFunction('__tv.scene==="alerte"', null, { timeout: 30000 }).catch(() => { });
   v(await p.evaluate('__tv.scene==="alerte"&&!__tv.chg'), 'on ne le quitte pas des yeux : il crie « Derrière vous ! »', await p.evaluate('[__tv.scene,__tv.cartel]')); await photo(p, '4-derriere');
   await vois(0, 0, 0); await p.waitForFunction('__tv.chg', null, { timeout: 8000 }).catch(() => { });
@@ -157,11 +159,49 @@ console.log('4. Avec la caméra : il suit les gens et change quand personne ne r
 if (process.env.FILM) {
   console.log('5. La vraie chaîne : caméra, fil de calcul, visage');
   const p = await page(800, 1280, 'index.html');
-  await p.click('#bAvec'); await p.waitForFunction('VISION.etat.actif&&VISION.etat.pret', null, { timeout: 15000 }).catch(() => { });
+  await p.click('#bSans'); await p.click('#cartel'); await p.click('#reglages summary'); await p.selectOption('#rCam', '1'); await p.click('#bFerme'); await p.waitForFunction('VISION.etat.actif&&VISION.etat.pret', null, { timeout: 15000 }).catch(() => { });
   v(await p.evaluate('VISION.etat.actif'), 'la caméra démarre', await p.evaluate('VISION.etat.erreur'));
   await p.waitForFunction('VISION.etat.visages.length>0', null, { timeout: 15000 }).catch(() => { });
   const f = await p.evaluate('VISION.etat.visages'); v(f.length > 0, 'un visage est trouvé dans l’image', f);
-  await p.click('#cartel'); await p.click('#reglages summary'); await p.waitForTimeout(300); v((await p.textContent('#etatCam')).includes('Il voit'), 'les réglages disent ce qu’il voit', await p.textContent('#etatCam'));
+  await p.click('#cartel'); await p.waitForTimeout(300); v((await p.textContent('#etatCam')).includes('Il voit'), 'les réglages disent ce qu’il voit', await p.textContent('#etatCam'));
+  await p.context().close();
+}
+
+/* ---------- 5 bis. la soirée : parole, humeurs, oreilles, invités, minuit ---------- */
+console.log('5 bis. Il parle, il entend, il commente, il fête minuit');
+{
+  const p = await page(800, 1280, 'index.html?essai=1&date=2026-12-30T21:30:00');
+  await p.evaluate('__tv.REGL.rythme=0;__tv.REGL.bavard=0;__tv.etat.manie=1e9;__tv.etat.mouche=1e9;__tv.etat.sieste=1e9;__tv.REGL.invites="Léa, Marco, Papi Jo";__tv.REGL.piquant=1');
+  v(await p.evaluate('__tv.humeur') === 'chauffe', 'à 21h30, il est d’humeur taquine', await p.evaluate('__tv.humeur'));
+  await p.evaluate('__tv.parle("Bonsoir. Je ne faisais rien, promis.",5)'); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => { const b = document.getElementById('bulle').getBoundingClientRect(), c = document.getElementById('toile').getBoundingClientRect(), [, y] = __tv.R.versEcran(0, 960); return { dans: b.left >= c.left && b.right <= c.right && b.bottom <= c.bottom, sous: b.top > c.top + y, bouche: __tv.E.machoire } });
+  v(await p.isVisible('#bulle') && r.dans && r.sous, 'sa bulle s’ouvre sous son visage, dans le tableau', r); v(r.bouche > .1, 'sa bouche bouge quand il parle', r.bouche);
+  const t0 = Date.now(); await p.waitForFunction('!__tv.bulle', null, { timeout: 15000 }).catch(() => { }); v(Date.now() - t0 > 5000, 'la bulle reste au moins six secondes', Date.now() - t0);
+  // les commentaires sur les invités
+  const vus = new Set(), noms = new Set();
+  for (let i = 0; i < 6; i++) { await p.evaluate('void __tv.commentaire()'); await p.waitForTimeout(1500); const t = await p.evaluate('__tv.bulle'); vus.add(t); for (const n of ['Léa', 'Marco', 'Papi Jo']) if (t.includes(n)) noms.add(n); await p.evaluate('__tv.parleJusqu'); await p.waitForFunction('!__tv.scene', null, { timeout: 9000 }).catch(() => { }); await p.evaluate('0'); await p.waitForFunction('!__tv.bulle', null, { timeout: 12000 }).catch(() => { }) }
+  v(vus.size === 6 && ![...vus].some(t => /\{[nm]\}/.test(t) || !t), 'six commentaires, tous différents, sans trou dans la phrase', [...vus]);
+  v(noms.size >= 2, 'il nomme les invités chacun leur tour', [...noms]); await photo(p, '5b-commentaire');
+  // les oreilles
+  await p.evaluate('OREILLES.simule("cri")'); await p.waitForTimeout(500); v(await p.evaluate('__tv.scene==="sursaut"&&__tv.bulle.length>5'), 'un cri : il sursaute et proteste', await p.evaluate('[__tv.scene,__tv.bulle]'));
+  await calme(p); await p.evaluate('OREILLES.simule("musique",{tempo:.5})'); await p.waitForTimeout(2500);
+  const d1 = await p.evaluate('[__tv.danse.a,__tv.E.pitch]'); await p.waitForTimeout(260); const d2 = await p.evaluate('[__tv.danse.a,__tv.E.pitch]');
+  v(d1[0] > .5 && Math.abs(d1[1] - d2[1]) > .02, 'de la musique : il danse en rythme', [d1, d2]); await photo(p, '5b-danse');
+  await p.evaluate('OREILLES.simule("finMusique")'); await p.waitForTimeout(2500); v(await p.evaluate('__tv.danse.a<.2'), 'la musique s’arrête : il s’arrête aussi');
+  // la vraie analyse du micro, nourrie de niveaux : des graves réguliers font une musique, un pic fait un cri
+  const an = await p.evaluate(() => { const ev = []; OREILLES.sur = (n) => { if (n !== 'temps') ev.push(n) }; let t = performance.now() + 5000; for (let i = 0; i < 400; i++) { t += 50; OREILLES.analyse(.12, i % 10 === 0 ? .6 : .1, t) } const m = OREILLES.etat.musique; for (let i = 0; i < 100; i++) { t += 50; OREILLES.analyse(.03, .02, t) } OREILLES.analyse(.8, .1, t + 50); return { m, ev } });
+  v(an.m && an.ev.includes('musique') && an.ev.includes('finMusique') && an.ev.includes('cri'), 'l’écoute reconnaît des battements réguliers, leur arrêt, puis un cri', an);
+  await p.context().close();
+}
+{
+  // les humeurs au fil de la nuit
+  const H = {}; for (const [h, id] of [['19:30', 'debut'], ['23:30', 'folie'], ['02:15', 'fatigue'], ['04:30', 'epave'], ['11:00', 'jour']]) { const p = await page(800, 1280, 'index.html?essai=1&date=2026-12-30T' + h + ':00'); H[h] = [await p.evaluate('__tv.humeur'), id, await p.evaluate('JSON.stringify(__tv.HUM)')]; if (h === '02:15') { await p.waitForTimeout(1500); await photo(p, '5b-fatigue') } await p.context().close() }
+  v(Object.values(H).every(x => x[0] === x[1]) && H['02:15'][2].includes('paup') && H['23:30'][2].includes('sourire'), 'cinq humeurs selon l’heure : guindé, déchaîné (il sourit), fatigué (les paupières lourdes), épave, jour', H);
+  // minuit, le 31 décembre
+  const p = await page(800, 1280, 'index.html?essai=1&date=2026-12-31T23:59:44'); await p.evaluate('__tv.REGL.rythme=0;__tv.REGL.bavard=0');
+  await p.waitForFunction('/^\\d+$/.test(__tv.cartel)', null, { timeout: 12000 }).catch(() => { }); v(/^\d+$/.test(await p.evaluate('__tv.cartel')), 'dix secondes avant minuit, le cartel compte', await p.evaluate('__tv.cartel')); await photo(p, '5b-compte');
+  await p.waitForFunction('__tv.OBJ.chapeau&&__tv.OBJ.chapeau.c===1', null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(2500);
+  v(await p.evaluate('__tv.cartel.startsWith("Bonne année")&&__tv.bulle.startsWith("Bonne année")&&__tv.OBJ.confettis.a>.5'), 'à minuit : « Bonne année ! », chapeau pointu et confettis', await p.evaluate('[__tv.cartel,__tv.bulle]')); await photo(p, '5b-bonne-annee');
   await p.context().close();
 }
 
