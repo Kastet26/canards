@@ -1,0 +1,161 @@
+/* Le magicien de poche. Toutes les tailles sont en rem : 1rem = --u, calculé par scene.js
+   (un centième de la largeur d'une tablette couchée, ou de la hauteur d'une tablette debout). */
+@font-face{font-family:"Playfair";src:url(polices/playfair.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair";src:url(polices/playfair-italique.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Lora";src:url(polices/lora.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Lora";src:url(polices/lora-italique.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(polices/greatvibes.woff2) format("woff2");font-display:swap}
+:root{--u:12.8px;--or:#ecc873;--creme:#f7edd3;--encre:#2c1c0c;--cw:8rem}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--u);height:100%;background:#0b2416;overflow:hidden}
+body{margin:0;height:100%;overflow:hidden;font-family:"Lora",Georgia,serif;color:var(--creme);user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+img{-webkit-user-drag:none}
+
+#scene{position:fixed;inset:0;overflow:hidden}
+#tapis{position:absolute;inset:0;background:
+  radial-gradient(ellipse 62% 58% at 50% 60%,rgba(255,226,160,.17),rgba(255,226,160,.05) 55%,rgba(0,0,0,0) 78%),
+  radial-gradient(ellipse 95% 95% at 50% 58%,rgba(0,0,0,0) 45%,rgba(2,10,6,.62) 100%),
+  linear-gradient(rgba(3,12,7,.78),rgba(3,12,7,.42) 16%,rgba(3,12,7,0) 30%),
+  url(img/tapis.webp);background-size:auto,auto,auto,40rem 40rem}
+
+/* la marque « imprimée » sur le feutre, au repos */
+#marque{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:74rem;max-width:96vw;text-align:center;color:var(--or);opacity:0;transition:opacity 900ms;pointer-events:none;text-shadow:0 .08rem 0 rgba(0,0,0,.35)}
+.repos #marque{opacity:.9}
+#marque .haut{font:600 1.75rem/1 "Playfair",serif;letter-spacing:.62em;text-transform:uppercase;margin:0 0 1.2rem;padding-left:.62em}
+#marque .haut i{font-style:normal;font-size:.8em;opacity:.8}
+#marque h1{font:italic 900 8.6rem/.95 "Playfair",serif;margin:0;letter-spacing:-.01em}
+#marque h1 span{display:block;font-size:.62em;font-weight:700;margin-top:.1em}
+#marque .bas{font:italic 500 2.3rem/1.2 "Playfair",serif;margin:1.6rem auto 0;padding:1rem 0 0;border-top:.12rem solid rgba(236,200,115,.55);width:30rem;max-width:80vw}
+.debout #marque{top:36%}
+.debout #marque h1{font-size:8.4rem}
+
+/* le bandeau du haut : ce que dit le magicien */
+#bandeau{position:absolute;left:0;right:0;top:0;padding:2.2rem 4rem 0;text-align:center;pointer-events:none;z-index:40}
+#dit{margin:0 auto;max-width:76rem;font:500 3.05rem/1.22 "Lora",serif;color:var(--creme);text-shadow:0 .12rem .5rem rgba(0,0,0,.85),0 0 .1rem rgba(0,0,0,.9);opacity:0;transform:translateY(.5rem);transition:opacity 320ms,transform 320ms;text-wrap:balance}
+#dit.la{opacity:1;transform:none}
+#dit b{color:var(--or);font-weight:700}
+#dit.fort{font:italic 800 4.3rem/1.12 "Playfair",serif;color:var(--or)}
+#note{margin:.7rem auto 0;max-width:78rem;font:italic 500 2.05rem/1.25 "Lora",serif;color:#e7d5a6;text-shadow:0 .1rem .4rem rgba(0,0,0,.9);opacity:0;transition:opacity 320ms;text-wrap:balance}
+#note.la{opacity:.96}
+#note b{font-style:normal;color:var(--or)}
+.debout #bandeau{padding:2.6rem 2.4rem 0}
+.debout #dit{font-size:2.95rem}
+.debout #note{font-size:2.05rem}
+.etroit #bandeau{padding-left:17rem}                 /* l'enveloppe occupe le coin haut gauche */
+
+/* les cartes */
+#table{position:absolute;inset:0;z-index:10;pointer-events:none}
+.carte{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4523);margin:calc(var(--cw)*-.72615) 0 0 calc(var(--cw)*-.5);
+  transform:translate3d(var(--x,0),var(--y,0),0) rotate(var(--r,0deg)) scale(var(--s,1));transition:transform var(--ms,520ms) cubic-bezier(.22,.8,.3,1),opacity 400ms,filter 400ms;perspective:70rem;will-change:transform}
+.carte .dedans{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 460ms cubic-bezier(.4,.1,.3,1)}
+.carte.cachee .dedans{transform:rotateY(180deg)}
+.carte .face,.carte .dos{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5.4%/3.7%;background:url(img/cartes.webp) 0 0/1400% 400% no-repeat;box-shadow:0 .1rem .16rem rgba(0,0,0,.45),0 .32rem .7rem rgba(0,0,0,.32)}
+.carte .dos{transform:rotateY(180deg);background-position:100% 0}
+.carte.pale{filter:brightness(.42) saturate(.6)}
+.carte.elue .face{box-shadow:0 0 0 .22rem var(--or),0 0 2.2rem .5rem rgba(255,214,120,.75),0 .4rem 1rem rgba(0,0,0,.5)}
+.carte.touchee .dos,.carte.touchee .face{animation:touche 420ms ease-out}
+@keyframes touche{0%{filter:brightness(1.5)}100%{filter:none}}
+.carte.depart .face{box-shadow:0 0 0 .16rem rgba(236,200,115,.95),0 0 1.1rem .15rem rgba(255,214,120,.5),0 .32rem .7rem rgba(0,0,0,.32)}
+
+/* le chapeau, l'enveloppe, la baguette */
+#chapeau{position:absolute;left:0;top:0;width:17rem;height:auto;z-index:6;transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-50%) scale(var(--s,1));transition:transform 800ms cubic-bezier(.3,.7,.3,1),opacity 600ms;pointer-events:none}
+#chapeau.sorti{opacity:0}
+#enveloppe{position:absolute;left:0;top:0;width:13rem;z-index:8;transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-50%) rotate(var(--r,-6deg)) scale(var(--s,1));transition:transform 900ms cubic-bezier(.3,.7,.3,1),opacity 500ms;opacity:0;pointer-events:none}
+#enveloppe.la{opacity:1}
+#enveloppe img{display:block;width:100%;height:auto}
+#enveloppe.tremble img{animation:tremble 500ms linear 2}
+@keyframes tremble{0%,100%{transform:none}20%{transform:rotate(-3deg) translate(-.2rem,0)}40%{transform:rotate(3deg) translate(.2rem,0)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+#baguette,#ombre{position:absolute;left:0;top:0;width:25rem;z-index:30;transform-origin:0 0;pointer-events:none;transition:transform var(--ms,600ms) cubic-bezier(.3,.6,.3,1),opacity 500ms}
+#baguette img{display:block;width:100%;height:auto;transform:translateY(-50%)}
+#ombre{z-index:29;opacity:.85}
+#ombre img{display:block;width:106.5%;height:auto;margin-left:-3.25%;transform:translateY(-50%)}
+#eclat{position:absolute;left:0;top:0;width:7rem;height:7rem;margin:-3.5rem 0 0 -3.5rem;border-radius:50%;z-index:28;pointer-events:none;opacity:0;border:.22rem solid rgba(255,232,170,.95);box-shadow:0 0 1.4rem rgba(255,226,150,.8),inset 0 0 1rem rgba(255,226,150,.5)}
+#eclat.pan{animation:pan 520ms ease-out}
+@keyframes pan{0%{opacity:.95;transform:translate(var(--x),var(--y)) scale(.2)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.25)}}
+
+/* le pion de la démonstration du chemin */
+#pion{position:absolute;left:0;top:0;width:calc(var(--cw)*.86);height:calc(var(--cw)*.86);margin:calc(var(--cw)*-.43) 0 0 calc(var(--cw)*-.43);border-radius:50%;border:.34rem solid var(--or);box-shadow:0 0 1.2rem rgba(255,214,120,.9),inset 0 0 .8rem rgba(255,214,120,.6);z-index:20;opacity:0;pointer-events:none;transform:translate3d(var(--x,0),var(--y,0),0);transition:transform var(--ms,300ms) ease-in-out,opacity 300ms}
+#pion.la{opacity:1}
+#pion b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:1.5em;height:1.5em;border-radius:1em;background:#201204;color:var(--or);font:700 2.5rem/1.5 "Playfair",serif;text-align:center;box-shadow:0 .1rem .4rem rgba(0,0,0,.6);opacity:0;transition:opacity 120ms}
+#pion b.la{opacity:1}
+
+/* le parchemin et sa table de nombres */
+#parchemin{position:absolute;z-index:14;background:center/100% 100% no-repeat;padding:3.1rem 3.4rem 3.3rem;opacity:0;transform:scale(.9) rotate(-1.2deg);transition:opacity 500ms,transform 600ms cubic-bezier(.2,.8,.3,1);pointer-events:none}
+#parchemin.la{opacity:1;transform:none}
+#grille{width:100%;height:100%;display:grid;gap:0;color:var(--encre)}
+#grille div{display:flex;align-items:center;justify-content:center;gap:.42em;overflow:hidden;border-right:.07rem solid rgba(90,60,20,.22);border-bottom:.07rem solid rgba(90,60,20,.22);font:600 1.9rem/1 "Lora",serif;white-space:nowrap}
+#grille .n{font:700 1em/1 "Playfair",serif;min-width:1.35em;text-align:right;color:#3a2610}
+#grille .c{display:inline-flex;align-items:center;gap:.06em;font:700 .98em/1 "Lora",serif;min-width:2.15em}
+#grille .c svg{width:.82em;height:.82em;flex:none}
+#grille .r{color:#a3170f}
+#grille .v{opacity:0}
+
+/* la lettre de l'enveloppe */
+#lettre{position:absolute;left:50%;top:56%;z-index:34;width:46rem;max-width:88vw;padding:3.2rem 3.4rem 2.4rem;background:linear-gradient(175deg,#fbf3dc,#efe2bf);color:#2a1a0a;border-radius:.25rem;box-shadow:0 1rem 3rem rgba(0,0,0,.6),0 .2rem .5rem rgba(0,0,0,.4);transform:translate(-50%,-50%) rotate(-1.5deg) scale(.2);opacity:0;transition:transform 700ms cubic-bezier(.2,.9,.3,1.05),opacity 350ms;text-align:center;pointer-events:none}
+#lettre.la{opacity:1;transform:translate(-50%,-50%) rotate(-1.5deg)}
+#lettre .mot{margin:0;font:400 5.4rem/1.12 "Great Vibes",cursive}
+#lettre .signe{margin:1.2rem 0 0;font:400 3.2rem/1 "Great Vibes",cursive;text-align:right;opacity:.75}
+#lettre:before{content:"";position:absolute;left:0;right:0;top:50%;height:.1rem;background:rgba(120,90,40,.18)}
+
+/* la grande carte des révélations */
+#grande{position:absolute;left:50%;top:57%;z-index:36;width:0;height:0;pointer-events:none}
+#grande .gcarte{position:absolute;width:27rem;height:39.2rem;margin:-19.6rem 0 0 -13.5rem;border-radius:1.45rem;background:url(img/cartes.webp) 0 0/1400% 400% no-repeat #fbf8f0;box-shadow:0 0 0 .2rem rgba(236,200,115,.9),0 0 5rem 1rem rgba(255,214,120,.55),0 1.6rem 4rem rgba(0,0,0,.6);transform:translate(var(--dx,0),var(--dy,0)) scale(var(--s0,.3)) rotate(var(--r0,0deg));opacity:0;transition:transform 900ms cubic-bezier(.2,.85,.25,1.04),opacity 300ms;overflow:hidden}
+#grande .gcarte img{display:block;width:100%;height:100%}
+#grande.la .gcarte{transform:none;opacity:1}
+#grande .halo{position:absolute;width:76rem;height:76rem;margin:-38rem 0 0 -38rem;border-radius:50%;background:radial-gradient(closest-side,rgba(255,224,150,.5),rgba(255,214,120,.16) 45%,rgba(255,214,120,0) 70%);opacity:0;transition:opacity 900ms}
+#grande.la .halo{opacity:1;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.petit #grande .gcarte{width:21rem;height:30.5rem;margin:-15.25rem 0 0 -10.5rem;border-radius:1.15rem}
+.etoile{position:absolute;left:50%;top:57%;z-index:37;width:1.5rem;height:1.5rem;margin:-.75rem;pointer-events:none;background:radial-gradient(closest-side,#fff8dc,rgba(255,226,150,.9) 30%,rgba(255,226,150,0) 70%);border-radius:50%;animation:etoile var(--d,900ms) ease-out forwards}
+@keyframes etoile{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--ex),var(--ey)) scale(1.3);opacity:0}}
+
+/* la cloche et sa légende */
+#cloche{position:absolute;left:0;top:0;width:12.5rem;padding:0;border:0;background:none;z-index:50;transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-50%);transition:filter 300ms}
+#cloche img{display:block;width:100%;height:auto;transition:transform 90ms}
+#cloche:active img,#cloche.appui img{transform:scale(.94) translateY(.2rem)}
+#cloche .onde{position:absolute;left:47.5%;top:46%;width:9.6rem;height:9.6rem;margin:-4.8rem;border-radius:50%;border:.26rem solid rgba(255,226,150,.9);opacity:0;pointer-events:none}
+#cloche.attend .onde{animation:onde 1.9s ease-out infinite}
+@keyframes onde{0%{opacity:.85;transform:scale(.62)}100%{opacity:0;transform:scale(1.4)}}
+#cloche.muette{filter:brightness(.55) saturate(.7)}
+#sonnez{position:absolute;left:0;top:0;width:17rem;margin:0;z-index:50;transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-100%);font:700 1.5rem/1.25 "Playfair",serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--or);text-shadow:0 .1rem .4rem rgba(0,0,0,.9);opacity:0;transition:opacity 300ms;pointer-events:none;text-wrap:balance}
+#sonnez.la{opacity:1}
+.debout #sonnez{width:14rem;transform:translate3d(var(--x,0),var(--y,0),0) translate(-100%,-50%);text-align:right}
+
+/* le programme, au repos */
+#programme{position:absolute;left:50%;bottom:2.2rem;transform:translateX(-50%);z-index:45;display:flex;gap:1.3rem;opacity:0;transition:opacity 600ms}
+#programme.la{opacity:1}
+#programme button{width:16.5rem;padding:1rem .8rem 1.1rem;border:.12rem solid rgba(236,200,115,.75);border-radius:.5rem;background:linear-gradient(#2a1608f2,#170b04f2);box-shadow:0 .5rem 1.2rem rgba(0,0,0,.5),inset 0 0 0 .3rem rgba(236,200,115,.12);text-align:center}
+#programme button:active{transform:scale(.97)}
+#programme small{display:block;font:600 1.05rem/1 "Playfair",serif;letter-spacing:.3em;text-transform:uppercase;color:#c9a758;margin-bottom:.5rem}
+#programme b{display:block;font:italic 800 1.95rem/1.08 "Playfair",serif;color:var(--or)}
+#programme span{display:block;font:italic 500 1.25rem/1.2 "Lora",serif;color:#e7d5a6;margin-top:.4rem}
+.debout #programme{bottom:19.5rem;flex-direction:column;gap:.9rem}
+.debout #programme button{width:30rem;padding:.9rem 1rem 1rem}
+
+#bCoulisses{position:absolute;right:.6rem;top:.4rem;z-index:60;width:4.4rem;height:4.4rem;border:0;background:none;color:rgba(236,200,115,.34);font-size:2.2rem;line-height:1}
+
+/* les coulisses (réglages) */
+.voile{position:fixed;inset:0;z-index:100;background:rgba(4,10,7,.78);display:flex;align-items:center;justify-content:center;padding:2rem}
+.voile[hidden]{display:none}
+.carton{width:min(56rem,100%);max-height:100%;overflow:auto;background:#1b120a;border:.12rem solid rgba(236,200,115,.6);border-radius:1rem;padding:2.2rem 2.6rem;box-shadow:0 2rem 5rem rgba(0,0,0,.7);font-size:max(1.7rem,16px);user-select:text;-webkit-user-select:text}
+.carton .entete{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+.carton h2{margin:0;font:italic 800 1.7em/1 "Playfair",serif;color:var(--or)}
+.carton h3{margin:1.4em 0 .4em;font:italic 700 1.25em/1 "Playfair",serif;color:var(--or)}
+.carton button,.carton select{font:600 1em/1.2 "Lora",serif;padding:.55em .9em;border-radius:.5em;border:.1rem solid rgba(236,200,115,.6);background:#2b1c0e;color:var(--creme)}
+.carton .ligne{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:.55em 0;border:0;border-bottom:.08rem solid rgba(236,200,115,.16);margin:0}
+.carton fieldset.ligne{display:block;padding:.7em 0}
+.carton legend{padding:0;margin-bottom:.4em}
+#rTours label{display:inline-flex;align-items:center;gap:.4em;margin:.2em 1.2em .2em 0}
+#rTours input{width:1.2em;height:1.2em;accent-color:#d9b25a}
+.carton a.bouton{font:600 1em/1.2 "Lora",serif;padding:.55em .9em;border-radius:.5em;border:.1rem solid rgba(236,200,115,.6);background:#2b1c0e;color:var(--creme);text-decoration:none}
+.carton a.bouton[hidden]{display:none}
+/* le bouton commun « ← Geogame » couvrirait la parole du magicien à chaque appui : le retour se fait par les coulisses */
+#geogame-barre{opacity:0!important;pointer-events:none!important}
+.carton .boutons{display:flex;flex-wrap:wrap;gap:.7em;margin-top:1.1em}
+.carton .note{font:italic 500 .82em/1.4 "Lora",serif;color:#cdbb92;margin:1em 0 0}
+.carton .note.lien{font-style:normal;word-break:break-all;user-select:all;-webkit-user-select:all}
+.carton a{color:var(--or)}
+#cQr{display:block;width:13em;height:13em;margin:.8em 0 0;background:#fff;border-radius:.4em;image-rendering:pixelated}
+
+@media (prefers-reduced-motion:reduce){#cloche.attend .onde,#grande.la .halo{animation:none}}

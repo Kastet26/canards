@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Magicien de poche">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c2a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/magicien-192.png">
+<link rel="apple-touch-icon" href="icones/magicien-192.png">
+<title>Le magicien de poche</title>
+<meta name="description" content="Un magicien minuscule vit dans la tablette. Pensez à une carte, ne touchez à rien : il la retrouve. À laisser au mur ou sur un support toute la soirée.">
+<link rel="preload" href="polices/playfair-italique.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/lora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="magicien.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="scene">
+  <div id="tapis" aria-hidden="true"></div>
+  <div id="marque" aria-hidden="true">
+    <p class="haut"><i>✦</i> Le Grand Zéphyrin <i>✦</i></p>
+    <h1>Le magicien <span>de poche</span></h1>
+    <p class="bas">Pensez. Ne touchez à rien.</p>
+  </div>
+  <img id="chapeau" src="img/chapeau.webp" alt="" draggable="false">
+  <div id="enveloppe" aria-hidden="true"><img src="img/enveloppe.webp" alt="" draggable="false"></div>
+  <div id="table" aria-live="off"></div>
+  <div id="parchemin" hidden><div id="grille"></div></div>
+  <div id="pion" aria-hidden="true"><b></b></div>
+  <div id="ombre" aria-hidden="true"><img src="img/baguette-ombre.webp" alt="" draggable="false"></div>
+  <div id="baguette" aria-hidden="true"><img src="img/baguette.webp" alt="" draggable="false"></div>
+  <div id="eclat" aria-hidden="true"></div>
+  <div id="lettre" hidden><p class="mot"></p><p class="signe">Zéphyrin</p></div>
+  <div id="grande" hidden><div class="halo"></div><div class="gcarte"><img alt="" draggable="false"></div></div>
+  <header id="bandeau"><p id="dit" aria-live="polite"></p><p id="note"></p></header>
+  <nav id="programme" hidden></nav>
+  <p id="sonnez"></p>
+  <button type="button" id="cloche" aria-label="La cloche : continuer"><span class="onde"></span><img src="img/cloche.webp" alt="" draggable="false"></button>
+  <button type="button" id="bCoulisses" aria-label="Les coulisses : réglages">❦</button>
+</main>
+
+<section id="coulisses" class="voile" hidden>
+  <div class="carton">
+    <div class="entete"><h2 id="tCoulisses">Les coulisses</h2><button type="button" id="bFerme">Fermer</button></div>
+    <label class="ligne"><span>Le son</span><select id="rSon"><option value="1">Oui</option><option value="0">Non</option></select></label>
+    <label class="ligne"><span>Les coups de baguette</span><select id="rRythme"><option value="1900">Lents</option><option value="1500">Tranquilles</option><option value="1200">Vifs</option></select></label>
+    <label class="ligne"><span>Retour au repos si personne ne touche</span><select id="rRepos"><option value="90">Après 1 minute 30</option><option value="180">Après 3 minutes</option><option value="420">Après 7 minutes</option></select></label>
+    <fieldset class="ligne"><legend>Les tours au programme</legend><div id="rTours"></div></fieldset>
+    <div class="boutons"><button type="button" id="bPlein">Plein écran</button><button type="button" id="bRepos">Revenir au repos</button><a id="bGeogame" class="bouton" href="../menu.html">← Geogame</a></div>
+    <div id="complice" hidden>
+      <h3>L'assistant</h3>
+      <p class="note" id="cEtat"></p>
+      <canvas id="cQr" width="10" height="10"></canvas>
+      <p class="note lien" id="cLien"></p>
+      <div class="boutons"><button type="button" id="cOublie">Changer la clé</button></div>
+    </div>
+    <p class="note">Cartes : dessins de Byron Knoll, domaine public. <a href="../mentions.html">Mentions et crédits</a></p>
+  </div>
+</section>
+
+<script src="tours.js"></script>
+<script src="textes.js"></script>
+<script src="sons.js"></script>
+<script src="scene.js"></script>
+<script src="assistant.js"></script>
+<script src="numeros.js"></script>
+</body>
+</html>
