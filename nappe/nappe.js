@@ -102,7 +102,7 @@ function image(dt){T+=dt;const c=lumiere();cour=cour?mel(cour,c,Math.min(1,dt*1.
   VIE.reg.nuit=cour.nuit>.6;VIE.pas(dt);SONS.averse(pl);RENDU.debut();VIE.dessine({sol,nuit:cour.nuit,amb:cour.amb.map(v=>v*reg.clarte*(1-.16*pl))});for(const m of VIE.mots)RENDU.mot(m.slot,m.x,m.y,25,m.r,Math.min(1,m.t*1.6,(m.d-m.t)*1.2));
   RENDU.fin(VIE.T,dt,{amb:cour.amb.map(v=>v*(1-.16*pl)),sol,feuillage:cour.f*(1-.5*pl),vent:pl,pluie:pl,reg:[reg.clarte*1.04,1.08,1.0,fondu]})}
 let avant=0,lent=0,nb=0,som=0;
-function boucle(t){requestAnimationFrame(boucle);if(!RENDU.pret||!G)return;const d=Math.min(.05,(t-avant)/1000||.016);const brut=t-avant;avant=t;if(ESSAI&&!P.has('vif'))return;image(d);
+function boucle(t){if(fini)return;requestAnimationFrame(boucle);if(!RENDU.pret||!G)return;const d=Math.min(.05,(t-avant)/1000||.016);const brut=t-avant;avant=t;if(ESSAI&&!P.has('vif'))return;image(d);
   /* si l'ordinateur peine, l'image est calculée un peu plus petite */
   if(document.visibilityState==='visible'&&brut<400){som+=brut;if(++nb>=50){const m=som/nb;nb=som=0;if(m>27&&++lent>=2&&RENDU.finesse>.5){RENDU.finesse-=.12;lent=0}else if(m<=27)lent=0}}}
 
@@ -116,9 +116,14 @@ const nombre=v=>typeof v==='number'&&isFinite(v);
 function recoit(t,m){if(!m||typeof m!=='object')return;telVu=Date.now();$('#telEtat').textContent='Un téléphone est relié.';const o=nombre(m.i)?objets[m.i]:null;
   switch(m.k){case'salut':envoie(etat());break;case'pose':if(o&&nombre(m.x)&&nombre(m.y)){bougeObjet(m.i,m.x,m.y)}break;case'lache':if(o)lache(m.i);etatBientot();break;case'ajoute':if(['a','v','p'].includes(m.t)&&objets.length<40)ajoute(m.t);break;case'ote':if(o){objets.splice(m.i,1);choisi=-1;sauve();terrainBientot(30);trait()}break;case'taille':if(o&&nombre(m.d))grandit(m.i,Math.max(-2,Math.min(2,m.d)));break;
     case'choisi':choisi=nombre(m.i)?m.i:-1;trait();break;case'forme':if(FORMES[m.v]||m.v==='autre')changeForme(m.v),trait();break;case'n':if(nombre(m.v)){changeN(Math.round(m.v));trait()}break;case'replace':neufs();terrain();trait();break;case'pousse':if(nombre(m.dx)&&nombre(m.dy)){choisi=nombre(m.i)?m.i:-1;pousse(choisi,Math.max(-.1,Math.min(.1,m.dx)),Math.max(-.1,Math.min(.1,m.dy)));trait()}break;case'geste':if(GESTES[m.v]){GESTES[m.v]();trait()}break;
-    case'mode':if(['marche','cale','place'].includes(m.v))setMode(m.v);break;case'moment':VIE.moment(String(m.v));break;case'miette':if(nombre(m.x)&&nombre(m.y)&&TABLE.bord(m.x,m.y)<-1)VIE.miette(m.x,m.y,5);break;
+    case'mode':if(['marche','cale','place'].includes(m.v))setMode(m.v);break;case'moment':VIE.moment(String(m.v));break;case'decor':if(Object.hasOwn(AMBIANCES,String(m.v))&&m.v!==AMB_ID)changeDecor(m.v);break;case'miette':if(nombre(m.x)&&nombre(m.y)&&TABLE.bord(m.x,m.y)<-1)VIE.miette(m.x,m.y,5);break;
     case'reg':{const r={},v=m.v||{};for(const k of['messages','surprises','verres','son'])if(typeof v[k]==='boolean')r[k]=v[k];if(['defile','jour','soir','nuit'].includes(v.heure))r.heure=v.heure;if(['lumiere','noir','eau'].includes(v.assiettes))r.assiettes=v.assiettes;if([0,1,2].includes(v.poissons))r.poissons=v.poissons;if(nombre(v.clarte))r.clarte=Math.max(.6,Math.min(1.8,v.clarte));regle(r)}}}
-function telephone(){const u=new URL('m.html',location.href);let rel=P.get('relais');u.search=paramsManette(rel);u.hash=code.c+'-'+code.k;for(const id of['#qr1','#qr2'])try{const q=qrcode(0,'M');q.addData(u.href);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
+/* un autre décor, demandé par le téléphone. Seule dans sa fenêtre, la page garde le plein écran : le nouveau décor s'ouvre dans un cadre, par-dessus l'ancien qui s'arrête. Le calage et les couverts sont communs. */
+let fini=false;function changeDecor(v){if(fini)return;fini=true;const u=new URL(location.href);v==='riviere'?u.searchParams.delete('ambiance'):u.searchParams.set('ambiance',v);u.searchParams.set('marche','1');
+  if(window!==parent)return location.replace(u.href);
+  SONS.regle(false);for(const c of LI)try{c.end(true)}catch(e){}LI.length=0;const f=document.createElement('iframe');f.name='geogame-jeu';f.title=AMBIANCES[v].titre;f.allow='autoplay; fullscreen; screen-wake-lock';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000';f.src=u.href;
+  try{(RENDU.gl||$('#eau').getContext('webgl2'))?.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}document.body.className='';document.body.replaceChildren(f);f.onload=()=>{document.title=AMBIANCES[v].titre;f.contentWindow.focus()}}
+function telephone(){const u=new URL('m.html',location.href);let rel=P.get('relais');u.search=paramsManette(rel);u.searchParams.delete('p');u.hash=code.c+'-'+code.k;for(const id of['#qr1','#qr2'])try{const q=qrcode(0,'M');q.addData(u.href);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
   NAPPE.lien=u.href;for(const r of listeRelais())try{LI.push(brancheRelais(r,[BASE+'t'],recoit,()=>{}))}catch(e){}}
 
 /* les mots de l'ambiance dans la page */

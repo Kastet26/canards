@@ -37,7 +37,7 @@ const joue=()=>{const m=E.musique();return!!(m&&m.s)||vifs().some(e=>e.mus&&e.mu
 /* un moment à ne pas couper : un jeu, la cérémonie des Oscars, le QR code affiché, une annonce ou un vote du pilote automatique (pilote.js),
    l'approche de minuit et son feu d'artifice (minuit.js) */
 const pilote=()=>{try{const P=window.PILOTE;return!!P&&(!!P.voteEnCours||!!(P.vues&&P.vues.some(v=>Date.now()<(+v.fin||0)+30e3)))}catch(e){return false}};
-const occupe=()=>!!E.jeu||(E.role==='tele'&&E.vue==='oscars/')||E.qr||pilote()||!!(window.MINUIT&&MINUIT.occupe)||vifs().some(e=>(e.v&&(e.v.j||(e.r==='tele'&&e.v.d==='oscars/')))||e.qr>0||(e.pj&&/^(ouvre|fiche|hall|jeu)$/.test(e.pj.ph)));
+const occupe=()=>!!E.jeu||(E.role==='tele'&&E.vue==='oscars/')||E.qr||pilote()||!!(window.MINUIT&&MINUIT.occupe)||vifs().some(e=>(e.v&&((e.v.j&&!e.v.deco)||(e.r==='tele'&&e.v.d==='oscars/')))||e.qr>0||(e.pj&&/^(ouvre|fiche|hall|jeu)$/.test(e.pj.ph)));
 
 /* ---------- le volume du juke-box : plus fort pour danser, tout bas pour chuchoter, puis comme avant ---------- */
 function volume(D){if(!D.vol||!cours)return;const m=E.musique();if(!m||!(m.vo>=0))return;const v=Math.round(Math.max(D.vol<1?4:0,Math.min(100,m.vo*D.vol)));if(v===m.vo)return;

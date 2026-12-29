@@ -13,7 +13,8 @@
 
    LE CATALOGUE. REGIE.catalogue() lit l'accueil (menu.html) et rend les jeux [{h,t,p,i,tel,spo,mur,sol}] : la télécommande les propose, l'écran
    refuse d'ouvrir une adresse qui n'y est pas. mur : le jeu se suit sur une télé (liste AU_MUR de l'accueil). sol : on y joue debout sur l'image
-   (tous, sauf les jeux à téléphones qu'on suit sur un écran ; exceptions dans AU_SOL_AUSSI). */
+   (tous, sauf les jeux à téléphones qu'on suit sur un écran ; exceptions dans AU_SOL_AUSSI). deco : pas un jeu mais un décor à projeter (carte
+   marquée data-projete : la table du repas, la hotte), proposé sur tous les écrans, jamais par le pilote automatique. */
 (()=>{
 const RACINE=new URL('../',document.currentScript.src),ESSAI=new URLSearchParams(location.search).get('relais'),
   RELAIS=ESSAI?[ESSAI]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],
@@ -48,7 +49,8 @@ function catalogue(){return cat||(cat=fetch(RACINE+'menu.html',{cache:'no-cache'
   const doc=new DOMParser().parseFromString(t,'text/html'),lis=n=>new Set([...((new RegExp(n+'=\\[([^\\]]*)\\]').exec(t)||[])[1]||'').matchAll(/'([^']*)'/g)].map(m=>m[1])),M=lis('AU_MUR'),S=lis('AU_SOL_AUSSI'),L=[];let genre='rien',applis=false;
   for(const el of doc.querySelector('main')?.children||[]){
     if(el.matches('h2.section')){const s=el.textContent.toLowerCase();applis=/toute la soirée/.test(s);genre=/décor/.test(s)?'decor':/téléphone/.test(s)&&!/sans téléphone/.test(s)?'tel':'rien';continue}
-    if(!el.matches('.grille')||applis)continue;
+    if(!el.matches('.grille'))continue;
+    if(applis){for(const a of el.querySelectorAll('a.jeu[data-projete]')){const h=a.getAttribute('href')||'';if(/^[a-z0-9-]+\/(\?ambiance=[a-z0-9-]+)?$/.test(h))L.push({h,t:(a.querySelector('h2')?.textContent||h).trim(),p:(a.querySelector('p')?.textContent||'').trim(),i:a.querySelector('img')?.getAttribute('src')||'',tel:false,spo:false,mur:true,sol:true,deco:1})}continue}
     for(const a of el.querySelectorAll('a.jeu')){const h=a.getAttribute('href')||'',infos=a.querySelector('.infos')?.textContent||'';if(!h||!/^(\.\/|[a-z0-9-]+\/)(\?jeu=[a-z0-9-]+)?$/.test(h))continue;
       L.push({h,t:(a.querySelector('h2')?.textContent||h).trim(),p:(a.querySelector('p')?.textContent||'').trim(),i:a.querySelector('img')?.getAttribute('src')||'',tel:genre==='tel',spo:/spotify/i.test(infos)&&!/spotify possible/i.test(infos),mur:M.size?M.has(h):genre==='tel',sol:genre!=='tel'||S.has(h)})}}
   return L}).catch(()=>{cat=null;return[]}))}

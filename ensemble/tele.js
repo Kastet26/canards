@@ -48,7 +48,10 @@ const vif=x=>Date.now()-x.vu<10e3,ordre=(id,o)=>{const x=ecrans.get(id);if(x)R.o
 const nomDe=x=>{const L=[...ecrans.values()].filter(y=>y.e.r===x.e.r).sort((a,b)=>a.e.id<b.e.id?-1:1),i=L.indexOf(x);return(ROLES[x.e.r]||'Nouvel écran')+(i>0?' '+(i+1):'')};
 /* pour ce qui s'ajoute à la télécommande sans alourdir ce fichier (les alertes surprises, alertes-tele.js) : peints, ce qu'il faut redessiner à chaque état reçu */
 window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE};document.dispatchEvent(new Event('tele-prete'));
-const quoi=e=>!e.r?'Il attend son rôle':e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
+/* un décor projeté se règle avec son propre téléphone (nappe/m.html, hotte/m.html) : on y va d'ici, et un bouton en ramène */
+function commande(e){return bouton('Commander ce décor',()=>{let u;try{u=new URL(e.v.l);if(!u.href.startsWith(String(REGIE.RACINE))||!/\/(nappe|hotte)\/m\.html$/.test(u.pathname))throw 0}catch(x){return dit('Le décor se charge encore. Réessaie dans un instant.')}
+  u.searchParams.set('retour',SOIREE);location.href=u.href},'vif')}
+const quoi=e=>!e.r?'Il attend son rôle':e.v.deco?'Décor : '+e.v.t:e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
 
 /* ---------- ce qu'on voit ---------- */
 function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),h=el('header'),d=el('div'),p=el('button','plus','⋯');
@@ -63,7 +66,7 @@ function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),
     if((e.zones||[]).length)l.append(puce('Les trois applis',!e.v.j&&!e.v.d,()=>ordre(e.id,{c:'montre',d:''})));for(const j of e.apps)l.append(puce(NOMS[j]||j,e.v.d===j,()=>ordre(e.id,{c:'montre',d:j})));a.append(l)}
   if(e.r==='tele'||e.r==='sol'){const l=el('div','ligne'),s=(nom,r)=>{const b=bouton(nom,()=>{if(e.r!==r)ordre(e.id,{c:'role',r})},'pt');b.setAttribute('aria-pressed',String(e.r===r));return b};
     l.append(el('span','','Son image va'),s('sur la télé','tele'),s('au sol','sol'));a.append(l)}
-  const l=el('div','ligne');if(e.v.j)l.append(bouton('Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'?'':'vif'));
+  const l=el('div','ligne');if(e.v.deco)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'?'':'vif'));
   if(e.v.j||e.v.d||(e.zones||[]).length)l.append(bouton('Boutons et réglages',()=>ouvrePilote(e.id)));a.append(l);return a}
 function peint(){const L=[...ecrans.values()].sort((a,b)=>ORDRE.indexOf(a.e.r)-ORDRE.indexOf(b.e.r)||(a.e.id<b.e.id?-1:1)),V=L.filter(vif),
     s=JSON.stringify(L.map(x=>[x.e.id,x.e.r,x.e.v,x.e.cmd,x.e.apps,x.e.zones,x.e.plein,x.e.son,vif(x)]));
@@ -100,13 +103,13 @@ async function ouvreJeux(id){pour=id;const x=ecrans.get(id);if(!x)return;$('jTit
 function listeJeux(){const x=ecrans.get(pour);if(!x||!cat)return;const sol=x.e.r==='sol',q=norm($('cherche').value.trim()),
     L=cat.filter(c=>(sol?c.sol:c.mur)&&(sol||filtre==='tous'||(filtre==='tel')===c.tel)&&(!q||norm(c.t+' '+c.p).includes(q)));$('filtres').hidden=sol; /* au sol, aucun jeu à téléphones : le tri n'a pas lieu d'être */
   const carte=c=>{const d=el('div','jeu'),b=el('button','tete'),im=el('img');b.type='button';im.loading='lazy';im.alt='';im.src='../'+c.i;
-    b.append(im,el('b','',c.t),el('small','',[c.tel?'Avec téléphones':'Sans téléphone',c.spo?'Spotify':''].filter(Boolean).join(' · ')));d.append(b);
+    b.append(im,el('b','',c.t),el('small','',[c.deco?'Décor à projeter':c.tel?'Avec téléphones':'Sans téléphone',c.spo?'Spotify':''].filter(Boolean).join(' · ')));d.append(b);
     b.onclick=()=>{const ouvert=d.dataset.o;for(const o of $('liste').querySelectorAll('[data-o]')){delete o.dataset.o;o.querySelector('p').remove();o.querySelector('.b').remove()}if(ouvert)return;d.dataset.o=1;
-      d.append(el('p','',c.p),bouton('Lancer '+(sol?'au sol':'sur « '+nomDe(x)+' »'),()=>{ordre(pour,{c:'jeu',h:c.h,e:sol?'sol':'mur'});$('jeux').close();dit('« '+c.t+' » se lance.');ouvrePilote(pour,'jeu')},'vif'));d.scrollIntoView({block:'nearest'})};return d};
+      d.append(el('p','',c.p),bouton(c.deco?'Lancer ce décor':'Lancer '+(sol?'au sol':'sur « '+nomDe(x)+' »'),()=>{ordre(pour,{c:'jeu',h:c.h,e:sol?'sol':'mur'});$('jeux').close();dit('« '+c.t+' » se lance.');ouvrePilote(pour,'jeu')},'vif'));d.scrollIntoView({block:'nearest'})};return d};
   /* sans mot cherché, les jeux sont rangés par famille, comme à l'accueil (lib/rangement.js) : on touche une famille pour la déplier */
   const G=window.RANGEMENT,F=G&&!q?(sol?G.SOL:G.TELE).map(f=>[f[0],f[2].map(h=>L.find(c=>c.h===h)).filter(Boolean)]).filter(f=>f[1].length):null;
   if(!F){$('liste').replaceChildren(...L.map(carte))}
-  else{const pris=new Set(F.flatMap(f=>f[1])),autres=new Set(Object.values(G.VERSIONS).map(v=>v[0])),reste=L.filter(c=>!pris.has(c)&&!autres.has(c.h));if(reste.length)F.push(['Autres jeux',reste]);
+  else{const pris=new Set(F.flatMap(f=>f[1])),autres=new Set(Object.values(G.VERSIONS).map(v=>v[0])),reste=L.filter(c=>!c.deco&&!pris.has(c)&&!autres.has(c.h)),deco=L.filter(c=>c.deco);if(reste.length)F.push(['Autres jeux',reste]);if(deco.length)F[x.e.r==='sol'?'unshift':'push'](['Décors pour la table et la cuisine',deco]);
     if(!F.some(f=>f[0]===famO))famO='';
     $('liste').replaceChildren(...F.flatMap(([nom,J])=>{const b=el('button','fam');b.type='button';b.setAttribute('aria-expanded',String(nom===famO));b.append(el('b','',nom),el('small','',String(J.length)));b.onclick=()=>{famO=famO===nom?'':nom;listeJeux()};return nom===famO?[b,...J.map(carte)]:[b]}))}
   if(!L.length)$('liste').append(el('p','aide',sol?'Aucun jeu ne correspond. Les jeux qu’on suit sur un écran, téléphone en main (karaoké, quiz, enquêtes…), ne sont proposés que sur la télé.':'Aucun jeu ne correspond. Les jeux où l’on se tient debout sur l’image ne sont proposés qu’au sol.'))}
@@ -136,11 +139,12 @@ function peintPilote(){if(!pil||!$('pilote').open)return;const x=ecrans.get(pil)
   if(A&&$('piCorps').contains(A)&&/^(INPUT|SELECT|TEXTAREA)$/.test(A.tagName)&&A.type!=='checkbox')return;
   pilSig=s;const C=[],agit=(i,o,plus)=>ordre(pil,{c:'agit',z:ui.z,q:{i,k:o.k,n:o.n,r:o.r||'',...plus}});
   if(ui&&ui.s.length>1){const l=el('div','ligne parts');for(const[z,n]of ui.s){const b=bouton(n,()=>{pilZ.set(pil,z);regarde()},'pt');b.setAttribute('aria-pressed',String(z===ui.z));l.append(b)}C.push(l)}
+  if(ok&&e.v.deco){const l=el('div','ligne cmd');l.append(commande(e));C.push(l)}
   if(ok&&(e.cmd||[]).length){const l=el('div','ligne cmd');for(const[k,nom]of e.cmd)l.append(bouton(k==='suite'?nom+' ▶':'◀ '+nom,()=>ordre(pil,{c:'touche',k}),k==='suite'?'vif':''));C.push(l)}
   /* le bouton qui fait démarrer, souvent tout en bas de la fiche d'un jeu, est repris en haut */
   if(ok&&ui){const l=el('div','ligne cmd');ui.L.forEach((o,i)=>{if(o.k==='b'&&DEPART.test(o.n)&&l.children.length<2){const b=bouton(o.n,()=>{b.classList.add('attend');agit(i,o)},'vif');l.append(b)}});if(l.children.length&&ui.L.length>8)C.push(l)}
   if(!ok);else if(!ui)C.push(el('p','aide','On demande à l’écran ce qu’il montre…'));
-  else if(!ui.L.length)C.push(el('p','aide',e.v.j?'Ce jeu ne montre aucun bouton pour l’instant. Les touches du clavier, plus bas, lui parviennent quand même.':'Rien à régler ici pour l’instant.'));
+  else if(!ui.L.length)C.push(el('p','aide',e.v.deco?'Les réglages du décor sont derrière « Commander ce décor ».':e.v.j?'Ce jeu ne montre aucun bouton pour l’instant. Les touches du clavier, plus bas, lui parviennent quand même.':'Rien à régler ici pour l’instant.'));
   else{let g=null,r=null,ligne=null;const rang=t=>{if(t)C.push(el('p','rang',t))};
     ui.L.forEach((o,i)=>{if((o.g||'')!==g){g=o.g||'';r=null;ligne=null;if(g)C.push(el('h4','',g))}
       if(o.k==='b'){if(!ligne||(o.r||'')!==r){r=o.r||'';rang(r);ligne=el('div','ligne');C.push(ligne)}const b=bouton(o.n||o.r,()=>{b.classList.add('attend');agit(i,o)},'pt');if(o.p)b.setAttribute('aria-pressed','true');ligne.append(b);return}
@@ -151,7 +155,7 @@ function peintPilote(){if(!pil||!$('pilote').open)return;const x=ecrans.get(pil)
         c.oninput=()=>{if(Date.now()-t>250){t=Date.now();agit(i,o,{v:+c.value})}};c.onchange=()=>{agit(i,o,{v:+c.value});c.blur()};C.push(c)}
       else if(o.k==='t'){rang([o.r,o.n].filter(Boolean).join(' : '));const f=el('form','ligne saisie'),c=el('input','champ');c.type='text';if(o.nb)c.inputMode='decimal';c.value=o.v;c.placeholder=o.ph||'';c.maxLength=200;c.autocomplete='off';c.setAttribute('aria-label',o.n||o.r||'Texte');
         const b=el('button','b pt','OK');b.type='submit';f.append(c,b);f.onsubmit=ev=>{ev.preventDefault();agit(i,o,{v:c.value,e:1});c.blur();b.blur()};C.push(f)}})}
-  if(ok&&e.v.j)C.push(el('hr'),bouton('Arrêter le jeu',()=>ordre(pil,{c:'fin'}),'rouge'));
+  if(ok&&e.v.j)C.push(el('hr'),bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(pil,{c:'fin'}),'rouge'));
   /* la page reste où on l'a laissée, sauf si l'écran montre autre chose (un panneau qui s'ouvre, un autre jeu) */
   const vue=ui?ui.z+'|'+(ui.L[0]?(ui.L[0].g||'')+'|'+ui.L[0].n:''):'',haut=vue===pilVue?$('piCorps').scrollTop:0;pilVue=vue;$('piCorps').replaceChildren(...C);$('piCorps').scrollTop=haut}
 for(const b of $('piClavier').querySelectorAll('button'))b.onclick=()=>{const x=ecrans.get(pil);if(x)ordre(pil,{c:'clavier',z:(x.e.ui&&x.e.ui.z)||'',k:b.dataset.k})};

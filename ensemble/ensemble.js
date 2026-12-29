@@ -95,18 +95,20 @@ setInterval(()=>{const T=now();if(tenu){if(T>=tenu.fin){const de=tenu.de;tenu=nu
   avance.style.transform='scaleX('+Math.min(1,(T-tourne)/tour)+')';if(T-tourne>=tour){base=(devant+1)%pleins.length;montre(base,false)}},500);
 
 /* ---------- les jeux ---------- */
-async function lance(h,e){const c=(await REGIE.catalogue()).find(x=>x.h===h);if(!c||!pret)return;finJeu(true);const u=new URL(h,REGIE.RACINE);e=e==='sol'||(e!=='mur'&&role==='sol')?'sol':'mur';u.searchParams.set('ecran',e);if(ESSAI)u.searchParams.set('relais',ESSAI);
+async function lance(h,e){const c=(await REGIE.catalogue()).find(x=>x.h===h);if(!c||!pret)return;finJeu(true);const u=new URL(h,REGIE.RACINE);e=e==='sol'||(e!=='mur'&&role==='sol')?'sol':'mur';u.searchParams.set('ecran',e);if(c.deco)u.searchParams.set('marche','1');if(ESSAI)u.searchParams.set('relais',ESSAI);
   try{sessionStorage.setItem('geogame_carte',JSON.stringify([u.href,c.t]))}catch(x){}
-  const f=document.createElement('iframe');f.name='geogame-jeu';f.title=c.t;f.allow=ALLOW;f.src=u.href;jeu={h,t:c.t,e,f};tenu=null;
-  f.addEventListener('load',()=>{try{if(/\/menu\.html$/.test(f.contentWindow.location.pathname))return finJeu();ecoute(f.contentWindow,f);f.contentWindow.focus()}catch(x){}});
+  const f=document.createElement('iframe');f.name='geogame-jeu';f.title=c.t;f.allow=ALLOW;f.src=u.href;jeu={h,t:c.t,e,f,deco:!!c.deco};tenu=null;
+  f.addEventListener('load',()=>{try{if(/\/menu\.html$/.test(f.contentWindow.location.pathname))return finJeu();if(jeu&&jeu.f===f&&jeu.deco){const l=f.contentWindow.location,a=new URLSearchParams(l.search).get('ambiance');jeu.h=l.pathname.slice(new URL(REGIE.RACINE).pathname.length)+(a?'?ambiance='+a:'');jeu.t=f.contentDocument.title||jeu.t;publie()}ecoute(f.contentWindow,f);f.contentWindow.focus()}catch(x){}});
   $('#jeu').append(f);rafraichit()}
 function finJeu(muet){if(!jeu)return;jeu.f.remove();jeu=null;if(!muet)rafraichit()}
 /* les deux commandes communes des jeux (GEOGAME, touches → et ←), et les deux boutons de la cérémonie des Oscars */
 function commandes(){const L=[];try{if(jeu){const c=jeu.f.contentWindow.GEOGAME?.cmd;if(c&&(!c.actif||c.actif())){if(c.suite)L.push(['suite',String((c.nom&&c.nom())||'La suite')]);if(c.retour)L.push(['retour',String((c.nomRetour&&c.nomRetour())||'Niveau précédent')])}}
   else if(devant>=0&&pleins[devant].d==='oscars/'){const d=pleins[devant].f.contentDocument;for(const[k,i]of[['suite','bLance'],['retour','bRetour']]){const b=d.getElementById(i);if(b&&!b.hidden)L.push([k,b.textContent.replace(/[▶◀]/g,'').trim().slice(0,40)])}}}catch(e){}return L}
 function appuie(k){if(k!=='suite'&&k!=='retour')return;try{if(jeu)jeu.f.contentWindow.GEOGAME?.fait(k);else if(devant>=0&&pleins[devant].d==='oscars/')pleins[devant].f.contentDocument.getElementById(k==='suite'?'bLance':'bRetour')?.click()}catch(e){}publie()}
-/* un jeu, ici ou sur un autre écran de la soirée : le juke-box se tait, puis reprend */
-setInterval(()=>{const a=[...zones,...pleins].find(a=>a.d==='jukebox/');if(!a)return;const o=[...autres.values()].find(e=>Date.now()-e.vu<9e3&&e.v&&e.v.j),t=jeu?jeu.t:o?String(o.v.t||'Un jeu'):'';
+/* un décor projeté (la table, la hotte) a son propre téléphone de réglage : le lien part dans l'état chiffré, pour la télécommande seulement */
+function lienDeco(){if(!jeu||!jeu.deco)return'';try{const w=jeu.f.contentWindow,l=w.NAPPE?w.NAPPE.lien:w.HOTTE?w.HOTTE.lienHote:'';return typeof l==='string'?l:''}catch(e){return''}}
+/* un décor ne coupe pas la musique. Un jeu, ici ou sur un autre écran de la soirée : le juke-box se tait, puis reprend */
+setInterval(()=>{const a=[...zones,...pleins].find(a=>a.d==='jukebox/');if(!a)return;const o=[...autres.values()].find(e=>Date.now()-e.vu<9e3&&e.v&&e.v.j&&!e.v.deco),t=jeu&&!jeu.deco?jeu.t:o?String(o.v.t||'Un jeu'):'';
   if(t&&regl.muet){priseOn=1;dit(a,{geogame:'prise',on:1,a:t})}else if(priseOn){priseOn=0;dit(a,{geogame:'prise',on:0})}},3000);
 
 /* ---------- « J'ai soif ! » ---------- */
@@ -156,7 +158,7 @@ setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publ
    compléter l'état publié (etat), recevoir les ordres que ce fichier ne connaît pas (ordre), lire l'état des autres écrans (surEtat) et recevoir ce
    que les téléphones publient sur …/f/<id> (autre, avec {t: le sujet, m: le message}) : voir ENSEMBLE, tout en bas. */
 const greffes=[],greffe=(k,o)=>{const r={};for(const g of greffes)if(g[k])try{Object.assign(r,g[k](o))}catch(e){console.warn(e)}return r};
-function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
+function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e,...(jeu.deco?{deco:1,l:lienDeco()}:{})}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
   apps:[...pleins.map(a=>a.d),...(ROLES[role]?ROLES[role].plus.filter(d=>la.includes(d)&&!pleins.some(a=>a.d===d)):[])],zones:zones.map(a=>a.d),w:innerWidth,h:innerHeight,plein:enPlein()?1:0,son:AC&&AC.state==='running'?1:0,
   soifs:[...soifs.values()].slice(-12),qr:Math.max(0,Math.ceil((qrFin-Date.now())/1000)),muet:regl.muet?1:0,mus:musique(),ui:miroir(),...(cleYt()?{yt:1}:{}),...(window.PILOTE?PILOTE.etat():{}),...greffe('etat')}}
 let tPub=0;function publie(){if(!R||tPub)return;tPub=setTimeout(()=>{tPub=0;R.etat(etat())},120)}
