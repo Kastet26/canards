@@ -175,11 +175,25 @@ Au clavier : `→` une surprise, `I` le calage, clic sur l'eau pour du pain. La 
 
 Fichiers : `table.js` (la forme, les places, le chemin de l'eau calculé autour des couverts, le calage), `rendu.js` (l'eau en WebGL 2 : fond, profondeur, reflets, rides, lumières), `vie.js` (poissons, plantes, surprises : `VIE.moment('saut')`), `textes.js` (les mots du bateau), `sons.js` (le bruit de l'eau), `nappe.js` (écran, réglages, heures), `manette.js` (téléphone), `lutins.js` (fabriqué). Les images sont calculées avec Blender par `outils/` (`pip install bpy` ; `fond.py`, `mousse.py`, `plantes.py`, `animaux.py`, `objets.py`, puis `eau.py` et `atlas.py`).
 
-Ajouter une surprise : un cas dans `moment()` de `vie.js`, son nom dans la liste du metteur en scène, et un bouton dans `m.html`. Une autre ambiance pour la table (forêt, neige…) garderait `table.js`, `nappe.js` et la télécommande, avec ses propres images et sa propre vie.
+Ajouter une surprise : un cas dans `moment()` de `vie.js`, son nom dans la liste du metteur en scène, et dans `moments` de `ambiances.js` (boutons de l'écran et du téléphone). Un autre décor pour la table se déclare dans `ambiances.js` : voir « Le train miniature ».
 
 Banc : `node nappe/outils/tnappe.mjs` (site sur le port 8800, relais MQTT local sur 8899 ; formes de table, 2 à 12 convives, vie des poissons, calage, couverts, téléphone ; `CAP=dossier` garde des images).
 
 Adresse : https://kastet26.github.io/canards/nappe/
+
+## Le train miniature
+
+Le deuxième décor pour la table du repas (`nappe/?ambiance=train`) : un train à vapeur roule entre les assiettes et les verres, dans un village enneigé, autour d'un lac gelé. Même page que La nappe vivante, donc même table, même calage, mêmes couverts et même télécommande : ce qui est réglé pour l'une vaut pour l'autre. L'écran de départ passe de l'une à l'autre.
+
+Ce qu'on voit : la locomotive et ses wagons (court, moyen ou long), la fumée, les patineurs, les passants, le passage à niveau. Le train s'arrête en gare tous les deux tours. Toutes les 40 à 85 secondes, une surprise : le train s'arrête devant un convive et lui livre un colis avec un petit mot, il file en express, il attend un cerf arrêté sur la voie, une montgolfière traverse la table, il neige fort ; la nuit, feu d'artifice ou aurore boréale. Fin du jour, nuit et jour se suivent (7, 16 et 9 minutes) ; les fenêtres, les lampadaires et le phare s'allument dès le soir. Toucher le train le fait siffler, toucher une maison éteint ou rallume ses fenêtres, toucher la neige lance une boule.
+
+Fichiers (`nappe/train/`) : `voie.js` (la boucle calculée autour des couverts, les tunnels sous ce qui barre la route, la gare, le lac, les maisons, les sapins), `sol.js` (la neige et la glace), `vie.js` (le train et tout ce qui bouge), `textes.js` (les mots des colis), `sons.js`, `lutins.js` (fabriqué). Images calculées avec Blender : `outils/train.py`, `village.py`, `nature.py`, puis `sol.py` et `atlas.py`.
+
+Ajouter un décor : une entrée dans `nappe/ambiances.js` (mots, surprises, lumières, fichiers à charger). Ses fichiers donnent `LUTINS`, `TEXTES`, `VIE`, `SONS` et, s'il n'y a pas d'eau, `DECOR` (la passe du sol, lue par `rendu.js`) et `terrain(objets)`.
+
+Banc : `node nappe/train/outils/ttrain.mjs` (mêmes besoins que celui de la nappe ; 20 s).
+
+Adresse : https://kastet26.github.io/canards/nappe/?ambiance=train
 
 ## Le tombeau du pharaon
 

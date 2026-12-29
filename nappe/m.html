@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#092224">
 <link rel="icon" href="data:,">
-<title>La nappe vivante, réglages</title>
+<title>Ma table, réglages</title>
 <style>
 @font-face{font-family:Lora;font-weight:400 700;src:url(polices/lora.woff2) format("woff2")}
 :root{--fond:#092224;--carte:#103b3c;--bord:#2f6462;--creme:#f6f1e3;--doux:#b9cfc6;--or:#ffd36b;--rose:#f59bbf;--encre:#10292a}
@@ -46,10 +46,11 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
 <div id="plan"><canvas id="c"></canvas></div>
 <p id="aide"></p>
 <div class="bas" id="bMarche">
-  <div class="r3" id="moments"><button data-v="saut">Poisson volant</button><button data-v="bateau">Bateau en papier</button><button data-v="lanternes">Lanternes</button><button data-v="averse">Averse</button><button data-v="ronde">Ronde</button><button data-v="floraison">Floraison</button></div>
+  <div class="r3" id="moments"></div>
+  <div id="nombre" hidden><p class="t"></p><div class="r"><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div>
   <p class="t">Le moment</p><div class="r" id="heures"><button data-v="defile">Défile</button><button data-v="jour">Jour</button><button data-v="soir">Soir</button><button data-v="nuit">Nuit</button></div>
-  <p class="t">Dans les assiettes</p><div class="r" id="ass"><button data-v="lumiere">Lumière</button><button data-v="noir">Rien</button><button data-v="eau">Mousse</button></div>
-  <label><input type="checkbox" data-k="messages"> Le bateau apporte des messages</label><label><input type="checkbox" data-k="surprises"> Surprises automatiques</label><label><input type="checkbox" data-k="son"> Bruit de l’eau</label>
+  <p class="t">Dans les assiettes</p><div class="r" id="ass"><button data-v="lumiere">Lumière</button><button data-v="noir">Rien</button><button data-v="eau" id="tapis">Mousse</button></div>
+  <label><input type="checkbox" data-k="messages"> <span id="tMsg">Des messages pour les convives</span></label><label><input type="checkbox" data-k="surprises"> Surprises automatiques</label><label><input type="checkbox" data-k="son"> <span id="tSon">Le son</span></label>
   <label>Clarté <input type="range" id="cla" min="0.6" max="1.8" step="0.05"></label>
 </div>
 <div class="bas" id="bPlace" hidden>
@@ -64,7 +65,7 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
     <div class="croix"><button class="h" data-d="0,-1" aria-label="Vers le jaune">↑</button><button class="g" data-d="-1,0" aria-label="Vers le vert">←</button><button class="pas" id="pas">petit pas</button><button class="d" data-d="1,0" aria-label="Vers le bleu">→</button><button class="b" data-d="0,1" aria-label="Vers le rose">↓</button></div>
     <div><button data-g="plus">Agrandir</button><button data-g="droite">Tourner ↻</button><button data-g="miroir">Miroir</button></div></div>
 </div>
-<div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page « La nappe vivante » doit être ouverte sur l’ordinateur du projecteur.</span></div>
-<script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="table.js"></script><script src="manette.js"></script>
+<div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page de ta table (rivière ou train miniature) doit être ouverte sur l’ordinateur du projecteur.</span></div>
+<script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
 </body>
 </html>
