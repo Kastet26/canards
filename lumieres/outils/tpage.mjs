@@ -75,7 +75,7 @@ verifie('1, 2, 3 soleil demande son ambiance tout seul',await jusqua(async()=>{c
 await p.bringToFront();
 verifie('la page des lumières dit qui a demandé',await jusqua(async()=>/1, 2, 3 soleil/.test(await p.locator('#sceneMot').innerText()),8000),await p.locator('#sceneMot').innerText());
 await jeu.bringToFront();await jeu.evaluate(()=>LUM.signe('bravo'));
-const menu=await page(fixe,'menu');await menu.goto(SITE+'menu.html'+REL);
+const menu=await page(fixe,'menu');await menu.goto(SITE+'menu.html'+REL+(REL?'&':'?')+'catalogue');
 verifie('l’accueil demande une ambiance douce, le jeu reste devant',await jusqua(async()=>{const x=await salle('vu');return Object.values(x.sources).some(s=>s.j==='menu'&&s.g===0)&&x.scene==='prairie'},12000),await salle('vu').then(x=>[x.scene,x.sources]));
 await jeu.close();
 verifie('jeu fermé : l’accueil prend la suite',await jusqua(async()=>(await salle('vu')).scene==='accueil',25000),await salle('vu').then(x=>[x.scene,x.sources]));

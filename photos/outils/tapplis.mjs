@@ -38,7 +38,7 @@ await t.waitForSelector('#applis a[aria-current]');ok('onglet Photos allumé, re
 const menu=await pc.newPage();suit(menu,'menu');await rien(menu);await menu.goto(B+'ballons/');
 await attends(async()=>t.url().includes('ballons/m.html'),20000,'le jeu emmène le téléphone ('+t.url()+')');ok('un vrai jeu emmène le téléphone',true);
 ok('pas d’onglets dans un jeu',await t.locator('#applis').count()===0);
-await menu.goto(B+'menu.html');
+await menu.goto(B+'menu.html?catalogue');
 await attends(async()=>t.url().includes('photos/m.html'),30000,'retour aux photos ('+t.url()+')');ok('le jeu fini, il revient à l’appli où il était',true);
 /* le QR code de la soirée (accueil) porte aussi la clé ; au salon, les onglets sont là */
 const ls=await menu.evaluate(()=>SALON.lien());ok('le QR code de la soirée porte la clé',ls.endsWith('-'+cle)&&ls.includes('?p='+soiree),ls);
