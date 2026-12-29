@@ -153,7 +153,7 @@ function parle(txt,prio,o){prio=prio||1;if(prio<parole.prio&&temps<parole.min)re
   const mots=txt.trim().split(/\s+/).length,dur=Math.max(6,2.5+mots*.55)*(o&&o.long?1.4:1),voix=Math.min(dur-1.5,.5+mots*.3);
   parole.prio=prio;parole.min=temps+Math.min(3.5,dur*.5);parole.cache=temps+dur;parole.fin=etat.dort?0:temps+voix;parole.vit=alea(26,33);
   placeBulle();bulle.classList.remove('montre');clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bTexte.textContent=txt;bulle.classList.toggle('long',txt.length>60);bulle.hidden=false;void bulle.offsetWidth;bulle.classList.add('montre')},bulle.hidden?0:260);
-  if(!etat.dort)SON.voix(voix,API.ton||1);
+
   if(o&&o.alerte){cartel.classList.remove('alerte');void cartel.offsetWidth;cartel.classList.add('alerte')}
   return true}
 function tait(){if(!bulle.hidden&&temps>parole.cache){bulle.classList.remove('montre');parole.prio=0;clearTimeout(bulleTimer);bulleTimer=setTimeout(()=>{bulle.hidden=true},500)}}
