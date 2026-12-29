@@ -17,6 +17,7 @@ async function page(l, h, adr, vide = true) {
   p.on('response', r => { if (r.status() >= 400) erreurs.push(r.status() + ' ' + r.url()) });
   await p.goto(SITE + adr);
   await p.waitForFunction('window.__tv&&window.__tv.R', null, { timeout: 30000 }); await p.waitForTimeout(500);
+  await p.evaluate('__tv.roles&&(__tv.roles.prochain=1e9)');      // pas de changement de personnage au milieu d'un essai
   return p;
 }
 const ecran = (p, x, y) => p.evaluate(([x, y]) => { const r = document.getElementById('toile').getBoundingClientRect(), [a, b] = __tv.R.versEcran(x, y); return [r.left + a, r.top + b] }, [x, y]);
@@ -202,6 +203,39 @@ console.log('5 bis. Il parle, il entend, il commente, il fête minuit');
   await p.waitForFunction('/^\\d+$/.test(__tv.cartel)', null, { timeout: 12000 }).catch(() => { }); v(/^\d+$/.test(await p.evaluate('__tv.cartel')), 'dix secondes avant minuit, le cartel compte', await p.evaluate('__tv.cartel')); await photo(p, '5b-compte');
   await p.waitForFunction('__tv.OBJ.chapeau&&__tv.OBJ.chapeau.c===1', null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(2500);
   v(await p.evaluate('__tv.cartel.startsWith("Bonne année")&&__tv.bulle.startsWith("Bonne année")&&__tv.OBJ.confettis.a>.5'), 'à minuit : « Bonne année ! », chapeau pointu et confettis', await p.evaluate('[__tv.cartel,__tv.bulle]')); await photo(p, '5b-bonne-annee');
+  await p.context().close();
+}
+
+/* ---------- 5 ter. il change de personnage ---------- */
+console.log('5 ter. Il change de personnage');
+{
+  const p = await page(800, 1280, 'index.html?essai=1');
+  await p.evaluate('__tv.REGL.rythme=0;__tv.REGL.bavard=0;__tv.etat.manie=1e9;__tv.etat.mouche=1e9;__tv.etat.sieste=1e9');
+  v(await p.evaluate('Object.values(__tv.ROLES).every(r=>r.obj.every(n=>TABLEAU_ACC[n])&&r.sans.every(i=>__tv.CH[i])&&r.mots.length>=8&&r.entree.length>=3)'), 'cinq personnages, chacun avec ses accessoires et ses phrases', await p.evaluate('Object.keys(__tv.ROLES)'));
+  await p.evaluate('__tv.poseCh("chapeau",true)'); await p.waitForTimeout(300);
+  await p.evaluate('__tv.devient("chef")'); await p.waitForTimeout(1750);
+  v(await p.evaluate('getComputedStyle(document.getElementById("noir")).opacity>0.9'), 'le noir se fait le temps du changement');
+  await p.waitForTimeout(3200);
+  const c = await p.evaluate('({role:__tv.role,obj:["toque","moustache"].every(n=>__tv.OBJ[n].a>.9),cartel:__tv.cartel,bulle:__tv.bulle,chg:!!__tv.chg,noir:getComputedStyle(document.getElementById("noir")).opacity})');
+  v(c.role === 'chef' && c.obj && c.cartel.startsWith('Le grand chef') && c.bulle.length > 8 && +c.noir < .1, 'la lumière revient : toque, moustache, cartel « Le grand chef », il se présente', c);
+  v(!c.chg && await p.evaluate('!__tv.visibleCh("chapeau")&&!__tv.visibleCh("moustache")&&__tv.visibleCh("nez")'), 'le jeu met de côté les changements qui gêneraient son costume (chapeau, moustache)');
+  await photo(p, '5t-chef');
+  await p.evaluate('__tv.REGL.bavard=1;__tv.avance&&0'); await p.waitForFunction('!__tv.bulle', null, { timeout: 15000 }).catch(() => { });
+  await p.evaluate('__tv.devient("duchesse")'); await p.waitForTimeout(9000);
+  const d = await p.evaluate('({role:__tv.role,o:__tv.OBJ.couronne.a>.9&&__tv.OBJ.toque.a<.1&&__tv.OBJ.moustache.a<.1,cartel:__tv.cartel})');
+  v(d.role === 'duchesse' && d.o && d.cartel.startsWith('La duchesse'), 'il passe d’un personnage à l’autre sans garder le costume d’avant', d); await photo(p, '5t-duchesse');
+  await p.waitForFunction('!__tv.bulle', null, { timeout: 15000 }).catch(() => { });
+  await p.evaluate('__tv.devient(null)'); await p.waitForTimeout(9000);
+  v(await p.evaluate('__tv.role===null&&Object.values(__tv.OBJ).every(o=>o.c===0)&&TEXTES.titre.b.startsWith("Portrait")&&__tv.visibleCh("chapeau")'), 'puis il redevient lui-même, sans rien garder', await p.evaluate('[__tv.role,__tv.cartel]'));
+  await p.context().close();
+}
+{
+  // tout seul, en accéléré : il prend un personnage, puis le quitte
+  const p = await page(800, 1280, 'index.html?essai=1&vite=8');
+  await p.evaluate('__tv.REGL.rythme=0;__tv.REGL.bavard=0;__tv.etat.manie=1e9;__tv.etat.mouche=1e9;__tv.etat.sieste=1e9;__tv.roles.prochain=0');
+  await p.waitForFunction('__tv.role', null, { timeout: 60000 }).catch(() => { }); const r1 = await p.evaluate('__tv.role'); v(!!r1, 'de lui-même, au bout de quelques minutes, il devient quelqu’un d’autre', r1);
+  await p.waitForFunction('!__tv.role', null, { timeout: 90000 }).catch(() => { }); v(await p.evaluate('__tv.role===null'), 'et quelques minutes plus tard il redevient lui-même');
+  await p.evaluate('__tv.REGL.roles=0'); await p.waitForTimeout(1500); v(await p.evaluate('__tv.role===null'), 'réglage « Jamais » : il reste lui-même');
   await p.context().close();
 }
 

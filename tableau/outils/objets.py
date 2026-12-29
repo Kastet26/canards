@@ -146,7 +146,113 @@ def montre(d):
     cylindre(0.05, 0.14, (0.66, -0.2, 0), rot=(0, math.radians(90), 0), m=orr)
     rendu(sc, d + '/montre.png')
 
+# ---------------------------------------------------------------- les accessoires des personnages (roles.js)
+def tricorne(d):
+    """Le bicorne du capitaine, vu de face : un grand croissant galonné d'or dont les pointes tombent sur les oreilles (il cache le béret)."""
+    import bmesh
+    sc = neuf(1100, 760, 4.3)
+    cuir = mat('feutre', (0.014, 0.012, 0.012), 0.55, **{'Sheen Weight': 0.25})
+    orr = mat('or', (0.92, 0.66, 0.22), 0.28, 1.0)
+    bas = lambda u: 0.05 - 1.05 * abs(u) ** 1.7
+    haut = lambda u: bas(u) + 1.15 * max(0.0, 1 - abs(u) ** 6.0) ** 0.5 + 0.03
+    bm = bmesh.new(); N, M = 64, 10; g = []
+    for i in range(N + 1):
+        u = -1 + 2 * i / N; lg = []
+        for j in range(M + 1):
+            v = j / M; z = bas(u) + (haut(u) - bas(u)) * v
+            y = -0.55 * (1 - u * u) - 0.10 * math.sin(v * math.pi) + 0.22 * v     # bombé vers nous, le haut part vers l'arrière
+            lg.append(bm.verts.new((u * 1.95, y, z)))
+        g.append(lg)
+    for i in range(N):
+        for j in range(M): bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))
+    me = bpy.data.meshes.new('bord'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bord', me); sc.collection.objects.link(o)
+    o.data.materials.append(cuir); sd = o.modifiers.new('e', 'SOLIDIFY'); sd.thickness = 0.09; lisse(o, 1)
+    # galon doré le long du bord du haut
+    cu = bpy.data.curves.new('galon', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.038; cu.bevel_resolution = 4
+    sp = cu.splines.new('POLY'); P = 80; sp.points.add(P)
+    for i in range(P + 1):
+        u = -0.985 + 1.97 * i / P; sp.points[i].co = (u * 1.95, -0.55 * (1 - u * u) + 0.22 - 0.06, haut(u) - 0.035, 1)
+    oc = bpy.data.objects.new('galon', cu); sc.collection.objects.link(oc); oc.data.materials.append(orr)
+    # cocarde
+    cylindre(0.17, 0.05, (0.0, -0.66, 0.62), m=orr); sphere(0.08, (0.0, -0.72, 0.62), m=mat('rubis', (0.6, 0.02, 0.04), 0.15))
+    rendu(sc, d + '/tricorne.png')
+
+def toque(d):
+    sc = neuf(600, 760, 3.0)
+    blanc = mat('toile', (0.93, 0.92, 0.88), 0.85, **{'Sheen Weight': 0.4})
+    cylindre(0.72, 1.25, (0, 0, -0.75), rot=(0, 0, 0), m=blanc, seg=96)
+    for k in range(9):
+        a = k / 9 * math.tau; sphere(0.50, (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.30 + 0.05 * math.sin(k * 2.3)), (1, 1, 0.82), blanc)
+    sphere(0.75, (0, 0, 0.52), (1, 1, 0.7), blanc)
+    # plis de la bande
+    for k in range(26):
+        a = k / 26 * math.tau; cylindre(0.035, 1.15, (math.cos(a) * 0.715, math.sin(a) * 0.715, -0.78), rot=(0, 0, 0), m=blanc, seg=12)
+    for o in sc.objects:
+        if o.type == 'MESH': o.rotation_euler = (math.radians(-8), math.radians(-6), 0)
+    rendu(sc, d + '/toque.png')
+
+def couronne(d):
+    sc = neuf(640, 520, 3.0)
+    orr = mat('or', (0.95, 0.70, 0.25), 0.24, 1.0)
+    rubis = mat('rubis', (0.65, 0.02, 0.05), 0.08, 0.0); saphir = mat('saphir', (0.03, 0.10, 0.60), 0.08, 0.0); perle_ = mat('perle', (0.93, 0.90, 0.84), 0.2)
+    import bmesh
+    bm = bmesh.new(); N = 120; R = 1.0; anneaux = [[], []]
+    for i in range(N):
+        a = i / N * math.tau; p = (i / N * 8) % 1.0; h = 0.28 + 0.62 * (1 - abs(2 * p - 1)) ** 1.25      # huit pointes
+        anneaux[0].append(bm.verts.new((math.cos(a) * R, math.sin(a) * R, -0.45)))
+        anneaux[1].append(bm.verts.new((math.cos(a) * R * 1.06, math.sin(a) * R * 1.06, h - 0.2)))
+    for i in range(N): bm.faces.new((anneaux[0][i], anneaux[0][(i + 1) % N], anneaux[1][(i + 1) % N], anneaux[1][i]))
+    me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('c', me); sc.collection.objects.link(o); o.data.materials.append(orr)
+    sd = o.modifiers.new('e', 'SOLIDIFY'); sd.thickness = 0.06
+    for p in o.data.polygons: p.use_smooth = True
+    tore(1.0, 0.07, (0, 0, -0.45), rot=(0, 0, 0), m=orr); tore(1.02, 0.045, (0, 0, -0.18), rot=(0, 0, 0), m=orr)
+    for k in range(8):
+        a = (k + 0.5) / 8 * math.tau; sphere(0.085, (math.cos(a) * 1.06, math.sin(a) * 1.06, 0.74), m=perle_)
+        b = k / 8 * math.tau; sphere(0.10, (math.cos(b) * 1.02, math.sin(b) * 1.02, -0.31), (1, 1, 1.25), rubis if k % 2 else saphir)
+    for o in list(sc.objects):
+        if o.type == 'MESH':
+            o.rotation_euler.rotate_axis('Z', math.radians(11))
+    pv = bpy.data.objects.new('pivot', None); sc.collection.objects.link(pv)
+    for o in sc.objects:
+        if o.type == 'MESH': o.parent = pv
+    pv.rotation_euler = (math.radians(-14), math.radians(-9), 0)
+    rendu(sc, d + '/couronne.png')
+
+def monocle(d):
+    sc = neuf(360, 360, 2.6)
+    orr = mat('or', (0.95, 0.72, 0.30), 0.22, 1.0)
+    tore(1.0, 0.085, m=orr); tore(0.16, 0.045, (1.12, 0, -0.42), m=orr)
+    rendu(sc, d + '/monocle.png')
+
+def pipe(d):
+    sc = neuf(640, 420, 3.6)
+    bois = mat('bruyere', (0.22, 0.07, 0.03), 0.3); noir = mat('ebonite', (0.015, 0.012, 0.01), 0.25); orr = mat('or', (0.9, 0.68, 0.3), 0.25, 1.0)
+    cendre = mat('braise', (0.9, 0.25, 0.03), 0.9, **{'Emission Color': (1.0, 0.3, 0.05, 1), 'Emission Strength': 2.5})
+    q = (0, math.radians(90), 0)
+    cylindre(0.11, 1.9, (-0.55, 0, -0.30), rot=q, m=noir, r2=0.075)
+    cylindre(0.135, 0.12, (0.44, 0, -0.30), rot=q, m=orr)
+    cylindre(0.13, 0.50, (0.74, 0, -0.30), rot=q, m=bois)
+    sphere(0.40, (1.12, 0, -0.30), (1, 1, 1.2), bois)
+    cylindre(0.40, 0.42, (1.12, 0, 0.05), rot=(0, 0, 0), m=bois, r2=0.36)
+    cylindre(0.29, 0.03, (1.12, 0, 0.262), rot=(0, 0, 0), m=cendre)
+    rendu(sc, d + '/pipe.png')
+
+def tetine(d):
+    sc = neuf(420, 520, 2.8)
+    bleu = mat('plastique', (0.35, 0.62, 0.90), 0.3); blanc = mat('ivoire', (0.95, 0.94, 0.90), 0.3)
+    o = cylindre(1.0, 0.16, (0, 0, 0.35), m=bleu); o.scale = (1, 1, 0.66)
+    bv = o.modifiers.new('b', 'BEVEL'); bv.width = 0.06; bv.segments = 4
+    sphere(0.34, (0, -0.12, 0.35), (1, 0.6, 1), blanc)
+    for x in (-0.62, 0.62): cylindre(0.09, 0.2, (x, -0.02, 0.35), m=mat('trou', (0.05, 0.08, 0.15), 0.6))
+    tore(0.46, 0.075, (0, -0.16, -0.22), rot=(math.radians(72), 0, 0), m=blanc)
+    rendu(sc, d + '/tetine.png')
+
+def anneau(d):
+    sc = neuf(260, 260, 2.6)
+    tore(0.9, 0.11, rot=(math.radians(90), 0, math.radians(28)), m=mat('or', (0.98, 0.74, 0.28), 0.18, 1.0))
+    rendu(sc, d + '/anneau.png')
+
 if __name__ == '__main__':
     d = sys.argv[1]; os.makedirs(d, exist_ok=True)
-    tous = dict(nez=nez, lunettes=lunettes, chapeau=chapeau, ballon=ballon, perle=perle, montre=montre)
+    tous = dict(nez=nez, lunettes=lunettes, chapeau=chapeau, ballon=ballon, perle=perle, montre=montre, tricorne=tricorne, toque=toque, couronne=couronne, monocle=monocle, pipe=pipe, tetine=tetine, anneau=anneau)
     for n in (sys.argv[2:] or tous): tous[n](d)

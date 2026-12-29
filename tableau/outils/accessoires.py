@@ -65,6 +65,33 @@ def volumes(d):
     a[..., :3] *= (0.12 + 0.88 * np.clip(bord / 70, 0, 1) ** 0.8)[..., None]; a[..., 3] *= np.clip(bord / 9, 0, 1)
     M = img(a); cy = h / 2; M, m = ombre(M, 5, 6, 5, .45); pose('montre', M, 1716 - (M.width - 2 * m) * 0.44 - m, 2826 - cy - m)
 
+def personnages(d):
+    """Les accessoires des personnages (roles.js) : ils ne servent pas au jeu des changements."""
+    # bicorne du capitaine : il recouvre tout le béret
+    im, _, _ = rendu(d, 'tricorne', 884); im, m = ombre(im, 6, 10, 9, .45, 8); pose('tricorne', im, 1452 - 442 - m, 158 - m, True)
+    # anneau d'or à l'oreille
+    im, _, _ = rendu(d, 'anneau', 54); im, m = ombre(im, 3, 4, 3, .4); pose('anneau', im, 1714 - 27 - m, 770 - m, True)
+    # toque du chef et couronne de la duchesse, posées sur le béret
+    im, _, _ = rendu(d, 'toque', 250); im, m = ombre(im, 8, 10, 8, .35); pose('toque', im, 1440 - 125 - m, 338 - im.height + m, False, 1)
+    im, _, _ = rendu(d, 'couronne', 330); im, m = ombre(im, 8, 10, 8, .4); pose('couronne', im, 1452 - 165 - m, 338 - im.height + m, False, 1)
+    # monocle sur l'œil de droite, avec sa chaînette qui file vers le col
+    mo, _, _ = rendu(d, 'monocle', 172); l, h = 330, 470; g = toile(l, h); dr = ImageDraw.Draw(g)
+    x0, y0 = mo.width - 10, mo.height * .72
+    for t in np.linspace(0, 1, 46):
+        x = x0 + 150 * t + 30 * math.sin(t * math.pi); y = y0 + 380 * t ** 1.6
+        dr.ellipse([(x - 2.6) * SUR, (y - 2.6) * SUR, (x + 2.6) * SUR, (y + 2.6) * SUR], fill=(214, 168, 78, 235), outline=(96, 64, 22, 230))
+    g = reduit(g); v = toile(mo.width, mo.height); dv = ImageDraw.Draw(v); r = mo.height / 2
+    dv.ellipse([r * .16 * SUR, r * .16 * SUR, r * 1.84 * SUR, r * 1.84 * SUR], fill=(205, 225, 240, 22))
+    dv.line([(r * .55 * SUR, r * 1.25 * SUR), (r * 1.2 * SUR, r * .5 * SUR)], fill=(255, 255, 255, 70), width=int(7 * SUR))
+    dv.line([(r * .8 * SUR, r * 1.4 * SUR), (r * 1.4 * SUR, r * .72 * SUR)], fill=(255, 255, 255, 40), width=int(3 * SUR))
+    v = reduit(v).filter(ImageFilter.GaussianBlur(1.5)); g.alpha_composite(v, (0, 0)); g.alpha_composite(mo, (0, 0)); g, m = ombre(g, 4, 6, 4, .4)
+    pose('monocle', g, 1492 - mo.height / 2 - m, 648 - mo.height / 2 - m, True)
+    # pipe au coin de la bouche
+    im, _, _ = rendu(d, 'pipe', 300); im = im.rotate(-13, Image.BICUBIC, expand=True); im, m = ombre(im, 6, 8, 6, .4)
+    pose('pipe', im, 1428 - m, 884 - m, True)
+    # tétine
+    im, _, _ = rendu(d, 'tetine', 150); im, m = ombre(im, 5, 7, 6, .42); pose('tetine', im, 1368 - 75 - m, 893 - im.height * .37 - m, True)
+
 # ---------------------------------------------------------------- objets dessinés
 def moustache():
     l, h = 264, 104; g = toile(l, h); dr = ImageDraw.Draw(g); cx, cy = l / 2, 64
@@ -269,7 +296,7 @@ def planche(dest):
 
 if __name__ == '__main__':
     im = cv2.imread(sys.argv[1]); d = sys.argv[2]; dest = sys.argv[3]
-    volumes(d); moustache(); baiser(); pirate(); langue(); rouge(); craie(); araignee()
+    volumes(d); personnages(d); moustache(); baiser(); pirate(); langue(); rouge(); craie(); araignee()
     mb = beret(im); col(im); confettis(im, mb); mouche(dest); planche(dest)
     if len(sys.argv) > 4:
         # contrôle : tout posé d'un coup sur le tableau
