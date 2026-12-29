@@ -826,14 +826,15 @@ Chaque appli et chaque jeu vit dans un cadre, à sa vraie taille. Une appli déj
 
 Pour ajouter une appli : son dossier dans `DOSSIERS` et dans un rôle (`ensemble/ensemble.js`), son onglet dans `lib/applis.js`. Bancs (`ensemble/outils/`, site sur 8800, relais local sur 8899) : `tecrans.mjs` (un PC fixe, un portable, la télécommande et un invité, de bout en bout, avec le faux Spotify du juke-box), `tensemble.mjs` (le rôle `tout` : cadres, tour automatique, demandes de passer devant).
 
-## Le démarrage guidé (demarrer/, à l'essai)
+## Le démarrage guidé (demarrer/)
 
 `demarrer/` s'ouvre sur chaque appareil de la maison, dans n'importe quel ordre. La première fois, l'appareil demande « Quel écran est-ce ? » et s'en souvient (`geogame_poste` dans localStorage). Un écran pas encore relié montre un QR code ; le téléphone de l'hôte le scanne une fois, avec son appareil photo ou avec « Ajouter un écran », et l'écran rejoint la même soirée que les autres. Ensuite chaque écran reprend son rôle tout seul (`ensemble/?r=…`) et le téléphone ouvre « Ma maison », puis la télécommande.
 
-- **Rien d'autre n'est modifié** : la page range seulement ce que `ensemble/` et sa télécommande lisent déjà. Rien n'y mène depuis l'accueil tant qu'elle est à l'essai, et l'ancienne méthode marche toujours.
+- **C'est l'ouverture de Geogame** : `menu.html`, ouvert par son icône, un favori ou son adresse, envoie ici (script en tête de page). Venu d'une autre page du site, ou avec `?catalogue`, il montre les jeux.
+- La page range seulement ce que `ensemble/` et sa télécommande lisent déjà : l'ancienne méthode marche toujours. Un rôle changé dans `ensemble/` ou depuis la télécommande est retenu pour le démarrage suivant.
 - Un écran qui avait sa propre soirée change de code en rejoignant la maison : la feuille des invités imprimée depuis cet écran est à refaire (le téléphone le dit).
 - Le détail de la liaison est en tête de `demarrer/demarrer.js`. `?change` repose la question.
-- Banc : `node demarrer/outils/banc.mjs` (site sur 8800, relais local sur 8899 ; `CAP=dossier` pour les captures, `PARTIE=viseur` pour l'appareil photo seul).
+- Bancs : `node demarrer/outils/ouverture.mjs` (l'ouverture de Geogame) et `node demarrer/outils/banc.mjs` (site sur 8800, relais local sur 8899 ; `CAP=dossier` pour les captures, `PARTIE=viseur` pour l'appareil photo seul).
 
 ## Les alertes surprises
 
