@@ -1,0 +1,2 @@
+Lora. Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
+Licence SIL Open Font License 1.1 (texte : ../../licences/OFL-1.1.txt). Fichiers réduits aux caractères du français.

@@ -157,6 +157,30 @@ Pour ajouter un changement : son image et sa place dans `accessoires.py`, une en
 
 Banc : `node tableau/outils/ttableau.mjs` (site servi sur le port 8800 ; 79 contrôles : farces au doigt, les 22 changements, scores, caméra simulée, tablette debout et couchée ; `FILM=visage.y4m` essaie la vraie détection avec une fausse caméra).
 
+## La nappe vivante
+
+Une rivière projetée sur la table du repas (`nappe/`) : elle entre par un bout de la table, contourne les assiettes et ressort de l'autre côté. Il faut un vidéoprojecteur au-dessus de la table (ou un miroir incliné), une nappe blanche unie et une pièce peu éclairée. Aucun jeu, aucun arbitre : on la lance et elle vit toute seule pendant le repas.
+
+Ce qu'on voit : des carpes et des bancs de vairons qui nagent autour des verres, des nénuphars qui s'ouvrent, des libellules et des papillons, des pétales dans le courant. Toutes les 35 à 80 secondes, une surprise : une carpe saute par-dessus une assiette, les carpes font une ronde, il pleut, un bateau en papier s'arrête devant un convive et lui laisse un petit mot, des lanternes flottent (la nuit). Le jour, le soir et la nuit se suivent (12, 8 et 14 minutes), ou restent fixes. Sous chaque assiette, une lumière blanche pour voir ce qu'on mange (réglages : lumière, rien, mousse).
+
+Installation, une seule fois (tout est gardé dans l'appareil) :
+
+1. choisir la table : ronde de 120 cm, avec une rallonge (154,5 × 120) ou deux (189 × 120), ou une autre à mesurer ; puis le nombre de convives, de 2 à 12 ;
+2. **caler l'image** : amener les repères 1 à 4 au bord de la nappe (à la souris, au clavier avec 1 à 4 et les flèches, ou depuis le téléphone). L'image se redresse même si le projecteur est de travers. Ajouter ou retirer une rallonge ne demande pas de recommencer ;
+3. **placer les couverts** : glisser chaque rond sous la vraie assiette et le vrai verre. Rien ne détecte la vaisselle : c'est ce qui dit à la rivière où passer.
+
+Le QR code de l'accueil ouvre la télécommande (`m.html`) : jeter du pain aux poissons en touchant l'eau, lancer une surprise, changer l'heure, placer les couverts et caler l'image debout devant la table. Liaison par les mêmes relais MQTT que les jeux à téléphones, avec un code propre à l'appareil.
+
+Au clavier : `→` une surprise, `I` le calage, clic sur l'eau pour du pain. La barre du bas disparaît quand la souris ne bouge plus.
+
+Fichiers : `table.js` (la forme, les places, le chemin de l'eau calculé autour des couverts, le calage), `rendu.js` (l'eau en WebGL 2 : fond, profondeur, reflets, rides, lumières), `vie.js` (poissons, plantes, surprises : `VIE.moment('saut')`), `textes.js` (les mots du bateau), `sons.js` (le bruit de l'eau), `nappe.js` (écran, réglages, heures), `manette.js` (téléphone), `lutins.js` (fabriqué). Les images sont calculées avec Blender par `outils/` (`pip install bpy` ; `fond.py`, `mousse.py`, `plantes.py`, `animaux.py`, `objets.py`, puis `eau.py` et `atlas.py`).
+
+Ajouter une surprise : un cas dans `moment()` de `vie.js`, son nom dans la liste du metteur en scène, et un bouton dans `m.html`. Une autre ambiance pour la table (forêt, neige…) garderait `table.js`, `nappe.js` et la télécommande, avec ses propres images et sa propre vie.
+
+Banc : `node nappe/outils/tnappe.mjs` (site sur le port 8800, relais MQTT local sur 8899 ; formes de table, 2 à 12 convives, vie des poissons, calage, couverts, téléphone ; `CAP=dossier` garde des images).
+
+Adresse : https://kastet26.github.io/canards/nappe/
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
