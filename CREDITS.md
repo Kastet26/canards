@@ -11,6 +11,7 @@ Les textes complets des trois licences les plus courantes sont dans le dossier `
 | three.js r147, avec ses passes de post-traitement | `lib/three.min.js`, `lib/bloom.js` | Copyright 2010-2022 Three.js Authors (https://github.com/mrdoob/three.js) | MIT |
 | MQTT.js 5.18.0 | `lib/mqtt.min.js` | Copyright (c) 2015-2016 MQTT.js contributors (https://github.com/mqttjs/MQTT.js) | MIT |
 | qrcode-generator 1.4.4 | `lib/qrcode.js` | Copyright (c) 2009 Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator) | MIT |
+| jsQR 1.4.0 (version réduite) | `demarrer/jsqr.js` | Cosmo Wolfe et contributeurs (https://github.com/cozmo/jsQR) | Apache 2.0 |
 | Rapier 3D 0.21 (`@dimforge/rapier3d-compat`) | `chateaux/rapier/` | Dimforge et contributeurs (https://rapier.rs) | Apache 2.0, voir `chateaux/rapier/LICENSE` |
 | pico.js, avec sa cascade de détection de visages « facefinder » | `tableau/vision/pico.js`, `tableau/vision/facefinder.bin` | Copyright (c) Nenad Markuš (https://github.com/nenadmarkus/picojs, https://github.com/nenadmarkus/pico) | MIT, voir `tableau/vision/LICENCE.txt` |
 
