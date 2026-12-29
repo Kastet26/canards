@@ -118,6 +118,22 @@ Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dan
 
 Fichiers : `creature.js` (le dessin en 3D : fourrure en couches, yeux, gestes, accessoires, quatre pelages), `moteur.js` (sa vie ; tous les réglages sont en tête, dans `REGL`), `ecran.js` et `ecran.css` (l'écran, les bêtises, plusieurs écrans), `sons.js` (sa voix, fabriquée sur place), `m.html` et `manette.js` (le téléphone). Un seul écran fait vivre la bestiole ; les autres (réglages, « Ouvrir sur un autre écran ») recopient. Le rendu s'allège seul si l'appareil peine. Bancs dans `outils/` (LISEZMOI.md).
 
+## Le tableau vivant
+
+Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on choisit « Avec la caméra » ou « Sans caméra », et il reste là toute la soirée.
+
+- **Il regarde.** Ses yeux suivent le doigt qui se promène sur l'écran. Avec la caméra de la tablette (facultative), il suit les visages des gens qui passent, se penche quand on s'approche trop, reprend la pose quand la pièce est vide, puis s'endort. L'image de la caméra est réduite à 320 points de large, regardée cinq fois par seconde dans l'appareil et aussitôt oubliée : rien n'est enregistré, rien n'est envoyé (`vision.js`, `vision/fil.js`, détection pico.js).
+- **Il réagit.** Un doigt sur le nez : il louche. Dans l'œil : il le ferme. Sur la bouche : il rougit. On peut lui tirer la joue, le chatouiller, lui donner le tournis en tournant autour de son visage, chasser la mouche qui se pose sur son nez. Au bout de six tapes, il boude et tourne la tête.
+- **Il triche.** Dès que personne ne le regarde, un détail change : nez rouge, lunettes noires, moustache, béret devenu rouge, araignée, yeux bleus, tableau de travers… 22 changements, du plus voyant au plus discret. Si on ne le quitte pas des yeux, il crie « Derrière vous ! » et change pendant qu'on se retourne. Le premier qui touche ce qui a changé marque 1 à 3 points (un de plus en moins de 45 secondes), écrit son prénom, et le classement « Les yeux de lynx » s'ouvre en touchant le cartel de laiton, avec les réglages (son, caméra, rythme du jeu, farces discrètes, cadre).
+
+Comment c'est fait : la tête est recomposée à chaque image (globe de l'œil, iris, reflet, paupière choisie parmi huit ouvertures, accessoires), puis tableau et tête sont dessinés sur deux filets de triangles que le programme déforme (tête qui tourne, sourire, sourcils, joues, mâchoire, respiration, peau tirée par un doigt). WebGL 1 seulement, 30 images par seconde au plus : c'est fait pour une tablette modeste.
+
+Fichiers : `rendu.js` (le dessin, mode d'emploi en tête), `tableau.js` (sa vie : regard, gestes `GESTES`, changements `CH`, metteur en scène `regie`, scores), `textes.js` (tout ce que dit le cartel, et la liste des changements avec leurs points), `sons.js`, `rig.js` et `acc.js` (repères fabriqués, ne pas retoucher à la main). Les images se refabriquent avec `outils/` : `fabrique.py` (toile, tête, planche des yeux, à partir de l'original du musée et des repères de `rig.py`), `objets.py` (accessoires en volume, Blender), `accessoires.py` (planche des accessoires et leur place), `cadre.py` (le cadre doré, Blender).
+
+Pour ajouter un changement : son image et sa place dans `accessoires.py`, une entrée dans `CH` (`tableau.js` : zone à toucher, objets montrés ou expression tenue) et sa ligne dans `TEXTES.changements` (`textes.js`). Adresse : `?vite=8` accélère la soirée pour les essais, `?essai=1` saute l'accueil.
+
+Banc : `node tableau/outils/ttableau.mjs` (site servi sur le port 8800 ; 53 contrôles : farces au doigt, les 22 changements, scores, caméra simulée, tablette debout et couchée ; `FILM=visage.y4m` essaie la vraie détection avec une fausse caméra).
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
@@ -152,9 +168,11 @@ Recherche : sans clé, l'invité cherche dans YouTube et colle le lien. Avec une
 De meilleures versions (28/12), pour ne plus tomber sur un instrumental loin de l'original :
 
 - Tri : avec une clé, les chaînes préférées passent en premier (KaraFun, Sing King, Stingray Karaoke au départ, liste modifiable dans « Réglages »), l'ordre de YouTube est gardé pour le reste, et les chaînes ou vidéos écartées ne sont plus proposées.
-- Extrait : sur le téléphone, toucher une version ouvre le lecteur YouTube pour l'écouter avant de dire « Je la chante ! ». Il ne démarre jamais seul.
+- Extrait, facultatif : toucher une version la choisit comme avant ; un petit bouton « Écouter un extrait d'abord » ouvre le lecteur YouTube dans la page pour qui veut vérifier.
 - « Mauvaise version » : bouton de l'écran, donc aussi de la télécommande de l'hôte. Il écarte la vidéo en cours pour toutes les soirées et prend la version suivante de la même recherche (sans nouvelle recherche facturée). S'il n'y en a pas, le chanteur garde sa place et choisit autre chose. Une chaîne écartée deux fois passe en fin de liste.
-- Version originale : le téléphone propose « Karaoké » ou « Version originale » (le clip, avec la voix du chanteur). Les paroles viennent de LRCLIB (`karaoke/paroles.js`, sans clé) et s'affichent dans un panneau à droite de la vidéo, jamais dessus. Elles sont minutées pour l'enregistrement du disque : si le clip a une introduction, « Paroles : 1re phrase maintenant », « plus tôt » et « plus tard » les recalent, et le décalage est retenu pour cette vidéo. Sans paroles trouvées, la vidéo passe seule.
+- Version originale (réglage « Proposée / Non » de l'écran) : le téléphone propose « Karaoké » ou « Version originale » (le clip, avec la voix du chanteur). Les paroles viennent de LRCLIB (`karaoke/paroles.js`, sans clé) et s'affichent dans un panneau à droite de la vidéo, jamais dessus. Elles sont minutées pour l'enregistrement du disque : si le clip a une introduction, « Paroles : 1re phrase maintenant », « plus tôt » et « plus tard » les recalent, et le décalage est retenu pour cette vidéo. Sans paroles trouvées, la vidéo passe seule.
+
+La clé YouTube est gardée par navigateur. Un écran sans clé le dit en clair sur l'accueil du karaoké (les invités doivent alors coller un lien). Dans « Les écrans de la soirée », un écran sans clé la demande à un écran de l'hôte qui l'a (`ensemble/ensemble.js`, ordres `cle?` et `cle`, liaison chiffrée avec la clé de l'hôte : jamais vers les invités, jamais dans le dépôt).
 
 Ces choix (chaînes, vidéos écartées, décalages) sont gardés dans le navigateur du PC sous `kr_tri`, à part de la soirée : « Nouvelle soirée » ne les efface pas. Les paroles restent la propriété de leurs auteurs ; elles sont lues à la demande et ne sont pas copiées dans ce dépôt.
 
@@ -345,6 +363,16 @@ Un théâtre d'ombres géant à projeter au sol, sans téléphone et sans arbitr
 - `textes.js` : les consignes, les gages et tous les mots du jeu, c'est le fichier à modifier. `formes.js` : les silhouettes, le dragon, le tangram et les pantins, dessinés par le code (aucune image chargée). `tableaux.js` : la vie de chaque ombre (taille, durée, mouvements). `decor.js` : le papier, la lampe, l'encens et le calcul des ombres (cœur net, pénombre, contour). `sons.js` : cithare et percussions fabriquées sur place, sans voix. `jeu.js` : la mise en page, le déroulé, les réglages.
 - Réglages dans la page : niveau de départ (acte), nombre de joueurs, spectacle court, normal ou long (2, 3 ou 4 ombres par acte), ombres, gages, temps de lecture, forme de l'image au sol, rappel retourné, musique, bruitages (gardés dans `ombres_reg`). Touche → : passer l'étape en cours ; ← : revenir à l'acte précédent ; Échap : la fiche.
 - Polices Shippori Mincho B1 et Ma Shan Zheng (OFL) dans `ombres/polices/`. Jeu au sol seulement : il n'est pas proposé en mode « au mur / télé ».
+
+## Saute-carrés
+
+Le « square jump » des fêtes, projeté au sol, sans téléphone et sans arbitre (`carres/`) : https://kastet26.github.io/canards/carres/
+
+- Des feuilles blanches en quadrillage (une à trois files de deux colonnes, quatre à six rangées). On entre à la queue leu leu par le bas de l'image et on traverse en sautant en musique ; plusieurs joueurs sont dans le quadrillage en même temps.
+- Le jeu ne voit personne : une paire de baskets par joueur (une couleur chacun) montre où entrer et quel pas faire, et les feuilles s'allument à l'atterrissage. Arrivé en haut, on ressort et on revient en bas attendre ses baskets.
+- Six chorégraphies : le change-côté, l'écart-serré, le pas du crabe, le cloche-pied, le croisé, le tourniquet. Pour chacune, le tempo monte par paliers. Elles sont décrites en tête de `jeu.js` (table `PAS`) : c'est là qu'on en ajoute.
+- Réglages (gardés dans `carres_reg`) : niveau de départ, joueurs, files, rangées, paliers, vitesse, temps de lecture, forme de l'image, rappel retourné, musique. Touche → : pas suivant ; ← : pas précédent ; Échap : la fiche.
+- Polices Bebas Neue et Barlow Semi Condensed (OFL) dans `carres/polices/`. Jeu au sol seulement.
 
 ## Jeux d'aventure
 

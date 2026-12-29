@@ -1,0 +1,152 @@
+# Les accessoires en volume du tableau vivant (nez rouge, lunettes noires, chapeau pointu, ballon, perle, montre),
+# rendus par Blender (Cycles) avec la lumière du tableau : elle vient d'en haut à gauche.
+# Usage : python3 objets.py <dossier de sortie> [nom ...]
+import sys, os, math, bpy
+from mathutils import Vector
+
+def neuf(l, h, cadre_l, ech=64):
+    """Scène vide, caméra de face (orthographique) qui voit cadre_l unités de large, image l x h."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = cadre_l * max(1, h / l) if h > l else cadre_l
+    o = bpy.data.objects.new('c', cam); o.location = (0, -20, 0); o.rotation_euler = (math.radians(90), 0, 0); sc.collection.objects.link(o); sc.camera = o
+    def lampe(nom, typ, pos, force, coul, taille=4):
+        l_ = bpy.data.lights.new(nom, typ); l_.energy = force; l_.color = coul
+        if typ == 'AREA': l_.size = taille
+        ob = bpy.data.objects.new(nom, l_); ob.location = pos; sc.collection.objects.link(ob)
+        d = Vector((0, 0, 0)) - Vector(pos); ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    lampe('cle', 'AREA', (-7, -9, 8), 900, (1.0, 0.94, 0.84), 5)        # la lumière du tableau
+    lampe('doux', 'AREA', (8, -8, -2), 120, (0.75, 0.82, 1.0), 8)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.20, 0.18, 0.15, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.9
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = ech; sc.cycles.use_denoising = True
+    sc.render.resolution_x = l; sc.render.resolution_y = h; sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    return sc
+
+def mat(nom, coul, rug=0.4, metal=0.0, **k):
+    m = bpy.data.materials.new(nom); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*coul, 1); b.inputs['Roughness'].default_value = rug; b.inputs['Metallic'].default_value = metal
+    for cle, v in k.items():
+        if cle in b.inputs: b.inputs[cle].default_value = v
+    return m
+
+def lisse(o, niveaux=2):
+    for p in o.data.polygons: p.use_smooth = True
+    if niveaux: 
+        md = o.modifiers.new('s', 'SUBSURF'); md.levels = md.render_levels = niveaux
+
+def sphere(r, pos=(0, 0, 0), ech=(1, 1, 1), m=None, seg=48):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=pos, segments=seg, ring_count=seg // 2); o = bpy.context.object; o.scale = ech
+    for p in o.data.polygons: p.use_smooth = True
+    if m: o.data.materials.append(m)
+    return o
+
+def tore(R, r, pos=(0, 0, 0), rot=(math.radians(90), 0, 0), m=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=pos, rotation=rot, major_segments=72, minor_segments=16); o = bpy.context.object
+    for p in o.data.polygons: p.use_smooth = True
+    if m: o.data.materials.append(m)
+    return o
+
+def cylindre(r, h, pos=(0, 0, 0), rot=(math.radians(90), 0, 0), m=None, r2=None, seg=64):
+    if r2 is None: bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=pos, rotation=rot, vertices=seg)
+    else: bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=h, location=pos, rotation=rot, vertices=seg)
+    o = bpy.context.object
+    for p in o.data.polygons: p.use_smooth = True
+    if m: o.data.materials.append(m)
+    return o
+
+def rendu(sc, chemin):
+    sc.render.filepath = chemin; bpy.ops.render.render(write_still=True)
+
+def nez(d):
+    sc = neuf(240, 240, 2.3)
+    m = mat('rouge', (0.72, 0.02, 0.025), 0.22, **{'Coat Weight': 0.6, 'Coat Roughness': 0.08})
+    sphere(1.0, m=m)
+    rendu(sc, d + '/nez.png')
+
+def lunettes(d):
+    sc = neuf(1200, 480, 11.6)
+    verre = mat('verre', (0.008, 0.010, 0.014), 0.06, **{'Coat Weight': 1.0, 'Coat Roughness': 0.03})
+    orr = mat('or', (0.95, 0.70, 0.28), 0.22, 1.0)
+    for sx in (-2.42, 2.42):
+        cylindre(1.60, 0.10, (sx, 0, 0), m=verre)
+        tore(1.62, 0.10, (sx, 0, 0), m=orr)
+    # le pont, en arc
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.84, minor_radius=0.085, location=(0, 0, 0.1), rotation=(math.radians(90), 0, 0), major_segments=48, minor_segments=12)
+    o = bpy.context.object; o.data.materials.append(orr)
+    for p in o.data.polygons: p.use_smooth = True
+    bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, -0.55)); c = bpy.context.object; c.scale = (1.4, 1, 0.8)
+    md = o.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; c.hide_render = True; c.display_type = 'WIRE'
+    # une branche, qui file vers l'oreille (à droite de l'image)
+    cylindre(0.07, 1.5, (4.04 + 0.55, 0.55, 0.45), rot=(math.radians(90), 0, math.radians(-52)), m=orr)
+    rendu(sc, d + '/lunettes.png')
+
+def chapeau(d):
+    sc = neuf(520, 520, 3.4)
+    import bmesh
+    # un cône à rayures en spirale : la couleur vient de la position
+    m = bpy.data.materials.new('papier'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 0.45
+    geo = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Object'], sep.inputs[0])
+    at = nt.nodes.new('ShaderNodeMath'); at.operation = 'ARCTAN2'; nt.links.new(sep.outputs['Y'], at.inputs[0]); nt.links.new(sep.outputs['X'], at.inputs[1])
+    ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 0.95; nt.links.new(at.outputs[0], ad.inputs[0]); nt.links.new(sep.outputs['Z'], ad.inputs[2])
+    onde = nt.nodes.new('ShaderNodeMath'); onde.operation = 'SINE'
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 6.0; nt.links.new(ad.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], onde.inputs[0])
+    rampe = nt.nodes.new('ShaderNodeValToRGB'); rampe.color_ramp.interpolation = 'CONSTANT'
+    e = rampe.color_ramp.elements; e[0].position = 0; e[0].color = (0.75, 0.04, 0.05, 1); e[1].position = 0.5; e[1].color = (0.95, 0.72, 0.10, 1)
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; nt.links.new(onde.outputs[0], mr.inputs['Value']); nt.links.new(mr.outputs[0], rampe.inputs['Fac'])
+    nt.links.new(rampe.outputs['Color'], b.inputs['Base Color'])
+    c = cylindre(1.0, 2.5, (0, 0, -0.05), rot=(0, 0, 0), m=m, r2=0.02, seg=96)
+    c.rotation_euler = (math.radians(-10), math.radians(7), 0)
+    pom = mat('pompon', (0.10, 0.45, 0.80), 0.9, **{'Sheen Weight': 1.0})
+    s = sphere(0.24, (0.16, -0.22, 1.24), m=pom); 
+    dm = s.modifiers.new('d', 'DISPLACE'); tx = bpy.data.textures.new('n', 'CLOUDS'); tx.noise_scale = 0.05; dm.texture = tx; dm.strength = 0.09
+    # frange du bas
+    fr = mat('frange', (0.10, 0.45, 0.80), 0.8)
+    t = tore(1.0, 0.085, (0.0, 0.0, -1.3), rot=(math.radians(-10), math.radians(7), 0), m=fr)
+    t.location = (-0.16, 0.22, -1.27)
+    rendu(sc, d + '/chapeau.png')
+
+def ballon(d):
+    sc = neuf(400, 520, 2.6)
+    m = mat('latex', (0.80, 0.03, 0.06), 0.16, **{'Coat Weight': 0.5, 'Coat Roughness': 0.05, 'Transmission Weight': 0.0})
+    s = sphere(1.0, (0, 0, 0.32), ech=(1.0, 1.0, 1.18), m=m, seg=64)
+    # le bas se resserre vers le nœud
+    cylindre(0.16, 0.24, (0, 0, -0.98), rot=(0, 0, 0), m=m, r2=0.05)
+    tore(0.085, 0.045, (0, 0, -1.12), rot=(0, 0, 0), m=m)
+    rendu(sc, d + '/ballon.png')
+
+def perle(d):
+    sc = neuf(160, 240, 1.2)
+    m = mat('nacre', (0.93, 0.90, 0.84), 0.16, **{'Coat Weight': 1.0, 'Coat Roughness': 0.1, 'Sheen Weight': 0.3})
+    sphere(0.42, (0, 0, -0.28), ech=(1, 1, 1.12), m=m)
+    orr = mat('or', (0.95, 0.70, 0.28), 0.25, 1.0)
+    cylindre(0.035, 0.5, (0, 0, 0.42), rot=(0, 0, 0), m=orr)
+    sphere(0.085, (0, 0, 0.19), m=orr, seg=24)
+    rendu(sc, d + '/perle.png')
+
+def montre(d):
+    sc = neuf(300, 640, 2.4)
+    cuir = mat('cuir', (0.16, 0.07, 0.03), 0.55)
+    orr = mat('or', (0.95, 0.70, 0.28), 0.2, 1.0)
+    email = mat('email', (0.93, 0.91, 0.84), 0.25)
+    noir = mat('noir', (0.02, 0.02, 0.02), 0.4)
+    # bracelet : une bande qui s'incurve vers l'arrière en haut et en bas, comme autour d'un poignet
+    bpy.ops.mesh.primitive_cylinder_add(radius=2.2, depth=0.62, location=(0, 2.02, 0), rotation=(0, math.radians(90), 0), vertices=96); br = bpy.context.object
+    for p in br.data.polygons: p.use_smooth = True
+    br.data.materials.append(cuir)
+    cylindre(0.60, 0.16, (0, -0.24, 0), m=orr)
+    cylindre(0.50, 0.17, (0, -0.25, 0), m=email)
+    for ang, lg, ep in ((35, 0.30, 0.035), (-70, 0.42, 0.025)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(math.sin(math.radians(ang)) * lg / 2, -0.345, math.cos(math.radians(ang)) * lg / 2)); a = bpy.context.object
+        a.scale = (ep, 0.01, lg); a.rotation_euler = (0, math.radians(ang), 0); a.data.materials.append(noir)
+    for k in range(12):
+        a = math.radians(k * 30)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(math.sin(a) * 0.42, -0.34, math.cos(a) * 0.42)); t = bpy.context.object; t.scale = (0.02, 0.01, 0.07 if k % 3 == 0 else 0.04); t.rotation_euler = (0, a, 0); t.data.materials.append(noir)
+    cylindre(0.05, 0.14, (0.66, -0.2, 0), rot=(0, math.radians(90), 0), m=orr)
+    rendu(sc, d + '/montre.png')
+
+if __name__ == '__main__':
+    d = sys.argv[1]; os.makedirs(d, exist_ok=True)
+    tous = dict(nez=nez, lunettes=lunettes, chapeau=chapeau, ballon=ballon, perle=perle, montre=montre)
+    for n in (sys.argv[2:] or tous): tous[n](d)

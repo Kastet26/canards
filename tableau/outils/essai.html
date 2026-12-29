@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Essai du rendu</title>
+<style>html,body{margin:0;background:#222;height:100%}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="c"></canvas>
+<script src="../rig.js"></script><script src="../rendu.js"></script>
+<script>
+const q=new URLSearchParams(location.search),img=s=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=s});
+Promise.all(['toile','tete','yeux'].map(n=>img('../img/'+n+'.webp')).concat(img('../img/accessoires.webp').catch(()=>null))).then(([toile,tete,yeux,acc])=>{
+  const R=RENDU.cree(c,TABLEAU_RIG,{toile,tete,yeux,acc});window.R=R;
+  R.cadre(innerWidth,innerHeight,devicePixelRatio);
+  window.pose=e=>{R.dessine(Object.assign(RENDU.ETAT(),e))};
+  pose(JSON.parse(q.get('e')||'{}'));window.pret=1});
+</script>
