@@ -82,7 +82,9 @@ async function prepare(){prog={};tex={};cour=null;dernier='';for(const n in FS)f
   await Promise.all([charge('peau','img/peau.webp',2),charge('iris','img/iris.webp',1,false),charge('dents','img/dents.webp',1),charge('langue','img/langue.webp',0),charge('givre','img/givre.webp',2),charge('effets','img/effets.webp',0),charge('bouchees','img/bouchees.webp',0)]);
   tc=document.createElement('canvas');tc.width=tc.height=512;tx=tc.getContext('2d');tex.mots=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex.mots);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);
   Object.assign(UNI,{tp:'peau',ti:'iris',td:'dents',tl:'langue',tg:'givre'});gl.enable(gl.BLEND);taille();pret=true}
-function taille(){const l=Math.min(1280,innerWidth*Math.min(devicePixelRatio||1,1.5))*finesse,w=Math.max(320,Math.round(l)),h=Math.round(w*innerHeight/innerWidth);if(w!==W||h!==H||cv.width!==w){W=cv.width=w;H=cv.height=h}gl.viewport(0,0,W,H)}
+/* un téléphone couché est plus allongé que l'image d'un projecteur : on garde les 16 × 9 unités sur toute la largeur, et ce qui dépasse en haut et en bas n'est pas montré. Sinon la créature serait aplatie. */
+function boite(){const w=innerWidth,h=innerHeight,b=w/h>1.84?w*9/16:h;return{w,h:b,y:(h-b)/2,haut:4.5-4.5*h/b,bas:4.5+4.5*h/b}}
+function taille(){const bo=boite();cv.style.top=bo.y+'px';cv.style.height=bo.h+'px';const l=Math.min(1280,innerWidth*Math.min(devicePixelRatio||1,1.5))*finesse,w=Math.max(320,Math.round(l)),h=Math.round(w*bo.h/bo.w);if(w!==W||h!==H||cv.width!==w){W=cv.width=w;H=cv.height=h}gl.viewport(0,0,W,H)}
 /* ---------- une image ---------- */
 function debut(u){Object.assign(UNI,u);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 const poly=L=>{const a=[];for(let i=1;i<L.length-1;i++)for(const q of[L[0],L[i],L[i+1]])a.push(q[0],q[1],0,0);return a};
@@ -107,4 +109,4 @@ function carre(img,x,y,l,h,u0,v0,u1,v1,c){image(img);l/=2;h/=2;s(x-l,y-h,u0,v0,c
 /* un ruban : L = points [x,y], de la racine à la pointe ; la = demi-largeur */
 function ruban(img,L,la,c,ombre=.25){image(img);const n=L.length-1;let av=null;for(let i=0;i<=n;i++){const p=L[Math.max(0,i-1)],q=L[Math.min(n,i+1)],d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/d,ny=(q[0]-p[0])/d,w=la*(1-.25*i/n),v=i/n,f=Math.min(1,ombre+v*3),k=[c[0]*f,c[1]*f,c[2]*f,c[3]],P=[L[i][0]+nx*w,L[i][1]+ny*w,L[i][0]-nx*w,L[i][1]-ny*w,v,k];
   if(av){const[a,b,c_,d_,v0,k0]=av;s(a,b,0,v0,k0);s(P[0],P[1],0,v,k);s(P[2],P[3],1,v,k);s(a,b,0,v0,k0);s(P[2],P[3],1,v,k);s(c_,d_,1,v0,k0)}av=P}}
-return{init,debut,peau,givre,oeil,bouche,homog,lutin,carre,ruban,vide,mots,taille,get pret(){return pret},get finesse(){return finesse},set finesse(v){finesse=v;if(gl)taille()},get taille_(){return[W,H]},get gl(){return gl}}})();
+return{init,boite,debut,peau,givre,oeil,bouche,homog,lutin,carre,ruban,vide,mots,taille,get pret(){return pret},get finesse(){return finesse},set finesse(v){finesse=v;if(gl)taille()},get taille_(){return[W,H]},get gl(){return gl}}})();
