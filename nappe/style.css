@@ -59,3 +59,9 @@ body.debut #barre,body.regle #barre{opacity:0;pointer-events:none}
 @media(max-width:700px){.choix{grid-template-columns:1fr 1fr}.etapes{grid-template-columns:1fr}h1{font-size:30px}.panneau{padding:18px}}
 @media(max-height:680px){h1{font-size:28px}.panneau{padding:16px 22px}.choix svg{height:32px}.etapes{margin:14px 0 12px}.qr:not(.grand){width:84px;height:84px}body{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* le choix du décor */
+#decors{margin:0 0 16px;grid-template-columns:1fr 1fr}
+#decors a{display:grid;place-content:center;justify-items:center;text-align:center;text-decoration:none;color:var(--creme);background:#103b3c;border:1px solid #2f6462;border-radius:12px;padding:9px 12px;font-weight:600;line-height:1.15}
+#decors a[aria-current]{background:#ffd36b;border-color:#ffd36b;color:#10292a}
+#decors a small{font-weight:500}
+#decors a:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}

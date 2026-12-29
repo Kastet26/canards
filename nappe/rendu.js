@@ -77,16 +77,18 @@ const jette=c=>{if(c){gl.deleteTexture(c.t);gl.deleteFramebuffer(c.f)}};
 function taille(){const w=Math.max(2,Math.round(innerWidth*Math.min(devicePixelRatio||1,1.5))),h=Math.max(2,Math.round(innerHeight*Math.min(devicePixelRatio||1,1.5)));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const a=Math.max(2,Math.round(w*q)),b=Math.max(2,Math.round(h*q));if(a!==W||b!==H){W=a;H=b;jette(fbo.sous);jette(fbo.scene);fbo.sous=cible(W,H);fbo.scene=cible(W,H)}}
 let plein,tampons;
-async function init(canvas,dossier='img/'){cv=canvas;gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:/[?&]essai/.test(location.search)});if(!gl)throw new Error('webgl2');
+const DE=typeof DECOR==='undefined'?null:DECOR; // un autre décor que la rivière (voir ambiances.js et train/sol.js)
+async function init(canvas,dossier=DE?DE.dossier:'img/'){cv=canvas;gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:/[?&]essai/.test(location.search)});if(!gl)throw new Error('webgl2');
   const flot=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_float_linear');
-  compile(VS,FFOND,'fond');compile(VS,FEAU,'eau');compile(VS,FONDE,'onde');compile(VS,FFIN,'fin');compile(VQ,FQ,'quad');
+  if(DE)compile(VS,TETE+DE.sol,'sol');else{compile(VS,FFOND,'fond');compile(VS,FEAU,'eau');compile(VS,FONDE,'onde')}compile(VS,FFIN,'fin');compile(VQ,FQ,'quad');
   plein=gl.createVertexArray();gl.bindVertexArray(plein);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const nap=()=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);[[0,2,0],[1,2,8],[2,4,16],[3,1,32]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});gl.bindVertexArray(null);return{v,b,n:0}};
   tampons={vif:nap(),decor:nap(),decorSous:nap()};
-  const[fo,mo,ea,re,at]=await Promise.all(['fond.webp','mousse.webp','eau.png','reflets.png','lutins.webp'].map(f=>image(dossier+f)));tex.fond=texture(fo);tex.mousse=texture(mo);tex.eau=texture(ea,{repete:1});tex.ref=texture(re,{repete:1});tex.lutins=texture(at,{alpha:1});
+  if(DE){const I=await Promise.all([...DE.images,'lutins.webp'].map(f=>image(dossier+f)));tex.lutins=texture(I.pop(),{alpha:1});I.forEach((i,k)=>{tex['i'+k]=texture(i,{repete:1})})}
+  else{const[fo,mo,ea,re,at]=await Promise.all(['fond.webp','mousse.webp','eau.png','reflets.png','lutins.webp'].map(f=>image(dossier+f)));tex.fond=texture(fo);tex.mousse=texture(mo);tex.eau=texture(ea,{repete:1});tex.ref=texture(re,{repete:1});tex.lutins=texture(at,{alpha:1})}
   tex.terr=gl.createTexture();tex.obst=gl.createTexture();fbo.o=[0,1].map(()=>flot?cible(420,286,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT):cible(4,4));ond=0;fbo.sansOnde=!flot||!fbo.o[0].bon;fbo.lampes=cible(220,150,...(flot&&fbo.o[0].bon?[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT]:[]));
   taille();addEventListener('resize',()=>{taille();RENDU.surTaille&&RENDU.surTaille()});ok=true;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;setTimeout(()=>location.reload(),1500)})}
-function terrain(g){ter=g;const A=new Float32Array(g.nx*g.ny*4),B=new Float32Array(g.nx*g.ny);for(let k=0;k<g.nx*g.ny;k++){A[4*k]=g.rive[k];A[4*k+1]=g.vx[k];A[4*k+2]=g.vy[k];A[4*k+3]=g.ecume[k];B[k]=g.obst[k]}
+function terrain(g){ter=g;const A=new Float32Array(g.nx*g.ny*4),B=new Float32Array(g.nx*g.ny),[C0,C1,C2,C3]=g.grille||[g.rive,g.vx,g.vy,g.ecume];for(let k=0;k<g.nx*g.ny;k++){A[4*k]=C0[k];A[4*k+1]=C1[k];A[4*k+2]=C2[k];A[4*k+3]=C3[k];B[k]=g.obst?g.obst[k]:0}
   const met=(t,i,f,d)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,i,g.nx,g.ny,0,f,gl.FLOAT,d);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)};
   met(tex.terr,gl.RGBA16F,gl.RGBA,A);met(tex.obst,gl.R16F,gl.RED,B)}
 /* ----- les lutins : tout part dans une liste de triangles, dans l'ordre où on les pose ----- */
@@ -120,14 +122,15 @@ let reste=0;
 /* amb couleur de la lumière ambiante ; sol 0..1 force du soleil ; reg [clarté, contraste, couleur, fondu] */
 function fin(t,dt,o){if(!ok||!ter)return;taille();const F=[TABLE.F.long,TABLE.F.large,TABLE.F.coin],G=[ter.x0-ter.pas/2,ter.y0-ter.pas/2,ter.larg,ter.haut],b={Mi,M,t,F,G,LM};
   gl.disable(gl.BLEND);
+  if(DE){passe('sol',fbo.scene,{...b,V:[o.vent||0,o.sol,0,o.pluie||0],ima:{tex:tex.i0},imb:{tex:tex.i1},terr:{tex:tex.terr}});lutins(tampons.decorSous,M);envoie(tampons.vif,L.sous);lutins(tampons.vif,M)}else{
   if(!fbo.sansOnde){reste=Math.min(reste+dt*60,4);while(reste>=1){reste--;const A=fbo.o[ond],B=fbo.o[1-ond];if(L.ondes.n){envoie(tampons.vif,L.ondes);gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,A.w,A.h);lutins(tampons.vif,LMM(),true,true);L.ondes.vide()}passe('onde',B,{onde:{tex:A.t},terr:{tex:tex.terr},...b,R:[B.w,B.h]});ond=1-ond}}
   passe('fond',fbo.sous,{...b,fond:{tex:tex.fond}});lutins(tampons.decorSous,M);envoie(tampons.vif,L.sous);lutins(tampons.vif,M);
-  passe('eau',fbo.scene,{...b,V:[o.vent||0,o.sol,o.feuillage??.8,o.pluie||0],sous:{tex:fbo.sous.t},mousse:{tex:tex.mousse},eau:{tex:tex.eau},ref:{tex:tex.ref},terr:{tex:tex.terr},obst:{tex:tex.obst},onde:{tex:fbo.o[ond].t}});
+  passe('eau',fbo.scene,{...b,V:[o.vent||0,o.sol,o.feuillage??.8,o.pluie||0],sous:{tex:fbo.sous.t},mousse:{tex:tex.mousse},eau:{tex:tex.eau},ref:{tex:tex.ref},terr:{tex:tex.terr},obst:{tex:tex.obst},onde:{tex:fbo.o[ond].t}})}
   lutins(tampons.decor,M);envoie(tampons.vif,L.sur);lutins(tampons.vif,M);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.lampes.f);gl.viewport(0,0,fbo.lampes.w,fbo.lampes.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);envoie(tampons.vif,L.lampes);lutins(tampons.vif,LMM(),true,true);
   passe('fin',null,{...b,scene:{tex:fbo.scene.t},lampes:{tex:fbo.lampes.t},amb:o.amb,reg:o.reg});envoie(tampons.vif,L.fin);lutins(tampons.vif,M);if(L.mots.n){envoie(tampons.vif,L.mots);lutins(tampons.vif,M,false,false,tex.mots)}}
 return{init,terrain,quad,ruban,fin,L,Liste,ecrit,mot,
   debut(){L.sous.vide();L.sur.vide();L.lampes.vide();L.fin.vide();L.mots.vide()},
   decor(sous,sur){envoie(tampons.decorSous,sous);envoie(tampons.decor,sur)},
-  onde(x,y,r,f){if(L.ondes.n<5900)quad(L.ondes,'halo',x,y,{e:r/5,c:[f,0,0],a:1,add:1})},
+  onde(x,y,r,f){if(!DE&&L.ondes.n<5900)quad(L.ondes,'halo',x,y,{e:r/5,c:[f,0,0],a:1,add:1})},
   cale(m){M=m;Mi=TABLE.inverse(m)},get finesse(){return q},set finesse(v){q=Math.max(.45,Math.min(1,v))},get pret(){return ok},get taille(){return[W,H]}}})();

@@ -1,6 +1,6 @@
 /* La nappe vivante : la page de l'écran. Elle relie la table (table.js), le dessin (rendu.js), la vie (vie.js), les réglages et le téléphone (m.html).
    NAPPE.mode('marche' | 'accueil' | 'cale' | 'place'). Tout est gardé dans ce navigateur : nappe_reg (table, convives, ambiance, couverts), nappe_cale (calage de l'image).
-   AMBIANCES : une ambiance = trois lumières (jour, soir, nuit). Pour en ajouter une autre que la rivière (neige, feu, jardin zen…) : voir le README. */
+   Le décor (rivière, train miniature…) vient de ambiances.js et de l'adresse : ?ambiance=train. La table, le calage et les couverts sont les mêmes pour tous. */
 'use strict';
 var NAPPE=(()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],P=new URLSearchParams(location.search),ESSAI=P.has('essai');
@@ -15,7 +15,7 @@ function poseForme(){const f=FORMES[reg.forme]||[reg.long,reg.large,[2,12,99][re
 function neufs(){objets=TABLE.places(reg.n,{assiette:Math.min(13.5,assietteMax())});sauve()}
 /* des assiettes de 27 cm, un peu plus petites à l'image si les convives sont très serrés */
 function assietteMax(){let r=13.5;while(r>9){const T_=TABLE.tour(r+2.5).T/reg.n;if(T_>2*r+3)break;r-=.5}return r}
-function terrain(){G=TABLE.terrain(objets);RENDU.terrain(G);VIE.installe(G)}
+function terrain(){G=AMB.terrain?AMB.terrain(objets):TABLE.terrain(objets);RENDU.terrain(G);VIE.installe(G)}
 let tTer=0;const terrainBientot=(d=160)=>{clearTimeout(tTer);tTer=setTimeout(terrain,d)};
 function changeForme(v){reg.forme=v;const n=(FORMES[v]||[])[3];if(n&&!lis('nappe_reg',{}).nChoisi)reg.n=n;poseForme();calageSuit();neufs();terrain();peint()}
 function changeN(n){reg.n=Math.max(1,Math.min(14,n));reg.nChoisi=1;neufs();terrain();peint()}
@@ -89,14 +89,14 @@ addEventListener('keydown',e=>{if(e.target.closest?.('input,select'))return;cons
   else if(mode==='place'){if(e.key==='Escape')setMode('marche')}else if(mode==='marche'&&(e.key==='c'||e.key==='C'))setMode('place')},true);
 let tm=0;const montre=()=>{document.body.classList.add('montre');document.body.classList.remove('calme');clearTimeout(tm);tm=setTimeout(()=>{if($('#pAmb').hidden&&$('#pTel').hidden&&!$('#barre').contains(document.activeElement))document.body.classList.remove('montre');if(mode==='marche')document.body.classList.add('calme')},3500)};addEventListener('pointermove',montre);
 /* touche → : une surprise tout de suite (commandes communes de Geogame) */
-if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>mode==='marche',nom:()=>'Une surprise',suite(){const M_=['saut','bateau','averse','ronde','floraison',reg.heure==='nuit'||heure>.6?'lanternes':'papillons'];VIE.moment(M_[surp++%M_.length])}});let surp=0;
+if(window.GEOGAME&&GEOGAME.commandes)GEOGAME.commandes({actif:()=>mode==='marche',nom:()=>'Une surprise',suite(){const M_=AMB.suite(reg.heure==='nuit'||heure>.6);VIE.moment(M_[surp++%M_.length])}});let surp=0;
 
 /* ---------- la lumière du moment ---------- */
-const LUM={jour:{amb:[1,1,1],sol:1,nuit:0,f:.85},soir:{amb:[1.04,.72,.50],sol:.62,nuit:.25,f:.7},nuit:{amb:[.24,.36,.62],sol:.12,nuit:1,f:.25}};
+const LUM=AMB.lumieres||{jour:{amb:[1,1,1],sol:1,nuit:0,f:.85},soir:{amb:[1.04,.72,.50],sol:.62,nuit:.25,f:.7},nuit:{amb:[.24,.36,.62],sol:.12,nuit:1,f:.25}};
 const mel=(a,b,u)=>({amb:a.amb.map((v,i)=>v+(b.amb[i]-v)*u),sol:a.sol+(b.sol-a.sol)*u,nuit:a.nuit+(b.nuit-a.nuit)*u,f:a.f+(b.f-a.f)*u});
 /* « la journée défile » : 12 min de jour, 8 de soir, 14 de nuit, et on recommence ; deux minutes et demie de fondu à chaque fois */
-const PH=[['jour',12],['soir',8],['nuit',14]];
-function lumiere(){if(reg.heure!=='defile'){heure={jour:0,soir:.5,nuit:1}[reg.heure]??0;return LUM[reg.heure]||LUM.jour}const tot=34;let m=(T/60)%tot;for(let i=0;i<3;i++){const[n,d]=PH[i];if(m<d){const u=Math.max(0,(m-d+2.5)/2.5),v=u*u*(3-2*u);heure=(i+v)/2;return mel(LUM[n],LUM[PH[(i+1)%3][0]],v)}m-=d}return LUM.jour}
+const PH=AMB.phases||[['jour',12],['soir',8],['nuit',14]],HE={jour:0,soir:.5,nuit:1};
+function lumiere(){if(reg.heure!=='defile'){heure=HE[reg.heure]??0;return LUM[reg.heure]||LUM.jour}const tot=PH.reduce((s,p)=>s+p[1],0);let m=(T/60)%tot;for(let i=0;i<3;i++){const[n,d]=PH[i];if(m<d){const u=Math.max(0,(m-d+2.5)/2.5),v=u*u*(3-2*u);const s=PH[(i+1)%3][0];heure=HE[n]+(HE[s]-HE[n])*v;return mel(LUM[n],LUM[s],v)}m-=d}return LUM.jour}
 let cour=null;
 function image(dt){T+=dt;const c=lumiere();cour=cour?mel(cour,c,Math.min(1,dt*1.2)):c;const pl=VIE.pluie,sol=cour.sol*(1-.45*pl);fondu=Math.min(1,fondu+dt*.8);
   VIE.reg.nuit=cour.nuit>.6;VIE.pas(dt);SONS.averse(pl);RENDU.debut();VIE.dessine({sol,nuit:cour.nuit,amb:cour.amb.map(v=>v*reg.clarte*(1-.16*pl))});for(const m of VIE.mots)RENDU.mot(m.slot,m.x,m.y,25,m.r,Math.min(1,m.t*1.6,(m.d-m.t)*1.2));
@@ -109,7 +109,7 @@ function boucle(t){requestAnimationFrame(boucle);if(!RENDU.pret||!G)return;const
 /* ---------- le téléphone (m.html) ---------- */
 let code=lis('nappe_code',null);if(!code||!/^[A-Z]{4}$/.test(code.c||'')||!code.k){const L='ABCDEFGHJKLMNPQRSTUVWXYZ',h=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>L[v%24]).join('');code={c:h(4),k:h(10)};garde('nappe_code',code)}
 const BASE=SUJET+code.c+'/'+code.k+'/',LI=[];let telVu=0,tEtat=0;
-const etat=()=>({k:'etat',f:[TABLE.F.long,TABLE.F.large,TABLE.F.coin],forme:reg.forme,n:reg.n,mode,o:objets.map(o=>[o.t,o.x,o.y,o.r,o.n||0]),q:Q,s:G?[G.source.slice(0,2),G.sortie.slice(0,2)]:0,r:{heure:reg.heure,poissons:reg.poissons,messages:reg.messages,surprises:reg.surprises,assiettes:reg.assiettes,verres:reg.verres,son:reg.son,clarte:reg.clarte}});
+const etat=()=>({k:'etat',amb:AMB_ID,f:[TABLE.F.long,TABLE.F.large,TABLE.F.coin],forme:reg.forme,n:reg.n,mode,o:objets.map(o=>[o.t,o.x,o.y,o.r,o.n||0]),q:Q,s:G&&!G.trace?[G.source.slice(0,2),G.sortie.slice(0,2)]:0,v:G&&G.trace||0,r:{heure:reg.heure,poissons:reg.poissons,messages:reg.messages,surprises:reg.surprises,assiettes:reg.assiettes,verres:reg.verres,son:reg.son,clarte:reg.clarte}});
 const envoie=m=>{const s=JSON.stringify(m);for(const c of LI)if(c.connected)c.publish(BASE+'e',s)};
 function etatBientot(){if(tEtat||!LI.length)return;tEtat=setTimeout(()=>{tEtat=0;if(Date.now()-telVu<90e3)envoie(etat())},90)}
 const nombre=v=>typeof v==='number'&&isFinite(v);
@@ -121,8 +121,11 @@ function recoit(t,m){if(!m||typeof m!=='object')return;telVu=Date.now();$('#telE
 function telephone(){const u=new URL('m.html',location.href);let rel=P.get('relais');u.search=paramsManette(rel);u.hash=code.c+'-'+code.k;for(const id of['#qr1','#qr2'])try{const q=qrcode(0,'M');q.addData(u.href);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
   NAPPE.lien=u.href;for(const r of listeRelais())try{LI.push(brancheRelais(r,[BASE+'t'],recoit,()=>{}))}catch(e){}}
 
-async function demarre(){poseForme();peint();document.body.classList.add('debut');
-  try{await RENDU.init($('#eau'))}catch(e){console.error(e);const s=$('#souci');s.hidden=false;s.textContent=e.message==='webgl2'?'Ce navigateur ne sait pas dessiner la rivière (il manque WebGL 2). Ouvre la page dans Chrome ou Edge à jour, sur l’ordinateur relié au projecteur.':'La rivière n’a pas pu se charger ('+e.message+'). Recharge la page.';return}
+/* les mots de l'ambiance dans la page */
+function habille(){document.title=AMB.titre;for(const e of $$('[data-mot]'))e.textContent=e.dataset.mot.split('.').reduce((o,k)=>o[k],AMB);$('#cMoment').replaceChildren(...AMB.moments.map(([v,t])=>{const b=document.createElement('button');b.dataset.v=v;b.textContent=t;return b}));
+  for(const a of $$('#decors a')){const u=new URL(location.href);a.dataset.a==='riviere'?u.searchParams.delete('ambiance'):u.searchParams.set('ambiance',a.dataset.a);u.searchParams.delete('marche');a.href=u.href;if(a.dataset.a===AMB_ID)a.setAttribute('aria-current','true')}}
+async function demarre(){habille();poseForme();peint();document.body.classList.add('debut');
+  try{await RENDU.init($('#eau'))}catch(e){console.error(e);const s=$('#souci');s.hidden=false;s.textContent=e.message==='webgl2'?'Ce navigateur ne sait pas dessiner cette table (il manque WebGL 2). Ouvre la page dans Chrome ou Edge à jour, sur l’ordinateur relié au projecteur.':'Le décor n’a pas pu se charger ('+e.message+'). Recharge la page.';return}
   RENDU.surTaille=()=>{calageSuit();trait()};calageSuit();objets=Array.isArray(reg.objets)&&reg.objets.length?reg.objets.map(o=>({t:o[0],x:o[1],y:o[2],r:o[3],n:o[4]})):[];if(!objets.length)neufs();VIE.son=(n,v)=>SONS.joue(n,v);regle({});terrain();setMode(P.has('marche')?'marche':'accueil');telephone();requestAnimationFrame(boucle);NAPPE.pret=true}
 for(const f of['700 20px Lora','italic 600 40px Lora'])document.fonts?.load(f).catch(()=>{});
 const api={mode:setMode,regle,pret:false,lien:'',get objets(){return objets},get q(){return Q},get reg(){return reg},get etat(){return etat()},changeForme,changeN,poseQ,pousse,geste:n=>GESTES[n](),cm,ecr,
