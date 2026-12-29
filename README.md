@@ -994,3 +994,25 @@ Fichiers (`fantome/`) :
 - `sons.js` : tous les sons, fabriqués par le navigateur. `m.html` et `manette.js` : le téléphone.
 - `img/` : les quatre pièces, leurs passes et les vignettes des meubles. `outils/` : les scripts Blender qui les calculent et les bancs d'essai, voir `outils/LISEZMOI.md`.
 - Polices : `fantome/polices/LICENCES.txt`. Lampes de la maison : ambiance « manoir » et signes aux grands moments (`lib/lumieres.js`).
+
+## La balle magique
+
+L'objet qui traverse les écrans (`balle/`). Une balle se promène dans toute la maison : elle rebondit sur un écran, sort par un bord, arrive au même instant et à la même vitesse sur l'écran voisin, roule sur l'image au sol, puis saute dans le téléphone d'un invité. Dans le téléphone, elle roule pour de vrai quand on le penche, on peut l'attraper du doigt, et on la relance d'un coup de doigt vers le haut, par la porte de l'écran de son choix. De 1 à 5 écrans (télé, écran du salon, tablette, image au sol), de 0 à 12 téléphones, personne à l'ordinateur. Avec un seul écran, la balle va et vient entre cet écran et les téléphones.
+
+- **La balade** (toute la soirée) : la balle vit sa vie. Au repos elle frémit, puis repart d'elle-même vers un écran voisin ou vers un téléphone. Un téléphone qui la garde plus de 26 secondes la voit s'échapper.
+- **La patate chaude** (5 manches, environ 5 minutes) : touche →, bouton « Lancer une patate chaude » de l'écran, ou bouton du téléphone (à partir de 2 joueurs, départ après 10 secondes). La mèche ne brûle que dans les téléphones ; la balle rougit, et celui chez qui elle explose reçoit un gage, affiché en haut de l'écran. Bilan : « Sang-froid d'or » et « Mains brûlées ».
+- **Quatre balles** (réglage « Balle ») : balle magique, bille de verre, balle de ping-pong, boule à facettes, chacune avec son poids, son rebond et son bruit. « Combien » : une à trois balles à la fois.
+
+**Le plan des écrans.** Chaque écran dit sa taille (téléphone, tablette, écran, grand écran, télé, sol) : la balle garde ainsi à peu près la même taille réelle partout. Bouton « Placer les écrans » : on fait glisser chaque écran là où il est dans la pièce ; deux écrans côte à côte s'échangent la balle par le bord qui les sépare, un bord sans voisin fait rebondir. Chaque écran porte une couleur, reprise sur la lueur du bord par où la balle peut sortir et sur les portes des téléphones. Sans réglage, les écrans sont rangés côte à côte dans l'ordre où on les a ouverts.
+
+**Plusieurs écrans.** Comme pour le fantôme de la maison : le premier écran ouvert mène, les autres le trouvent seuls dans la même soirée Geogame (avec `ensemble/`, il ouvre le jeu sur les autres écrans), sinon bouton « Relier à un autre écran » et code de 4 lettres. `?seul` empêche un écran de suivre.
+
+**Comment la balle passe.** L'appareil qui tient la balle la calcule seul (rien ne voyage tant qu'elle reste chez lui). Quand elle sort, il le dit à l'écran qui mène, qui choisit l'arrivée et donne à l'appareil suivant le point, la vitesse et l'heure d'entrée. Le temps de vol (0,3 à 0,8 s) laisse au message le temps d'arriver ; chaque appareil règle son horloge sur celle de l'écran qui mène. Les messages sont numérotés et répétés jusqu'à l'accusé de réception ; une balle sans nouvelles reparaît sur l'écran qui mène. Sujets MQTT : `jeuxausol-balle-v1/maison/<soirée>`, `…/<code>/ecran/<id>` et `…/<code>/vers/<id>` (écrans), `…/<code>/j/<id>` et `…/<code>/r/<id>` (téléphones).
+
+Fichiers (`balle/`) :
+
+- `commun.js` : les balles (`OBJETS` : poids, rebond, frottement), les tailles d'écran (`TAILLES`), les gages de la patate chaude (`GAGES`), la physique (`Boite`) et le calcul des passages entre écrans (`voisins`, `trajet`).
+- `poste.js` : ce que fait tout appareil qui tient une balle (capteurs du téléphone, doigt, vie de la balle au repos). `ecran.js` : l'écran qui mène (registre des balles, plan, téléphones, patate chaude ; réglages en tête : `ATTENTE`, `MANCHES`) et les écrans qui suivent. `m.html` et `manette.js` : le téléphone.
+- `rendu.js` : le dessin WebGL (balles, ombres, reflets, lueurs des bords, chaleur). `sons.js` : tous les sons, fabriqués par le navigateur.
+- `outils/banc.mjs` : banc d'essai (écrans et téléphones joués par des robots, mode d'emploi en tête). `outils/essai-rendu.html` : les quatre balles seules.
+- Polices : `balle/polices/LICENCES.txt`. Lampes de la maison : ambiance « fête », signes à l'explosion et au bilan.

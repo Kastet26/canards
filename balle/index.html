@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="La balle magique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>La balle magique</title>
+<style>
+@font-face{font-family:"Barlow Semi";font-weight:600;src:url(polices/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi";font-weight:700;src:url(polices/barlow-semi-700.woff2) format("woff2")}
+:root{--or:#ffd98a;--encre:#f4f1ea;--gris:#a9b0bf;--bord:#3a4258;--fond:rgba(9,10,14,.94)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:600 20px/1.3 "Barlow Semi",system-ui,sans-serif;color:var(--encre);-webkit-user-select:none;user-select:none}
+body.calme{cursor:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* le panneau du haut : annonces et gages (en haut de l'image, lisibles longtemps) */
+#haut{position:fixed;left:50%;top:3.2vh;transform:translateX(-50%);width:min(92vw,150vh);display:flex;align-items:center;gap:2.4vh;padding:2.2vh 3vh;border-radius:2.4vh;background:var(--fond);border:.22vh solid var(--bord);box-shadow:0 1vh 5vh rgba(0,0,0,.6);opacity:0;transition:opacity .5s;pointer-events:none}
+#haut.on{opacity:1}
+#h_em{flex:none;font-size:9vh;line-height:1}
+#h_em:empty{display:none}
+#h_ti{font:700 5.4vh/1.05 "Barlow Semi",system-ui,sans-serif;color:var(--or);text-wrap:balance}
+#h_tx{font-size:3.7vh;line-height:1.22;margin-top:.6vh;text-wrap:pretty}
+#h_tx:empty{display:none}
+#h_bar{position:absolute;left:3vh;right:3vh;bottom:.8vh;height:.5vh;border-radius:1vh;background:var(--or);transform-origin:left;opacity:.7}
+/* au sol : le rappel d'en bas, retourné pour ceux d'en face */
+#bas{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%) rotate(180deg);font:700 4vh/1.1 "Barlow Semi",system-ui,sans-serif;color:var(--or);padding:1.4vh 2.6vh;border-radius:2vh;background:var(--fond);opacity:0;transition:opacity .5s;pointer-events:none;max-width:90vw;text-align:center}
+#bas.on{opacity:1}
+html[data-ecran=mur] #bas{display:none}
+/* la pastille qui dit où part la balle, ou qui vient de la lancer */
+#fleche{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);font:700 7vh/1 "Barlow Semi",system-ui,sans-serif;padding:1.6vh 3.4vh;border-radius:99vh;background:var(--fond);border:.4vh solid var(--k,#fff);color:#fff;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#fleche.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#fleche.haut{top:auto;bottom:6vh;transform:translateX(-50%) scale(.9)}
+#fleche.haut.on{transform:translateX(-50%) scale(1)}
+/* les joueurs */
+#joueurs{position:fixed;left:2.4vh;bottom:2.4vh;display:flex;flex-wrap:wrap-reverse;gap:1vh;max-width:56vw;pointer-events:none;transition:opacity .5s}
+#joueurs span{display:flex;align-items:center;gap:.9vh;font:700 2.7vh/1 "Barlow Semi",system-ui,sans-serif;padding:.9vh 1.6vh .9vh 1vh;border-radius:99vh;background:var(--fond);border:.2vh solid var(--bord)}
+#joueurs i{width:2.2vh;height:2.2vh;border-radius:50%;background:var(--k)}
+#joueurs span.tient{border-color:var(--or);color:var(--or)}
+#joueurs b{font-weight:700;color:#ff9a6a}
+/* la carte du QR code, sur l'écran qui mène */
+#carte{position:fixed;right:2.4vh;bottom:2.4vh;display:flex;align-items:center;gap:1.8vh;padding:1.6vh;border-radius:2vh;background:var(--fond);border:.2vh solid var(--bord);transition:opacity .6s,transform .6s;transform-origin:100% 100%}
+#carte[hidden]{display:none}
+#carte.petit{transform:scale(.62);opacity:.85}
+#c_qr{width:17vh;height:17vh;border-radius:1vh;overflow:hidden;background:#fff;flex:none}
+#c_qr svg{display:block;width:100%;height:100%}
+#c_tx{max-width:30vh;font-size:2.5vh;line-height:1.2;color:var(--gris)}
+#c_tx b{display:block;font:700 3.3vh/1.1 "Barlow Semi",system-ui,sans-serif;color:var(--encre);margin-bottom:.6vh}
+#c_code{font:700 2.6vh/1 "Barlow Semi",system-ui,sans-serif;letter-spacing:.25em;color:var(--or);margin-top:.8vh}
+/* qui suis-je : pendant qu'on range les écrans, chacun affiche son nom et sa couleur */
+#badge{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(0,0,0,.55);pointer-events:none;border:1.6vh solid var(--k,#fff)}
+#badge.on{display:flex}
+#badge b{font:700 13vh/1 "Barlow Semi",system-ui,sans-serif;color:var(--k,#fff)}
+#badge span{font-size:4vh;color:var(--encre)}
+/* la barre des boutons */
+#barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;transition:opacity .4s;max-width:96vw;flex-wrap:wrap;justify-content:center;z-index:5}
+#barre button,#barre select,dialog button,dialog select{font:600 18px "Barlow Semi",system-ui,sans-serif;padding:10px 16px;border-radius:8px;border:1px solid #57617a;background:rgba(8,11,18,.96);color:#fff;cursor:pointer;white-space:nowrap}
+#barre label{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--gris);background:rgba(8,11,18,.96);border:1px solid #57617a;border-radius:8px;padding:0 0 0 12px}
+#barre label select{border:0;background:transparent;padding-left:4px}
+#barre button.vif,dialog button.vif{background:var(--or);border-color:var(--or);color:#1a1404}
+#barre button:focus-visible,#barre select:focus-visible,dialog button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+#etat{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);font-size:3.2vh;color:var(--gris);text-align:center;pointer-events:none;max-width:80vw}
+dialog{border:1px solid #57617a;border-radius:14px;background:#0a0e17;color:#fff;font:600 19px/1.35 "Barlow Semi",system-ui,sans-serif;padding:24px 28px;max-width:min(94vw,860px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 8px;font:700 28px "Barlow Semi",system-ui,sans-serif;color:var(--or)}
+dialog p{margin:0 0 14px;color:#cfd8ea}
+dialog input{font:700 40px "Barlow Semi",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;width:6.2em;padding:8px 14px;border-radius:8px;border:2px solid #57617a;background:#05070c;color:#fff;text-align:center}
+dialog input:focus{outline:3px solid var(--or);outline-offset:1px}
+dialog .rang{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+/* le plan des écrans */
+#p_zone{position:relative;width:min(84vw,780px);aspect-ratio:2.1;border-radius:12px;background:linear-gradient(#141a28 0 74%,#0b0e16 74% 75%,#1b1712 75%);border:1px solid #2e3650;overflow:hidden;touch-action:none}
+#p_zone::after{content:"le sol";position:absolute;left:12px;bottom:6px;font-size:14px;color:#6c7489}
+#p_zone div{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:6px;border:3px solid var(--k);background:color-mix(in srgb,var(--k) 22%,#0a0e17);font:700 15px/1.05 "Barlow Semi",system-ui,sans-serif;color:#fff;text-align:center;cursor:grab;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#p_zone div.sol{border-radius:40% / 16%;cursor:ew-resize}
+#p_zone div.choisi{outline:3px solid #fff;outline-offset:2px;z-index:2}
+#p_zone div.ici::after{content:"ici";position:absolute;top:-22px;font-size:13px;color:var(--or)}
+#p_un{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;min-height:46px}
+#p_un b{color:var(--k,#fff);margin-right:4px}
+#p_un button{padding:8px 13px}
+</style>
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="etat"></div>
+<div id="haut"><div id="h_em"></div><div><div id="h_ti"></div><div id="h_tx"></div></div><div id="h_bar"></div></div>
+<div id="bas"></div>
+<div id="fleche"></div>
+<div id="joueurs"></div>
+<div id="carte" hidden><div id="c_qr"></div><div id="c_tx"><b data-mur="Attrape la balle !">Attrape la balle !</b>Scanne avec ton téléphone : elle va tomber dedans.<div id="c_code"></div></div></div>
+<div id="badge"><b id="b_nom"></b><span id="b_tx"></span></div>
+<div id="barre">
+  <button id="plein" class="vif">Plein écran et son</button>
+  <button id="patate" hidden>Lancer une patate chaude</button>
+  <label id="l_objet" hidden>Balle<select id="objet"><option value="0">Balle magique</option><option value="1">Bille de verre</option><option value="2">Ping-pong</option><option value="3">Boule à facettes</option><option value="-1">Un peu de tout</option></select></label>
+  <label id="l_nombre" hidden>Combien<select id="nombre"><option value="0">Selon les joueurs</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+  <button id="plan" hidden>Placer les écrans</button>
+  <button id="relier" hidden>Relier à un autre écran</button>
+  <button id="nouveau" hidden>Nouveau code</button>
+  <button id="seul" hidden>Mener une partie ici</button>
+  <button type="button" data-image-sol>Régler l'image</button>
+</div>
+<dialog id="lier"><form id="lform" method="dialog"><h2>Relier à un autre écran</h2><p>Tapez le code de 4 lettres affiché sous le QR code de l’autre écran : la balle passera de l’un à l’autre.</p><input id="lcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de l’autre écran"><div class="rang"><button type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="vif">Relier</button></div></form></dialog>
+<dialog id="dplan"><h2>Placer les écrans</h2><p>Rangez les écrans comme vous les voyez dans la pièce : faites-les glisser. Chaque écran affiche son nom et sa couleur. La balle sortira par le bord qui regarde le voisin.</p>
+  <div id="p_zone"></div>
+  <div id="p_un"></div>
+  <div class="rang"><button id="p_auto" type="button">Tout remettre en ligne</button><button id="p_ok" class="vif" type="button">C’est bon</button></div></dialog>
+<script>window.JEU_SUJET="jeuxausol-balle-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../relais.js"></script>
+<script src="../ensemble/regie.js"></script>
+<script src="commun.js"></script>
+<script src="sons.js"></script>
+<script src="rendu.js"></script>
+<script src="poste.js"></script>
+<script src="ecran.js"></script>
+</body>
+</html>

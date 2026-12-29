@@ -1,0 +1,9 @@
+Polices de La balle magique
+
+Sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Barlow Semi Condensed 600 et 700 (barlow-semi-600.woff2, barlow-semi-700.woff2),
+  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Fichiers repris de ../../fantome/polices/ (sous-ensembles latins au format WOFF2).
+Les balles, leurs ombres et leurs reflets sont dessinés par programme (rendu.js) et tous les sons sont fabriqués par le navigateur (sons.js), sans fichier.
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../../lib/LICENCES.txt.
