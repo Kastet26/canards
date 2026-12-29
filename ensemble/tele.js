@@ -35,7 +35,7 @@ if(mien.code&&mien.code!==SOIREE&&Date.now()-(mien.t||0)<H14&&REGIE.CLE.test(cle
 ecrit('geogame_tele',{code:SOIREE,t:Date.now()});$('page').hidden=false;etat('Soirée '+SOIREE+' · on cherche les écrans…');
 
 /* ---------- la liaison ---------- */
-const ecrans=new Map(),servis=new Map(),peints=[];let sig='',sigS='',cat=null,pour='',filtre='tous',connus=null;
+const ecrans=new Map(),servis=new Map(),peints=[];let sig='',sigS='',cat=null,pour='',filtre='tous',famO='',connus=null;
 const R=await REGIE.canal({code:SOIREE,k:APPLIS.cle,g:APPLIS.regie,sujets:[SUJ+'/a/+'],surLien:()=>peint(),
   surAutre(t,m,url){if(t===SUJ+'/a/'+String(m.j).slice(0,-1))APPLIS.entend(m,url)},
   surEtat(o){if(typeof o.r!=='string'||!o.v||typeof o.v!=='object')return;const a=ecrans.get(o.id);if(a&&!(o.q>a.e.q))return;if(!a&&ecrans.size>=12)return;
@@ -99,10 +99,16 @@ async function ouvreJeux(id){pour=id;const x=ecrans.get(id);if(!x)return;$('jTit
   listeJeux()}
 function listeJeux(){const x=ecrans.get(pour);if(!x||!cat)return;const sol=x.e.r==='sol',q=norm($('cherche').value.trim()),
     L=cat.filter(c=>(sol?c.sol:c.mur)&&(sol||filtre==='tous'||(filtre==='tel')===c.tel)&&(!q||norm(c.t+' '+c.p).includes(q)));$('filtres').hidden=sol; /* au sol, aucun jeu à téléphones : le tri n'a pas lieu d'être */
-  $('liste').replaceChildren(...L.map(c=>{const d=el('div','jeu'),b=el('button','tete'),im=el('img');b.type='button';im.loading='lazy';im.alt='';im.src='../'+c.i;
+  const carte=c=>{const d=el('div','jeu'),b=el('button','tete'),im=el('img');b.type='button';im.loading='lazy';im.alt='';im.src='../'+c.i;
     b.append(im,el('b','',c.t),el('small','',[c.tel?'Avec téléphones':'Sans téléphone',c.spo?'Spotify':''].filter(Boolean).join(' · ')));d.append(b);
     b.onclick=()=>{const ouvert=d.dataset.o;for(const o of $('liste').querySelectorAll('[data-o]')){delete o.dataset.o;o.querySelector('p').remove();o.querySelector('.b').remove()}if(ouvert)return;d.dataset.o=1;
-      d.append(el('p','',c.p),bouton('Lancer '+(sol?'au sol':'sur « '+nomDe(x)+' »'),()=>{ordre(pour,{c:'jeu',h:c.h,e:sol?'sol':'mur'});$('jeux').close();dit('« '+c.t+' » se lance.');ouvrePilote(pour,'jeu')},'vif'));d.scrollIntoView({block:'nearest'})};return d}));
+      d.append(el('p','',c.p),bouton('Lancer '+(sol?'au sol':'sur « '+nomDe(x)+' »'),()=>{ordre(pour,{c:'jeu',h:c.h,e:sol?'sol':'mur'});$('jeux').close();dit('« '+c.t+' » se lance.');ouvrePilote(pour,'jeu')},'vif'));d.scrollIntoView({block:'nearest'})};return d};
+  /* sans mot cherché, les jeux sont rangés par famille, comme à l'accueil (lib/rangement.js) : on touche une famille pour la déplier */
+  const G=window.RANGEMENT,F=G&&!q?(sol?G.SOL:G.TELE).map(f=>[f[0],f[2].map(h=>L.find(c=>c.h===h)).filter(Boolean)]).filter(f=>f[1].length):null;
+  if(!F){$('liste').replaceChildren(...L.map(carte))}
+  else{const pris=new Set(F.flatMap(f=>f[1])),autres=new Set(Object.values(G.VERSIONS).map(v=>v[0])),reste=L.filter(c=>!pris.has(c)&&!autres.has(c.h));if(reste.length)F.push(['Autres jeux',reste]);
+    if(!F.some(f=>f[0]===famO))famO='';
+    $('liste').replaceChildren(...F.flatMap(([nom,J])=>{const b=el('button','fam');b.type='button';b.setAttribute('aria-expanded',String(nom===famO));b.append(el('b','',nom),el('small','',String(J.length)));b.onclick=()=>{famO=famO===nom?'':nom;listeJeux()};return nom===famO?[b,...J.map(carte)]:[b]}))}
   if(!L.length)$('liste').append(el('p','aide',sol?'Aucun jeu ne correspond. Les jeux qu’on suit sur un écran, téléphone en main (karaoké, quiz, enquêtes…), ne sont proposés que sur la télé.':'Aucun jeu ne correspond. Les jeux où l’on se tient debout sur l’image ne sont proposés qu’au sol.'))}
 $('cherche').oninput=listeJeux;$('jFerme').onclick=()=>$('jeux').close();
 for(const b of $('filtres').children)b.onclick=()=>{filtre=b.dataset.f;for(const o of $('filtres').children)o.setAttribute('aria-pressed',String(o===b));listeJeux()};

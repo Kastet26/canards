@@ -662,14 +662,16 @@ Quatre niveaux, un par tour de table : « Classique » (oui, non), « Sans filet
 
 Fichiers (`ouinon/`) : `questions.js` (les 408 questions par rafales de trois, les mots maudits, les fausses fins, les 18 peines : le fichier à retoucher, règles d'écriture en tête), `ecran.js` (déroulé et affichage ; durées et points en tête du fichier), `sons.js` (tous les sons et la musique, fabriqués par le navigateur), `voie.js` (transport et chiffrement de la voix), `capte.js` (le micro), `m.html` et `manette.js` (le téléphone ; les seuils de « il parle » sont en tête), `img/` (le bureau en trois éclairages et les bobines, calculés avec Blender), `outils/` (script de l'image et banc de test : voir `outils/LISEZMOI.md`). Polices sous licence libre : `ouinon/polices/LICENCES.txt`.
 
-## Accueil en rayons (menu.html, 24/12)
+## Accueil « tout sur un écran » (menu.html, 29/12)
 
-L'accueil range les jeux en rayons : Nouveautés, Ça bouge, Musique et danse, Enquêtes et missions, Rires et magie, Quiz, Courses et défis, Toute la soirée (ce qui reste affiché pendant la fête : juke-box, lumières, compte à rebours).
-Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les déplace dans les rayons.
+L'accueil tient en trois onglets : « Sur la télé », « Au sol » et « L'ambiance de la fête » (ce qui reste allumé pendant la soirée : juke-box, photos, missions, lumières…). Dans les deux premiers, tous les jeux sont visibles d'un coup, une colonne par famille. La recherche porte sur les trois onglets à la fois. Un clic sur un jeu ouvre sa fiche ; le gros bouton le lance là où dit l'onglet (il pose `ECRAN.choisit('mur'|'sol')` avant d'ouvrir le jeu).
+Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les range. Ce rangement remplace les rayons du 24/12.
 
-Pour ajouter un jeu : écrire sa carte au format habituel, avec `data-rayon="bouger|musique|enquetes|rires|quiz|defis|soiree"` sur le `<a class="jeu">`.
-Sans cet attribut, la table `RAYON` du script puis le titre de la rubrique décident. Une carte absente de cette table est affichée en tête des Nouveautés, avec la pastille « Nouveau ».
-Un clic sur une carte ouvre sa fiche ; « Lancer le jeu » (ou Entrée) démarre. QR code de la soirée et réglages sont derrière les deux boutons du haut.
+Les familles sont dans `lib/rangement.js` (mode d'emploi en tête du fichier), que la télécommande (`ensemble/m.html`) lit aussi pour ranger sa liste de jeux de la même façon.
+Pour ajouter un jeu : écrire sa carte au format habituel, puis ajouter son adresse dans une famille de `TELE` et, ou, de `SOL` de `lib/rangement.js` (ou écrire `data-famille="Rire"` sur la carte). Le lieu ne change pas : « sur la télé » si l'adresse est dans `AU_MUR` de menu.html, « au sol » si le jeu ne demande pas de téléphones ou s'il est dans `AU_SOL_AUSSI`. Une carte qu'aucune famille ne cite paraît dans une colonne « Nouveautés ». Une appli de soirée absente de `AMB` paraît de même dans l'onglet de l'ambiance.
+Deux versions d'un même jeu (3D et 2D, Sol en lave avec ou sans Spotify) tiennent sur une seule ligne : table `VERSIONS`. Les cartes de `CACHES` (le bar) restent dans la page sans être montrées.
+Les filtres estompent ce qui ne correspond pas ; « 10 minutes ou moins » et « Jouable à 2 » lisent les fiches du pilote (`ensemble/pilote-prog.js`).
+
 ## Tour du monde : les cartes
 
 `musique/?jeu=monde` : on répond en posant un ballotin (petit sac de sable) sur une grande carte en relief projetée au sol. Huit étapes (planète, Europe, France, Afrique, Asie, Océanie, Amérique du Sud, Amérique du Nord), quatre questions par étape, 569 lieux en tout. À la réponse, le pays ou la région se soulève de la carte ; pour une ville ou un petit pays, une épingle et trois cercles de distance (en kilomètres) désignent le ballotin le plus proche. Sans arbitre : chacun compte ses points.

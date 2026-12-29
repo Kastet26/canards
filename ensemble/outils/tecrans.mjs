@@ -102,8 +102,9 @@ await inv.waitForFunction(()=>[...document.querySelectorAll('[role=status]')].so
 
 /* ----- un jeu à téléphones sur la télé ----- */
 console.log('— un jeu sur la télé');
-await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu',{timeout:15000});const nb=await hote.$$eval('#liste .jeu',L=>L.length);
-ok(nb>30&&nb<70,nb+' jeux proposés sur la télé (ceux qui se jouent au mur)');await hote.fill('#cherche','petit bac');await hote.click('#liste .jeu .tete');await cap(hote,'tele-jeux');await hote.click('#liste .jeu .b.vif');
+await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .fam',{timeout:15000});const fams=await hote.$$eval('#liste .fam',L=>L.map(b=>[b.querySelector('b').textContent,+b.querySelector('small').textContent])),nb=fams.reduce((s,f)=>s+f[1],0);
+ok(nb>30&&nb<70&&fams.length>=7&&fams[0][0]==='Rire',nb+' jeux proposés sur la télé (ceux qui se jouent au mur), rangés en '+fams.length+' familles comme à l’accueil');
+await hote.click('#liste .fam:nth-child(2)');ok(await hote.$$eval('#liste .jeu',L=>L.length)===fams[1][1]&&await hote.$eval('#liste .fam:nth-child(2)',b=>b.getAttribute('aria-expanded')==='true'),'toucher une famille la déplie : '+fams[1][1]+' jeux de « '+fams[1][0]+' »');await hote.fill('#cherche','petit bac');await hote.click('#liste .jeu .tete');await cap(hote,'tele-jeux');await hote.click('#liste .jeu .b.vif');
 await pt.waitForFunction(()=>__ensemble.jeu==='bac/',null,{timeout:10000});ok(true,'le jeu s’ouvre sur la télé');
 await inv.waitForURL(/\/bac\/m\.html/,{timeout:25000}).then(()=>ok(true,'le téléphone de l’invité suit le jeu'),()=>ok(false,'le téléphone de l’invité suit le jeu : '+inv.url()));
 ok(new URL(hote.url()).pathname.endsWith('/ensemble/m.html'),'la télécommande, elle, ne bouge pas');
@@ -125,7 +126,7 @@ await hote.waitForSelector('.ecran:nth-child(2) .cmd .b',{timeout:8000}).then(as
 await hote.click('.ecran:nth-child(2) .b.pt:has-text("au sol")');await pt.waitForFunction(()=>__ensemble.role==='sol'&&!document.getElementById('veille').hidden,null,{timeout:8000});
 ok(/[?&]r=sol/.test(pt.url())&&(await E(pt)).a.includes('oscars/'),'le portable passe au vidéoprojecteur sans recharger (les Oscars restent ouverts)');await cap(pt,'sol-veille');
 await hote.waitForFunction(()=>/Vidéoprojecteur/.test(document.querySelector('.ecran:nth-child(2) .nom').textContent),null,{timeout:8000});
-await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .jeu');const sols=await hote.$$eval('#liste .jeu',L=>L.map(d=>d.textContent)),nbSol=sols.length;
+await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .fam');await hote.fill('#cherche','e');await hote.waitForSelector('#liste .jeu');const sols=await hote.$$eval('#liste .jeu',L=>L.map(d=>d.textContent)),nbSol=sols.length;await hote.fill('#cherche','');
 ok(nbSol>40&&!sols.some(t=>/Avec téléphones|Karaoké|DJ fou/.test(t)),nbSol+' jeux proposés au sol, tous sans téléphone (ni karaoké, ni DJ fou)');ok(await hote.$eval('#filtres',e=>e.hidden),'au sol, le tri « avec ou sans téléphones » disparaît');
 await hote.fill('#cherche','sol fragile');await hote.click('#liste .jeu .tete');await hote.click('#liste .jeu .b.vif');await pt.waitForFunction(()=>__ensemble.jeu==='aventure/?jeu=fragile',null,{timeout:10000});
 const u=await pt.evaluate(()=>document.querySelector('#jeu iframe').src);ok(/ecran=sol/.test(u),'le jeu au sol s’ouvre en mode « image au sol » : '+u.replace(B,''));await dort(2500);await cap(pt,'jeu-sol');
