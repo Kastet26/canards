@@ -8,6 +8,7 @@
 'use strict';
 const RENDU=(()=>{
 let gl,cv,ok=false,W=0,H=0,q=1,prog={},tex={},fbo={},vao,vbo,M=[1,0,0,0,1,0,0,0,1],Mi=M,ter=null,ond=0,decor=null,decorSous=null;
+const DE=typeof DECOR==='undefined'?null:DECOR; /* un autre décor que la rivière (voir ambiances.js, train/sol.js et craque/sol.js). DE.u() ajoute des réglages à la passe « sol » ; DE.dessous : L.sous est peint à part et lu par cette passe (sampler « sous »), et L.trous tombe dans les ouvertures */
 const LM=[220,150]; // l'étendue des petites cartes (ondes, lumières), en cm
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`,
@@ -77,7 +78,6 @@ const jette=c=>{if(c){gl.deleteTexture(c.t);gl.deleteFramebuffer(c.f)}};
 function taille(){const w=Math.max(2,Math.round(innerWidth*Math.min(devicePixelRatio||1,1.5))),h=Math.max(2,Math.round(innerHeight*Math.min(devicePixelRatio||1,1.5)));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const a=Math.max(2,Math.round(w*q)),b=Math.max(2,Math.round(h*q));if(a!==W||b!==H){W=a;H=b;jette(fbo.sous);jette(fbo.scene);fbo.sous=cible(W,H);fbo.scene=cible(W,H)}}
 let plein,tampons;
-const DE=typeof DECOR==='undefined'?null:DECOR; // un autre décor que la rivière (voir ambiances.js et train/sol.js)
 async function init(canvas,dossier=DE?DE.dossier:'img/'){cv=canvas;gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:/[?&]essai/.test(location.search)});if(!gl)throw new Error('webgl2');
   const flot=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_float_linear');
   if(DE)compile(VS,TETE+DE.sol,'sol');else{compile(VS,FFOND,'fond');compile(VS,FEAU,'eau');compile(VS,FONDE,'onde')}compile(VS,FFIN,'fin');compile(VQ,FQ,'quad');
@@ -104,7 +104,7 @@ function ruban(L,nom,P,o={}){const S=LUTINS[nom];if(!S)return;const n=P.length-1
   for(let i=0;i<=n;i++){const q=P[Math.max(0,i-1)],r=P[Math.min(n,i+1)],ux=q[0]-r[0],uy=q[1]-r[1],m=Math.hypot(ux,uy)||1,w=P[i][2]*(o.k||1);D.push([P[i][0]+dx-uy/m*-w,P[i][1]+dy+ux/m*-w,P[i][0]+dx+uy/m*-w,P[i][1]+dy-ux/m*-w])}
   for(let i=0;i<n;i++){const u0=S.u1+(S.u0-S.u1)*i/n,u1=S.u1+(S.u0-S.u1)*(i+1)/n,g=D[i],h=D[i+1],z=[C[0]*a,C[1]*a,C[2]*a,A,l];
     L.s(g[0],g[1],u0,S.v0,...z);L.s(g[2],g[3],u0,S.v1,...z);L.s(h[2],h[3],u1,S.v1,...z);L.s(g[0],g[1],u0,S.v0,...z);L.s(h[2],h[3],u1,S.v1,...z);L.s(h[0],h[1],u1,S.v0,...z)}}
-const L={sous:new Liste(30000),sur:new Liste(60000),lampes:new Liste(6000),ondes:new Liste(6000),fin:new Liste(12000),mots:new Liste(120)};
+const L={sous:new Liste(30000),sur:new Liste(60000),lampes:new Liste(6000),ondes:new Liste(6000),fin:new Liste(12000),mots:new Liste(120),trous:new Liste(DE&&DE.dessous?40000:1)};
 /* quatre petites banderoles de papier où l'on écrit : ecrit(texte) rend leur numéro, mot(numéro, x, y, largeur en cm, angle, opacité) les pose */
 const MW=1024,MH=256;let papier=null,rangM=0;
 function ecrit(t){if(!papier){papier=document.createElement('canvas');papier.width=MW;papier.height=MH*4}const X=papier.getContext('2d'),k=rangM++%4,y=k*MH;X.clearRect(0,y,MW,MH);X.save();X.translate(0,y);X.beginPath();const b=22;X.moveTo(b,b+8);for(let i=0;i<=30;i++)X.lineTo(b+(MW-2*b)*i/30,b+6*Math.sin(i*1.7)*.6+4);for(let i=0;i<=8;i++)X.lineTo(MW-b-(i%2?16:0),b+(MH-2*b)*i/8);for(let i=30;i>=0;i--)X.lineTo(b+(MW-2*b)*i/30,MH-b+5*Math.sin(i*2.1)*.6);for(let i=8;i>=0;i--)X.lineTo(b+(i%2?16:0),b+(MH-2*b)*i/8);X.closePath();
@@ -115,14 +115,18 @@ function mot(k,x,y,w,r,a){const h=w*MH/MW,c=Math.cos(r),s=Math.sin(r),P=(u,v)=>[
 function envoie(T,L){gl.bindBuffer(gl.ARRAY_BUFFER,T.b);gl.bufferData(gl.ARRAY_BUFFER,L.d.subarray(0,L.n*9),T===tampons.vif?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);T.n=L.n}
 const m3=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]; // par lignes -> par colonnes
 const LMM=()=>[1/LM[0],0,.5,0,1/LM[1],.5,0,0,1];
-function lutins(T,mat,add,retourne,img){if(!T.n)return;const p=prog.quad;gl.useProgram(p.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img||tex.lutins);gl.uniform1i(p.u.T,0);const m=mat.slice();if(retourne)for(let k=0;k<3;k++)m[3+k]=m[6+k]-m[3+k];gl.uniformMatrix3fv(p.u.M,false,m3(m));gl.bindVertexArray(T.v);gl.enable(gl.BLEND);add?gl.blendFunc(gl.ONE,gl.ONE):gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,T.n);gl.disable(gl.BLEND)}
+/* trou : ne dessine que là où le sol est ouvert (canal alpha laissé par la passe « sol »), pour des images pleines */
+function lutins(T,mat,add,retourne,img,trou){if(!T.n)return;const p=prog.quad;gl.useProgram(p.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img||tex.lutins);gl.uniform1i(p.u.T,0);const m=mat.slice();if(retourne)for(let k=0;k<3;k++)m[3+k]=m[6+k]-m[3+k];gl.uniformMatrix3fv(p.u.M,false,m3(m));gl.bindVertexArray(T.v);gl.enable(gl.BLEND);trou?gl.blendFuncSeparate(gl.DST_ALPHA,gl.ONE_MINUS_DST_ALPHA,gl.ZERO,gl.ONE):add?gl.blendFunc(gl.ONE,gl.ONE):gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,T.n);gl.disable(gl.BLEND)}
 function lie(p,o){let i=0;for(const k in o){const l=p.u[k];if(l==null)continue;const v=o[k];if(v&&v.tex){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,v.tex);gl.uniform1i(l,i++)}else if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===9)gl.uniformMatrix3fv(l,false,m3(v));else gl['uniform'+v.length+'fv'](l,v)}}
 function passe(nom,c,o){const p=prog[nom];gl.bindFramebuffer(gl.FRAMEBUFFER,c?c.f:null);gl.viewport(0,0,c?c.w:cv.width,c?c.h:cv.height);gl.useProgram(p.p);lie(p,{R:c?[c.w,c.h]:[cv.width,cv.height],...o});gl.bindVertexArray(plein);gl.drawArrays(gl.TRIANGLES,0,3)}
 let reste=0;
 /* amb couleur de la lumière ambiante ; sol 0..1 force du soleil ; reg [clarté, contraste, couleur, fondu] */
 function fin(t,dt,o){if(!ok||!ter)return;taille();const F=[TABLE.F.long,TABLE.F.large,TABLE.F.coin],G=[ter.x0-ter.pas/2,ter.y0-ter.pas/2,ter.larg,ter.haut],b={Mi,M,t,F,G,LM};
   gl.disable(gl.BLEND);
-  if(DE){passe('sol',fbo.scene,{...b,V:[o.vent||0,o.sol,0,o.pluie||0],ima:{tex:tex.i0},imb:{tex:tex.i1},terr:{tex:tex.terr}});lutins(tampons.decorSous,M);envoie(tampons.vif,L.sous);lutins(tampons.vif,M)}else{
+  if(DE){const im={};DE.images.forEach((f,k)=>{im['im'+'abcdefgh'[k]]={tex:tex['i'+k]}});
+    if(DE.dessous){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.sous.f);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);envoie(tampons.vif,L.sous);lutins(tampons.vif,M);im.sous={tex:fbo.sous.t}}
+    passe('sol',fbo.scene,{...b,V:[o.vent||0,o.sol,o.feuillage||0,o.pluie||0],...im,terr:{tex:tex.terr},...(DE.u?DE.u():{})});
+    if(DE.dessous){if(L.trous.n){envoie(tampons.vif,L.trous);lutins(tampons.vif,M,false,false,tex.i0,true)}}else{lutins(tampons.decorSous,M);envoie(tampons.vif,L.sous);lutins(tampons.vif,M)}}else{
   if(!fbo.sansOnde){reste=Math.min(reste+dt*60,4);while(reste>=1){reste--;const A=fbo.o[ond],B=fbo.o[1-ond];if(L.ondes.n){envoie(tampons.vif,L.ondes);gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,A.w,A.h);lutins(tampons.vif,LMM(),true,true);L.ondes.vide()}passe('onde',B,{onde:{tex:A.t},terr:{tex:tex.terr},...b,R:[B.w,B.h]});ond=1-ond}}
   passe('fond',fbo.sous,{...b,fond:{tex:tex.fond}});lutins(tampons.decorSous,M);envoie(tampons.vif,L.sous);lutins(tampons.vif,M);
   passe('eau',fbo.scene,{...b,V:[o.vent||0,o.sol,o.feuillage??.8,o.pluie||0],sous:{tex:fbo.sous.t},mousse:{tex:tex.mousse},eau:{tex:tex.eau},ref:{tex:tex.ref},terr:{tex:tex.terr},obst:{tex:tex.obst},onde:{tex:fbo.o[ond].t}})}
@@ -130,7 +134,7 @@ function fin(t,dt,o){if(!ok||!ter)return;taille();const F=[TABLE.F.long,TABLE.F.
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.lampes.f);gl.viewport(0,0,fbo.lampes.w,fbo.lampes.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);envoie(tampons.vif,L.lampes);lutins(tampons.vif,LMM(),true,true);
   passe('fin',null,{...b,scene:{tex:fbo.scene.t},lampes:{tex:fbo.lampes.t},amb:o.amb,reg:o.reg});envoie(tampons.vif,L.fin);lutins(tampons.vif,M);if(L.mots.n){envoie(tampons.vif,L.mots);lutins(tampons.vif,M,false,false,tex.mots)}}
 return{init,terrain,quad,ruban,fin,L,Liste,ecrit,mot,
-  debut(){L.sous.vide();L.sur.vide();L.lampes.vide();L.fin.vide();L.mots.vide()},
+  debut(){L.sous.vide();L.sur.vide();L.lampes.vide();L.fin.vide();L.mots.vide();L.trous.vide()},
   decor(sous,sur){envoie(tampons.decorSous,sous);envoie(tampons.decor,sur)},
   onde(x,y,r,f){if(!DE&&L.ondes.n<5900)quad(L.ondes,'halo',x,y,{e:r/5,c:[f,0,0],a:1,add:1})},
   cale(m){M=m;Mi=TABLE.inverse(m)},get finesse(){return q},set finesse(v){q=Math.max(.45,Math.min(1,v))},get pret(){return ok},get taille(){return[W,H]}}})();

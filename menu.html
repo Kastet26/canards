@@ -389,6 +389,17 @@
       </div>
     </a>
     <!-- /appli:train -->
+    <!-- appli:craque -->
+    <a class="jeu" href="nappe/?ambiance=craque" data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/craque.jpg" alt="Table vue de dessus : le plateau de chêne est éventré, et au fond du gouffre un œil géant de reptile regarde les convives, pendant que des tentacules sortent entre les assiettes blanches" loading="lazy">
+      <div class="corps">
+        <h2>La table qui craque</h2>
+        <p>Trois coups sous la table, le bois se fend, les morceaux tombent et un gouffre s'ouvre entre les assiettes. Au fond, un serpent nage dans la lave, un œil géant regarde les convives ou une baleine traverse les étoiles. Puis tout remonte et la table se répare. Il faut un vidéoprojecteur au-dessus de la table et une nappe blanche. Le réglage de la table est le même que pour La nappe vivante.</p>
+        <div class="infos"><span>De 2 à 12 convives</span><span>Tout le repas</span><span>Nappe blanche</span></div>
+        <span class="lancer">Réveiller la table</span>
+      </div>
+    </a>
+    <!-- /appli:craque -->
   </div>
   <!-- applis:fin -->
   <h2 class="section">Jeux avec les téléphones</h2>
@@ -1373,7 +1384,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','tableau/','magicien/','nappe/','nappe/?ambiance=train','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','tableau/','magicien/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

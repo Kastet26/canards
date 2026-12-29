@@ -195,6 +195,20 @@ Banc : `node nappe/train/outils/ttrain.mjs` (mêmes besoins que celui de la napp
 
 Adresse : https://kastet26.github.io/canards/nappe/?ambiance=train
 
+## La table qui craque
+
+Le troisième décor pour la table du repas (`nappe/?ambiance=craque`). La nappe devient un plateau de chêne ordinaire. Trois coups sourds, des fissures courent entre les assiettes, les morceaux de bois tombent et un gouffre s'ouvre sous les plats ; les assiettes et les verres restent sur des îlots de bois. Au bout d'une cinquantaine de secondes, les morceaux remontent, l'or referme les fissures et la table est comme neuve. Le tout recommence après 20 à 40 secondes de calme ; une fois sur quatre, ce n'est qu'une fausse alerte.
+
+Trois mondes se suivent : la lave et son serpent, l'œil géant qui regarde les convives et ses tentacules, le vide étoilé et sa baleine. « La casse » règle les dégâts : des fissures seulement, des trous, ou tout s'effondre. Toucher le bois le fend, et au cinquième coup au même endroit il cède ; toucher le trou y jette un éclat de bois. Même table, même calage, mêmes couverts et même télécommande que les deux autres décors.
+
+La profondeur : pour chaque point ouvert, `sol.js` suit le regard d'un œil placé 1,30 m au-dessus du milieu de la table, jusqu'à la paroi ou au fond. Cet œil se déplace lentement, donc les parois glissent les unes derrière les autres. L'effet est le plus fort pour quelqu'un debout près de la table.
+
+Fichiers (`nappe/craque/`) : `faille.js` (le découpage du bois autour des couverts, l'instant où chaque morceau tombe), `sol.js` (le bois, les fissures, le gouffre et les trois fonds), `vie.js` (la mise en scène, les morceaux, les bêtes), `textes.js` (les mots), `sons.js`, `lutins.js` (fabriqué). Images calculées avec numpy, sans Blender : `outils/textures.py`, `outils/betes.py`, puis `outils/atlas.py`.
+
+Banc : `node nappe/craque/outils/tcraque.mjs` (mêmes besoins que celui de la nappe ; une minute).
+
+Adresse : https://kastet26.github.io/canards/nappe/?ambiance=craque
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.
