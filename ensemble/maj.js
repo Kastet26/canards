@@ -41,7 +41,7 @@ const depart=()=>{setTimeout(releve,2500);setTimeout(releve,15e3)};if(document.r
 function ecran(E){let retard=false,part=false;const ne=T(),salues=new Set();
   const pilote=()=>{try{const P=window.PILOTE;if(!P)return false;const p=P.etat().pj;return!!P.voteEnCours||!!(P.vues&&P.vues.some(v=>T()<(+v.fin||0)+30e3))||!!(p&&/^(ouvre|fiche|hall|jeu|fin)$/.test(p.ph))}catch(e){return false}};
   /* un moment où recharger la page ne coupe rien */
-  const calme=()=>{let m;try{m=E.musique()}catch(e){}return!E.jeu&&!E.qr&&!E.suivi&&!(window.ALERTES&&ALERTES.cours)&&!(m&&m.s)&&E.vue!=='oscars/'&&!pilote()&&!document.querySelector('dialog[open]')};
+  const calme=()=>{let m;try{m=E.musique()}catch(e){}return!E.jeu&&!E.qr&&!E.suivi&&!(window.ALERTES&&ALERTES.cours)&&!(window.MINUIT&&MINUIT.occupe)&&!(m&&m.s)&&E.vue!=='oscars/'&&!pilote()&&!document.querySelector('dialog[open]')};
   const trouve=b=>{if(b&&!retard){retard=true;E.publie()}return retard};
   function recharge(){part=true;marque();const n=document.createElement('div');n.id='majNote';n.textContent='Mise à jour de cet écran…';
     n.style.cssText='position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:2147483000;padding:.6em 1.3em;border-radius:999px;background:#fbf6ee;color:#1d1418;font:700 clamp(15px,2.4vmin,34px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 30px #000a';
