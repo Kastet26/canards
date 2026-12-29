@@ -123,7 +123,7 @@ await inv.click('#alerte .al-ferme');await dort(4500);ok(!(await vu(inv))&&!!(aw
 const tab=await ecran('tablette',1280,800,'tout'),sol2=await ecran('sol2',1024,768,'sol');await etape(tab,'danse',9000);await etape(sol2,'danse',9000);await dort(3500);
 const vt=await vu(tab),v2=await vu(sol2),vp=await vu(pc);ok(vt&&vp&&vt.n===vp.n&&vt.g==='danse','un écran allumé en retard rattrape l’alerte : « '+(vt&&vt.h1)+' »');
 ok(v2&&vp&&v2.n===vp.n&&Math.abs(v2.d0-vp.d0)<1.2,'à la bonne heure ('+(v2&&vp?Math.abs(v2.d0-vp.d0).toFixed(2):'?')+' s d’écart)'+(v2&&vp&&Math.abs(v2.d0-vp.d0)<1.2?'':' '+JSON.stringify([v2,vp])));
-ok(!(await tab.evaluate(()=>__lum.length+__sons.length))&&await volJ()===60,'cet écran en plus ne touche ni au son, ni au volume, ni aux lampes');
+{const q=await tab.evaluate(()=>[__lum,__sons]),v=await volJ();ok(!q[0].length&&!q[1].length&&v===60,'cet écran en plus ne touche ni au son, ni au volume, ni aux lampes'+(!q[0].length&&!q[1].length&&v===60?'':' '+JSON.stringify([q,v])))}
 await hote.click('#alCours .b:has-text("Arrêter l’alerte")');
 ok((await Promise.all([...E,tab,sol2,inv2].map(p=>sans(p,5000)))).every(Boolean),'« Arrêter l’alerte » : elle disparaît tout de suite des écrans et des téléphones');await sol2.close();
 await attend(jb,()=>__ecran.JUKE.lec.vol===50,'la musique retrouve son volume');ok((await pc.evaluate(()=>__lum)).includes('auto'),'les lampes aussi');

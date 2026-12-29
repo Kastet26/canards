@@ -20,6 +20,7 @@
       <canvas id="toile" aria-label="Portrait d'un jeune homme, par Bronzino, vers 1530"></canvas>
       <div id="vernis" aria-hidden="true"></div>
       <div id="calques" aria-hidden="true"></div>
+      <div id="bulle" aria-live="polite" hidden><p id="bTexte"></p></div>
     </div>
     <button type="button" id="cartel" aria-live="polite"><i class="vis"></i><span id="cTexte"><b>Portrait d'un jeune homme</b><small>Bronzino · Florence, vers 1530</small></span><i class="vis"></i></button>
   </div>
@@ -29,11 +30,14 @@
   <div class="carton">
     <p class="sur">Geogame présente</p>
     <h1>Le tableau vivant</h1>
-    <p class="chapo">Un portrait de 1530 qui n'a pas l'intention de rester sage. Il vous suit du regard, réagit quand on le touche et change un détail dès que vous avez le dos tourné.</p>
+    <p class="chapo">Un portrait de 1530 qui n'a pas l'intention de rester sage. Il vous suit du regard, parle, réagit quand on le touche et change un détail dès que vous avez le dos tourné.</p>
     <div id="choixCam">
-      <h2>Lui donner des yeux ?</h2>
-      <p>Avec la caméra de la tablette, il voit où sont les gens et les suit vraiment du regard. <strong>L'image reste dans la tablette : rien n'est enregistré, rien n'est envoyé.</strong></p>
-      <div class="boutons"><button type="button" id="bAvec" class="plein">Avec la caméra</button><button type="button" id="bSans">Sans caméra</button></div>
+      <h2>Qui vient ce soir ?</h2>
+      <p>Donnez-lui quelques prénoms : il glissera des commentaires sur vos invités, à sa façon.</p>
+      <input type="text" id="aInvites" class="champ" placeholder="Léa, Marco, Papi Jo…" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="300">
+      <h2>Lui donner des oreilles ?</h2>
+      <p>Avec le micro de la tablette, il sursaute aux cris, veut savoir ce qui fait rire et danse sur la musique. <strong>Il mesure seulement le bruit : rien n'est enregistré, rien n'est envoyé.</strong></p>
+      <div class="boutons"><button type="button" id="bAvec" class="plein">Avec le micro</button><button type="button" id="bSans">Sans le micro</button></div>
     </div>
     <div id="reprise" hidden><div class="boutons"><button type="button" id="bAccroche" class="plein">Accrocher le tableau</button></div></div>
     <p class="note" id="noteAccueil">Tablette debout de préférence, branchée sur le secteur. Touchez le cartel doré, en bas, pour le classement et les réglages.</p>
@@ -48,6 +52,11 @@
     <details id="reglages">
       <summary>Réglages</summary>
       <label class="ligne"><span>Le son</span><select id="rSon"><option value="1">Oui</option><option value="0">Non</option></select></label>
+      <label class="ligne colonne"><span>Les invités (prénoms séparés par des virgules)</span><input type="text" id="rInvites" class="champ" placeholder="Léa, Marco, Papi Jo…" autocomplete="off" autocapitalize="words" maxlength="300"></label>
+      <label class="ligne"><span>Ses commentaires sur les invités</span><select id="rPiquant"><option value="1">Taquins, un peu gênants</option><option value="0">Gentils (pour les plus jeunes)</option></select></label>
+      <label class="ligne"><span>Il parle</span><select id="rBavard"><option value="0.5">Beaucoup</option><option value="1">De temps en temps</option><option value="2">Rarement</option><option value="0">Jamais de lui-même</option></select></label>
+      <label class="ligne"><span>Le micro (il entend les cris, les rires, la musique)</span><select id="rMicro"><option value="1">Oui</option><option value="0">Non</option></select></label>
+      <p class="note" id="etatMicro"></p>
       <label class="ligne"><span>La caméra (pour suivre les gens du regard)</span><select id="rCam"><option value="1">Oui</option><option value="0">Non</option></select></label>
       <p class="note" id="etatCam"></p>
       <label class="ligne"><span>Il regarde du mauvais côté</span><select id="rMiroir"><option value="1">Non, c'est bon</option><option value="0">Oui, inverser</option></select></label>
@@ -79,6 +88,8 @@
 <script src="textes.js"></script>
 <script src="sons.js"></script>
 <script src="vision.js"></script>
+<script src="oreilles.js"></script>
 <script src="tableau.js"></script>
+<script src="vie.js"></script>
 </body>
 </html>
