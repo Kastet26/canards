@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-seul>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,6 +13,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--creme);font:500 17px/1.35 Lora,Georgia,serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#retour{margin:8px 12px 0;align-self:start;min-height:40px;position:relative;z-index:6}
 #onglets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 12px 6px}
 button{font:inherit;font-weight:600;color:var(--creme);background:var(--carte);border:1px solid var(--bord);border-radius:12px;min-height:46px;padding:6px 10px;line-height:1.15;touch-action:manipulation}
 button:active{background:#1d5a59}
@@ -21,9 +22,9 @@ button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(
 #plan{flex:1 1 0;min-height:0;position:relative;touch-action:none}
 #plan canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #aide{margin:0;padding:2px 14px 6px;color:var(--doux);font-size:16px;text-align:center;text-wrap:balance}
-.bas{padding:4px 12px 12px;display:grid;gap:8px;max-height:54vh;overflow:auto}
+.bas{padding:4px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:54vh;overflow:auto}
 .r{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.r>button{padding-left:4px;padding-right:4px}
-.r3{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr}
+.r3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.r3>button{padding-left:4px;padding-right:4px}@media(max-width:350px){.r3>button,.r>button{font-size:15px}}
 .t{color:var(--doux);font-size:15px;margin:4px 0 -2px}
 .croix{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center}
 .croix button{font-size:26px;padding:0;min-height:0;color:#10292a;border:0}
@@ -42,10 +43,13 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
 </style>
 </head>
 <body>
+<button id="retour" hidden>← Mes écrans</button>
 <div id="onglets" role="group" aria-label="Que veux-tu faire ?"><button data-m="marche">Vivre</button><button data-m="place">Couverts</button><button data-m="cale">Caler</button></div>
 <div id="plan"><canvas id="c"></canvas></div>
 <p id="aide"></p>
 <div class="bas" id="bMarche">
+  <p class="t">Le décor</p><div class="r" id="decors"><button data-v="riviere">Rivière</button><button data-v="train">Train</button><button data-v="craque">Table qui craque</button></div>
+  <p class="t">Une surprise maintenant</p>
   <div class="r3" id="moments"></div>
   <div id="nombre" hidden><p class="t"></p><div class="r"><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div>
   <p class="t">Le moment</p><div class="r" id="heures"><button data-v="defile">Défile</button><button data-v="jour">Jour</button><button data-v="soir">Soir</button><button data-v="nuit">Nuit</button></div>
@@ -65,7 +69,7 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
     <div class="croix"><button class="h" data-d="0,-1" aria-label="Vers le jaune">↑</button><button class="g" data-d="-1,0" aria-label="Vers le vert">←</button><button class="pas" id="pas">petit pas</button><button class="d" data-d="1,0" aria-label="Vers le bleu">→</button><button class="b" data-d="0,1" aria-label="Vers le rose">↓</button></div>
     <div><button data-g="plus">Agrandir</button><button data-g="droite">Tourner ↻</button><button data-g="miroir">Miroir</button></div></div>
 </div>
-<div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page de ta table (rivière ou train miniature) doit être ouverte sur l’ordinateur du projecteur.</span></div>
-<script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
+<div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page de ta table (rivière, train ou table qui craque) doit être ouverte sur l’ordinateur du projecteur.</span></div>
+<script src="../lib/retour-tele.js"></script><script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
 </body>
 </html>

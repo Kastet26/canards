@@ -181,6 +181,8 @@ Banc : `node nappe/outils/tnappe.mjs` (site sur le port 8800, relais MQTT local 
 
 Adresse : https://kastet26.github.io/canards/nappe/
 
+Le téléphone de la table change de décor sans toucher à l'écran (ordre `decor`, `changeDecor()` dans `nappe.js`). `<html data-seul>` (table et hotte) : ce téléphone ne suit pas les jeux de la soirée. Une carte de `menu.html` marquée `data-projete` est proposée par la télécommande de la soirée, qui mène ensuite aux réglages du décor (`lib/retour-tele.js` en ramène). Banc : `node nappe/outils/ttelephone.mjs`.
+
 ## Le train miniature
 
 Le deuxième décor pour la table du repas (`nappe/?ambiance=train`) : un train à vapeur roule entre les assiettes et les verres, dans un village enneigé, autour d'un lac gelé. Même page que La nappe vivante, donc même table, même calage, mêmes couverts et même télécommande : ce qui est réglé pour l'une vaut pour l'autre. L'écran de départ passe de l'une à l'autre.

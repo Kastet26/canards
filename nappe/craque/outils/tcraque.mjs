@@ -28,7 +28,7 @@ const v=await p.evaluate(()=>{NAPPE.regle({surprises:true});const E=()=>VIE.etat
 /* ----- le téléphone ----- */
 await p.evaluate(()=>{const E=()=>VIE.etat;VIE.moment('repare');let k=0;while(E().ph!=='repos'&&k<3000){VIE.pas(1/20);k++}});
 const ct=await b.newContext({viewport:{width:390,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:2}),t=await ct.newPage();ecoute(t,'téléphone');await t.goto(await p.evaluate(()=>NAPPE.lien));await t.waitForFunction('typeof TEL!=="undefined"&&TEL.etat',null,{timeout:12000,polling:150});await t.waitForTimeout(200);
-const tx=await t.evaluate(()=>document.body.innerText);dit(/Gouffre de lave/.test(tx)&&/Tout s’effondre/.test(tx)&&!/poisson|Lanternes|train/i.test(tx),'le téléphone montre les boutons de la table',tx.slice(0,400));if(CAP)await t.screenshot({path:CAP+'/tel-craque.png'});
+const tx=await t.evaluate(()=>document.body.innerText.replace(document.querySelector('#decors').innerText,''));dit(/Gouffre de lave/.test(tx)&&/Tout s’effondre/.test(tx)&&!/poisson|Lanternes|train/i.test(tx),'le téléphone montre les boutons de la table',tx.slice(0,400));if(CAP)await t.screenshot({path:CAP+'/tel-craque.png'});
 const attends=async(f,a)=>{for(let k=0;k<30;k++){if(await p.evaluate(f,a))return true;await p.waitForTimeout(100)}return false};
 await t.locator('#moments [data-v=etoiles]').click();dit(await attends(()=>VIE.etat.ph==='craque'&&VIE.etat.E.monde===2),'il ouvre le vide étoilé');await t.locator('#nombre [data-v="2"]').click();dit(await attends(()=>NAPPE.reg.poissons===2),'et choisit « Tout s’effondre »');await t.locator('#heures [data-v=nuit]').click();dit(await attends(()=>NAPPE.reg.heure==='nuit'),'et met la nuit');
 /* ----- changer de décor garde la table ----- */

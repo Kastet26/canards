@@ -12,7 +12,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const MIN=60e3,SOIREE=APPLIS.soiree,CLE='geogame_pilote_tele',hm=PP.hm,ROLE={salon:'l’écran du salon',tele:'la télé',sol:'le vidéoprojecteur',tout:'l’écran en plus'};
 const lis=()=>{try{const o=JSON.parse(localStorage.getItem(CLE));return o&&o.s===SOIREE?o:{s:SOIREE}}catch(e){return{s:SOIREE}}};let M=lis();const range=()=>{try{localStorage.setItem(CLE,JSON.stringify(M))}catch(e){}};
 let CAT=[];const carte=h=>CAT.find(c=>c.h===h),NOMS={[PP.MINUIT]:'Le compte à rebours de minuit',[PP.OSCARS]:'La cérémonie des Oscars'},nomDe=h=>NOMS[h]||(carte(h)||{}).t||'Un jeu';
-const pret=REGIE.catalogue().then(L=>{CAT=L;sig=''});
+const pret=REGIE.catalogue().then(L=>{CAT=L.filter(c=>!c.deco);sig=''});
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},dans=t=>{const m=Math.round((t-Date.now())/MIN);return m<=0?'tout de suite':m<60?'dans '+m+' min':'dans '+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const duree=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(Math.round(m%60)).padStart(2,'0'):''):Math.round(m)+' min';
 

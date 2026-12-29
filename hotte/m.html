@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-seul>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -41,6 +41,7 @@ label{display:flex;gap:12px;align-items:center;min-height:46px}input[type=checkb
   <h2>Et aussi</h2><div class="g2"><button id="tape">Tape le rythme<br>de la musique</button><button id="peur">Fais-lui peur</button></div>
 </main>
 <main id="hote" hidden>
+  <button id="retour" hidden>← Mes écrans</button>
   <div id="onglets" class="g3" role="group" aria-label="Que veux-tu faire ?"><button data-o="vivre">Vivre</button><button data-o="cale">Caler</button><button data-o="regle">Régler</button></div>
   <section data-p="vivre">
     <h1 id="humH"></h1>
@@ -75,7 +76,7 @@ label{display:flex;gap:12px;align-items:center;min-height:46px}input[type=checkb
   </section>
 </main>
 <div id="att"><b id="attT">Je cherche la créature…</b><span id="attS">La page doit être ouverte sur le projecteur de la cuisine.</span></div>
-<script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
+<script src="../lib/retour-tele.js"></script><script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
 <script>window.JEU_SUJET='jeuxausol-hotte-v1/'</script><script src="../relais.js"></script><script src="manette.js"></script>
 </body>
 </html>

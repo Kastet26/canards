@@ -31,7 +31,7 @@ const lis=()=>{try{return JSON.parse(localStorage.getItem(CLE))||null}catch(e){r
 /* les durées, en secondes. Un programme d'essai peut les raccourcir (P.essai), pour les bancs. */
 const REG={avance:PP.AVANCE*60,avanceSol:PP.AVANCE_SOL*60,plein:12,hall:35,hallMax:60,personne:240,final:20,voteMin:45,voteMax:360,pret:75,minuit:120};
 let P=null,CAT=[];const reg=k=>P&&P.essai&&typeof P.essai[k]==='number'&&P.essai[k]>=0?P.essai[k]:REG[k];
-REGIE.catalogue().then(L=>{CAT=L});
+REGIE.catalogue().then(L=>{CAT=L.filter(c=>!c.deco)});
 const NOMS={[PP.MINUIT]:'Le compte à rebours de minuit',[PP.OSCARS]:'La cérémonie des Oscars'},carte=h=>CAT.find(c=>c.h===h),nomDe=h=>NOMS[h]||(carte(h)||{}).t||'Un jeu',imageDe=h=>h===PP.OSCARS?'apercus/oscars.jpg':(carte(h)||{}).i||'';
 const propre=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n||60);
 
