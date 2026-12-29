@@ -50,13 +50,14 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
+| Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL OFL 1.1 | `magicien/` |
 | Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
-| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `tableau/`, `voyante/` |
+| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `magicien/`, `tableau/`, `voyante/` |
 | Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
@@ -68,7 +69,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
 | Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` |
 | Patrick Hand | Copyright (c) 2012 Patrick Wagesreiter | SIL OFL 1.1 | `bac/` |
-| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `oscars/`, `traducteur/` |
+| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `magicien/`, `oscars/`, `traducteur/` |
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/`, `repondeur/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
@@ -93,6 +94,8 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 - **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
 
 - **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
+
+- **Les cartes à jouer du magicien de poche** (`magicien/img/cartes.webp`, `magicien/img/g/`) : « Vector Playing Cards » de Byron Knoll, versées au domaine public par leur auteur (https://code.google.com/archive/p/vector-playing-cards/ , copie : https://github.com/notpeter/Vector-Playing-Cards). Les index K, Q, J ont été remplacés par R, D, V ; le dos des cartes est dessiné pour le projet.
 
 ## Cartes et données
 
