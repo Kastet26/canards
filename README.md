@@ -118,6 +118,25 @@ Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dan
 
 Fichiers : `creature.js` (le dessin en 3D : fourrure en couches, yeux, gestes, accessoires, quatre pelages), `moteur.js` (sa vie ; tous les réglages sont en tête, dans `REGL`), `ecran.js` et `ecran.css` (l'écran, les bêtises, plusieurs écrans), `sons.js` (sa voix, fabriquée sur place), `m.html` et `manette.js` (le téléphone). Un seul écran fait vivre la bestiole ; les autres (réglages, « Ouvrir sur un autre écran ») recopient. Le rendu s'allège seul si l'appareil peine. Bancs dans `outils/` (LISEZMOI.md).
 
+## Le magicien de poche
+
+Un magicien minuscule dans une tablette posée sur un support ou accrochée au mur (`magicien/`) : le Grand Zéphyrin, dont on ne voit que la baguette. Les invités choisissent une carte des yeux, ne touchent à rien d'autre qu'à la cloche, et il retrouve la carte. Aucun téléphone, tout le groupe peut jouer en même temps, tablette couchée ou debout.
+
+- **Les vingt coups** : treize cartes sur le tapis, on en retient une ; la baguette frappe, chacun compte dans sa tête et sonne à 20.
+- **Le chemin du hasard** : trente-six cartes, chacun choisit son départ et avance de carte en carte ; la prédiction attendait dans une enveloppe cachetée.
+- **Le grimoire** : un nombre pensé, un petit calcul, une page pleine de cartes.
+- Le programme du repos permet de choisir son tour ; sinon ils s'enchaînent, jamais deux fois le même de suite. Si personne ne touche la cloche pendant trois minutes, tout se range.
+
+Comment ça marche n'est pas écrit ici : ce dépôt est public, et un tour expliqué est un tour perdu. Chaque donne est vérifiée par `tours.js` avant d'être montrée.
+
+Fichiers : `tours.js` (les donnes et leur vérification, sans affichage), `textes.js` (tout ce que dit le magicien : le fichier à modifier pour changer un mot), `scene.js` (tapis, cartes, baguette, cloche, bandeau), `numeros.js` (le déroulé de chaque tour, le repos, les coulisses), `sons.js` (sons fabriqués par programme), `assistant.js` et `a.html` (liaison facultative, éteinte par défaut). Réglages dans les coulisses (le fleuron en haut à droite) : son, rythme des coups, délai de retour au repos, tours au programme ; gardés dans la tablette (`mag_regl`).
+
+Images : cartes de Byron Knoll (domaine public), index français et dos dessinés par `outils/cartes.mjs` ; chapeau, cloche, baguette et enveloppe calculés avec Blender (`outils/objets.py`) ; assemblage par `outils/images.py`.
+
+Bancs : `node magicien/outils/verif.mjs 20000` rejoue 20 000 donnes de chaque tour dans tous les cas possibles (toutes les cartes pensées, tous les départs, tous les nombres) ; `node magicien/outils/tmagicien.mjs` joue les tours dans un vrai navigateur (site sur le port 8800, relais local sur 8899 ; 96 contrôles, tablette couchée et debout). Adresse : `?tour=coups|chemin|parchemin`, `?graine=12` (rejoue la même donne), `?vite=5`.
+
+Adresse : https://kastet26.github.io/canards/magicien/
+
 ## Le tableau vivant
 
 Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on donne quelques prénoms, on choisit « Avec le micro » ou « Sans le micro », et il reste là toute la soirée.
