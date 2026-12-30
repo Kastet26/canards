@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Bouton interdit" data-seul>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#11161a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/bouton-192.png">
+<link rel="apple-touch-icon" href="icones/bouton-192.png">
+<title>Le bouton interdit</title>
+<meta name="description" content="Un gros bouton rouge sur une tablette accrochée au mur, et trois mots : ne pas appuyer. Il supplie, il fuit, il boude, il éteint les lampes de la maison. Il compte les coupables.">
+<link rel="stylesheet" href="bouton.css?v=1">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="mur">
+  <div id="nuit" hidden><img id="nNon" alt=""><img id="nOui" alt=""><canvas id="flamme" aria-hidden="true"></canvas><button type="button" id="meche" aria-label="La flamme de la bougie"></button></div>
+  <div class="porte" id="pG" aria-hidden="true"><img class="fond" src="img/fond.webp" alt=""><img class="socle" src="img/socle.webp" alt=""></div>
+  <div class="porte" id="pD" aria-hidden="true"><img class="fond" src="img/fond.webp" alt=""><img class="socle" src="img/socle.webp" alt=""></div>
+  <i class="vis" style="left:0;top:0"></i><i class="vis" style="right:0;top:0"></i><i class="vis" style="left:0;bottom:0"></i><i class="vis" style="right:0;bottom:0"></i>
+  <div id="ruban" hidden>Appuyez ici</div>
+  <button type="button" id="bouton" aria-label="Le bouton interdit"><span class="b"><img data-f="0" src="img/b0.webp" alt=""><img data-f="1" src="img/b1.webp" alt=""><img data-f="2" src="img/b2.webp" alt=""><img data-f="3" src="img/b3.webp" alt=""><img data-l="0" src="img/l0.webp" alt=""><img data-l="3" src="img/l3.webp" alt=""><img data-v="0" src="img/v0.webp" alt=""><img data-v="3" src="img/v3.webp" alt=""></span></button>
+  <img id="cloche" src="img/cloche.webp" alt="" hidden>
+  <section id="ecran" aria-live="polite"><div id="eCorps"><canvas id="pose" hidden></canvas><div id="eMots"><p id="eTitre" hidden></p><p id="eGrand"></p><p id="ePetit"></p><div id="eChoix" hidden></div></div></div></section>
+  <button type="button" id="compteur" aria-label="Le compteur de coupables. Appui long : les réglages."><span>Appuis</span><b id="cN">000</b></button>
+  <img id="gyro" src="img/gyro.webp" alt="" hidden>
+  <canvas id="toile" hidden aria-hidden="true"></canvas>
+  <div id="noir"></div>
+  <div id="eclair"></div>
+</main>
+
+<section id="accueil" class="voile">
+  <div class="carton">
+    <h1>Le bouton interdit</h1>
+    <p class="chapo">Accroche la tablette au milieu du passage, et ne dis rien à personne. Chaque appui déclenche autre chose. Il compte.</p>
+    <ul class="etats" id="aEtats"></ul>
+    <h2>La bougie</h2>
+    <p>De temps en temps, une bougie remplace le bouton. Avec le micro, il suffit de souffler pour l'éteindre. Il n'écoute que pendant la bougie et ne mesure que la force du souffle : <strong>rien n'est enregistré, rien n'est envoyé.</strong> Sans micro, on pince la mèche avec les doigts.</p>
+    <label class="ligne"><span><b>Clignotement rapide</b><small>Pendant l'alarme et les pannes. Il peut déclencher une crise chez une personne épileptique photosensible : coupe-le au moindre doute.</small></span><input type="checkbox" class="inter" data-regl="flash"></label>
+    <div class="boutons"><button type="button" id="bAvec" class="plein">Accrocher le bouton</button><button type="button" id="bSans">Sans le micro</button></div>
+    <p class="note">Tablette branchée sur le secteur. Pour les réglages : un appui long sur le compteur.</p>
+  </div>
+</section>
+
+<section id="coulisses" class="voile" hidden>
+  <div class="carton">
+    <div class="entete"><h1>Les coulisses</h1><button type="button" id="bFerme">Fermer</button></div>
+    <ul class="etats" id="cEtats"></ul>
+    <h2>Essayer</h2>
+    <div class="essais" id="essais"></div>
+    <h2>Réglages</h2>
+    <label class="ligne"><span><b>Clignotement rapide</b><small>À couper si un invité est épileptique photosensible.</small></span><input type="checkbox" class="inter" data-regl="flash"></label>
+    <label class="ligne"><span><b>Le son</b></span><input type="checkbox" class="inter" data-regl="son"></label>
+    <label class="ligne"><span><b>Il commande les lampes</b></span><input type="checkbox" class="inter" data-regl="lampes"></label>
+    <label class="ligne"><span><b>Il s'affiche sur les autres écrans</b></span><input type="checkbox" class="inter" data-regl="ecrans"></label>
+    <label class="ligne"><span><b>Les grands moments</b><small>Noir total, alarme générale, bougie.</small></span><select data-regl="gros"><option value="2">Souvent (2 minutes entre deux)</option><option value="4">Normal (4 minutes)</option><option value="10">Rares (10 minutes)</option></select></label>
+    <label class="ligne"><span><b>Le grand final</b></span><select data-regl="final"><option value="30">Au 30e appui</option><option value="50">Au 50e appui</option><option value="100">Au 100e appui</option><option value="200">Au 200e appui</option></select></label>
+    <div class="boutons"><button type="button" id="bPlein">Plein écran</button><button type="button" id="bZero">Remettre le compteur à zéro</button><a class="bt" href="../menu.html">Retour à Geogame</a></div>
+  </div>
+</section>
+
+<script src="../lib/mqtt.min.js"></script>
+<script src="../ensemble/regie.js"></script>
+<script src="../lib/alertes.js"></script>
+<script src="textes.js?v=1"></script>
+<script src="sons.js?v=1"></script>
+<script src="partage.js?v=1"></script>
+<script src="bougie.js?v=1"></script>
+<script src="liaison.js?v=1"></script>
+<script src="bouton.js?v=1"></script>
+<script src="effets.js?v=1"></script>
+</body>
+</html>

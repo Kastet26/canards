@@ -1,6 +1,6 @@
 /* Le démarrage guidé, de bout en bout, avec de faux appareils : un PC fixe, un portable, une tablette, le téléphone de l'hôte, un second téléphone.
    Site sur 8800 (npx http-server -p 8800 -c-1), relais local sur 8899 (cachee/outils/broker.mjs).
-     node banc.mjs            tous les contrôles          CAP=dossier : captures en plus          PARTIE=viseur : seulement l'appareil photo dans la page */
+     node banc.mjs            tous les contrôles          CAP=dossier : captures en plus          PARTIE=viseur, maison ou bouton : une seule partie */
 import {createRequire} from 'module';import {writeFileSync} from 'fs';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
 const B='http://127.0.0.1:8800/',REL='ws://127.0.0.1:8899',RL='relais='+encodeURIComponent(REL),CAP=process.env.CAP?process.env.CAP.replace(/\/?$/,'/'):'',PARTIE=process.env.PARTIE||'';
 const ARGS=['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'];
@@ -17,7 +17,19 @@ const surEnsemble=(p,r,ms=20000)=>p.waitForFunction(r=>/\/ensemble\/\?r=/.test(l
 const liste=p=>p.$$eval('#liste .app',L=>L.map(a=>(a.querySelector('b').textContent+' : '+a.querySelector('.etat span').textContent).replace(/\u00a0/g,' ')));
 const ouvre=(p,q='')=>p.goto(B+'demarrer/?'+RL+q);
 
-if(PARTIE!=='viseur'){
+/* ----- le bouton interdit : une page de tablette qui, elle, gagne à être reliée ----- */
+if(!PARTIE||PARTIE==='bouton'){console.log('— le bouton interdit sur une tablette neuve');
+const S={code:'QZKM',k:'abcdefghjkmn',g:'npqrstuvwxyz'},t=await tablette('bouton'),h=await tel('hôte');
+await h.goto(B+'demarrer/?'+RL);await h.evaluate(s=>{localStorage.geogame_poste='{"r":"tel"}';localStorage.geogame_cles=JSON.stringify({[s.code]:s.k});localStorage.geogame_hote=JSON.stringify({[s.code]:s.g});localStorage.geogame_tele=JSON.stringify({code:s.code,t:Date.now()});localStorage.geogame_maison=JSON.stringify({code:s.code})},S);
+await ouvre(t);await vue(t,'question');await t.click('#roles button[data-r=tab]');ok(await t.isVisible('#pages button[data-h="bouton/"]'),'la tablette propose « Le bouton interdit »');await cap(t,'20-tablette-pages');
+await t.click('#pages button[data-h="bouton/"]');ok(await vue(t,'scan'),'il propose de se relier à la maison');ok(/bouton interdit/i.test(await t.textContent('#scanRole')),'le code dit à qui il est');await t.waitForSelector('#scanEtat.ok',{timeout:10000});await cap(t,'21-bouton-scan');
+await h.goto(await t.evaluate(()=>__demarrer.lien));await h.waitForFunction(()=>/bouton interdit.*est relié/i.test(document.getElementById('lTitre').textContent),null,{timeout:15000}).then(()=>ok(true,'le téléphone le relie, sans question'),()=>ok(false,'le téléphone le relie, sans question'));
+await t.waitForURL(/\/bouton\/\?relais=/,{timeout:15000}).then(()=>ok(true,'la tablette ouvre le bouton'),()=>ok(false,'la tablette ouvre le bouton'));ok(await t.evaluate(()=>JSON.parse(localStorage.geogame_soiree).code)==='QZKM','dans la soirée de la maison');
+await ouvre(t);ok(await vue(t,'pret'),'au démarrage suivant, rien à rescanner');
+const u=await tablette('bouton seul');await ouvre(u);await vue(u,'question');await u.click('#roles button[data-r=tab]');await u.click('#pages button[data-h="bouton/"]');await vue(u,'scan');await u.click('#sansRelier');await u.waitForURL(/\/bouton\//,{timeout:8000}).then(()=>ok(true,'on peut s’en passer : « Continuer sans le relier »'),()=>ok(false,'on peut s’en passer : « Continuer sans le relier »'));
+await ouvre(u);ok(await vue(u,'pret'),'et il ne le redemande pas');await t.context().close();await h.context().close();await u.context().close()}
+
+if(!PARTIE||PARTIE==='maison'){
 /* ----- 1. le PC fixe, tout neuf ----- */
 console.log('— le PC fixe démarre le premier');
 const fixe=await pc('fixe',2560,1080);await ouvre(fixe);ok(await vue(fixe,'question'),'la première fois, il demande quel écran il est');await cap(fixe,'1-question');

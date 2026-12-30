@@ -1,0 +1,9 @@
+Le bouton interdit : ce qui vient d'ailleurs
+
+Polices (ce dossier), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Barlow Condensed (700) et Barlow Semi Condensed (600), Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- DSEG7 Classic, Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG"
+
+Le bouton, l'afficheur, la cloche de verre, le gyrophare et la bougie sont modélisés et calculés pour ce jeu (outils/images.py, Blender).
+La flamme, les yeux, les rayons, les confettis et tous les bruits sont fabriqués par le navigateur (bougie.js, partage.js, sons.js).
+Bibliothèques communes du site (MQTT.js, qrcode-generator) : voir ../../lib/LICENCES.txt.
