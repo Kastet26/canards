@@ -3,7 +3,7 @@
    1. La première fois, l'appareil demande « Quel écran est-ce ? » et s'en souvient (localStorage geogame_poste) :
         {r:'salon'|'tele'|'sol'|'tout'   un écran de la soirée (les rôles de ensemble/ensemble.js)
          r:'tel'                         le téléphone de l'hôte, la télécommande
-         r:'page', h:'tableau/'          une tablette qui montre toujours la même page
+         r:'page', h:'tableau/'          une tablette qui montre toujours la même page ; seul:1 : on a choisi de ne pas la relier à la maison
          lie:'ABCD'                      la soirée à laquelle cet écran a été relié ('' ou absent : pas encore)
          d:'…'                           un nom de code de l'appareil, pour la liste du téléphone}
    2. Un écran pas encore relié affiche un QR code. Le téléphone le scanne (son appareil photo, ou « Ajouter un écran » ici) et l'écran rejoint
@@ -17,7 +17,7 @@
         …/demarrer/?relie=<numéro>#<clé>
    L'écran et le téléphone se parlent sur geogame-demarrer-v1/<numéro>/x (l'écran) et …/y (le téléphone), par les relais publics, tout chiffré
    (AES-GCM) avec cette clé : seul celui qui a vu le QR code peut lire la soirée ou en donner une.
-        l'écran, toutes les 1,5 s     {t:'ici', r, s:{code,k,g}, lie, sert, d}
+        l'écran, toutes les 1,5 s     {t:'ici', r, h (la page d'une tablette), s:{code,k,g}, lie, sert, d}
         le téléphone                  {t:'viens', s:{code,k,g}}     redit jusqu'à la réponse
         l'écran                       {t:'ok', code}
    QUI REJOINT QUI. Le téléphone a déjà une maison : l'écran la rejoint. Il n'en a pas et l'écran est déjà relié : le téléphone rejoint celle de
@@ -51,7 +51,10 @@ const CARTES=[
 const PAGES=[
   ['tout','Les applis de la soirée','Photos, missions, juke-box, Oscars, bestiole : une à la fois, pilotées depuis ton téléphone.','tout'],
   ['tableau/','Le tableau vivant','Un portrait ancien accroché au mur, qui suit les invités du regard et leur joue des tours.','page'],
-  ['magicien/','Le magicien de poche','Des tours de cartes sur la tablette : on ne touche qu’à la cloche.','page']];
+  ['magicien/','Le magicien de poche','Des tours de cartes sur la tablette : on ne touche qu’à la cloche.','page'],
+  /* 'relie' : cette page-là gagne à rejoindre la maison (elle parle aux autres écrans et aux lampes) */
+  ['bouton/','Le bouton interdit','Un gros bouton rouge que personne ne doit toucher. Il éteint les lampes et dénonce le coupable sur les autres écrans.','page','relie']];
+const aRelier=p=>p.r!=='page'||(PAGES.find(x=>x[0]===p.h)||[])[4]==='relie';
 const tactile=matchMedia('(pointer:coarse)').matches,GENRE=tactile&&Math.min(screen.width,screen.height)<600?'tel':tactile?'tab':'pc';
 
 /* ---------- ce que l'appareil sait de lui ---------- */
@@ -74,15 +77,15 @@ function noteEcran(d,r,code){if(typeof d!=='string'||!d)return;const m=lit('geog
 const VUES=['question','tablette','scan','pret','maison','lien'];let vue='',fins=[];
 function montre(v){for(const f of fins.splice(0))try{f()}catch(e){}vue=v;for(const k of VUES)$(k).hidden=k!==v;$('cam').hidden=true;scrollTo(0,0)}
 const echelle=()=>document.documentElement.style.setProperty('--k',GENRE==='pc'?Math.max(1,Math.min(2.4,innerWidth/1500,innerHeight/860)).toFixed(3):'1');echelle();addEventListener('resize',echelle);
-const adresse=p=>'../'+(p.r==='page'?p.h:'ensemble/?r='+p.r+(RL?'&'+RL:''));
-function route(){const p=poste();if(!p.r||(p.r==='page'&&!PAGES.some(x=>x[0]===p.h&&x[3]==='page')))return question();if(p.r==='tel')return maisonVue();if(p.r==='page'||p.lie)return pretVue();scanVue()}
+const adresse=p=>'../'+(p.r==='page'?p.h+(RL&&aRelier(p)?'?'+RL:''):'ensemble/?r='+p.r+(RL?'&'+RL:''));
+function route(){const p=poste();if(!p.r||(p.r==='page'&&!PAGES.some(x=>x[0]===p.h&&x[3]==='page')))return question();if(p.r==='tel')return maisonVue();if(p.lie||!aRelier(p)||(p.r==='page'&&p.seul))return pretVue();scanVue()}
 
 /* ---------- 1. quel écran est-ce ? ---------- */
 function carte([k,nom,mot],conseil,f){const b=el('button',conseil?'conseil':'');b.type='button';b.dataset.r=k;b.innerHTML=dessin(k==='tout'?'tout':k);if(conseil)b.append(el('em','','Sans doute celui-ci'));b.append(el('b','',nom),el('span','',mot));b.onclick=f;return b}
 function question(){montre('question');const C=CARTES.filter(c=>GENRE!=='pc'||c[0]!=='tel'),vise=GENRE==='tel'?'tel':GENRE==='tab'?'tab':'';C.sort((a,b)=>(b[0]===vise)-(a[0]===vise));
   $('qTitre').textContent=GENRE==='pc'?'Quel écran est-ce ?':'Quel appareil est-ce ?';
   $('roles').replaceChildren(...C.map(c=>carte(c,c[0]===vise,()=>choisit(c[0]))))}
-function choisit(r){if(r==='tab'){montre('tablette');$('pages').replaceChildren(...PAGES.map(p=>{const b=carte([p[3]==='page'?'page':'tout',p[1],p[2]],false,()=>{if(p[3]==='page'){garde({r:'page',h:p[0]});pretVue()}else choisit('tout')});b.dataset.h=p[0];return b}));return}
+function choisit(r){if(r==='tab'){montre('tablette');$('pages').replaceChildren(...PAGES.map(p=>{const b=carte([p[3]==='page'?'page':'tout',p[1],p[2]],false,()=>{if(p[3]==='page'){garde({r:'page',h:p[0],seul:0});route()}else choisit('tout')});b.dataset.h=p[0];return b}));return}
   garde({r,h:''});route()}
 for(const b of document.querySelectorAll('[data-va=question]'))b.onclick=question;
 
@@ -111,16 +114,16 @@ async function scanVue(){montre('scan');const p=poste(),s=soireeEcran(),id=REGIE
     const ok={x:await C.ecrit({t:'ok',code:o.s.code})};P.dit(ok);setTimeout(()=>P.dit(ok),500)},()=>etat());
   /* sert : cette soirée a peut-être déjà sa feuille imprimée (des invités vus, une télécommande, ou un écran déjà ouvert par l'ancienne méthode) */
   const sert=!!p.lie||(s.vu||0)>0||!!localStorage.getItem('ens_role')||localStorage.getItem('ens_tele')===s.code;
-  const annonce=async()=>{if(!fait&&P.lie)P.dit({x:await C.ecrit({t:'ici',r:p.r,s:{code:s.code,k:s.k,g:s.g},lie:p.lie?1:0,sert:sert?1:0,d:poste().d,q:Date.now()})})};
+  const annonce=async()=>{if(!fait&&P.lie)P.dit({x:await C.ecrit({t:'ici',r:p.r,h:p.h||'',s:{code:s.code,k:s.k,g:s.g},lie:p.lie?1:0,sert:sert?1:0,d:poste().d,q:Date.now()})})};
   const t=setInterval(annonce,1500),t2=setInterval(etat,1000);annonce();etat();
   fins.push(()=>{vivant=false;clearInterval(t);clearInterval(t2);setTimeout(()=>P.ferme(),1500);lienQr=''})}
-$('sansRelier').onclick=()=>{const p=poste();if(ROLES[p.r])location.href=adresse(p)};
+$('sansRelier').onclick=()=>{const p=poste();if(p.r==='page')garde({seul:1});if(ROLES[p.r]||p.r==='page')location.href=adresse(p)};
 $('reScan').onclick=scanVue;
 
 /* ---------- 4. c'est prêt : l'écran dit ce qu'il est, cherche les autres, et prend son rôle ---------- */
 async function pretVue(neuf){montre('pret');const p=poste(),page=p.r==='page',s=lit('geogame_soiree'),autres=new Map(),DUREE=neuf?7000:6000,t0=performance.now();let vivant=true,R=null;
-  $('pretSur').textContent=page?'Cette tablette montre':GENRE==='pc'?'Cet écran':'Cet appareil';$('pretNom').textContent=nomDe(p);$('reScan').hidden=page;
-  $('pretQui').textContent=page?'Elle s’ouvre dans un instant.':neuf?'Relié à ta maison. On cherche les autres écrans…':'On retrouve les autres écrans…';
+  $('pretSur').textContent=page?'Cette tablette montre':GENRE==='pc'?'Cet écran':'Cet appareil';$('pretNom').textContent=nomDe(p);$('reScan').hidden=!aRelier(p);
+  $('pretQui').textContent=page?(p.lie&&aRelier(p)?'Reliée à ta maison. ':'')+'Elle s’ouvre dans un instant.':neuf?'Relié à ta maison. On cherche les autres écrans…':'On retrouve les autres écrans…';
   const b=$('barre').firstElementChild;b.style.transition='none';b.style.transform='scaleX(0)';b.offsetWidth;b.style.transition='transform '+DUREE+'ms linear';b.style.transform='scaleX(1)';
   const va=()=>{if(!vivant)return;vivant=false;/* un écran relié n'a pas à montrer comment relier la télécommande (ensemble.js, ens_tele) */
     if(p.lie&&bonne(s))try{localStorage.setItem('ens_tele',s.code)}catch(e){}location.replace(adresse(p))},t=setTimeout(va,DUREE);$('go').onclick=va;
@@ -183,10 +186,10 @@ const suite=()=>poste().r==='tel'?[['Ajouter un autre écran',()=>{route();vise(
 const rate=(titre,mot)=>panneau('non',titre,mot,[['Réessayer',()=>{route();if(poste().r==='tel')vise()},'vif'],['Annuler',route]]);
 const attend=(f,ms)=>new Promise(ok=>{const t0=Date.now(),t=setInterval(()=>{const v=f();if(v||Date.now()-t0>ms){clearInterval(t);ok(v)}},150)});
 async function relie(id,cle){if(!poste().r)garde({r:'tel',h:''});panneau('attend','On relie cet écran…','');let X=null,ok=null,vivant=true;const C=await coffre(id,cle),
-    P=pont(id,'y',async m=>{const o=await C.lit(m.x);if(!o)return;if(o.t==='ici'&&bonne(o.s)&&ROLES[o.r])X=o;else if(o.t==='ok')ok=o});
+    P=pont(id,'y',async m=>{const o=await C.lit(m.x);if(!o)return;if(o.t==='ici'&&bonne(o.s)&&(ROLES[o.r]||(o.r==='page'&&PAGES.some(x=>x[0]===o.h))))X=o;else if(o.t==='ok')ok=o});
   fins.push(()=>{vivant=false;setTimeout(()=>P.ferme(),800)});
   if(!await attend(()=>X||!vivant,12e3)||!vivant){if(vivant)rate('L’écran ne répond pas','Vérifie qu’il affiche encore son QR code et que ton téléphone a du réseau, puis réessaie.');return}
-  const nom=ROLES[X.r],moi=poste();let H=maison(),s=H||X.s,neuve=false;
+  const nom=ROLES[X.r]||nomDe(X),moi=poste();let H=maison(),s=H||X.s,neuve=false;
   /* un écran ne relie un autre écran que s'il est lui-même relié : la maison se crée avec le téléphone */
   if(!H&&moi.r!=='tel'){panneau('non','Prends plutôt ton téléphone','Cet appareil n’est pas encore relié à ta maison. Vise ce QR code avec le téléphone qui sert de télécommande.',[['Compris',route,'vif']]);return}
   if(!H&&!X.lie){/* ni l'un ni l'autre n'a de maison : on s'assure que c'est bien le premier écran, pour ne pas en créer une seconde sans le dire */

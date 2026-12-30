@@ -216,7 +216,7 @@
   .groupes{display:flex;flex-wrap:wrap;gap:18px 22px}
   .groupe h2,.depH{margin:0 0 8px;font:400 21px/1.15 "Lilita One",system-ui,sans-serif;color:var(--or)}
   .groupe>div{display:flex;flex-wrap:wrap;gap:12px}
-  .tuile{width:212px;display:flex;flex-direction:column;background:var(--carte);border-radius:14px;overflow:hidden;color:var(--texte);text-decoration:none}
+  .tuile{width:195px;display:flex;flex-direction:column;background:var(--carte);border-radius:14px;overflow:hidden;color:var(--texte);text-decoration:none}
   .tuile:hover{box-shadow:0 0 0 3px var(--or)}
   .tuile img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#000;display:block}
   .tuile b{padding:9px 11px 0;font-size:15px;line-height:1.2}
@@ -375,6 +375,17 @@
       </div>
     </a>
     <!-- /appli:magicien -->
+    <!-- appli:bouton -->
+    <a class="jeu" href="bouton/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/bouton.jpg" alt="Un gros bouton rouge luisant dans un socle jaune cerclé d'acier où l'on lit « Ne pas appuyer » et « Danger » ; à côté, un afficheur noir le supplie de s'arrêter, au-dessus d'un compteur d'appuis à chiffres rouges" loading="lazy">
+      <div class="corps">
+        <h2>Le bouton interdit</h2>
+        <p>Un gros bouton rouge sur la tablette du mur, et trois mots : ne pas appuyer. Évidemment, tout le monde appuie, et chaque appui déclenche autre chose. Il supplie, il donne un gage, il s'enfuit sous le doigt, il se dédouble, il fait semblant d'être en panne, il dénonce le coupable sur tous les écrans, il éteint les lampes de la maison. De temps en temps une bougie prend sa place : on souffle dessus, et tout s'éteint pour de bon. Il compte, et au centième appui il ne répond plus de rien. Sans téléphone ; micro, lampes et autres écrans sont facultatifs. Certains effets clignotent vite : un réglage les adoucit.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Sur une tablette</span></div>
+        <span class="lancer">Accrocher le bouton</span>
+      </div>
+    </a>
+    <!-- /appli:bouton -->
     <!-- appli:nappe -->
     <a class="jeu" href="nappe/" data-projete data-rayon="soiree" data-besoin="rien">
       <img src="apercus/nappe.jpg" alt="Table vue de dessus : une rivière transparente coule entre des assiettes blanches, des carpes rouges, blanches et dorées nagent autour des verres, au milieu des nénuphars, des fougères et des galets" loading="lazy">
@@ -1403,7 +1414,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','tableau/','magicien/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','bestiole/','tableau/','magicien/','bouton/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

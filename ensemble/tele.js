@@ -66,7 +66,7 @@ function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),
     if((e.zones||[]).length)l.append(puce('Les trois applis',!e.v.j&&!e.v.d,()=>ordre(e.id,{c:'montre',d:''})));for(const j of e.apps)l.append(puce(NOMS[j]||j,e.v.d===j,()=>ordre(e.id,{c:'montre',d:j})));a.append(l)}
   if(e.r==='tele'||e.r==='sol'){const l=el('div','ligne'),s=(nom,r)=>{const b=bouton(nom,()=>{if(e.r!==r)ordre(e.id,{c:'role',r})},'pt');b.setAttribute('aria-pressed',String(e.r===r));return b};
     l.append(el('span','','Son image va'),s('sur la télé','tele'),s('au sol','sol'));a.append(l)}
-  const l=el('div','ligne');if(e.v.deco)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'?'':'vif'));
+  const l=el('div','ligne');if(e.v.deco&&e.v.l)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'?'':'vif'));
   if(e.v.j||e.v.d||(e.zones||[]).length)l.append(bouton('Boutons et réglages',()=>ouvrePilote(e.id)));a.append(l);return a}
 function peint(){const L=[...ecrans.values()].sort((a,b)=>ORDRE.indexOf(a.e.r)-ORDRE.indexOf(b.e.r)||(a.e.id<b.e.id?-1:1)),V=L.filter(vif),
     s=JSON.stringify(L.map(x=>[x.e.id,x.e.r,x.e.v,x.e.cmd,x.e.apps,x.e.zones,x.e.plein,x.e.son,vif(x)]));
@@ -139,12 +139,12 @@ function peintPilote(){if(!pil||!$('pilote').open)return;const x=ecrans.get(pil)
   if(A&&$('piCorps').contains(A)&&/^(INPUT|SELECT|TEXTAREA)$/.test(A.tagName)&&A.type!=='checkbox')return;
   pilSig=s;const C=[],agit=(i,o,plus)=>ordre(pil,{c:'agit',z:ui.z,q:{i,k:o.k,n:o.n,r:o.r||'',...plus}});
   if(ui&&ui.s.length>1){const l=el('div','ligne parts');for(const[z,n]of ui.s){const b=bouton(n,()=>{pilZ.set(pil,z);regarde()},'pt');b.setAttribute('aria-pressed',String(z===ui.z));l.append(b)}C.push(l)}
-  if(ok&&e.v.deco){const l=el('div','ligne cmd');l.append(commande(e));C.push(l)}
+  if(ok&&e.v.deco&&e.v.l){const l=el('div','ligne cmd');l.append(commande(e));C.push(l)}
   if(ok&&(e.cmd||[]).length){const l=el('div','ligne cmd');for(const[k,nom]of e.cmd)l.append(bouton(k==='suite'?nom+' ▶':'◀ '+nom,()=>ordre(pil,{c:'touche',k}),k==='suite'?'vif':''));C.push(l)}
   /* le bouton qui fait démarrer, souvent tout en bas de la fiche d'un jeu, est repris en haut */
   if(ok&&ui){const l=el('div','ligne cmd');ui.L.forEach((o,i)=>{if(o.k==='b'&&DEPART.test(o.n)&&l.children.length<2){const b=bouton(o.n,()=>{b.classList.add('attend');agit(i,o)},'vif');l.append(b)}});if(l.children.length&&ui.L.length>8)C.push(l)}
   if(!ok);else if(!ui)C.push(el('p','aide','On demande à l’écran ce qu’il montre…'));
-  else if(!ui.L.length)C.push(el('p','aide',e.v.deco?'Les réglages du décor sont derrière « Commander ce décor ».':e.v.j?'Ce jeu ne montre aucun bouton pour l’instant. Les touches du clavier, plus bas, lui parviennent quand même.':'Rien à régler ici pour l’instant.'));
+  else if(!ui.L.length)C.push(el('p','aide',e.v.deco&&e.v.l?'Les réglages du décor sont derrière « Commander ce décor ».':e.v.j?'Ce jeu ne montre aucun bouton pour l’instant. Les touches du clavier, plus bas, lui parviennent quand même.':'Rien à régler ici pour l’instant.'));
   else{let g=null,r=null,ligne=null;const rang=t=>{if(t)C.push(el('p','rang',t))};
     ui.L.forEach((o,i)=>{if((o.g||'')!==g){g=o.g||'';r=null;ligne=null;if(g)C.push(el('h4','',g))}
       if(o.k==='b'){if(!ligne||(o.r||'')!==r){r=o.r||'';rang(r);ligne=el('div','ligne');C.push(ligne)}const b=bouton(o.n||o.r,()=>{b.classList.add('attend');agit(i,o)},'pt');if(o.p)b.setAttribute('aria-pressed','true');ligne.append(b);return}

@@ -137,6 +137,28 @@ Bancs : `node magicien/outils/verif.mjs 20000` rejoue 20 000 donnes de chaque to
 
 Adresse : https://kastet26.github.io/canards/magicien/
 
+## Le bouton interdit
+
+Un gros bouton rouge sur une tablette accrochée au mur, au milieu du passage (`bouton/`) : « Ne pas appuyer ». Chaque appui déclenche autre chose, et le compteur retient le nombre de coupables. Rien à expliquer aux invités, aucun téléphone.
+
+- **Les petites bêtises** : il supplie (et se vexe si on insiste), il donne un gage parmi 38, il s'enfuit sous le doigt, il se dédouble, il se déguise en bouton vert, il pose des questions absurdes, il boude, il s'enferme sous une cloche de verre, il simule une panne.
+- **Les grands moments**, espacés d'au moins quatre minutes (réglable) : le noir total (la tablette, les autres écrans et les lampes, dix secondes), l'alarme générale (« Quelqu'un a appuyé » sur tous les écrans), la bougie qui remplace le bouton. Au centième appui (30, 50, 100 ou 200), le grand final.
+- **La bougie** s'éteint quand on souffle vraiment dessus : le micro de la tablette n'est ouvert que pendant ce moment-là, il ne mesure que la force et la gravité du bruit, rien n'est enregistré ni envoyé. Micro refusé, absent, ou fête trop bruyante : on pince la mèche avec les doigts.
+- **Le 31 décembre**, il se tient tranquille de 23 h 50 à minuit dix : il montre les minutes qui restent, refuse les appuis, et garde un éventuel grand final pour après.
+- **Le clignotement rapide** (environ sept éclairs par seconde sur les écrans) peut déclencher une crise chez une personne épileptique photosensible. Il est permis au départ, sur décision de Geoffrey pour ce jeu-là seulement ; un réglage, montré dès l'accueil, le remplace partout par une lueur lente. Les lampes, elles, ne clignotent jamais vite : le garde-fou de `lumieres/` reste entier.
+
+Les réglages et les essais s'ouvrent par un appui long sur le compteur.
+
+**Les lampes** ne reçoivent qu'un « signe » (`LUM.signe`, voir « Les lumières de la maison ») : une suite d'étapes que le programme du PC joue seul avant de rendre les lampes. Le noir dure donc quinze secondes au plus et se termine même si la tablette s'éteint au milieu. Par défaut les lampes descendent à 3 % ; pour un noir complet, cocher « Autoriser le noir complet » sur la page des lumières. Si la tablette n'a pas la clé des lumières, un écran de la soirée qui l'a transmet le signe.
+
+**Les autres écrans** : la tablette doit partager leur soirée (démarrage guidé, « Tablette », « Le bouton interdit », puis un scan avec le téléphone). `ensemble/bouton.js` affiche alors le noir, l'alarme et le final. Un jeu, une alerte, les Oscars ou l'approche de minuit sur un écran : le bouton garde ses bêtises pour lui.
+
+Fichiers : `effets.js` (chaque bêtise est une fonction : c'est là qu'on en ajoute une), `textes.js` (tout ce qu'il dit, et les gages : le fichier à modifier pour changer un mot), `bouton.js` (scène, appui, choix de la bêtise suivante, 31 décembre, réglages), `bougie.js` (la flamme, l'oreille qui reconnaît un souffle), `liaison.js` (écrans et lampes), `partage.js` et `sons.js` (dessins et bruitages, communs à la tablette et aux écrans). Les images se recalculent avec Blender : `outils/images.py` puis `outils/prepare.py`.
+
+Banc : `node bouton/outils/tbouton.mjs` (site sur le port 8800, relais local sur 8899, et `lumieres/outils/salle.py --relie` pour les lampes ; 90 contrôles environ, une minute et demie : chaque bêtise, vrai micro avec souffle, musique et voix, trois écrans, lampes, minuit). Adresse : `?essai` (sans l'accueil), `?effet=noir`, `?vite=5`, `?date=2026-12-31T23:55:00`.
+
+Adresse : https://kastet26.github.io/canards/bouton/
+
 ## Le tableau vivant
 
 Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on donne quelques prénoms, on choisit « Avec le micro » ou « Sans le micro », et il reste là toute la soirée.
