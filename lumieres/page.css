@@ -119,6 +119,8 @@ input:disabled+.glisse{opacity:.45}
 .qr svg{display:block;width:100%;height:auto}
 .diag{margin-top:22px}.diag textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--bord);background:#14110e;color:#e9e2d8;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto}
 .alerte a{color:inherit;font-weight:700}
+.alerte p{margin:6px 0}.alerte ol{margin:6px 0 0;padding-left:22px}.alerte li{margin:4px 0}
+.inter:has(input:disabled){opacity:.6}
 .note{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;max-width:min(92vw,560px);padding:12px 18px;border-radius:14px;background:#2a231c;border:1px solid var(--bord);box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5}
 .note.souci{border-color:#7a4630}
 @media(max-width:640px){main{padding:18px 14px 80px}.scene{grid-template-columns:1fr;padding:20px 18px}.carte{padding:18px 16px 20px}.orbe{width:76px}.orbe i{width:48px;height:48px}}
