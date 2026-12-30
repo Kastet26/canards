@@ -40,6 +40,8 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
 #att{position:fixed;inset:0;background:var(--fond);display:grid;place-content:center;justify-items:center;gap:10px;padding:26px;text-align:center;z-index:5}
 #att b{font-size:26px;line-height:1.15}
 @media(max-height:640px){.croix{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,44px)}button{min-height:40px}#aide{font-size:15px}}
+.note{font-size:14.5px;line-height:1.3;opacity:.85;margin:6px 2px 0;text-wrap:pretty}button:disabled{opacity:.45}
+.note{font-size:14.5px;line-height:1.3;opacity:.85;margin:6px 2px 0;text-wrap:pretty}button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -51,6 +53,7 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
   <p class="t">Le décor</p><div class="r" id="decors"><button data-v="riviere">Rivière</button><button data-v="train">Train</button><button data-v="craque">Table qui craque</button></div>
   <p class="t">Une surprise maintenant</p>
   <div class="r3" id="moments"></div>
+  <p class="t">La créature de la hotte</p><div class="r3" id="visites"><button data-v="oeil">Son œil s’échappe</button><button data-v="langue">Sa langue</button><button data-v="petits">Les petits yeux</button></div><p id="pont" class="note"></p>
   <div id="nombre" hidden><p class="t"></p><div class="r"><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div>
   <p class="t">Le moment</p><div class="r" id="heures"><button data-v="defile">Défile</button><button data-v="jour">Jour</button><button data-v="soir">Soir</button><button data-v="nuit">Nuit</button></div>
   <p class="t">Dans les assiettes</p><div class="r" id="ass"><button data-v="lumiere">Lumière</button><button data-v="noir">Rien</button><button data-v="eau" id="tapis">Mousse</button></div>
@@ -65,11 +68,12 @@ input[type=range]{width:100%;accent-color:var(--rose);height:36px}
 </div>
 <div class="bas" id="bCale" hidden>
   <div class="r" id="reperes"><button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button><button data-i="3">4</button><button data-i="-1">Tout</button></div>
+  <p class="t">La cuisine est du côté du repère</p><div class="r" id="cuisine"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button><button data-v="-1">Peu importe</button></div>
   <div class="cote"><div><button data-g="moins">Réduire</button><button data-g="gauche">Tourner ↺</button><button data-g="quart">Quart de tour</button></div>
     <div class="croix"><button class="h" data-d="0,-1" aria-label="Vers le jaune">↑</button><button class="g" data-d="-1,0" aria-label="Vers le vert">←</button><button class="pas" id="pas">petit pas</button><button class="d" data-d="1,0" aria-label="Vers le bleu">→</button><button class="b" data-d="0,1" aria-label="Vers le rose">↓</button></div>
     <div><button data-g="plus">Agrandir</button><button data-g="droite">Tourner ↻</button><button data-g="miroir">Miroir</button></div></div>
 </div>
 <div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page de ta table (rivière, train ou table qui craque) doit être ouverte sur l’ordinateur du projecteur.</span></div>
-<script src="../lib/retour-tele.js"></script><script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
+<script src="../lib/retour-tele.js"></script><script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="../lib/paire.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
 </body>
 </html>
