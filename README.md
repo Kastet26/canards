@@ -191,6 +191,24 @@ Banc : `node scanner/outils/tscanner.mjs` (site sur le port 8800 ; parties `main
 
 Adresse : https://kastet26.github.io/canards/scanner/
 
+## L'ascenseur
+
+Une cabine d'ascenseur sur la tablette du mur (`ascenseur/`). On touche un étage, de −2 à 12 : la musique d'attente démarre, les étages défilent, un message absurde s'affiche, et les portes s'ouvrent sur une vraie photo qui bouge (la vache mâche, le mammouth balance la trompe, le gorille respire), avec son ambiance, un mot et une chose à faire. On peut tirer sur l'image du bout du doigt. Plusieurs étages demandés se suivent (cinq au plus).
+
+- **Le 13** : il refuse deux fois, puis cède. La lumière tombe, les portes s'entrouvrent, deux yeux… Une fois sur deux, c'était la vache. L'autre fois, un grand cri et une longue chute. Une fois visité dans la soirée, il ne refuse plus qu'une fois.
+- **Le reste** : une petite panne entre deux étages, de temps en temps ; un bouton de fermeture qui ne sert à rien ; une alarme qui répond ; le compte des étages visités (seize, remis à zéro à midi).
+- Quand personne ne touche, les portes s'ouvrent toutes seules, sans bruit, sur un étage au hasard.
+- **Les coulisses** : appui long sur l'afficheur, au-dessus des portes. Son, musique, frayeur du 13 (décochée : seulement la vache), durée d'ouverture des portes.
+- **Lampes** : seul l'étage 13 leur parle (pénombre passagère, sous le garde-fou du programme). Rien ne clignote vite.
+
+Fichiers : `etages.js` (les étages, tous les mots et les mouvements : le fichier à modifier), `ascenseur.js` (le déroulé), `vues.js` (la photo qui vit, en WebGL : des poignées tirent sur l'image ; sans WebGL, la photo reste fixe), `sons.js`, `places.js` (écrit par `outils/images.py`). Images : `outils/cabine.py` (Blender), puis `images.py` ; photos : `outils/photos.py`, auteurs dans `img/AUTEURS.md` ; musique et ambiances : `outils/sons.py`.
+
+Pour ajouter un étage : une photo dans `img/etages/`, son auteur dans `img/AUTEURS.md` et `auteurs.js`, un son dans `son/`, et un bloc dans `etages.js`. Les boutons, eux, sont dans l'image de la cabine.
+
+Banc : `node ascenseur/outils/tascenseur.mjs` (site sur le port 8800 ; `PARTIE=voyage|treize|textes|repos`). Adresse : `?essai` (tout va plus vite).
+
+Adresse : https://kastet26.github.io/canards/ascenseur/
+
 ## Les surprises de la tablette du mur
 
 Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou Geogame sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le scanner corporel à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.

@@ -1,0 +1,39 @@
+@font-face{font-family:"Dc";src:url(polices/barlow-condensed-700.woff2) format("woff2");font-display:block}
+@font-face{font-family:"D7";src:url(polices/dseg7.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d0e06;color:#fff3df;font:700 18px/1.4 "Dc",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html.pose #geogame-barre{display:none!important}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}p,h1,h2{margin:0}
+#scene{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#1d0e06}
+#mach{position:absolute;will-change:transform}#mach>*{position:absolute}#fond,.etat{inset:0;width:100%;height:100%;pointer-events:none}
+.etat{opacity:0;transition:opacity .6s}#nuit{background:#000}
+/* la lumière de l'étage : une couleur, découpée par l'image de ce qu'elle éclaire dans la cabine */
+#lueur{background:var(--c,#fff);-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+/* derrière les portes */
+#baie{overflow:hidden;background:#000 center/cover no-repeat;touch-action:none}#baie>*{position:absolute}
+#vue{inset:0;width:100%;height:100%}#baie::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 2.4vmin .4vmin #000c;pointer-events:none}
+.porte{top:0;height:100%;width:50.05%;overflow:hidden;will-change:transform;background-repeat:no-repeat}#pG{left:0}#pD{right:0}
+.porte .r{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;transition:opacity .9s}
+#fente{left:50%;top:0;width:.7%;height:100%;margin-left:-.35%;overflow:hidden;opacity:0;transition:opacity .4s}#fente i{position:absolute;left:0;width:100%;height:46%;top:0;background:linear-gradient(#ffe3a000,#fff0c8 40% 60%,#ffe3a000)}
+#mots{left:0;right:0;bottom:0;padding:1.5em .5em .36em;background:linear-gradient(#0000,#000b 48%,#000d);text-align:center;opacity:0;transform:translateY(2vmin);transition:opacity .3s,transform .35s;pointer-events:none}#mots.la{opacity:1;transform:none}
+#mots b,#mots span{display:block;line-height:.98;text-wrap:balance;text-shadow:0 .3vmin 1vmin #000}#mots span{color:#ffd23f}#mots b:empty,#mots span:empty{display:none}
+/* deux yeux dans le noir */
+#yeux{left:50%;top:44%;width:17%;height:9%;margin:0 0 0 -8.5%;opacity:0;display:flex;justify-content:space-between;pointer-events:none;will-change:transform}
+#yeux i{width:34%;height:100%;border-radius:62% 38% 58% 42%/72% 60% 40% 52%;background:radial-gradient(ellipse 13% 60% at var(--x,50%) 50%,#000 0 96%,#0000),radial-gradient(circle at var(--x,50%) 50%,#fff6a8 0,#ffc91e 26%,#ff6a00 58%,#7a1200 88%);box-shadow:0 0 2.4vmin #ff7a0077;transform:scaleY(var(--o,1));transition:transform .09s}#yeux i+i{border-radius:38% 62% 42% 58%/60% 72% 52% 40%}
+/* les deux écrans de la cabine */
+#affiche{display:flex;align-items:center;gap:.42em;padding:0 .42em;overflow:hidden;color:#ffa51f;white-space:nowrap;pointer-events:none}#affiche>*{text-shadow:0 0 .32em #ff860088}
+#num{font:400 .74em/1 "D7";min-width:1.62em;text-align:right}#nom{flex:1;min-width:0;font-size:.98em;line-height:1;text-transform:uppercase;letter-spacing:.02em;text-align:center;transform-origin:50% 50%}
+#fleche{flex:none;width:.42em;height:.52em;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.14}#fleche.haut{animation:mon .7s linear infinite}#fleche.bas{rotate:180deg;animation:mon .7s linear infinite}@keyframes mon{0%{opacity:.15;translate:0 .1em}45%{opacity:1}100%{opacity:.15;translate:0 -.1em}}#fleche.bas{animation-name:des}@keyframes des{0%{opacity:.15;translate:0 -.1em}45%{opacity:1}100%{opacity:.15;translate:0 .1em}}
+#lcd{display:grid;place-items:center;padding:.5%;color:#bfe7ff;text-align:center;overflow:hidden;pointer-events:none}#lcd p{line-height:.98;text-wrap:balance;text-shadow:0 0 .4em #3fa9ff77;max-width:94%}#lcd.non p{color:#ff5a46;text-shadow:0 0 .4em #ff2a1877}
+/* les boutons : la même cabine, boutons allumés, découpée rond par rond */
+#boutons{inset:0;pointer-events:none}.b{position:absolute;border:0;padding:0;background:none;pointer-events:auto;touch-action:none;outline-offset:-3px}.b i{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;transition:opacity .22s;-webkit-mask:radial-gradient(closest-side,#000 86%,#0000);mask:radial-gradient(closest-side,#000 86%,#0000)}.b.on i{opacity:1;transition-duration:.05s}
+.b::after{content:"";position:absolute;inset:17%;border-radius:50%;background:#000;opacity:0;transition:opacity .16s}.b:active::after{opacity:.16}
+#mach.sec #rouge,#mach.sec .porte .r{opacity:1}#mach.noir #nuit{opacity:1!important;transition-duration:.05s}#mach.noir .porte{visibility:hidden}
+/* les coulisses */
+#coulisses{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#120802d9;overflow:auto}
+.carton{width:min(620px,100%);background:#331b0d;border-radius:14px;padding:20px 22px 22px;box-shadow:0 20px 60px #000a}.entete{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.carton h2{font:700 32px/1.1 "Dc"}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #fff2;font-size:21px;line-height:1.15}.ligne b{display:block}.ligne small{font-size:17px;color:#e2c9ae}
+.inter{appearance:none;flex:none;width:56px;height:32px;border-radius:99px;background:#fff3;position:relative;transition:background .2s;cursor:pointer}.inter::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.inter:checked{background:#d98a1e}.inter:checked::after{transform:translateX(24px)}
+select{background:#1f1007;border:1px solid #fff3;border-radius:9px;padding:9px 12px}
+.boutons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.boutons>*,#cFerme{border:0;border-radius:9px;background:#fff2;padding:10px 16px;color:#fff3df;text-decoration:none;font-size:19px}.note{margin-top:14px;color:#d9bfa3;font-size:16px;line-height:1.25}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff}
