@@ -1,0 +1,33 @@
+{
+  "id": "/canards/bouton/",
+  "name": "Le bouton interdit",
+  "short_name": "Bouton interdit",
+  "description": "Un gros bouton rouge sur une tablette accrochée au mur : ne pas appuyer. Il supplie, il fuit, il boude, il éteint les lampes de la maison, et il compte les coupables.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#11161a",
+  "theme_color": "#11161a",
+  "icons": [
+    {
+      "src": "icones/bouton-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/bouton-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/bouton-masque-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

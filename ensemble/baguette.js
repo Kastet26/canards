@@ -10,7 +10,7 @@
      Le même sort lancé par un autre invité dans les trois secondes s'y ajoute : les deux noms, le dessin redouble.
      « Toutvabienum » est le contre-sort : il range le sort en cours (après deux secondes et demie, le temps de le voir).
      Huit secondes de repos par invité ; entre deux grands sorts, le repos choisi par l'hôte (3 s, 30 s ou 2 min).
-     Les baguettes dorment pendant un jeu, la cérémonie des Oscars, une alerte, le QR code affiché, une annonce du pilote automatique, et de deux minutes
+     Les baguettes dorment pendant un jeu, la cérémonie des Oscars, une alerte, le bouton interdit, le QR code affiché, une annonce du pilote automatique, et de deux minutes
      avant minuit jusqu'à la fin du feu d'artifice. Un sort en cours s'efface alors tout de suite. Un écran qui montre un décor (la table, la hotte) n'est pas touché.
 
    LES ORDRES (par la liaison de regie.js, donc réservés à qui tient la clé de l'hôte)
@@ -43,6 +43,7 @@ const pilote=()=>{try{const P=window.PILOTE;return!!P&&(!!P.voteEnCours||!!(P.vu
 function dodo(){if(!regl.on)return'range';
   const c=window.MINUIT&&MINUIT.cours;if(c&&(c.ph==='minute'||c.ph==='dix'||c.ph==='fete'||(c.ph==='approche'&&c.r<120)))return'minuit';
   if((window.ALERTES&&ALERTES.cours)||vifs().some(e=>e.al))return'alerte';
+  if(window.__boutonE&&__boutonE.cours)return'bouton';                 // le bouton interdit (bouton.js) occupe les écrans et les lampes
   if((E.jeu&&!deco())||vifs().some(e=>e.v&&e.v.j&&!e.v.deco))return'jeu';
   if((E.role==='tele'&&E.vue==='oscars/')||vifs().some(e=>e.r==='tele'&&e.v&&e.v.d==='oscars/'))return'oscars';
   if(E.qr||vifs().some(e=>e.qr>0))return'qr';
