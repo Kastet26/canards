@@ -147,7 +147,7 @@ const lestouches=e=>{if(!$('coulisses').hidden||e.ctrlKey||e.metaKey||e.altKey)r
 /* ---------- les coulisses */
 function regles(){for(const e of document.querySelectorAll('[data-regl]'))e.type==='checkbox'?e.checked=!!G[e.dataset.regl]:e.value=String(G[e.dataset.regl]);$('cNote').textContent=`${N} article${N>1?'s':''} vendu${N>1?'s':''} sur cette tablette. Numéros secrets : 00, 42, 77 et 99.`}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.regl;if(!k)return;G[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;garde()});$('cFerme').onclick=()=>{$('coulisses').hidden=true};$('cEssai').onclick=()=>{$('coulisses').hidden=true;if(phase==='repos'){jeton++;sers(un(CLES),jeton,{coince:true})}};
-$('cPlein').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}};
+if(parent!==window)document.querySelector('a.bt').hidden=true;$('cPlein').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}};
 let pose=0;document.documentElement.classList.add('pose');addEventListener('mousemove',()=>{document.documentElement.classList.remove('pose');clearTimeout(pose);pose=setTimeout(()=>document.documentElement.classList.add('pose'),2500)});
 /* ---------- en route */
 addEventListener('resize',place);place();led.dis(DIT.invite);

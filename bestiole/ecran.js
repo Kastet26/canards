@@ -39,7 +39,7 @@ function recoit(t,m){if(!m||typeof m!=='object')return;const g=t.slice((SUJET+co
     V=m;vuE=Date.now();peint();return}
   if(g==='/v'){if(role==='copie'&&m.moi!==MOI)montre(m.e,m.a||{});return}
   if(role!=='chef'||typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.id))return;
-  const p=VIE.invite(m.id,nettoie(m.n,12)||'Invité',clamp(m.c|0,0,COULEURS.length-1));if(!p)return;
+  const p=VIE.invite(m.id,m.ecran?'':nettoie(m.n,12)||'Invité',clamp(m.c|0,0,COULEURS.length-1));if(!p)return;
   if(m.t==='c')VIE.calin(p,+m.x);else if(m.t==='d')VIE.danse(p);else if(m.t==='g')VIE.guili(p,m.q);
   else if(m.t==='m'&&typeof m.k==='string'&&m.k.length<20){p.fait=p.fait||new Map();if(!p.fait.has(m.k)){p.fait.set(m.k,VIE.repas(p,String(m.met)));if(p.fait.size>30)p.fait.delete(p.fait.keys().next().value)}publie('/r/'+p.id,{k:m.k,...p.fait.get(m.k)});etat(true)}}
 /* un écran qui recopie et n'entend plus rien, sur le même appareil que le maître : il reprend la bestiole là où elle en était */
@@ -123,7 +123,7 @@ function peint(){if(!V)return;const v=V,b=$('bulle');
   const c=$('cadeau');c.replaceChildren();const g=document.createElement('b');g.textContent=v.xp+(v.xp>1?' vœux exaucés':' vœu exaucé');c.append(g);
   if(v.suiv)c.append(' · encore '+v.suiv[1]+' pour gagner '+v.suiv[0]);else c.append(' · '+v.nom+' a tout gagné !');
   if(v.ch){c.append(document.createElement('br'),'Son chouchou : ');const k=document.createElement('b');k.textContent=v.ch[0];c.append(k)}
-  $('cTitre').replaceChildren('Occupe-toi',document.createElement('br'),'de '+v.nom+' !');$('cAide').textContent=v.pr>1?v.pr+' invités s’en occupent':v.pr===1?'1 invité s’en occupe':'Scanne avec ton téléphone';
+  $('cTitre').replaceChildren('Occupe-toi',document.createElement('br'),'de '+v.nom+' !');$('cAide').textContent=v.pr>1?v.pr+' invités s’en occupent':v.pr===1?'1 invité s’en occupe':PARAM.has('mur')?'Du bout du doigt : caresse, chatouille…':APPLIS.sansQR?'Avec ton téléphone':'Scanne avec ton téléphone';
   document.title=v.nom+' · la bestiole de la fête'}
 /* de petits gestes spontanés, selon l'humeur (le maître les décide, les copies les reçoivent) */
 setInterval(()=>{if(role!=='chef'||!V||Date.now()<idle||V.bet)return;idle=Date.now()+9000+Math.random()*14000;
@@ -141,9 +141,11 @@ function lien(){const base=new URL('.',location.href).href,r=PARAM.get('relais')
 
 /* ---------- on la touche directement sur la tablette : caresse en glissant, chatouille en tapotant ---------- */
 {const c=$('bete');let bas=false,der=0,chemin=0,x0=0,y0=0,t0=0;const moi=()=>VIE.invite(MOI,'',0);
+  /* en copie (un autre écran tient la bestiole), le geste part à celui qui la tient, comme celui d'un téléphone */
+  const geste=(t,o)=>{if(role==='chef')return t==='c'?VIE.calin(moi(),o.x):VIE.guili(moi(),o.q);if(role==='copie')publie('/j/'+MOI,{id:MOI,ecran:1,t,...o})};
   c.addEventListener('pointerdown',e=>{bas=true;chemin=0;x0=e.clientX;y0=e.clientY;t0=Date.now()});
-  c.addEventListener('pointermove',e=>{if(!bas||role!=='chef')return;chemin+=Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0);x0=e.clientX;y0=e.clientY;const t=Date.now();if(chemin>40&&t-der>330){der=t;chemin=0;VIE.calin(moi(),(e.clientX/innerWidth-.45)*4)}});
-  const fin=()=>{if(bas&&role==='chef'&&Date.now()-t0<260&&chemin<30)VIE.guili(moi(),2);bas=false};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',()=>bas=false)}
+  c.addEventListener('pointermove',e=>{if(!bas)return;chemin+=Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0);x0=e.clientX;y0=e.clientY;const t=Date.now();if(chemin>40&&t-der>330){der=t;chemin=0;geste('c',{x:(e.clientX/innerWidth-.45)*4})}});
+  const fin=()=>{if(bas&&Date.now()-t0<260&&chemin<30)geste('g',{q:2});bas=false};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',()=>bas=false)}
 
 /* ---------- commandes, réglages ---------- */
 let tCalme=0;const reveille=()=>{document.body.classList.remove('calme');clearTimeout(tCalme);tCalme=setTimeout(()=>{if(!$('fiche').open)document.body.classList.add('calme')},5000)};

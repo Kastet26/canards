@@ -2,7 +2,7 @@
    La liste vient du catalogue de lib/alertes.js : une alerte ajoutée là-bas paraît ici toute seule. Les ordres sont décrits en tête de ensemble/alertes.js.
    Ce fichier s'ajoute à tele.js (TELE) sans rien y changer : il pose sa rubrique après « La musique ». */
 (()=>{
-const va=()=>{const T=window.TELE,A=window.ALERTES;if(!T||!A||document.getElementById('sAl'))return;const{el,bouton,dit}=T,RANG=['salon','tele','tout','sol'],ECARTS=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 heure']];
+const va=()=>{const T=window.TELE,A=window.ALERTES;if(!T||!A||document.getElementById('sAl'))return;const{el,bouton,dit}=T,RANG=['salon','tele','tout','mur','sol'],ECARTS=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 heure']];
   const st=el('style');st.textContent=`#bAlerte{width:100%;min-height:68px;font-size:24px;font-weight:800;font-stretch:84%;letter-spacing:.02em;box-shadow:inset 0 -4px 0 #0003}
 #alCours b{display:block;font:800 21px/1.15 "Bricolage",sans-serif;font-stretch:84%}#alCours span{display:block;margin-top:3px;color:#d8c9cf;font-size:15.5px}
 #alCours{display:flex;flex-direction:column;gap:12px}#alCours .ligne .b{flex:1 1 100%}

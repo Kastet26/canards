@@ -1,7 +1,7 @@
 /* Le démarrage guidé de Geogame : la même page s'ouvre sur CHAQUE appareil de la maison, dans n'importe quel ordre.
 
    1. La première fois, l'appareil demande « Quel écran est-ce ? » et s'en souvient (localStorage geogame_poste) :
-        {r:'salon'|'tele'|'sol'|'tout'   un écran de la soirée (les rôles de ensemble/ensemble.js)
+        {r:'salon'|'tele'|'sol'|'mur'|'tout'   un écran de la soirée (les rôles de ensemble/ensemble.js)
          r:'tel'                         le téléphone de l'hôte, la télécommande
          r:'page', h:'tableau/'          une tablette qui montre toujours la même page ; seul:1 : on a choisi de ne pas la relier à la maison
          lie:'ABCD'                      la soirée à laquelle cet écran a été relié ('' ou absent : pas encore)
@@ -36,19 +36,21 @@ const DESSINS={
   tele:'<rect x="6" y="4" width="80" height="46" rx="4"/><path d="M30 58h32M40 20l14 8-14 8z"/>',
   sol:'<rect x="30" y="3" width="32" height="14" rx="3"/><path d="M38 17 10 58h72L54 17M46 34v12M40 40h12"/>',
   tout:'<rect x="14" y="8" width="64" height="46" rx="6"/><path d="M26 22h40M26 31h40M26 40h22"/>',
+  mur:'<rect x="14" y="6" width="64" height="50" rx="6"/><path d="M46 16l4 9 10 1-7.500 6.500 2.300 9.500-8.800-5.200-8.800 5.200 2.300-9.500L32 26l10-1z"/>',
   tab:'<rect x="14" y="8" width="64" height="46" rx="6"/><circle cx="70" cy="31" r="2"/><path d="M26 20h32v22H26z"/>',
   tel:'<rect x="30" y="3" width="32" height="56" rx="7"/><path d="M41 10h10"/><circle cx="46" cy="27" r="7"/><path d="M40 43h4M48 43h4M40 50h4M48 50h4"/>',
   page:'<rect x="20" y="4" width="52" height="54" rx="4"/><rect x="28" y="12" width="36" height="38" rx="2"/><circle cx="46" cy="27" r="6"/><path d="M36 44c2-7 18-7 20 0"/>'};
 const dessin=k=>'<svg viewBox="0 0 92 62" aria-hidden="true">'+(DESSINS[k]||DESSINS.tout)+'</svg>';
 /* les rôles d'un écran de la soirée, avec leurs noms de ensemble/ */
-const ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',tout:'Écran en plus'},ORDRE=['salon','tele','sol','tout'];
+const ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',mur:'Tablette du mur',tout:'Écran en plus'},ORDRE=['salon','tele','sol','mur','tout'];
 const CARTES=[
   ['salon','Écran du salon','Il reste allumé toute la soirée : les photos en grand, les missions et le juke-box.'],
   ['tele','Télé','Les jeux à téléphones, la bestiole entre deux jeux, la cérémonie des Oscars.'],
   ['sol','Vidéoprojecteur au sol','Les jeux où l’on joue debout sur l’image.'],
-  ['tab','Tablette','Au mur ou sur un support : le tableau vivant, le magicien, ou les applis de la soirée.'],
+  ['tab','Tablette','Au mur ou sur un support : les surprises de la soirée, l’une après l’autre, ou une seule.'],
   ['tel','Mon téléphone','La télécommande : il pilote tous les écrans, et il sert à les relier.']];
 const PAGES=[
+  ['mur','Les surprises de la soirée','Le scanner corporel, la bestiole, le distributeur, le bouton interdit… Elles se relaient toute la soirée, et ton téléphone les commande.','mur'],
   ['tout','Les applis de la soirée','Photos, missions, juke-box, Oscars, bestiole : une à la fois, pilotées depuis ton téléphone.','tout'],
   ['tableau/','Le tableau vivant','Un portrait ancien accroché au mur, qui suit les invités du regard et leur joue des tours.','page'],
   ['magicien/','Le magicien de poche','Des tours de cartes sur la tablette : on ne touche qu’à la cloche.','page'],
@@ -81,11 +83,11 @@ const adresse=p=>'../'+(p.r==='page'?p.h+(RL&&aRelier(p)?'?'+RL:''):'ensemble/?r
 function route(){const p=poste();if(!p.r||(p.r==='page'&&!PAGES.some(x=>x[0]===p.h&&x[3]==='page')))return question();if(p.r==='tel')return maisonVue();if(p.lie||!aRelier(p)||(p.r==='page'&&p.seul))return pretVue();scanVue()}
 
 /* ---------- 1. quel écran est-ce ? ---------- */
-function carte([k,nom,mot],conseil,f){const b=el('button',conseil?'conseil':'');b.type='button';b.dataset.r=k;b.innerHTML=dessin(k==='tout'?'tout':k);if(conseil)b.append(el('em','','Sans doute celui-ci'));b.append(el('b','',nom),el('span','',mot));b.onclick=f;return b}
+function carte([k,nom,mot],conseil,f){const b=el('button',conseil?'conseil':'');b.type='button';b.dataset.r=k;b.innerHTML=dessin(k==='tout'?'tout':k);if(conseil)b.append(el('em','',conseil===true?'Sans doute celui-ci':conseil));b.append(el('b','',nom),el('span','',mot));b.onclick=f;return b}
 function question(){montre('question');const C=CARTES.filter(c=>GENRE!=='pc'||c[0]!=='tel'),vise=GENRE==='tel'?'tel':GENRE==='tab'?'tab':'';C.sort((a,b)=>(b[0]===vise)-(a[0]===vise));
   $('qTitre').textContent=GENRE==='pc'?'Quel écran est-ce ?':'Quel appareil est-ce ?';
   $('roles').replaceChildren(...C.map(c=>carte(c,c[0]===vise,()=>choisit(c[0]))))}
-function choisit(r){if(r==='tab'){montre('tablette');$('pages').replaceChildren(...PAGES.map(p=>{const b=carte([p[3]==='page'?'page':'tout',p[1],p[2]],false,()=>{if(p[3]==='page'){garde({r:'page',h:p[0],seul:0});route()}else choisit('tout')});b.dataset.h=p[0];return b}));return}
+function choisit(r){if(r==='tab'){montre('tablette');$('pages').replaceChildren(...PAGES.map(p=>{const b=carte([p[3],p[1],p[2]],p[3]==='mur'?'Pour la tablette du mur':false,()=>{if(p[3]==='page'){garde({r:'page',h:p[0],seul:0});route()}else choisit(p[3])});b.dataset.h=p[0];return b}));return}
   garde({r,h:''});route()}
 for(const b of document.querySelectorAll('[data-va=question]'))b.onclick=question;
 
@@ -145,7 +147,7 @@ async function maisonVue(){montre('maison');const H=maison(),ecrans=new Map();le
     for(const c of connus){const i=reste.indexOf(classe(c.r));if(i>=0)reste.splice(i,1);else dorment.push(c)}
     const s=JSON.stringify([V.map(e=>[e.id,e.r,e.plein,e.son]),dorment.map(c=>c.r),!!(R&&R.lie)]);if(s===sig)return;sig=s;
     $('liste').replaceChildren(...V.map(e=>{if(!ROLES[e.r])return ligne('tout','Un écran attend son rôle','allumé',true,'Choisis son rôle sur l’écran lui-même, ou dans la télécommande.');
-        const avis=[];if(!e.plein)avis.push(e.r==='tout'?'Pas en plein écran : bouton « Plein écran », en haut de l’écran.':'Pas en plein écran : touche F11 de son clavier.');
+        const avis=[];if(!e.plein)avis.push(e.r==='mur'?'Touche-la une fois : elle prendra tout l’écran.':e.r==='tout'?'Pas en plein écran : bouton « Plein écran », en haut de l’écran.':'Pas en plein écran : touche F11 de son clavier.');
         if(!e.son)avis.push((e.r==='salon'||e.r==='tout'?'Sa sonnette reste muette':'Le son de ses jeux peut rester coupé')+' tant qu’on n’a pas cliqué une fois dessus.');
         return ligne(e.r,ROLES[e.r],'allumé',true,avis.join(' '))}),
       ...dorment.sort((a,b)=>ORDRE.indexOf(a.r)-ORDRE.indexOf(b.r)).map(c=>ligne(c.r,ROLES[c.r],'éteint : ouvre Geogame dessus',false)));

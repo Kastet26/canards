@@ -1,0 +1,10 @@
+Le scanner corporel : ce qui vient d'ailleurs
+
+Polices (ce dossier), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Barlow Condensed (700) et Barlow Semi Condensed (600), Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Le corps et la main en fils de lumière (img/corps.webp, img/main.webp) sont calculés d'après le corps humain de base du projet MakeHuman
+(base.obj, The MakeHuman team, http://www.makehumancommunity.org), donné au domaine public (CC0 1.0).
+
+La console est modélisée et calculée pour cette page (outils/, Blender). Tous les bruits sont fabriqués par le navigateur (sons.js).
+La marque et les résultats sont inventés : cette machine ne mesure rien.

@@ -222,6 +222,9 @@
   .tuile b{padding:9px 11px 0;font-size:15px;line-height:1.2}
   .tuile span{padding:3px 11px 0;font-size:13px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tuile i{padding:5px 11px 10px;font-style:normal;font-weight:700;font-size:12.5px;color:var(--or);margin-top:auto}
+  /* sur un écran large, tout tient sans défiler : des lignes rangées en colonnes, le détail est dans la fiche */
+  @media (min-width:821px){.groupes{display:block;columns:4 250px;column-gap:20px}.groupe{break-inside:avoid;padding-bottom:18px}.groupe>div{flex-direction:column;flex-wrap:nowrap;gap:8px}
+    .groupe .tuile{width:100%;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:1fr auto;min-height:76px}.groupe .tuile img{grid-row:1/3;height:100%;aspect-ratio:auto;position:relative}.groupe .tuile span{display:none}.groupe .tuile b{padding:9px 10px 2px 12px;font-size:15.5px}.groupe .tuile i{padding:0 10px 9px 12px}}
   #resultats h2{margin:18px 0 8px;font:400 23px/1.15 "Lilita One",system-ui,sans-serif;color:var(--or)}
   #resultats h2 small{font:400 14px system-ui,sans-serif;color:var(--doux);margin-left:8px}
   #resultats .trouves{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
@@ -408,6 +411,17 @@
       </div>
     </a>
     <!-- /appli:distributeur -->
+    <!-- appli:scanner -->
+    <a class="jeu" href="scanner/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/scanner.jpg" alt="Une console de laboratoire blanche et orange, le « Véritomètre 3000 » : sur le moniteur, un corps en fils de lumière bleue et ses trouvailles, « Oreilles : décoratives » ; à droite, une main vue aux rayons sous un faisceau" loading="lazy">
+      <div class="corps">
+        <h2>Le scanner corporel</h2>
+        <p>On pose la main sur la tablette du mur, un rayon la parcourt, un corps en fils de lumière tourne sur le moniteur, et le rapport tombe : 60 % fromage, 30 % mauvaise foi, 10 % rythme. Avec un diagnostic, une ordonnance à suivre tout de suite et un coup de tampon. Une deuxième main, et la machine calcule la compatibilité. Parfait à l'arrivée : tout le monde y passe.</p>
+        <div class="infos"><span>Tout le monde y passe</span><span>5 secondes</span><span>Sur une tablette</span></div>
+        <span class="lancer">Allumer le scanner</span>
+      </div>
+    </a>
+    <!-- /appli:scanner -->
     <!-- appli:nappe -->
     <a class="jeu" href="nappe/" data-projete data-rayon="soiree" data-besoin="rien">
       <img src="apercus/nappe.jpg" alt="Table vue de dessus : une rivière transparente coule entre des assiettes blanches, des carpes rouges, blanches et dorées nagent autour des verres, au milieu des nénuphars, des fougères et des galets" loading="lazy">
@@ -1447,7 +1461,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','scanner/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment
@@ -1499,7 +1513,7 @@ for(const lieu of['tele','sol']){const P=$(lieu==='tele'?'#pTele':'#pSol'),bons=
 /* l'ambiance de la fête : ce qui reste allumé toute la soirée */
 const AMB=[];{const P=$('#pAmb'),dep=par[R.DEPART],G=R.AMB.map(g=>[g[0],g[1].map(x=>{const c=par[x[0]]||{h:x[0],infos:[],lancer:''};return{c:{...c,t:x[2]||c.t,p:x[3]||c.p,i:x[4]||c.i,tc:/^telecommande:/.test(x[0])},ou:x[1]}}).filter(x=>x.c.t)]);
   const vus=new Set(G.flatMap(g=>g[1].map(x=>x.c.h))),neufs=Object.values(par).filter(c=>c.appli&&!CACHE.has(c.h)&&c.h!==R.DEPART&&!vus.has(c.h)).map(c=>({c,ou:''}));if(neufs.length)G.unshift(['Nouveautés',neufs]);
-  P.append(el('p','','Ce qui reste allumé pendant que la fête continue. Rien à relancer : chacun y participe quand il veut, depuis son téléphone.'));
+  P.append(el('p','','Ce qui reste allumé pendant que la fête continue. Rien à relancer : chacun y participe quand il veut.'));
   const A=el('div','ambi'),B=el('div','groupes');if(dep){const d=el('div');d.append(el('h2','depH','Pour démarrer'));const k=el('div','depart'),b=el('a','bouton','Démarrer la soirée');b.href=dep.h;
     k.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="10" rx="1.5"/><path d="M6 18h6"/></svg>';
     k.append(el('h3','','Tout lancer sur mes écrans'),el('p','','Salon, télé, sol, tablette : chaque écran prend son rôle, et ton téléphone pilote le tout.'),b);d.append(k);A.append(d)}

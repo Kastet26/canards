@@ -176,6 +176,34 @@ Banc : `node distributeur/outils/tdistri.mjs` (site sur le port 8800 ; parties `
 
 Adresse : https://kastet26.github.io/canards/distributeur/
 
+## Le scanner corporel
+
+Une console de laboratoire sur la tablette du mur (`scanner/`), le « Véritomètre 3000 ». On pose la main sur la plaque, un rayon la parcourt cinq secondes, un corps en fils de lumière se balance sur le moniteur avec trois trouvailles (« Foie : en réunion »), et le rapport remplit la tablette : trois ingrédients en pour cent, un diagnostic, une ordonnance à suivre tout de suite, un coup de tampon.
+
+- « Comparer avec quelqu'un » : une deuxième main, et la machine donne la compatibilité des deux sujets.
+- Une paume entière perd souvent le contact aux yeux d'une tablette : le scan continue alors tout seul. Main levée pour de vrai : elle la réclame deux secondes, puis rend un rapport d'impatient. Sept doigts ou plus : un rapport de groupe. Une fois sur sept environ, un rapport rare (royal, extraterrestre, trois chats dans un manteau…).
+- Le record de la soirée et le nombre de sujets passent au repos ; ils repartent de zéro à midi.
+- Tablette couchée ou debout. Réglages par un appui long sur le nom de la machine : son, durée du scan, durée du rapport.
+
+Fichiers : `textes.js` (tous les mots : le fichier à modifier), `scanner.js` (le déroulé, le moniteur, la plaque, le rapport), `sons.js`, `places.js` (écrit par `outils/images.py`). Images : `outils/corps.py` (le corps et la main, d'après le corps de base de MakeHuman, CC0), `outils/console.py`, puis `images.py`.
+
+Banc : `node scanner/outils/tscanner.mjs` (site sur le port 8800 ; parties `main`, `duo`, `textes`, `tel`). Adresse : `?essai` (tout va plus vite), `&rare` (que des rapports rares).
+
+Adresse : https://kastet26.github.io/canards/scanner/
+
+## Les surprises de la tablette du mur
+
+Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou Geogame sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le scanner corporel à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.
+
+- Elle ne change jamais sous les doigts de quelqu'un : deux minutes sans que personne la touche, et la page qui dit que rien n'est en cours (`window.SURPRISE.occupe()`). Rien ne bouge non plus pendant une alerte, minuit ou un jeu lancé dessus.
+- La télécommande a une rubrique « La tablette du mur » : surprise suivante, garder celle-ci, en montrer une tout de suite, passer à un autre moment de la soirée, régler les heures.
+- La bestiole y est la même que sur la télé : la tablette la recopie, et les caresses partent à l'écran qui la tient. Si cet écran s'éteint, la tablette la reprend.
+- La barre du haut ne descend que la première minute, puis en touchant trois fois de suite tout en haut de l'écran.
+
+Pour ajouter une surprise : une ligne dans `ensemble/surprises.js` (la liste, les moments, les durées). L'écran : `ensemble/tablette.js` ; la télécommande : `ensemble/tablette-tele.js` ; le rideau : `ensemble/outils/rideau.py`.
+
+Banc : `node ensemble/outils/ttablette.mjs` (site sur 8800, relais sur 8899 ; parties `tourne`, `commande`, `bestiole`, `debout`).
+
 ## Le tableau vivant
 
 Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on donne quelques prénoms, on choisit « Avec le micro » ou « Sans le micro », et il reste là toute la soirée.

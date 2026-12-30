@@ -2,7 +2,7 @@
    La liste des sorts vient de lib/baguette.js. Les ordres sont décrits en tête de ensemble/baguette.js.
    Ce fichier s'ajoute à tele.js (TELE) sans rien y changer : il pose sa rubrique après « Minuit partout ». */
 (()=>{
-const va=()=>{const T=window.TELE,B=window.BAGUETTE;if(!T||!B||document.getElementById('sBag'))return;const{el,bouton,dit}=T,RANG=['salon','tele','tout','sol'],RYTHMES=[[3,'Sans attendre'],[30,'30 s'],[120,'2 min']];
+const va=()=>{const T=window.TELE,B=window.BAGUETTE;if(!T||!B||document.getElementById('sBag'))return;const{el,bouton,dit}=T,RANG=['salon','tele','tout','mur','sol'],RYTHMES=[[3,'Sans attendre'],[30,'30 s'],[120,'2 min']];
   const st=el('style');st.textContent=`#bagEtat{display:flex;flex-direction:column;gap:10px}#bagEtat b{display:block;font:800 21px/1.15 "Bricolage",sans-serif;font-stretch:84%}#bagEtat span{display:block;margin-top:3px;color:#d8c9cf;font-size:15.5px}
 #bagStop{width:100%;min-height:60px;font-size:20px;font-weight:800}#bagPlus{display:flex;flex-direction:column;gap:10px;padding-top:4px;border-top:1px solid #ffffff1f}`;document.head.append(st);
   const DODO={jeu:'Elles dorment pendant le jeu.',minuit:'Elles dorment autour de minuit.',alerte:'Elles dorment pendant l’alerte.',bouton:'Elles dorment : quelqu’un a appuyé sur le bouton interdit.',oscars:'Elles dorment pendant la cérémonie.',qr:'Elles dorment tant que le QR code est affiché.',pilote:'Elles dorment pendant l’annonce du pilote automatique.'};

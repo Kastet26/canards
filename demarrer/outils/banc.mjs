@@ -1,6 +1,6 @@
 /* Le démarrage guidé, de bout en bout, avec de faux appareils : un PC fixe, un portable, une tablette, le téléphone de l'hôte, un second téléphone.
    Site sur 8800 (npx http-server -p 8800 -c-1), relais local sur 8899 (cachee/outils/broker.mjs).
-     node banc.mjs            tous les contrôles          CAP=dossier : captures en plus          PARTIE=viseur, maison ou bouton : une seule partie */
+     node banc.mjs            tous les contrôles          CAP=dossier : captures en plus          PARTIE=viseur, maison, bouton ou mur : une seule partie */
 import {createRequire} from 'module';import {writeFileSync} from 'fs';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
 const B='http://127.0.0.1:8800/',REL='ws://127.0.0.1:8899',RL='relais='+encodeURIComponent(REL),CAP=process.env.CAP?process.env.CAP.replace(/\/?$/,'/'):'',PARTIE=process.env.PARTIE||'';
 const ARGS=['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'];
@@ -16,6 +16,17 @@ const E=p=>p.evaluate(()=>({soiree:APPLIS.soiree,role:__ensemble.role,autres:__e
 const surEnsemble=(p,r,ms=20000)=>p.waitForFunction(r=>/\/ensemble\/\?r=/.test(location.href)&&window.__ensemble&&__ensemble.role===r&&__ensemble.pret,r,{timeout:ms}).then(()=>true,()=>false);
 const liste=p=>p.$$eval('#liste .app',L=>L.map(a=>(a.querySelector('b').textContent+' : '+a.querySelector('.etat span').textContent).replace(/\u00a0/g,' ')));
 const ouvre=(p,q='')=>p.goto(B+'demarrer/?'+RL+q);
+
+/* ----- les surprises de la tablette du mur : un rôle de la soirée ----- */
+if(!PARTIE||PARTIE==='mur'){console.log('— les surprises sur une tablette neuve');
+const S={code:'QZKP',k:'abcdefghjkmn',g:'npqrstuvwxyz'},t=await tablette('mur'),h=await tel('hôte');
+await h.goto(B+'demarrer/?'+RL);await h.evaluate(s=>{localStorage.geogame_poste='{"r":"tel"}';localStorage.geogame_cles=JSON.stringify({[s.code]:s.k});localStorage.geogame_hote=JSON.stringify({[s.code]:s.g});localStorage.geogame_tele=JSON.stringify({code:s.code})},S);
+await ouvre(t);await vue(t,'question');await t.click('#roles button[data-r=tab]');ok(await t.$eval('#pages button',b=>b.dataset.h==='mur'&&b.classList.contains('conseil')),'la tablette propose d’abord « Les surprises de la soirée »');await cap(t,'21-tablette-mur');
+await t.click('#pages button[data-h=mur]');ok(await vue(t,'scan'),'elle montre son QR code');ok(/Tablette du mur/.test(await t.textContent('#scanRole')),'le code dit à qui il est');await t.waitForSelector('#scanEtat.ok',{timeout:10000});
+await h.goto(await t.evaluate(()=>__demarrer.lien));await h.waitForFunction(()=>/est relié/i.test(document.getElementById('lTitre').textContent),null,{timeout:15000}).then(()=>ok(true,'le téléphone la relie, sans question'),()=>ok(false,'le téléphone la relie'));
+ok(await surEnsemble(t,'mur'),'elle devient la tablette du mur');await t.waitForFunction(()=>TABLETTE.cadre&&!TABLETTE.etape,null,{timeout:25000}).then(()=>ok(true,'une surprise est là'),()=>ok(false,'une surprise est là'));
+await h.goto(B+'ensemble/m.html?p=QZKP&'+RL);await h.waitForSelector('#sTab:not([hidden])',{timeout:15000}).then(()=>ok(true,'la télécommande a sa rubrique « La tablette du mur »'),()=>ok(false,'la télécommande a sa rubrique'));
+await t.context().close();await h.context().close()}
 
 /* ----- le bouton interdit : une page de tablette qui, elle, gagne à être reliée ----- */
 if(!PARTIE||PARTIE==='bouton'){console.log('— le bouton interdit sur une tablette neuve');
