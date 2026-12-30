@@ -37,44 +37,6 @@ vec3 teinteDim(){return dim<1.5?vec3(.35,.8,.85):dim<2.5?vec3(1.,.52,.30):dim<3.
 const VS_POS=`varying vec3 P;varying vec3 N;attribute vec3 teinte;varying vec3 C;void main(){vec4 w=modelMatrix*vec4(position,1.);P=vec3(w.x,-w.y,-w.z);vec3 n=normalize(mat3(modelMatrix)*normal);N=vec3(n.x,-n.y,-n.z);C=teinte;gl_Position=projectionMatrix*viewMatrix*w;}`;
 /* plein cadre, avec la direction du regard */
 const VS_FOND=`varying vec3 D;uniform mat4 inv;void main(){vec4 w=inv*vec4(position.xy,0.,1.);D=w.xyz/w.w;gl_Position=vec4(position.xy,0.,1.);}`;
-const FS_ESPACE=COMMUN+`varying vec3 D;uniform vec2 pl,incl,deriv;uniform float zoomP;uniform vec3 pa1,pa2,pa3,pa4,neA,neB;uniform float anneau;
-vec3 etoiles(vec2 p){vec3 c=vec3(0);for(int k=0;k<4;k++){float g=k==0?26.:k==1?48.:k==2?85.:150.;vec2 q=(p+deriv*(k==0?.10:k==1?.06:k==2?.03:.02))*g+float(k)*31.7;vec2 i=floor(q),f=fract(q)-.5;vec2 h=h22(i);float m=h21(i+9.1);
-  if(m>(k==0?.80:k==1?.72:.62)){vec2 o=(h-.5)*.6;float d=length(f-o)/g*1700.;float s=(k==0?2.3:k==1?1.5:k==2?1.0:.75)*(.7+.6*h.x);float sc=.75+.25*sin(t*(1.+3.*h.y)+h.x*40.);
-   vec3 te=mix(vec3(.65,.8,1.),vec3(1.,.82,.6),step(.7,h.y));c+=te*sc*exp(-d*d/(s*s))*(k==0?2.2:k==3?.8:1.4);if(k==0&&m>.93){vec2 e=abs(f-o)/g*1700.;c+=te*sc*.9*(exp(-e.x*1.6-e.y*.13)+exp(-e.y*1.6-e.x*.13));}}}
- return c;}
-vec2 sph(vec3 o,vec3 d,vec3 c,float r){vec3 q=o-c;float b=dot(q,d),e=b*b-dot(q,q)+r*r;if(e<0.)return vec2(-1);e=sqrt(e);return vec2(-b-e,-b+e);}
-float dens(float r){if(r<1.32||r>2.35)return 0.;float x=(r-1.32)/1.03;float n=.55+.45*bruit(vec2(r*46.,3.))-.25*bruit(vec2(r*120.,8.))+.12*bruit(vec2(r*310.,5.));float a=smoothstep(0.,.06,x)*smoothstep(1.,.93,x);a*=1.-.92*smoothstep(.02,.0,abs(x-.62)-.022);return anneau*clamp(a*n*(x<.62?1.:.72)*(.55+.45*smoothstep(0.,.3,x)),0.,1.);}
-void espace(vec3 d,inout vec3 c){
- vec2 p=d.xy/d.z;
- vec2 q=p*3.1+deriv*.18+vec2(2.3,1.1);vec2 w=vec2(fbd(q+vec2(0,t*.012)),fbd(q+5.2));float n=fbd(q+2.4*w),n2=fbd(q*1.7+w*3.+9.);
- float voile=smoothstep(.44,.88,n);c=vec3(.004,.007,.02);
- c+=voile*mix(neA,neB,smoothstep(.44,.70,w.x))*1.25;c+=pow(voile,3.)*vec3(.35,.5,.75)*.8;c*=1.-.85*smoothstep(.42,.70,n2);
- float fil=pow(1.-abs(fbd(q*2.3+w*2.)-.5)*2.,14.);c+=voile*fil*mix(neB,neA,w.y)*.6;
- c+=etoiles(p)*(1.-.4*voile);
- vec3 sol=normalize(vec3(-.62,-.38,-.42));
- {vec3 ce=normalize(vec3(.10+.05*sin(deriv.x*.6),.80,1.))*9.;float R=3.95;vec2 h=sph(vec3(0),d,ce,R);vec3 s2=normalize(vec3(-.35,-.8,-.05));
-  float b=dot(ce,d);float dm=length(ce-b*d);float al=max(dm-R,0.);vec3 nn=normalize(d*b-ce);float jour=smoothstep(-.35,.6,dot(nn,s2));
-  c+=vec3(.18,.5,1.)*jour*(1.8*exp(-al*26.)+.45*exp(-al*7.))*step(R,dm);
-  if(h.x>0.){vec3 n=normalize(d*h.x-ce);vec3 nr=n;{float a=t*.010;nr=vec3(n.x*cos(a)-n.z*sin(a),n.y,n.x*sin(a)+n.z*cos(a));}vec2 u=vec2(nr.x*3.4,nr.z*5.2+nr.y*1.5);float cl=smoothstep(.45,.78,fbd(u*1.5+1.7*vec2(fbd(u*1.8),fbd(u*1.8+4.))));float te=smoothstep(.50,.58,fbd(u*.8+20.));
-   vec3 su=mix(vec3(.01,.07,.26),mix(vec3(.10,.17,.07),vec3(.30,.24,.13),fbd(u*3.+7.)),te);float so=dot(n,s2),l=smoothstep(-.1,.9,so);vec3 hh=normalize(s2-d);float eau=pow(max(dot(n,hh),0.),60.)*(1.-te)*(1.-cl);su=mix(su,vec3(.95),cl*.9);float fr=pow(1.-max(dot(n,-d),0.),2.6);
-   float ville=step(.62,fbd(u*5.+3.))*te*pow(bruit(u*70.),6.)*4.*smoothstep(.05,-.15,so);c=su*l*1.25+eau*vec3(1.,.9,.7)*.9*l+vec3(1.,.7,.3)*ville+vec3(.2,.55,1.)*fr*1.6*l;}}
- vec3 ce=normalize(vec3(pl.x,pl.y,1.))*10.;float R=.86*zoomP;vec3 ax=normalize(vec3(.30+incl.x,-.88,-.36+incl.y));
- vec2 h=sph(vec3(0),d,ce,R);float ta=dot(ce,ax)/dot(d,ax);vec3 pa=d*ta;float ra=length(pa-ce)/R;float da=ta>0.?dens(ra):0.;
- vec3 an=vec3(0);if(da>0.){vec2 om=sph(pa,sol,ce,R);float li=om.y>0.?.05:1.;float ton=bruit(vec2(ra*30.,1.));an=mix(pa1*.6+pa2*.4,pa3,ton)*li*1.15;}
- bool dev=h.x>0.&&ta<h.x;
- if(da>0.&&!dev)c=mix(c,an,da);
- {float b=dot(ce,d);float dm=length(ce-b*d);vec3 nn=normalize(d*b-ce);if(dm>R)c+=pa2*.42*exp(-(dm-R)*14./R)*smoothstep(-.3,.7,dot(nn,sol))*(1.-da);}
- if(h.x>0.){vec3 pt=d*h.x,n=(pt-ce)/R;float la=dot(n,ax);vec3 e1=normalize(cross(ax,vec3(0,0,1))),e2=cross(ax,e1);float lo=atan(dot(n,e1),dot(n,e2))+t*.05;float lt=lo-floor(lo/6.28318)*6.28318;
-  vec2 u=vec2(lt*2.5465,la*5.);vec2 tu=vec2(fbd(u*vec2(1.,3.)),fbd(u*vec2(1.,3.)+7.))-.5;tu+=.35*(vec2(fbd(u*vec2(2.,6.)+tu*3.),fbd(u*vec2(2.,6.)+tu*3.+5.))-.5);float y=la*6.5+tu.x*.85+.18*sin(lo*5.+la*20.);
-  float b=fbd(vec2(y*1.9,3.)+tu*.3),b2=bruit(vec2(y*5.5,9.));vec3 co=mix(pa1,pa2,smoothstep(.28,.70,b));co=mix(co,pa4,.55*smoothstep(.45,.8,b2));co=mix(co,pa3,.6*smoothstep(.62,.9,fbd(u*vec2(1.,7.)+tu*4.)));co*=.88+.28*fbd(u*vec2(4.,14.)+tu*9.);
-  vec2 ov=(vec2(mod(lo+.6,6.283)-3.1,la+.33))*vec2(1.,2.3);float o=length(ov);float ab=.5+.5*sin(o*46.-atan(ov.y,ov.x)*2.+tu.x*9.);co=mix(co,pa1*mix(vec3(1.35,.8,.7),vec3(1.7,1.15,.95),ab*.5),smoothstep(.36,.22,o));co=mix(co,pa3,.5*smoothstep(.05,.0,abs(o-.36)));
-  float l=dot(n,sol);float li=smoothstep(-.06,.85,l);
-  float tr=dot(ce-pt,ax)/dot(sol,ax);if(tr>0.)li*=1.-.80*dens(length(pt+sol*tr-ce)/R);
-  float bo=max(dot(n,-d),0.);co*=li*(.55+.55*pow(bo,.5))*1.3;co+=pa2*pow(1.-bo,3.)*.6*smoothstep(-.1,.5,l);c=co;}
- if(da>0.&&dev)c=mix(c,an,da);
- {float an2=t*.021;vec3 cl=ce*.8+vec3(-1.36*cos(an2),.12*sin(an2),-.9*sin(an2));vec2 h=sph(vec3(0),d,cl,.17);if(h.x>0.&&sin(an2)>-.75){vec3 n=normalize(d*h.x-cl);float g=fbd(n.xy*4.+9.),cr=fbd(n.xy*9.+2.);c=vec3(.62,.66,.72)*(.4+.9*g-.3*smoothstep(.6,.7,cr))*smoothstep(-.05,.8,dot(n,sol))*1.1;}}
-}
-void main(){vec3 w=normalize(vec3(D.x,-D.y,-D.z));vec3 c=vec3(0);espace(w,c);c+=eclat*vec3(1.,.95,.9)*.9;gl_FragColor=vec4(c,1.);}`;
 /* ---------- les décors calculés par Blender (outils/) : trois éclairages séparés, la profondeur, et l'oeil qui se déplace un peu ---------- */
 const DECOR=COMMUN+`varying vec3 D;uniform sampler2D tA,tB,tC,tD,tM;uniform vec3 gain;uniform vec2 oeil,incl;
 vec2 uvD(vec2 p){return vec2((p.x+.42)/.84,1.-(p.y+.20)/.62);}
