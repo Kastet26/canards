@@ -106,7 +106,7 @@ function commandes(){const L=[];try{if(jeu){const c=jeu.f.contentWindow.GEOGAME?
   else if(devant>=0&&pleins[devant].d==='oscars/'){const d=pleins[devant].f.contentDocument;for(const[k,i]of[['suite','bLance'],['retour','bRetour']]){const b=d.getElementById(i);if(b&&!b.hidden)L.push([k,b.textContent.replace(/[▶◀]/g,'').trim().slice(0,40)])}}}catch(e){}return L}
 function appuie(k){if(k!=='suite'&&k!=='retour')return;try{if(jeu)jeu.f.contentWindow.GEOGAME?.fait(k);else if(devant>=0&&pleins[devant].d==='oscars/')pleins[devant].f.contentDocument.getElementById(k==='suite'?'bLance':'bRetour')?.click()}catch(e){}publie()}
 /* un décor projeté (la table, la hotte) a son propre téléphone de réglage : le lien part dans l'état chiffré, pour la télécommande seulement */
-function lienDeco(){if(!jeu||!jeu.deco)return'';try{const w=jeu.f.contentWindow,l=w.NAPPE?w.NAPPE.lien:w.HOTTE?w.HOTTE.lienHote:'';return typeof l==='string'?l:''}catch(e){return''}}
+function lienDeco(){if(!jeu||!jeu.deco)return'';try{const w=jeu.f.contentWindow,l=w.NAPPE?w.NAPPE.lien:w.HOTTE?w.HOTTE.lienHote:w.ESPACE?w.ESPACE.lienHote:'';return typeof l==='string'?l:''}catch(e){return''}}
 /* un décor ne coupe pas la musique. Un jeu, ici ou sur un autre écran de la soirée : le juke-box se tait, puis reprend */
 setInterval(()=>{const a=[...zones,...pleins].find(a=>a.d==='jukebox/');if(!a)return;const o=[...autres.values()].find(e=>Date.now()-e.vu<9e3&&e.v&&e.v.j&&!e.v.deco),t=jeu&&!jeu.deco?jeu.t:o?String(o.v.t||'Un jeu'):'';
   if(t&&regl.muet){priseOn=1;dit(a,{geogame:'prise',on:1,a:t})}else if(priseOn){priseOn=0;dit(a,{geogame:'prise',on:0})}},3000);

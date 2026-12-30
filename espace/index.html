@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" data-seul data-appli="La hotte qui n’existe plus">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>La hotte qui n’existe plus</title>
+<link rel="stylesheet" href="style.css">
+<script>/* la touche I ouvre le calage de la hotte, pas le réglage d'image des jeux au sol */
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&window.ESPACE){e.stopImmediatePropagation();e.preventDefault();ESPACE.mode('cale')}},true)</script>
+<script src="../lib/image-sol.js" data-mode="manuel"></script>
+</head>
+<body class="debut">
+<canvas id="scene"></canvas><canvas id="trait"></canvas>
+<main id="accueil" class="panneau">
+  <div><h1>La hotte qui n’existe plus</h1>
+  <p>Ta hotte se plie comme du papier. Derrière, il y a l’espace.</p>
+  <ol><li>Scanne ce code avec <b>ton</b> téléphone : c’est ta télécommande.</li><li>Appuie sur « Caler l’image » et place les quatre coins sur ta hotte.</li><li>Éteins la lumière de la cuisine, puis appuie sur « Commencer ».</li></ol>
+  <div class="rang"><button id="bGo" class="fort">Commencer</button><button id="bCale">Caler l’image</button></div>
+  <p class="petit" id="telEtat">Aucun téléphone relié pour l’instant.</p></div>
+  <span id="qrHote" class="qr"></span>
+</main>
+<div id="outils" class="panneau" hidden></div>
+<div id="invite" hidden><span class="qr"></span><b>Scanne, et ouvre la hotte</b></div>
+<p id="souci" class="panneau" hidden></p>
+<script src="../lib/three.min.js"></script><script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
+<script>window.JEU_SUJET='jeuxausol-espace-v1/'</script><script src="../relais.js"></script>
+<script src="glsl.js"></script><script src="monde.js"></script><script src="dims.js"></script><script src="vie.js"></script><script src="sons.js"></script><script src="espace.js"></script>
+</body>
+</html>
