@@ -422,6 +422,17 @@
       </div>
     </a>
     <!-- /appli:scanner -->
+    <!-- appli:ascenseur -->
+    <a class="jeu" href="ascenseur/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/ascenseur.jpg" alt="Une cabine d'ascenseur en noyer et inox : les portes s'écartent sur un mammouth dans la neige ; à droite, des boutons ronds de moins 2 à 12, et le 13, rouge, entouré de hachures" loading="lazy">
+      <div class="corps">
+        <h2>L'ascenseur</h2>
+        <p>La tablette du mur devient une cabine d'ascenseur. On choisit un étage, la musique d'attente démarre, les portes s'ouvrent : une plage, un mariage, un mammouth, une vache qui attend depuis 1987. On peut tirer sur l'image du bout du doigt. Seize étages à visiter dans la soirée. Et il ne faut surtout pas appuyer sur le 13.</p>
+        <div class="infos"><span>Seul ou en groupe</span><span>Fin de nuit</span><span>Sur une tablette</span></div>
+        <span class="lancer">Appeler l'ascenseur</span>
+      </div>
+    </a>
+    <!-- /appli:ascenseur -->
     <!-- appli:nappe -->
     <a class="jeu" href="nappe/" data-projete data-rayon="soiree" data-besoin="rien">
       <img src="apercus/nappe.jpg" alt="Table vue de dessus : une rivière transparente coule entre des assiettes blanches, des carpes rouges, blanches et dorées nagent autour des verres, au milieu des nénuphars, des fougères et des galets" loading="lazy">
@@ -1461,7 +1472,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','scanner/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','scanner/','ascenseur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

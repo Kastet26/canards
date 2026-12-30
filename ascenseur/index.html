@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Ascenseur" data-seul>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1509">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/ascenseur-192.png">
+<link rel="apple-touch-icon" href="icones/ascenseur-192.png">
+<title>L’ascenseur</title>
+<meta name="description" content="On choisit un étage, les portes s’ouvrent sur une plage, un mariage, un mammouth. Ne surtout pas appuyer sur le 13.">
+<link rel="stylesheet" href="ascenseur.css?v=1">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="scene">
+  <div id="mach">
+    <img id="fond" alt=""><img id="rouge" class="etat" alt="">
+    <div id="nuit" class="etat" aria-hidden="true"></div>
+    <div id="lueur" class="etat" aria-hidden="true"></div>
+    <div id="baie">
+      <canvas id="vue" aria-hidden="true"></canvas>
+      <div id="yeux" aria-hidden="true"><i></i><i></i></div>
+      <div id="mots" aria-live="polite"><b></b><span></span></div>
+      <div class="porte" id="pG"><i class="r"></i></div><div class="porte" id="pD"><i class="r"></i></div>
+      <div id="fente" aria-hidden="true"></div>
+    </div>
+    <div id="affiche"><em id="fleche" aria-hidden="true"></em><b id="num"></b><span id="nom"></span></div>
+    <div id="lcd"><p></p></div>
+    <div id="boutons"></div>
+  </div>
+</main>
+<section id="coulisses" hidden>
+  <div class="carton">
+    <div class="entete"><h2>Les coulisses</h2><button type="button" id="cFerme">Fermer</button></div>
+    <label class="ligne"><span><b>Le son</b></span><input type="checkbox" class="inter" data-regl="son"></label>
+    <label class="ligne"><span><b>La musique d’ascenseur</b></span><input type="checkbox" class="inter" data-regl="musique"></label>
+    <label class="ligne"><span><b>L’étage 13 fait peur</b><small>Décoché : on y trouve seulement la vache.</small></span><input type="checkbox" class="inter" data-regl="peur"></label>
+    <label class="ligne"><span><b>Les portes restent ouvertes</b></span><select data-regl="reste"><option value="7.5">7 secondes</option><option value="10.5">10 secondes</option><option value="15">15 secondes</option></select></label>
+    <div class="boutons"><button type="button" id="cPlein">Plein écran</button><button type="button" id="cZero">Oublier les étages visités</button><a class="lien" href="../menu.html">Retour à Geogame</a></div>
+    <p class="note" id="cNote"></p>
+  </div>
+</section>
+<script src="places.js?v=1"></script>
+<script src="auteurs.js?v=1"></script>
+<script src="etages.js?v=1"></script>
+<script src="vues.js?v=1"></script>
+<script src="sons.js?v=1"></script>
+<script src="ascenseur.js?v=1"></script>
+</body>
+</html>

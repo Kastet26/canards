@@ -1,0 +1,9 @@
+L'ascenseur : ce qui vient d'ailleurs
+
+Polices (ce dossier), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Barlow Condensed (700), Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- DSEG7 Classic (dseg7.woff2), le numéro de l'étage, Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG"
+
+Les photos des étages (img/etages/) : Flickr, licence CC BY 2.0, auteurs dans ../img/AUTEURS.md. L'espace (espace.webp) : NASA, ESA, CSA, STScI.
+Musique et sons (son/) : partitions écrites pour cette page (outils/sons.py), sauf la Marche nuptiale de Mendelssohn (1842, domaine public), jouées avec la banque FluidR3 GM (licence MIT) ;
+les bêtes, le vent et les machines sont calculés. La cabine est modélisée et calculée pour cette page (outils/cabine.py, Blender).
