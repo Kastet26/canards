@@ -2,6 +2,7 @@
      salon   l'écran qui reste allumé toute la soirée : photos en grand, missions et juke-box à droite, chacun dans sa zone
      tele    la bestiole à l'accueil et aux pauses, les jeux lancés depuis la télécommande, la cérémonie des Oscars
      sol     le vidéoprojecteur : une veille sombre, puis les jeux au sol
+     mur     la tablette accrochée au mur : les surprises (scanner, bestiole, distributeur, bouton…) s'y relaient au fil de la soirée (tablette.js)
      tout    un écran en plus (tablette…) : toutes les applis, une à la fois, comme l'ancienne page « sur un seul écran » (le bar : avec &bar)
    Tous les écrans rejoignent la même soirée (lib/applis.js) et obéissent à la télécommande de l'hôte (m.html) : la liaison est dans regie.js.
    Une appli déjà tenue par un autre écran (annoncée sur …/a/<dossier>) s'ouvre ici en copie (#suit=CODE) : un seul écran tient ses comptes.
@@ -22,7 +23,7 @@
 const DOSSIERS=['jukebox/','photos/','missions/','bar/','oscars/','bestiole/'],NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole'},
   SUIT={'jukebox/':'jb_suit','missions/':'mi_suit','oscars/':'os_suit','bestiole/':'be_suit','bar/':'bar_suit'},
   ROLES={salon:{n:'Écran du salon',zones:['photos/','missions/','jukebox/'],pleins:[],plus:['oscars/','bestiole/']},tele:{n:'Télé',zones:[],pleins:['bestiole/','oscars/'],plus:['photos/','missions/','jukebox/']},
-    sol:{n:'Vidéoprojecteur au sol',zones:[],pleins:[],plus:[]},
+    sol:{n:'Vidéoprojecteur au sol',zones:[],pleins:[],plus:[]},mur:{n:'Tablette du mur',zones:[],pleins:[],plus:[]},
     /* le bar ne fait plus partie de la soirée (les invités sonnent avec « J'ai soif ! ») : il ne revient qu'avec ?bar dans l'adresse */
     tout:{n:'Écran en plus',zones:[],pleins:DOSSIERS.filter(d=>d!=='bar/'||new URLSearchParams(location.search).has('bar')),plus:[]}};
 const TOURS=[0,20,40,60,120,300],REG={repos:20,ecart:25,maxi:120}; // secondes : écran laissé tranquille après un geste, écart entre deux demandes ordinaires, durée la plus longue d'une demande
@@ -33,13 +34,15 @@ const PARAM=new URLSearchParams(location.search),ESSAI=REGIE.ESSAI,SOIREE=APPLIS
 const ALLOW='autoplay; encrypted-media; fullscreen; screen-wake-lock; camera; microphone; clipboard-write; gyroscope; accelerometer';
 let role=ROLES[PARAM.get('r')]?PARAM.get('r'):'',zones=[],pleins=[],la=[],devant=-1,base=-1,jeu=null,R=null,pret=false,
   tour=+lis('ens_tour',40),geste=-1e9,tourne=now(),tenu=null,derniere=-1e9,tCache=0,jetons=[REGIE.hasard(8),''],qrFin=0,priseOn=0,regl={muet:lis('ens_muet','1')!=='0'};
-const tenues=new Map(),miens=new Set(),autres=new Map(),soifs=new Map(),vusSoif=new Map(),file=[];
+const tenues=new Map(),miens=new Set(),copies=new Set(),autres=new Map(),soifs=new Map(),vusSoif=new Map(),file=[];
 if(!TOURS.includes(tour))tour=40;
 
 /* ---------- les cadres ---------- */
 const dit=(a,m)=>{try{a.f.contentWindow.postMessage(typeof m==='string'?{geogame:m}:m,location.origin)}catch(e){}};
-function adresse(d){const q=new URLSearchParams(),t=tenues.get(d),ailleurs=!!t&&!miens.has(d)&&Date.now()-t.t<12e3&&!!SUIT[d];if(ESSAI)q.set('relais',ESSAI);q.set('qr','0');
-  if(!ailleurs&&SUIT[d])try{sessionStorage.removeItem(SUIT[d])}catch(e){}
+/* un autre écran tient-il cette appli en ce moment ? */
+const tenueAilleurs=d=>{const t=tenues.get(d);return!!t&&(!miens.has(d)||copies.has(d))&&Date.now()-t.t<12e3&&!!SUIT[d]};
+function adresse(d){const q=new URLSearchParams(),t=tenues.get(d),ailleurs=tenueAilleurs(d);if(ESSAI)q.set('relais',ESSAI);q.set('qr','0');if(role==='mur')q.set('mur','1');
+  if(ailleurs)copies.add(d);else copies.delete(d);if(!ailleurs&&SUIT[d])try{sessionStorage.removeItem(SUIT[d])}catch(e){}
   return'../'+d+'?'+q+(ailleurs?'#suit='+t.c:'')}
 function cree(d,ou){const f=document.createElement('iframe'),a={d,f,vu:null};f.title=NOMS[d];f.allow=ALLOW;f.src=adresse(d);miens.add(d);f.addEventListener('load',()=>{ecoute(f.contentWindow,f);a.vu=null;rafraichit()});ou.append(f);return a}
 /* ce qu'on fait dans un cadre compte comme un geste sur l'écran */
@@ -62,18 +65,21 @@ const echelle=()=>document.documentElement.style.setProperty('--k',Math.max(1,Ma
 
 /* ---------- la barre du haut ---------- */
 const IC={plein:'M4 4h6v2.500H6.500V10H4zM14 4h6v6h-2.500V6.500H14zM4 14h2.500v3.500H10V20H4zM17.500 14H20v6h-6v-2.500h3.500z',regl:'M4 6h8.200a3 3 0 0 1 5.600 0H20v2.400h-2.200a3 3 0 0 1-5.600 0H4zM4 15.600h2.200a3 3 0 0 1 5.600 0H20V18h-8.200a3 3 0 0 1-5.600 0H4z',
-  trois:'M3 4h10v16H3zM15 4h6v7h-6zM15 13h6v7h-6z',stop:'M6 6h12v12H6z'};
+  trois:'M3 4h10v16H3zM15 4h6v7h-6zM15 13h6v7h-6z',stop:'M6 6h12v12H6z',suite:'M5 5l9 7-9 7zM16 5h3v14h-3z'};
 function bouton(nom,d,f,appuye){const b=document.createElement('button');b.type='button';b.innerHTML=(d?'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+d+'"/></svg>':'')+'<span></span>';b.querySelector('span').textContent=nom;
   if(appuye!==undefined)b.setAttribute('aria-pressed',String(!!appuye));b.onclick=()=>{f();touche(0)};return b}
 function boutons(){const N=[];if(zones.length&&(pleins.length||jeu))N.push(bouton('Les trois applis',IC.trois,()=>{finJeu(true);montre(-1,true)},devant<0&&!jeu));
   pleins.forEach((a,i)=>{const b=bouton(NOMS[a.d],APPLIS.LISTE[a.d]&&APPLIS.LISTE[a.d][1],()=>{finJeu(true);montre(i,true)},i===devant&&!jeu);b.dataset.i=i;N.push(b)});
   if(jeu){const b=bouton('Arrêter « '+jeu.t+' »',IC.stop,()=>finJeu());b.className='stop';N.push(b)}
+  for(const[n,f]of greffe('boutons').L||[])N.push(bouton(n,IC.suite,f));
   if(N.length)N.push(document.createElement('i'));
   if(role==='tout'&&pleins.length>1){const t=bouton('',null,()=>{tour=TOURS[(TOURS.indexOf(tour)+1)%TOURS.length];garde('ens_tour',tour);tourne=now();boutons()});t.id='tour';t.title='Régler le changement d’appli';
     t.querySelector('span').innerHTML=tour?'Change toutes les <b>'+(tour<60?tour+' s':tour/60+' min')+'</b>':'<b>Reste</b> sur cette appli';N.push(t)}
   N.push(bouton('Plein écran',IC.plein,plein),bouton('Réglages',IC.regl,()=>reglages()));choix.replaceChildren(...N)}
 /* y : la hauteur du geste dans la fenêtre (null : le clavier). La barre ne descend que près du bord du haut, sauf sur l'écran en plus, que l'on touche partout. */
-function touche(y){geste=now();audio();if(y===null||(role!=='tout'&&y>110))return;document.body.classList.add('touche');clearTimeout(tCache);tCache=setTimeout(()=>document.body.classList.remove('touche'),5000)}
+function touche(y){geste=now();audio();if(y===null||(role!=='tout'&&y>110)||(role==='mur'&&!barreMur(y)))return;document.body.classList.add('touche');clearTimeout(tCache);tCache=setTimeout(()=>document.body.classList.remove('touche'),5000)}
+/* la tablette du mur est aux invités : la barre n'y descend que la première minute, puis en touchant trois fois de suite tout en haut de l'écran */
+let coups=[];function barreMur(y){const T=now();if(y===0||T<75||document.body.classList.contains('touche'))return true;if(y>90||T-(coups[coups.length-1]||0)<.09)return false;coups=[...coups.filter(t=>T-t<1.8),T];if(coups.length<3)return false;coups=[];return true}
 function clavier(e){if(role!=='tout'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select'))return;const n=+e.key;if(n>=1&&n<=pleins.length){montre(n-1,true);touche(0)}}
 for(const k of['pointerdown','pointermove'])addEventListener(k,e=>touche(e.clientY),{passive:true});addEventListener('keydown',e=>{touche(null);clavier(e)});
 async function plein(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}publie()}
@@ -135,7 +141,7 @@ setInterval(()=>{const T=Date.now();for(const[k,s]of soifs)if(T-s.t>30*60e3)soif
 
 /* ---------- le miroir des commandes (miroir.js) : la télécommande appuie sur les boutons de ce qu'on voit ici ---------- */
 let regard=0,regardZ='',uiSig='';
-const surfaces=()=>jeu?[{z:'jeu',n:jeu.t,f:jeu.f}]:devant>=0?[{z:pleins[devant].d,n:NOMS[pleins[devant].d],f:pleins[devant].f}]:zones.map(a=>({z:a.d,n:NOMS[a.d],f:a.f}));
+const surfaces=()=>jeu?[{z:'jeu',n:jeu.t,f:jeu.f}]:devant>=0?[{z:pleins[devant].d,n:NOMS[pleins[devant].d],f:pleins[devant].f}]:zones.length?zones.map(a=>({z:a.d,n:NOMS[a.d],f:a.f})):greffe('surface').L||[];
 const fenetre=z=>{const s=surfaces().find(s=>s.z===z);try{return s&&s.f.contentWindow.document.body?s.f.contentWindow:null}catch(e){return null}};
 /* s : ce qu'on voit sur cet écran, z : la partie dont voici les commandes L. Rien tant que la télécommande ne regarde pas. */
 function miroir(){if(Date.now()>regard||!window.MIROIR){uiSig='';return undefined}const S=surfaces(),s=S.find(s=>s.z===regardZ)||S[0],w=s&&fenetre(s.z),u={s:S.map(s=>[s.z,s.n]),z:s?s.z:'',L:w?MIROIR.leve(w):[]};uiSig=JSON.stringify(u);return u}
@@ -155,7 +161,8 @@ setInterval(()=>{if(qrFin&&Date.now()>=qrFin){qrFin=0;$('#qrc').hidden=true;publ
 
 /* ---------- la liaison avec la télécommande et les autres écrans ---------- */
 /* les greffes : ce qui s'ajoute aux écrans sans alourdir ce fichier (les alertes surprises, alertes.js ; Minuit partout, minuit.js). Chacune peut
-   compléter l'état publié (etat), recevoir les ordres que ce fichier ne connaît pas (ordre), lire l'état des autres écrans (surEtat) et recevoir ce
+   compléter l'état publié (etat), recevoir les ordres que ce fichier ne connaît pas (ordre), ajouter des boutons à la barre du haut (boutons), dire ce qu'on voit quand ce fichier ne
+   montre rien (surface), lire l'état des autres écrans (surEtat) et recevoir ce
    que les téléphones publient sur …/f/<id> (autre, avec {t: le sujet, m: le message}) : voir ENSEMBLE, tout en bas. */
 const greffes=[],greffe=(k,o)=>{const r={};for(const g of greffes)if(g[k])try{Object.assign(r,g[k](o))}catch(e){console.warn(e)}return r};
 function etat(){return{id:sid,q:Date.now(),jt:jetons[0],r:role,v:jeu?{j:jeu.h,t:jeu.t,e:jeu.e,...(jeu.deco?{deco:1,l:lienDeco()}:{})}:devant>=0?{d:pleins[devant].d}:{},cmd:commandes(),
@@ -197,7 +204,7 @@ function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.hr
 function rejoint(o){if(!REGIE.CODE.test(o.code||'')||!REGIE.CLE.test(o.k||'')||!REGIE.CLE.test(o.g||''))return;garde('geogame_soiree',JSON.stringify({code:o.code,k:o.k,g:o.g,vu:Date.now(),kt:Date.now()}));setTimeout(()=>location.reload(),300)}
 function teleVue(){if(lis('ens_tele','')!==SOIREE)garde('ens_tele',SOIREE);if(reglAuto&&$('#regl').open){reglAuto=false;$('#regl').close()}}
 function autre(t,m,url){if(t.startsWith(SUJ+'/f/'))return greffe('autre',{t,m});if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
-  if(m.fin)tenues.delete(d);else if(REGIE.CODE.test(m.c||'')&&!miens.has(d))tenues.set(d,{c:m.c,t:Date.now()})}
+  if(m.fin)tenues.delete(d);else if(REGIE.CODE.test(m.c||'')&&(!miens.has(d)||copies.has(d)))tenues.set(d,{c:m.c,t:Date.now()})}
 
 /* ---------- les réglages de l'écran ---------- */
 let reglAuto=false;
@@ -229,7 +236,7 @@ async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#vid
   /* on écoute 3,4 secondes qui tient déjà quoi (chaque appli s'annonce toutes les 3 secondes), 7 au plus si aucun relais ne répond */
   const t0=Date.now();await new Promise(f=>{const t=setInterval(()=>{const T=Date.now();if(!R||(lie&&T-lie>3400)||T-t0>7000){clearInterval(t);f()}},100)});
   la=(await oui).map((o,i)=>o?DOSSIERS[i]:'').filter(Boolean);
-  if(!la.length&&role!=='sol'){$('#videP').innerHTML='Aucune appli de soirée n’est encore en ligne. <a href="../menu.html">Retour à Geogame</a>';return}
+  if(!la.length&&role!=='sol'&&role!=='mur'){$('#videP').innerHTML='Aucune appli de soirée n’est encore en ligne. <a href="../menu.html">Retour à Geogame</a>';return}
   zones=P.zones.filter(d=>la.includes(d)).map(d=>cree(d,$('#zones')));pleins=P.pleins.filter(d=>la.includes(d)).map(d=>cree(d,$('#pleins')));
   base=role==='tout'?Math.max(0,pleins.findIndex(a=>a.d===lis('ens_vue',''))):role==='tele'&&pleins.length?0:-1;devant=base;pret=true;$('#vide').hidden=true;place();rafraichit();touche(0);
   $('#bSon').hidden=!!(AC&&AC.state==='running')||role==='sol';
@@ -241,8 +248,8 @@ if(role)demarre();else{$('#rCode').textContent=SOIREE;$('#roles').hidden=false;c
 window.__ensemble={sid,get role(){return role},get zones(){return zones.map(a=>a.d)},get applis(){return pleins.map(a=>a.d)},get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get jeu(){return jeu&&jeu.h},get tenu(){return tenu},get soifs(){return[...soifs.values()]},
   get autres(){return[...autres.values()]},get lie(){return!!(R&&R.lie)},montre,lance,finJeu,REG,etat,
   /* pour le pilote automatique (pilote.js) : la liaison, le cadre du jeu, le cadre d'une appli, un ordre donné à cet écran sans passer par le relais */
-  get R(){return R},get pret(){return pret},get cadre(){return jeu&&jeu.f},cadreDe:d=>{const a=[...pleins,...zones].find(a=>a.d===d);return a?a.f:null},ici:o=>ordre({...o,a:sid,j:jetons[0]}),publie,set tour(v){tour=v;boutons()},get tour(){return tour}};
+  get R(){return R},get pret(){return pret},get cadre(){return jeu&&jeu.f},cadreDe:d=>{const a=[...pleins,...zones].find(a=>a.d===d);return a?a.f:null},ici:o=>ordre({...o,a:sid,j:jetons[0]}),publie,ALLOW,adresse,ecoute,ailleurs:tenueAilleurs,prend:d=>miens.add(d),rend:d=>{miens.delete(d);copies.delete(d);tenues.delete(d)},set tour(v){tour=v;boutons()},get tour(){return tour}};
 /* pour les greffes */
 window.ENSEMBLE={sid,SUJ,greffe(g){greffes.push(g);publie()},publie,audio,musique,musOrdre,sonne:sonneIci,get role(){return role},get pret(){return pret},get jeu(){return!!jeu},
-  get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get qr(){return qrFin>Date.now()},get autres(){return[...autres.values()]},get R(){return R},get ac(){return AC},get suivi(){return Date.now()<regard}};
+  get vue(){return jeu?'jeu':devant<0?'':pleins[devant].d},get qr(){return qrFin>Date.now()},get autres(){return[...autres.values()]},get R(){return R},get ac(){return AC},get suivi(){return Date.now()<regard},/* secondes depuis le dernier geste sur cet écran */get sansGeste(){return now()-geste},get plein(){return enPlein()}};
 })();

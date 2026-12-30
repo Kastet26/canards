@@ -41,8 +41,8 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
-| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bouton/`, `bruitages/`, `distributeur/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `distributeur/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bouton/`, `bruitages/`, `distributeur/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `distributeur/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `carres/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
@@ -96,6 +96,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 
 - **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
 
+- **Le corps et la main du scanner corporel** (`scanner/img/corps.webp`, `scanner/img/main.webp`, aussi visibles dans ses icônes et dans `apercus/scanner.jpg`) : calculés pour le projet d'après le corps humain de base de MakeHuman (`base.obj`, The MakeHuman team, http://www.makehumancommunity.org), publié sous CC0 1.0 (domaine public).
 - **Les cartes à jouer du magicien de poche** (`magicien/img/cartes.webp`, `magicien/img/g/`) : « Vector Playing Cards » de Byron Knoll, versées au domaine public par leur auteur (https://code.google.com/archive/p/vector-playing-cards/ , copie : https://github.com/notpeter/Vector-Playing-Cards). Les index K, Q, J ont été remplacés par R, D, V ; le dos des cartes est dessiné pour le projet.
 
 ## Cartes et données

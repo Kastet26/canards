@@ -10,7 +10,7 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 const lit=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},ecrit=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const ESSAI=REGIE.ESSAI,SOIREE=APPLIS.soiree,H14=14*3600e3,SUJ='jeuxausol-soiree-v1/'+SOIREE,
   NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole'},
-  ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',tout:'Écran en plus'},ORDRE=['salon','tele','sol','tout'];
+  ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',mur:'Tablette du mur',tout:'Écran en plus'},ORDRE=['salon','tele','sol','mur','tout'];
 const ici=c=>'m.html?p='+c+(ESSAI?'&relais='+encodeURIComponent(ESSAI):''),norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let tDit=0;const dit=(t,d=3.5)=>{$('dit').textContent=t;$('dit').hidden=false;clearTimeout(tDit);tDit=setTimeout(()=>$('dit').hidden=true,d*1000)};
 const bouton=(nom,f,c)=>{const b=el('button','b'+(c?' '+c:''),nom);b.type='button';b.onclick=f;return b};
@@ -51,7 +51,7 @@ window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE};document.di
 /* un décor projeté se règle avec son propre téléphone (nappe/m.html, hotte/m.html, espace/m.html) : on y va d'ici, et un bouton en ramène */
 function commande(e){return bouton('Commander ce décor',()=>{let u;try{u=new URL(e.v.l);if(!u.href.startsWith(String(REGIE.RACINE))||!/\/(nappe|hotte|espace)\/m\.html$/.test(u.pathname))throw 0}catch(x){return dit('Le décor se charge encore. Réessaie dans un instant.')}
   u.searchParams.set('retour',SOIREE);location.href=u.href},'vif')}
-const quoi=e=>!e.r?'Il attend son rôle':e.v.deco?'Décor : '+e.v.t:e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
+const quoi=e=>!e.r?'Il attend son rôle':e.tb&&!e.v.j?(window.SURPRISES&&SURPRISES.L[e.tb.s]||{}).n||'Les surprises arrivent':e.v.deco?'Décor : '+e.v.t:e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
 
 /* ---------- ce qu'on voit ---------- */
 function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),h=el('header'),d=el('div'),p=el('button','plus','⋯');
@@ -59,17 +59,17 @@ function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),
   if(!vif(x)){a.append(el('p','avis','Cet écran ne répond plus.'));return a}
   /* un écran qui vient d'ouvrir la page : on lui donne son rôle d'ici */
   if(!e.r){const l=el('div','ligne');for(const r of ORDRE)l.append(bouton(ROLES[r],()=>{ordre(e.id,{c:'role',r});dit('Cet écran devient « '+ROLES[r]+' ».')},'pt'));a.append(el('p','aide','Quel est cet écran ?'),l);return a}
-  const avis=[];if(!e.plein)avis.push('il n’est pas en plein écran (touche F11 de son clavier)');if(!e.son)avis.push((e.r==='salon'||e.r==='tout'?'sa sonnette reste muette':'le son de ses jeux peut rester coupé')+' tant qu’on n’a pas cliqué dessus une fois');
+  const avis=[];if(!e.plein)avis.push(e.r==='mur'?'touche-la une fois pour qu’elle prenne tout l’écran':'il n’est pas en plein écran (touche F11 de son clavier)');if(!e.son)avis.push((e.r==='salon'||e.r==='tout'?'sa sonnette reste muette':'le son de ses jeux peut rester coupé')+' tant qu’on n’a pas cliqué dessus une fois');
   if(avis.length)a.append(el('p','avis','À faire une fois sur place : '+avis.join(' ; ')+'.'));
   if((e.cmd||[]).length){const l=el('div','ligne cmd');for(const[k,nom]of e.cmd)l.append(bouton(k==='suite'?nom+' ▶':'◀ '+nom,()=>ordre(e.id,{c:'touche',k}),k==='suite'?'vif':''));a.append(l)}
   if((e.apps||[]).length){const l=el('div','ligne'),puce=(nom,on,f)=>{const b=bouton(nom,f,'pt');b.setAttribute('aria-pressed',String(!!on));return b};
     if((e.zones||[]).length)l.append(puce('Les trois applis',!e.v.j&&!e.v.d,()=>ordre(e.id,{c:'montre',d:''})));for(const j of e.apps)l.append(puce(NOMS[j]||j,e.v.d===j,()=>ordre(e.id,{c:'montre',d:j})));a.append(l)}
   if(e.r==='tele'||e.r==='sol'){const l=el('div','ligne'),s=(nom,r)=>{const b=bouton(nom,()=>{if(e.r!==r)ordre(e.id,{c:'role',r})},'pt');b.setAttribute('aria-pressed',String(e.r===r));return b};
     l.append(el('span','','Son image va'),s('sur la télé','tele'),s('au sol','sol'));a.append(l)}
-  const l=el('div','ligne');if(e.v.deco&&e.v.l)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'?'':'vif'));
-  if(e.v.j||e.v.d||(e.zones||[]).length)l.append(bouton('Boutons et réglages',()=>ouvrePilote(e.id)));a.append(l);return a}
+  const l=el('div','ligne');if(e.v.deco&&e.v.l)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'||e.r==='mur'?'':'vif'));
+  if(e.v.j||e.v.d||e.tb||(e.zones||[]).length)l.append(bouton('Boutons et réglages',()=>ouvrePilote(e.id)));a.append(l);return a}
 function peint(){const L=[...ecrans.values()].sort((a,b)=>ORDRE.indexOf(a.e.r)-ORDRE.indexOf(b.e.r)||(a.e.id<b.e.id?-1:1)),V=L.filter(vif),
-    s=JSON.stringify(L.map(x=>[x.e.id,x.e.r,x.e.v,x.e.cmd,x.e.apps,x.e.zones,x.e.plein,x.e.son,vif(x)]));
+    s=JSON.stringify(L.map(x=>[x.e.id,x.e.r,x.e.v,x.e.cmd,x.e.apps,x.e.zones,x.e.plein,x.e.son,vif(x),x.e.tb&&x.e.tb.s]));
   if(s!==sig){sig=s;$('ecrans').replaceChildren(...L.map(carte));$('aucun').hidden=!!L.length}
   etat('Soirée '+SOIREE+(V.length?' · '+V.length+(V.length>1?' écrans':' écran'):R.lie?' · aucun écran pour l’instant':' · on cherche le relais…'),R.lie&&V.length>0);
   if(V.length&&document.activeElement!==$('muet'))$('muet').checked=!!V[0].e.muet;

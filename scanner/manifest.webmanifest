@@ -1,0 +1,33 @@
+{
+  "id": "/canards/scanner/",
+  "name": "Le scanner corporel",
+  "short_name": "Scanner",
+  "description": "On pose la main sur la tablette du mur, un rayon la parcourt et le rapport tombe : 60 % fromage, 30 % mauvaise foi, 10 % rythme. Avec ordonnance.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#c9c1bb",
+  "theme_color": "#c9c1bb",
+  "icons": [
+    {
+      "src": "icones/scanner-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/scanner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/scanner-masque-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

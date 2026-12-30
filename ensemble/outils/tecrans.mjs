@@ -1,6 +1,7 @@
 /* Les écrans de la soirée, de bout en bout : un PC fixe (rôle salon), un portable (rôle télé, qui ouvre d'abord sa propre soirée), le téléphone de l'hôte
    (télécommande) et celui d'un invité. Site sur 8800 (npx http-server -p 8800 -c-1), relais local sur 8899 (cachee/outils/broker.mjs).
-     node tecrans.mjs            tous les contrôles          CAP=dossier : captures en plus */
+     node tecrans.mjs            tous les contrôles          CAP=dossier : captures en plus
+     SANS3D=1 : passe les contrôles faits dans le jeu au sol en 3D (sans carte graphique, il met près d'une minute à répondre) */
 import {createRequire} from 'module';import {fauxSpotify} from '../../jukebox/outils/faux-spotify.mjs';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium,devices}=require('playwright');
 const B='http://127.0.0.1:8800/',REL='ws://127.0.0.1:8899',RL='relais='+encodeURIComponent(REL),CAP=process.env.CAP?process.env.CAP.replace(/\/?$/,'/'):'';
 const b=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
@@ -129,8 +130,9 @@ await hote.waitForFunction(()=>/Vidéoprojecteur/.test(document.querySelector('.
 await hote.click('.ecran:nth-child(2) .ligne:last-child .b');await hote.waitForSelector('#liste .fam');await hote.fill('#cherche','e');await hote.waitForSelector('#liste .jeu');const sols=await hote.$$eval('#liste .jeu',L=>L.map(d=>d.textContent)),nbSol=sols.length;await hote.fill('#cherche','');
 ok(nbSol>40&&!sols.some(t=>/Avec téléphones|Karaoké|DJ fou/.test(t)),nbSol+' jeux proposés au sol, tous sans téléphone (ni karaoké, ni DJ fou)');ok(await hote.$eval('#filtres',e=>e.hidden),'au sol, le tri « avec ou sans téléphones » disparaît');
 await hote.fill('#cherche','sol fragile');await hote.click('#liste .jeu .tete');await hote.click('#liste .jeu .b.vif');await pt.waitForFunction(()=>__ensemble.jeu==='aventure/?jeu=fragile',null,{timeout:10000});
-const u=await pt.evaluate(()=>document.querySelector('#jeu iframe').src);ok(/ecran=sol/.test(u),'le jeu au sol s’ouvre en mode « image au sol » : '+u.replace(B,''));await dort(2500);await cap(pt,'jeu-sol');
-const fr=()=>pt.frames().find(f=>/aventure\//.test(f.url()));
+const u=await pt.evaluate(()=>document.querySelector('#jeu iframe').src);ok(/ecran=sol/.test(u),'le jeu au sol s’ouvre en mode « image au sol » : '+u.replace(B,''));
+if(!process.env.SANS3D){await dort(2500);await cap(pt,'jeu-sol');
+var fr=()=>pt.frames().find(f=>/aventure\//.test(f.url()));
 await hote.waitForSelector('#piCorps .cmd .b.vif:has-text("Lancer la partie")',{timeout:10000}).then(()=>ok(true,'la fiche du jeu arrive sur le téléphone, « Lancer la partie » en tête'),()=>ok(false,'la fiche du jeu arrive sur le téléphone, « Lancer la partie » en tête'));
 ok(await fr().evaluate(()=>!(GEOGAME.cmd&&(!GEOGAME.cmd.actif||GEOGAME.cmd.actif()))),'la partie n’a pas encore commencé');await cap(hote,'tele-fiche-jeu');
 await hote.click('#piCorps .rang:has-text("Joueurs") + .ligne .b:text-is("2")');await hote.waitForSelector('#piCorps .rang:has-text("Joueurs") + .ligne .b[aria-pressed=true]:text-is("2")',{timeout:8000}).then(()=>ok(true,'un réglage du jeu se change depuis le téléphone (2 joueurs)'),()=>ok(false,'un réglage du jeu se change depuis le téléphone (2 joueurs)'));
@@ -138,6 +140,7 @@ await hote.click('#piCorps .cmd .b.vif:has-text("Lancer la partie")');await fr()
 await fr().evaluate(()=>{window.__k=[];addEventListener('keydown',e=>__k.push(e.key))});await hote.click('#piClavier [data-k=Escape]');
 await fr().waitForFunction(()=>__k.includes('Escape'),null,{timeout:8000}).then(()=>ok(true,'une touche du clavier frappée sur le téléphone arrive au jeu'),()=>ok(false,'une touche du clavier frappée sur le téléphone arrive au jeu'));
 await hote.waitForSelector('#piCorps .cmd .b',{timeout:6000}).then(async()=>console.log('   commandes du jeu au sol :',(await hote.$$eval('#piCorps .cmd .b',L=>L.map(b=>b.textContent))).join(' | ')),()=>console.log('   (ce jeu n’offre pas de commande pour l’instant)'));
+}
 await hote.click('#piFerme');
 await hote.click('.ecran:nth-child(2) .b.pt:has-text("sur la télé")');await pt.waitForFunction(()=>__ensemble.role==='tele'&&__ensemble.vue==='bestiole/',null,{timeout:8000});ok(true,'retour à la télé : le jeu s’arrête, la bestiole revient');
 

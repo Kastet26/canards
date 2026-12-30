@@ -26,7 +26,7 @@
    l'hôte les a rangées. rep : {id:[k,réponse]}, réponse parmi oui, avec, petit, attend, dodo, non. Coffre « baguette » (lib/applis.js). */
 (()=>{
 const E=window.ENSEMBLE,B=window.BAGUETTE,X=window.__ensemble;if(!E||!B||!X||!window.REGIE||!window.APPLIS)return;
-const T=()=>Date.now(),RANG={salon:0,tele:1,tout:2,sol:3},NOMS={salon:'Le salon',tele:'La télé',tout:'L’écran',sol:'Le sol'},RYTHMES=[3,30,120],REPOS=8000,ENSEMBLE_=3200,VOIR=2500;
+const T=()=>Date.now(),RANG={salon:0,tele:1,tout:2,sol:3},NOMS={salon:'Le salon',tele:'La télé',tout:'L’écran',mur:'La tablette',sol:'Le sol'},RYTHMES=[3,30,120],REPOS=8000,ENSEMBLE_=3200,VOIR=2500;
 const lis=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:{}}catch(e){return{}}},garde=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const txt=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n),est=s=>typeof s==='string'&&Object.hasOwn(B.SORTS,s);
 const propre=o=>({on:o.on===0?0:1,lampes:o.lampes===0?0:1,rythme:RYTHMES.includes(+o.rythme)?+o.rythme:3,sans:(Array.isArray(o.sans)?o.sans:[]).filter(est).slice(0,5),q:+o.q||0});
