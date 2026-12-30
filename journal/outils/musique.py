@@ -146,6 +146,42 @@ def applaudissements(d=5.0):
         while t<stop:
             j=int(t*SR);q=min(len(m),n-j);g=v*rng.uniform(.7,1);o[j:j+q,0]+=m[:q]*g*(1-k);o[j:j+q,1]+=m[:q]*g*k;t+=1/r*rng.uniform(.88,1.12)
     a=salle(o,.9,.35);a/=np.sqrt((a**2).mean());return fondu(norme(np.tanh(a*.2),.8),1.2,.25)
+# les jingles des grandes rubriques, trois secondes chacun
+@son
+def sport():         # fanfare de stade : cuivres, orgue de patinoire, mains qui claquent
+    m=Morceau(138,6);br=m.voix(61,124,56,50);tp=m.voix(56,118,74,50);og=m.voix(17,96,64,50);ba=m.voix(38,112,64,10);ti=m.voix(47,116,64,40)
+    for t,x,d in((0,'C5',.3),(.5,'C5',.3),(1,'F5',.9),(2,'C5',.4),(2.5,'F5',.4),(3,'A5',.9),(4,'G5',.4),(4.5,'A5',.4),(5,'C6',1.6)):m.n(br,t,x,d,120);m.n(tp,t,h(x)+(12 if t>=5 else 0),d,108)
+    for t,r,q in((0,'F2','M'),(2,'Bb1','M'),(4,'C2','M'),(5,'F2','M')):m.n(og,t,accord(h(r)+24,q),.9,86);m.n(ba,t,r,.8,110);m.n(ti,t,r,.5,112)
+    for t in(0,.5,1,2,2.5,3,4,4.5,5):m.b(t,CLAP,110);m.b(t,KICK,108)
+    m.b(5,CRASH,118);return fondu(norme(m.rend(1,1.1,.5),.86,.15),.9)
+@son
+def meteo():         # la météo : vibraphone et pizzicati, trois gouttes de pluie et un rayon de soleil
+    m=Morceau(126,6);vb=m.voix(11,112,64,70);pz=m.voix(45,104,40,50);fl=m.voix(73,92,84,60);gl=m.voix(9,84,90,70);ba=m.voix(32,100,64,10)
+    for i,x in enumerate(('G5','E5','C5','D5','E5','G5','A5','C6')):m.n(vb,i*.5,x,.5,108)
+    for t,r,q in((0,'C2','M'),(2,'A1','m'),(4,'C2','M')):
+        m.n(ba,t,r,.6,100);[m.n(pz,t+.5+k,accord(h(r)+36,q),.2,84) for k in(0,1)]
+    m.n(fl,4,'E6',1.6,86);m.n(gl,4,['C6','E6','G6','C7'],.8,86,.12);m.n(vb,4,['C5','E5','G5','C6'],1.8,96);[m.b(k*.5,SHAK,50) for k in range(9)]
+    return fondu(norme(m.rend(1,1.2,.55),.84,.13),1)
+@son
+def debat():         # le débat : cordes graves qui montent, deux coups de timbale, un accord qui grince
+    m=Morceau(120,6);st=m.voix(48,112,64,60);ba=m.voix(43,116,64,40);ti=m.voix(47,124,64,50);br=m.voix(61,120,64,50)
+    for i in range(8):x=h('D3')+i;m.n(st,i*.25,[x,x+12],.2,84+i*5);m.n(ba,i*.25,h('D2')+i,.2,90)
+    for t in(2,2.75):m.n(ti,t,'D2',.6,124);m.n(br,t,['D3','A3','D4','Eb4'],.5,118)
+    m.n(st,3.5,['D3','F3','Ab3','D4','F4'],1.9,112);m.n(br,3.5,['D3','Ab3','D4','F4'],1.8,120);m.n(ti,3.5,'D2',1.5,126);m.b(3.5,CRASH,116)
+    return fondu(norme(m.rend(1,1,.55),.86,.16),.9)
+@son
+def rue():           # la rue : accordéon et guitare, trois temps qui dansent
+    m=Morceau(176,9);ac=m.voix(21,112,56,50);gt=m.voix(24,104,80,40);ba=m.voix(32,108,64,10)
+    for t,x,d in((0,'E5',.9),(1,'A5',.9),(2,'C6',.9),(3,'B5',1.4),(4.5,'A5',.4),(5,'G#5',.9),(6,'A5',2.4)):m.n(ac,t,x,d,110);m.n(ac,t,h(x)-12,d,84)
+    for t,r,q in((0,'A1','m'),(3,'E2','7'),(6,'A1','m')):
+        m.n(ba,t,r,.7,108);[m.n(gt,t+k,accord(h(r)+24,q),.3,90,.01) for k in(1,2)]
+    return fondu(norme(m.rend(1,.9,.55),.84,.14),.8)
+@son
+def expert():        # l'invité : un clavecin très savant, et sa révérence
+    m=Morceau(112,6);cl=m.voix(6,116,56,60);st=m.voix(48,84,72,60);bs=m.voix(70,104,64,40)
+    for i,x in enumerate(('D5','E5','F#5','G5','A5','F#5','D5','F#5','G5','E5','C#5','E5')):m.n(cl,i*.25,x,.24,104)
+    for t,r,q in((0,'D2','M'),(1,'D2','M'),(2,'A1','7'),(3,'D2','M')):m.n(bs,t,h(r)+12,.4 if t<3 else 1.6,100);m.n(st,t,accord(h(r)+24,q),.9 if t<3 else 1.9,78);m.n(cl,t,h(r)+12,.5,96)
+    m.n(cl,3,['D4','F#4','A4','D5','F#5'],1.8,110,.05);return fondu(norme(m.rend(1,1,.55),.84,.13),.9)
 @boucle
 def tapis():         # l'attente et la préparation : le « tapis » d'un journal, pouls de basse, cordes pincées, pas de mélodie
     m=Morceau(120,32);ba=m.voix(38,104,64,10);pz=m.voix(45,104,44,50);mr=m.voix(12,92,84,50);pad=m.voix(89,74,64,70);st=m.voix(48,70,64,70)
