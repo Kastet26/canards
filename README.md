@@ -257,6 +257,21 @@ Adresse : https://kastet26.github.io/canards/hotte/
 
 Depuis un téléphone recopié sur le projecteur : `RENDU.boite()` garde l'image en 16 × 9 sur toute la largeur d'un écran plus allongé (le haut et le bas qui dépassent ne sont pas montrés), et le calage se fait au doigt en tirant les ronds.
 
+## La hotte qui n'existe plus
+
+La hotte de la cuisine s'ouvre sur l'espace (`espace/`). Une vraie scène 3D, calculée en direct du point de vue du projecteur : les carreaux qui s'arrachent sont à la place des vrais. Prévue pour un ordinateur relié au projecteur en HDMI (WebGL 2) : l'image fait 1920 points de large au plus, et baisse seule si l'ordinateur peine.
+
+- **Le calage** : quatre coins, A à D, sur la face de la hotte ; le carrelage, le robot et le meuble suivent en perspective. S'il reste un décalage, « Régler point par point » donne quatorze points. À la souris, aux flèches (Maj pour aller plus vite), ou depuis le téléphone de l'hôte. La touche I le rouvre. Le robot blanc, le meuble et le plafond ne reçoivent pas d'image.
+- **Seule** : fermée une minute environ, avec une ligne de lumière qui suit les arêtes, puis ouverte cinq minutes environ sur un ciel calme. Un grand moment toutes les huit minutes environ : le vide aspire la cuisine, ou tout explose et un autre monde apparaît. Tout finit par un claquement qui remet la hotte à neuf. Trois rythmes.
+- **Les invités** : écarter deux doigts ouvre la hotte, un doigt (ou pencher le téléphone) tourne la planète et fait dériver les carreaux, un vœu passe en étoile filante avec le prénom, et tirer à cinq en même temps (réglable ; tous, s'ils sont moins nombreux) fait tout exploser.
+- **Minuit** : le 31 décembre à 23 h 58, l'horloge géante arrive seule, compte les dix dernières secondes, puis les prénoms de tous les vœux passent dans le ciel. À répéter depuis « Régler ».
+
+Fichiers : `monde.js` (caméra, calage, pans pliés, carreaux, halos ; ne fait que dessiner un état), `glsl.js` (ciel, planètes, décors), `dims.js` (océan, lave, forêt, horloge), `vie.js` (le déroulé : `VIE.moment('aspire')`, `VIE.moment('explose',2)`), `espace.js` (calage, réglages, téléphones), `sons.js`, `m.html` et `manette.js`. Les trois décors sont calculés avec Blender en plusieurs éclairages séparés plus la profondeur, et animés en direct par la page : `outils/` (voir `outils/LISEZMOI.md`).
+
+Banc : `node espace/outils/tespace.mjs` (site sur le port 8800, relais MQTT local sur 8899 ; `vie`, `cale`, `tel` ou `image` pour une partie, `CAP=dossier` garde des images).
+
+Adresse : https://kastet26.github.io/canards/espace/ . `?marche` saute l'accueil, `?leger` allège le dessin.
+
 ## Le tombeau du pharaon
 
 Un escape game au sol, pour 2 à 12 joueurs (`tombeau/`). L'image projetée est la salle du tombeau vue de dessus ; chaque téléphone reçoit des indices et des boutons que personne d'autre n'a. Il faut donc se parler, sans montrer son écran. Le sable avance depuis les murs : c'est le chrono (20, 15 ou 11 minutes selon la difficulté votée sur les téléphones). Chaque erreur fait gagner du terrain au sable.

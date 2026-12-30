@@ -441,6 +441,17 @@
       </div>
     </a>
     <!-- /appli:hotte -->
+    <!-- appli:espace -->
+    <a class="jeu" href="espace/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/espace.jpg" alt="Une hotte de cuisine repliée comme du papier s'ouvre sur l'espace : une planète bleue à anneaux, des carreaux de carrelage qui flottent, et au-dessous la Terre à la place du mur" loading="lazy">
+      <div class="corps">
+        <h2>La hotte qui n'existe plus</h2>
+        <p>La hotte de la cuisine se plie comme du papier et s'ouvre sur l'espace. De temps en temps, le vide aspire les carreaux du mur, puis tout se reconstruit d'un claquement. Depuis leur téléphone, les invités écartent deux doigts pour l'ouvrir, tournent la planète, lancent un vœu qui passe en étoile filante avec leur prénom. S'ils tirent tous ensemble, tout explose : derrière, il y a un océan, une caverne de lave, une forêt géante ou une horloge à l'heure exacte. Il faut un vidéoprojecteur tourné vers la cuisine, relié à un ordinateur.</p>
+        <div class="infos"><span>Toute la soirée</span><span>Tourne seule</span><span>Téléphones en option</span></div>
+        <span class="lancer">Ouvrir la hotte</span>
+      </div>
+    </a>
+    <!-- /appli:espace -->
   </div>
   <!-- applis:fin -->
   <h2 class="section">Jeux avec les téléphones</h2>
@@ -1425,7 +1436,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

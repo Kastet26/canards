@@ -48,8 +48,8 @@ const vif=x=>Date.now()-x.vu<10e3,ordre=(id,o)=>{const x=ecrans.get(id);if(x)R.o
 const nomDe=x=>{const L=[...ecrans.values()].filter(y=>y.e.r===x.e.r).sort((a,b)=>a.e.id<b.e.id?-1:1),i=L.indexOf(x);return(ROLES[x.e.r]||'Nouvel écran')+(i>0?' '+(i+1):'')};
 /* pour ce qui s'ajoute à la télécommande sans alourdir ce fichier (les alertes surprises, alertes-tele.js) : peints, ce qu'il faut redessiner à chaque état reçu */
 window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE};document.dispatchEvent(new Event('tele-prete'));
-/* un décor projeté se règle avec son propre téléphone (nappe/m.html, hotte/m.html) : on y va d'ici, et un bouton en ramène */
-function commande(e){return bouton('Commander ce décor',()=>{let u;try{u=new URL(e.v.l);if(!u.href.startsWith(String(REGIE.RACINE))||!/\/(nappe|hotte)\/m\.html$/.test(u.pathname))throw 0}catch(x){return dit('Le décor se charge encore. Réessaie dans un instant.')}
+/* un décor projeté se règle avec son propre téléphone (nappe/m.html, hotte/m.html, espace/m.html) : on y va d'ici, et un bouton en ramène */
+function commande(e){return bouton('Commander ce décor',()=>{let u;try{u=new URL(e.v.l);if(!u.href.startsWith(String(REGIE.RACINE))||!/\/(nappe|hotte|espace)\/m\.html$/.test(u.pathname))throw 0}catch(x){return dit('Le décor se charge encore. Réessaie dans un instant.')}
   u.searchParams.set('retour',SOIREE);location.href=u.href},'vif')}
 const quoi=e=>!e.r?'Il attend son rôle':e.v.deco?'Décor : '+e.v.t:e.v.j?'Jeu : '+e.v.t+(e.v.e==='sol'?' (image au sol)':''):e.v.d?NOMS[e.v.d]||e.v.d:(e.zones||[]).length?e.zones.map(d=>NOMS[d]).join(', '):e.r==='sol'?'En veille, prêt pour un jeu':'Rien pour l’instant';
 
