@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" data-seul>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#092224">
+<link rel="icon" href="data:,">
+<title>Ma table, réglages</title>
+<style>
+@font-face{font-family:Lora;font-weight:400 700;src:url(polices/lora.woff2) format("woff2")}
+:root{--fond:#092224;--carte:#103b3c;--bord:#2f6462;--creme:#f6f1e3;--doux:#b9cfc6;--or:#ffd36b;--rose:#f59bbf;--encre:#10292a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:var(--creme);font:500 17px/1.35 Lora,Georgia,serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#retour{margin:8px 12px 0;align-self:start;min-height:40px;position:relative;z-index:6}
+#onglets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 12px 6px}
+button{font:inherit;font-weight:600;color:var(--creme);background:var(--carte);border:1px solid var(--bord);border-radius:12px;min-height:46px;padding:6px 10px;line-height:1.15;touch-action:manipulation}
+button:active{background:#1d5a59}
+button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--encre)}
+#plan{flex:1 1 0;min-height:0;position:relative;touch-action:none}
+#plan canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aide{margin:0;padding:2px 14px 6px;color:var(--doux);font-size:16px;text-align:center;text-wrap:balance}
+.bas{padding:4px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:54vh;overflow:auto}
+.r{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.r>button{padding-left:4px;padding-right:4px}
+.r3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.r3>button{padding-left:4px;padding-right:4px}@media(max-width:350px){.r3>button,.r>button{font-size:15px}}
+.t{color:var(--doux);font-size:15px;margin:4px 0 -2px}
+.croix{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center}
+.croix button{font-size:26px;padding:0;min-height:0;color:#10292a;border:0}
+.croix .h{grid-area:1/2;background:#ffd36b}.croix .g{grid-area:2/1;background:#7fd68a}.croix .d{grid-area:2/3;background:#7cc4ff}.croix .b{grid-area:3/2;background:#ff9ec4}
+.croix .pas{grid-area:2/2;background:var(--carte);color:var(--creme);font-size:14px;border:1px solid var(--bord)}
+.cote{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.cote>div:not(.croix)>button{font-size:15px;padding-left:3px;padding-right:3px}
+.cote>div:not(.croix){display:grid;gap:8px}
+.fort{background:var(--rose);border-color:var(--rose);color:#3a1022;font-weight:700}
+.compte{display:flex;align-items:center;justify-content:center;gap:12px}.compte b{font-size:24px;min-width:1.4em;text-align:center}.compte button{width:52px;font-size:22px}
+label{display:flex;gap:12px;align-items:center;min-height:44px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--rose);flex:none}
+input[type=range]{width:100%;accent-color:var(--rose);height:36px}
+#att{position:fixed;inset:0;background:var(--fond);display:grid;place-content:center;justify-items:center;gap:10px;padding:26px;text-align:center;z-index:5}
+#att b{font-size:26px;line-height:1.15}
+@media(max-height:640px){.croix{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,44px)}button{min-height:40px}#aide{font-size:15px}}
+.note{font-size:14.5px;line-height:1.3;opacity:.85;margin:6px 2px 0;text-wrap:pretty}button:disabled{opacity:.45}
+.note{font-size:14.5px;line-height:1.3;opacity:.85;margin:6px 2px 0;text-wrap:pretty}button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<button id="retour" hidden>← Mes écrans</button>
+<div id="onglets" role="group" aria-label="Que veux-tu faire ?"><button data-m="marche">Vivre</button><button data-m="place">Couverts</button><button data-m="cale">Caler</button></div>
+<div id="plan"><canvas id="c"></canvas></div>
+<p id="aide"></p>
+<div class="bas" id="bMarche">
+  <p class="t">Le décor</p><div class="r" id="decors"><button data-v="riviere">Rivière</button><button data-v="train">Train</button><button data-v="craque">Table qui craque</button></div>
+  <p class="t">Une surprise maintenant</p>
+  <div class="r3" id="moments"></div>
+  <p class="t">La créature de la hotte</p><div class="r3" id="visites"><button data-v="oeil">Son œil s’échappe</button><button data-v="langue">Sa langue</button><button data-v="petits">Les petits yeux</button></div><p id="pont" class="note"></p>
+  <div id="nombre" hidden><p class="t"></p><div class="r"><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div>
+  <p class="t">Le moment</p><div class="r" id="heures"><button data-v="defile">Défile</button><button data-v="jour">Jour</button><button data-v="soir">Soir</button><button data-v="nuit">Nuit</button></div>
+  <p class="t">Dans les assiettes</p><div class="r" id="ass"><button data-v="lumiere">Lumière</button><button data-v="noir">Rien</button><button data-v="eau" id="tapis">Mousse</button></div>
+  <label><input type="checkbox" data-k="messages"> <span id="tMsg">Des messages pour les convives</span></label><label><input type="checkbox" data-k="surprises"> Surprises automatiques</label><label><input type="checkbox" data-k="son"> <span id="tSon">Le son</span></label>
+  <label>Clarté <input type="range" id="cla" min="0.6" max="1.8" step="0.05"></label>
+</div>
+<div class="bas" id="bPlace" hidden>
+  <div class="r" id="un" hidden><button data-a="moins">Plus petit</button><button data-a="plus">Plus grand</button><button data-a="ote">Enlever</button></div>
+  <div class="r" id="aucun"><button data-t="a">+ Assiette</button><button data-t="v">+ Verre</button><button data-t="p">+ Plat</button></div>
+  <div class="r" id="formes"><button data-v="ronde">Ronde</button><button data-v="r1">1 rallonge</button><button data-v="r2">2 rallonges</button></div>
+  <div class="r"><div class="compte"><button data-n="-1" aria-label="Un convive de moins">−</button><b id="nc"></b><button data-n="1" aria-label="Un convive de plus">+</button></div><button id="replace">Tout replacer</button></div>
+</div>
+<div class="bas" id="bCale" hidden>
+  <div class="r" id="reperes"><button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button><button data-i="3">4</button><button data-i="-1">Tout</button></div>
+  <p class="t">La cuisine est du côté du repère</p><div class="r" id="cuisine"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button><button data-v="-1">Peu importe</button></div>
+  <div class="cote"><div><button data-g="moins">Réduire</button><button data-g="gauche">Tourner ↺</button><button data-g="quart">Quart de tour</button></div>
+    <div class="croix"><button class="h" data-d="0,-1" aria-label="Vers le jaune">↑</button><button class="g" data-d="-1,0" aria-label="Vers le vert">←</button><button class="pas" id="pas">petit pas</button><button class="d" data-d="1,0" aria-label="Vers le bleu">→</button><button class="b" data-d="0,1" aria-label="Vers le rose">↓</button></div>
+    <div><button data-g="plus">Agrandir</button><button data-g="droite">Tourner ↻</button><button data-g="miroir">Miroir</button></div></div>
+</div>
+<div id="att"><b id="attT">Je cherche ta table…</b><span id="attS">La page de ta table (rivière, train ou table qui craque) doit être ouverte sur l’ordinateur du projecteur.</span></div>
+<script src="../lib/retour-tele.js"></script><script src="../lib/mqtt.min.js"></script><script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="../lib/paire.js"></script><script src="ambiances.js"></script><script src="table.js"></script><script src="manette.js"></script>
+</body>
+</html>

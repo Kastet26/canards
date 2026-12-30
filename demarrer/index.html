@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1418">
+<meta name="robots" content="noindex">
+<title>Démarrer Geogame sur cet appareil</title>
+<meta name="description" content="Le démarrage guidé de Geogame : chaque appareil dit une fois quel écran il est, puis ils se retrouvent tout seuls.">
+<link rel="icon" href="../icones/geogame-192.png">
+<style>
+@font-face{font-family:"Bricolage";font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#120d10;color:#fbf6ee;font:600 17px/1.35 "Bricolage",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+body{background:radial-gradient(120% 80% at 50% 0,#3a2230 0,#1d1418 55%,#120d10 100%) fixed}
+button,.b{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:focus-visible,.b:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,p{margin:0}
+a{color:#ffd23f}
+.vue{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:calc(18px*var(--k,1));padding:max(26px,env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));text-align:center}
+.vue>*{zoom:var(--k,1)}
+.sur{font:800 15px/1 "Bricolage",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd23f}
+h1{font:800 clamp(30px,5.4vw,58px)/1 "Bricolage",sans-serif;font-stretch:78%;text-wrap:balance}
+.vue>p{max-width:34em;color:#e6d9de;font-size:clamp(16px,1.9vw,20px);text-wrap:pretty}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:16px;background:#463440;font-weight:700;text-align:center;line-height:1.15}
+.b:hover{background:#574150}.b:active{transform:translateY(1px)}
+.b.vif{background:#ffd23f;color:#1d1418}.b.vif:hover{background:#ffdc66}
+.b.fin{background:none;box-shadow:inset 0 0 0 2px #ffffff3d}.b.fin:hover{background:#ffffff14}
+.b:disabled{opacity:.45;cursor:default}
+.lien{background:none;padding:8px 6px;color:#d8c9cf;font-weight:600;font-size:15.5px;text-decoration:underline;text-underline-offset:3px}
+.lien:hover{color:#fff}
+.bas{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center}
+/* le choix du rôle */
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr));gap:14px;width:min(100%,1240px);max-width:calc(96vw/var(--k,1));margin-top:6px}
+.g button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 18px 22px;border-radius:24px;background:#2b1e25;box-shadow:inset 0 0 0 1px #fff2;transition:transform .15s,background .15s}
+.g button:hover{background:#3a2832;transform:translateY(-3px)}
+.g button.conseil{box-shadow:inset 0 0 0 3px #ffd23f}
+.g svg,.role svg{width:92px;height:62px;fill:none;stroke:#ffd23f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.g b{font:800 23px/1.1 "Bricolage",sans-serif;font-stretch:84%}
+.g span{color:#d8c9cf;font-size:15.5px;line-height:1.3;text-wrap:balance}
+.g em{font-style:normal;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1d1418;background:#ffd23f;border-radius:999px;padding:4px 10px}
+/* l'écran à relier : le QR code */
+#scan .deux{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px 54px;max-width:calc(96vw/var(--k,1))}
+#qr{flex:none;width:min(46vh,340px);height:min(46vh,340px);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 24px 70px #000a}
+#qr svg{width:100%;height:100%;display:block}
+#scan .mots{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:25em;text-align:left}
+#scan h1{font-size:clamp(28px,4vw,46px)}
+.role{display:flex;align-items:center;gap:12px;font:800 20px/1.1 "Bricolage",sans-serif;color:#ffd23f}
+.role svg{width:58px;height:40px}
+ol.pas{margin:0;padding:0;list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:10px;color:#e6d9de;font-size:17px}
+ol.pas li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+ol.pas li::before{content:counter(n);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#463440;color:#ffd23f;font-weight:800;font-size:16px}
+.etat{display:flex;align-items:center;gap:8px;font-size:15px;color:#c9b9c0}
+.etat i{width:10px;height:10px;border-radius:50%;background:#8a7a80;flex:none}.etat.ok i{background:#5fd38d}.etat.non i{background:#ff8f6b}
+/* c'est prêt */
+.coche{width:92px;height:92px;border-radius:50%;background:#5fd38d;display:grid;place-items:center;box-shadow:0 0 0 12px #5fd38d26}
+.coche svg{width:48px;height:48px;fill:none;stroke:#10261a;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+#pretQui{min-height:1.4em}
+#barre{width:min(420px,80vw);height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+#barre i{display:block;height:100%;background:#ffd23f;transform-origin:0 50%;transform:scaleX(0)}
+/* le téléphone : ma maison */
+#maison{justify-content:flex-start;align-items:stretch;text-align:left;gap:20px;max-width:580px;margin:0 auto;padding-left:16px;padding-right:16px}
+#maison header{display:flex;flex-direction:column;gap:6px;padding:6px 4px 0}
+#maison h1{font-size:34px}
+#maison h2{margin:0 4px -8px;font:800 15px/1 "Bricolage",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#ffd23f}
+#liste{display:flex;flex-direction:column;gap:10px}
+.app{display:grid;grid-template-columns:58px 1fr;gap:4px 14px;align-items:center;padding:14px 16px;border-radius:20px;background:#2b1e25;box-shadow:inset 0 0 0 1px #ffffff14}
+.app svg{grid-row:span 2;width:58px;height:40px;fill:none;stroke:#ffd23f;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.app b{font:800 20px/1.1 "Bricolage",sans-serif;font-stretch:86%;align-self:end}
+.app .etat{align-self:start}
+.app.dort svg{stroke:#8a7a80}.app.dort b{color:#c9b9c0}
+.app p{grid-column:1/-1;margin-top:6px;font-size:14.5px;color:#ffb38a}
+#vide{padding:18px;border-radius:20px;background:#2b1e25;color:#e6d9de;display:flex;flex-direction:column;gap:12px}
+#maison .b{width:100%;min-height:58px;font-size:18px}
+#maison .bas{justify-content:flex-start}
+.note{font-size:14.5px;color:#c9b9c0}
+/* le viseur */
+#cam{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .cadre{position:absolute;left:50%;top:44%;width:min(70vw,52vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 3px #ffd23f,0 0 0 200vmax #0009}
+#cam p,#cam .b{position:relative}
+#cam p{font-weight:700;text-align:center;max-width:22em;text-shadow:0 2px 8px #000}
+/* on relie */
+#lien{position:fixed;inset:0;z-index:30;overflow:auto;background:#1d1418}
+#lien .tourne{width:64px;height:64px;border-radius:50%;border:6px solid #ffffff26;border-top-color:#ffd23f;animation:tourne 1s linear infinite}
+@keyframes tourne{to{transform:rotate(1turn)}}
+#lien .non{width:92px;height:92px;border-radius:50%;background:#7c1d27;display:grid;place-items:center;font:800 54px/1 "Bricolage",sans-serif}
+#lien .b{width:min(100%,380px)}
+@media (prefers-reduced-motion:reduce){#lien .tourne{animation-duration:3s}.g button{transition:none}}
+</style>
+</head>
+<body>
+<!-- 1. La question : quel écran est-ce ? -->
+<section class="vue" id="question" hidden>
+  <span class="sur">Geogame · démarrage</span>
+  <h1 id="qTitre">Quel écran est-ce ?</h1>
+  <p id="qMot">Réponds une seule fois : cet appareil s’en souviendra à chaque démarrage.</p>
+  <div class="g" id="roles"></div>
+  <div class="bas"><a class="lien" href="../menu.html?catalogue">Je veux seulement le catalogue des jeux</a></div>
+</section>
+
+<!-- 2. Une tablette : que montre-t-elle ? -->
+<section class="vue" id="tablette" hidden>
+  <span class="sur">Tablette</span>
+  <h1>Que montre cette tablette ?</h1>
+  <p>Elle s’y remettra toute seule à chaque démarrage.</p>
+  <div class="g" id="pages"></div>
+  <div class="bas"><button type="button" class="lien" data-va="question">Retour</button></div>
+</section>
+
+<!-- 3. Un écran qui n'est pas encore relié : il montre son QR code -->
+<section class="vue" id="scan" hidden>
+  <div class="deux">
+    <div id="qr" role="img" aria-label="QR code pour relier cet écran"></div>
+    <div class="mots">
+      <div class="role" id="scanRole"></div>
+      <h1>Scanne-moi avec ton téléphone</h1>
+      <ol class="pas"><li>Prends ton téléphone, celui qui sert de télécommande.</li><li>Vise ce code avec son appareil photo, ou avec « Ajouter un écran » dans Geogame.</li><li>C’est tout : cet écran démarre.</li></ol>
+      <div class="etat" id="scanEtat"><i></i><span>On ouvre la liaison…</span></div>
+    </div>
+  </div>
+  <div class="bas"><button type="button" class="lien" data-va="question">Ce n’est pas le bon écran</button><button type="button" class="lien" id="sansRelier">Continuer sans le relier</button></div>
+</section>
+
+<!-- 4. C'est prêt : l'écran prend son rôle -->
+<section class="vue" id="pret" hidden>
+  <div class="coche"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 25l9 9 17-20"/></svg></div>
+  <span class="sur" id="pretSur">Cet écran</span>
+  <h1 id="pretNom"></h1>
+  <p id="pretQui" role="status"></p>
+  <div id="barre"><i></i></div>
+  <div class="bas"><button type="button" class="b vif" id="go">C’est parti</button></div>
+  <div class="bas"><button type="button" class="lien" data-va="question">Changer de rôle</button><button type="button" class="lien" id="reScan">Relier un téléphone</button><a class="lien" href="../menu.html?catalogue">Catalogue des jeux</a></div>
+</section>
+
+<!-- 5. Le téléphone : ma maison -->
+<section class="vue" id="maison" hidden>
+  <header><span class="sur">Geogame · la télécommande</span><h1>Ma maison</h1><div class="etat" id="mEtat"><i></i><span></span></div></header>
+  <div id="vide" hidden><p><b>Aucun écran relié pour l’instant.</b></p><ol class="pas"><li>Sur un écran (PC, télé, tablette), ouvre Geogame à la même adresse que cette page.</li><li>Dis-lui quel écran il est : il affiche un QR code.</li><li>Touche « Ajouter un écran » ici, et vise le code.</li></ol></div>
+  <div id="liste"></div>
+  <button type="button" class="b vif" id="bTele" hidden>Ouvrir la télécommande</button>
+  <button type="button" class="b" id="bAjoute">Ajouter un écran</button>
+  <p class="note" id="mNote">Pour ajouter un écran : ouvre Geogame dessus, dis-lui quel écran il est, puis vise ici le QR code qu’il affiche. Une seule fois par écran.</p>
+  <div class="bas"><button type="button" class="lien" data-va="question">Ce téléphone n’est pas la télécommande</button><a class="lien" href="../menu.html?catalogue">Catalogue des jeux</a></div>
+</section>
+
+<!-- le viseur du téléphone -->
+<div id="cam" hidden><video playsinline muted></video><div class="cadre"></div><p id="camMot">Vise le QR code affiché sur l’écran.</p><button type="button" class="b" id="camFerme">Annuler</button></div>
+
+<!-- le téléphone relie un écran -->
+<section class="vue" id="lien" hidden role="status">
+  <div class="tourne" id="lTourne"></div><div class="coche" id="lOk" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 25l9 9 17-20"/></svg></div><div class="non" id="lNon" hidden>!</div>
+  <h1 id="lTitre">On relie cet écran…</h1>
+  <p id="lMot"></p>
+  <div class="bas" id="lBoutons"></div>
+</section>
+
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../ensemble/regie.js"></script>
+<script src="demarrer.js"></script>
+</body>
+</html>

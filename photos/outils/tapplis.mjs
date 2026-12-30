@@ -38,14 +38,16 @@ await t.waitForSelector('#applis a[aria-current]');ok('onglet Photos allumé, re
 const menu=await pc.newPage();suit(menu,'menu');await rien(menu);await menu.goto(B+'ballons/');
 await attends(async()=>t.url().includes('ballons/m.html'),20000,'le jeu emmène le téléphone ('+t.url()+')');ok('un vrai jeu emmène le téléphone',true);
 ok('pas d’onglets dans un jeu',await t.locator('#applis').count()===0);
-await menu.goto(B+'menu.html');
+await menu.goto(B+'menu.html?catalogue');
 await attends(async()=>t.url().includes('photos/m.html'),30000,'retour aux photos ('+t.url()+')');ok('le jeu fini, il revient à l’appli où il était',true);
 /* le QR code de la soirée (accueil) porte aussi la clé ; au salon, les onglets sont là */
 const ls=await menu.evaluate(()=>SALON.lien());ok('le QR code de la soirée porte la clé',ls.endsWith('-'+cle)&&ls.includes('?p='+soiree),ls);
 const c2=await b.newContext({...devices['Pixel 7'],deviceScaleFactor:1});await c2.addInitScript(relaisLocaux());const t2=await c2.newPage();suit(t2,'tel2');await rien(t2);
 await t2.goto(ls);await t2.fill('#nom','Tom');await dort(600);
-/* deux écrans d'applis à côté de l'accueil : le nouveau venu est conduit à l'une d'elles */
-await attends(async()=>/(jukebox|photos)\/m\.html/.test(t2.url()),20000,'le nouveau venu rejoint une appli ('+t2.url()+')');await t2.waitForFunction(()=>window.APPLIS);ok('un nouveau venu au salon rejoint une appli ouverte, avec la clé',await t2.evaluate(()=>APPLIS.cle)===cle,t2.url());
+/* deux écrans d'applis à côté de l'accueil : le nouveau venu reste à l'accueil et choisit sur les tuiles (il n'est plus emmené d'office) */
+await t2.click('#go');await attends(async()=>await t2.locator('#applisT a').count()===2,20000,'les deux tuiles');await dort(6000);
+ok('un nouveau venu reste à l’accueil, devant une tuile par appli',t2.url().includes('salon/m.html')&&await t2.locator('#applis').count()===0,t2.url());
+await t2.locator('#applisT a',{hasText:'photo'}).click();await t2.waitForURL(/photos\/m\.html/);await t2.waitForFunction(()=>window.APPLIS);ok('la tuile mène à l’appli, avec la clé',await t2.evaluate(()=>APPLIS.cle)===cle,t2.url());
 /* l'écran des photos se ferme : l'onglet disparaît des téléphones */
 await t.locator('#applis a',{hasText:'Musique'}).click();await t.waitForURL(/jukebox\/m\.html/);await t.waitForSelector('#applis a');await ph.close();
 await attends(async()=>await t.locator('#applis').count()===0,12000,'onglet retiré');ok('appli fermée : son onglet s’en va',true);

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a140e">
+<title>Zéphyrin</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0a140e;color:#cfc19a;font:500 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{min-height:100%;max-width:30rem;margin:0 auto;padding:max(.9rem,env(safe-area-inset-top)) 1rem max(1.2rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:.9rem}
+main[hidden]{display:none}
+#vide{justify-content:center;text-align:center;color:#7d8a7f}
+header{display:flex;align-items:center;gap:.7rem;min-height:3rem}
+#voyant{flex:none;width:.8rem;height:.8rem;border-radius:50%;background:#7a4a2a;transition:background .3s}
+#voyant.oui{background:#58b377}
+header b{display:block;font-weight:650;color:#e6d9b3}
+header small{display:block;font-size:.86rem;color:#9fa58f;min-height:1.2em}
+#choix{margin:0;min-height:3.4rem;display:flex;align-items:center;justify-content:center;gap:.5rem;border-radius:.8rem;background:#101d15;border:1px solid #22382a;font-size:1.25rem;font-weight:650;color:#e6d9b3;text-align:center;padding:.4rem .8rem;transition:background .25s,border-color .25s}
+#choix.parti{border-color:#b9954a}
+#choix.recu{background:#15301f;border-color:#58b377}
+#valeurs{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+#couleurs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+button{font:inherit;color:#e6d9b3;background:#14231a;border:1px solid #2a4433;border-radius:.7rem;min-height:3.5rem;padding:.4rem .5rem;font-weight:650;font-size:1.25rem;transition:background .12s,border-color .12s,transform .08s}
+button:active{transform:scale(.96);background:#1d3626}
+button[aria-pressed=true]{background:#3a2c10;border-color:#d7ae55;color:#ffe3a0}
+#couleurs button{min-height:4.6rem;font-size:2.3rem;line-height:1;font-family:"Noto Sans Symbols2","Segoe UI Symbol","DejaVu Sans",serif}
+#couleurs button.r{color:#ea6a5c}
+#valeurs button.vide{visibility:hidden}
+.rang{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.rang button,.autres button{font-size:1rem;min-height:3.2rem}
+#bLance{border-color:#8a733c}
+details{margin-top:auto;border-top:1px solid #1c3024;padding-top:.6rem}
+summary{color:#8f977f;font-size:.92rem;padding:.5rem 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}
+details[open] summary::before{content:"▾ "}
+.autres{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}
+</style>
+</head>
+<body>
+<main id="vide" hidden><p>Cette page s’ouvre depuis la tablette.</p></main>
+<main id="tout" hidden>
+  <header><span id="voyant"></span><div><b id="lien">Recherche de la tablette…</b><small id="fait"></small></div></header>
+  <p id="choix" aria-live="polite">Valeur, puis couleur</p>
+  <div id="valeurs"></div>
+  <div id="couleurs"></div>
+  <div class="rang"><button type="button" id="bLance">Lancer le tour</button><button type="button" id="bCloche">Cloche</button></div>
+  <details>
+    <summary>Autres commandes</summary>
+    <div class="autres">
+      <button type="button" data-tour="coups">Les vingt coups</button>
+      <button type="button" data-tour="chemin">Le chemin du hasard</button>
+      <button type="button" data-tour="parchemin">Le grimoire</button>
+      <button type="button" id="bRepos">Retour au repos</button>
+    </div>
+  </details>
+</main>
+<script>
+/* Le magicien de poche : le téléphone de l'assistant. La clé est dans l'adresse, après le # ; sans elle, la page ne fait rien.
+   Envoie à la tablette {a:'carte',c:0…51} {a:'lance'} {a:'cloche'} {a:'repos'} {a:'tour',t:nom} {a:'salut'}, chacun avec un numéro n
+   (la tablette écoute plusieurs relais et ne garde qu'un exemplaire). Reçoit l'état de la tablette. Voir assistant.js. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+  const cle = (location.hash || '').replace(/^#/, '').replace(/[^a-z0-9]/g, '');
+  if (cle.length < 10) { $('vide').hidden = false; return }
+  $('tout').hidden = false;
+  const RELAIS = Q.get('relais') ? [Q.get('relais')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const SUJET = 'jeuxausol-magicien-v1/' + cle, liens = [];
+  const INDICES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'], SIGNES = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
+  const NOMS = ['as', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'valet', 'dame', 'roi'], COULEURS = ['pique', 'cœur', 'carreau', 'trèfle'];
+  const TOURS = { coups: 'Les vingt coups', chemin: 'Le chemin du hasard', parchemin: 'Le grimoire', libre: 'N’importe quelle carte' };
+  const nom = c => NOMS[c % 13] + ' de ' + COULEURS[Math.floor(c / 13)], court = c => INDICES[c % 13] + ' ' + SIGNES[Math.floor(c / 13)];
+  const vibre = p => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { } };
+  const A = window.__a = { etat: null, vu: 0, envoyee: -1, quand: 0, recue: -1, relies: 0 };
+
+  /* ───── la liaison ───── */
+  function envoie(m) { m.n = Math.random().toString(36).slice(2, 12); const p = JSON.stringify(m); let n = 0; for (const c of liens) if (c.connected) { c.publish(SUJET + '/t', p, { qos: 0 }); n++ } return n }
+  function branche() {
+    for (const url of RELAIS) {
+      const c = mqtt.connect(url, { clientId: 'ma' + Math.random().toString(36).slice(2, 10), clean: true, connectTimeout: 7000, reconnectPeriod: 2500, keepalive: 25 });
+      c.on('connect', () => { c.subscribe(SUJET + '/p', { qos: 0 }, () => c.publish(SUJET + '/t', JSON.stringify({ a: 'salut', n: Math.random().toString(36).slice(2, 12) }), { qos: 0 })); peint() });
+      c.on('close', peint); c.on('error', () => { });
+      c.on('message', (t, p) => { let m; try { m = JSON.parse(p.toString()) } catch (e) { return } if (!m || typeof m !== 'object' || typeof m.h !== 'number') return; if (A.etat && m.h < A.etat.h) return; A.etat = m; A.vu = Date.now(); accuse(); peint() });
+      liens.push(c);
+    }
+  }
+  setInterval(() => { envoie({ a: 'salut' }); peint() }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { envoie({ a: 'salut' }); peint() } });
+
+  /* ───── l'affichage ───── */
+  function accuse() {
+    const e = A.etat; if (A.envoyee < 0 || A.recue === A.envoyee || !e) return;
+    if ((e.t === 'libre' && (e.c === A.envoyee || e.p === undefined)) || e.att === A.envoyee) { A.recue = A.envoyee; vibre([40, 70, 40]); choix() }
+  }
+  function peint() {
+    A.relies = liens.filter(c => c.connected).length; const e = A.etat, vivante = e && Date.now() - A.vu < 40000 && A.relies > 0;
+    $('voyant').classList.toggle('oui', !!vivante);
+    $('lien').textContent = vivante ? 'Tablette reliée' : A.relies ? 'Tablette introuvable' : 'Recherche de la tablette…';
+    let f = '';
+    if (vivante) {
+      if (e.e === 'repos') f = 'Au repos';
+      else if (e.t === 'libre') f = e.p === 'attend' ? 'Elle attend la carte' : e.p === 'recu' ? 'Carte reçue : ' + court(e.c) : e.p === 'revele' ? 'Carte montrée : ' + court(e.c) : TOURS.libre + ' : en cours';
+      else f = (TOURS[e.t] || 'Tour') + ' en cours' + (e.p === 'revele' ? ', carte montrée' : '');
+      if (e.att >= 0 && e.t !== 'libre') f += ' · ' + court(e.att) + ' gardée pour la fin du tour';
+    }
+    $('fait').textContent = f;
+  }
+  let v = -1, s = -1, tChoix = 0;
+  function choix() {
+    const p = $('choix'); clearTimeout(tChoix);
+    for (const b of $('valeurs').children) b.setAttribute('aria-pressed', String(+b.dataset.v === v));
+    for (const b of $('couleurs').children) b.setAttribute('aria-pressed', String(+b.dataset.s === s));
+    p.classList.remove('parti', 'recu');
+    if (v >= 0 && s >= 0) return;
+    if (v >= 0) p.textContent = INDICES[v] + ' …';
+    else if (s >= 0) p.textContent = '… ' + SIGNES[s];
+    else if (A.envoyee >= 0 && Date.now() - A.quand < 20000) { const ok = A.recue === A.envoyee; p.textContent = nom(A.envoyee) + (ok ? ' : reçue' : ' : envoyée'); p.classList.add(ok ? 'recu' : 'parti'); tChoix = setTimeout(choix, 20500) }
+    else p.textContent = 'Valeur, puis couleur';
+  }
+  function part() {
+    if (v < 0 || s < 0) return choix();
+    const c = s * 13 + v; A.envoyee = c; A.quand = Date.now(); A.recue = -1; v = s = -1;
+    const n = envoie({ a: 'carte', c }); vibre(30); choix();
+    if (!n) { $('choix').textContent = nom(c) + ' : pas de liaison'; $('choix').classList.remove('parti') }
+  }
+  INDICES.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = i; b.addEventListener('click', () => { v = v === i ? -1 : i; part() }); $('valeurs').append(b) });
+  for (let i = 0; i < 2; i++) { const b = document.createElement('button'); b.className = 'vide'; b.disabled = true; b.dataset.v = -9; $('valeurs').append(b) }
+  SIGNES.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.s = i; if (i === 1 || i === 2) b.className = 'r'; b.setAttribute('aria-label', COULEURS[i]); b.addEventListener('click', () => { s = s === i ? -1 : i; part() }); $('couleurs').append(b) });
+  const ordre = (b, m) => b.addEventListener('click', () => { envoie(m); vibre(25) });
+  ordre($('bLance'), { a: 'lance' }); ordre($('bCloche'), { a: 'cloche' }); ordre($('bRepos'), { a: 'repos' });
+  for (const b of document.querySelectorAll('[data-tour]')) ordre(b, { a: 'tour', t: b.dataset.tour });
+  choix(); peint();
+  const sc = document.createElement('script'); sc.src = '../lib/mqtt.min.js'; sc.onload = branche; document.head.append(sc);
+})();
+</script>
+</body>
+</html>

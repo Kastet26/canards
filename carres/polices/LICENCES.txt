@@ -1,0 +1,6 @@
+Polices de Saute-carrés, sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans licences/ à la racine du dépôt) :
+
+- Bebas Neue (bebas-neue.woff2), © 2010 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+- Barlow Semi Condensed 600 (barlow-semi-600.woff2), © 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Fichiers repris des paquets @fontsource (sous-ensemble latin).

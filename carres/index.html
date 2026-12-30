@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Saute-carrés</title>
+<meta name="description" content="Saute-carrés : un quadrillage de feuilles projeté au sol. On entre à la queue leu leu et on le traverse en sautant en musique, chacun derrière sa paire de baskets, pendant que le rythme accélère.">
+<link rel="stylesheet" href="style.css">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body class="fiche">
+<canvas id="scene"></canvas>
+<div id="hud" aria-hidden="true">
+  <div id="haut" class="panneau"><div class="mots"><small></small><b></b><p></p></div><div class="droite"><span></span><i></i></div></div>
+  <div id="bas" class="panneau"><b></b><span></span></div>
+</div>
+<div id="fiche">
+  <h1>Saute-carrés</h1>
+  <p class="doux">Des feuilles blanches posées en quadrillage sur le sol, de la musique, et toute la fête qui traverse à la queue leu leu en sautant. Le jeu montre le pas avec des baskets, et le rythme accélère.</p>
+  <ol>
+    <li>Règle le nombre de joueurs, puis lance la partie. Chacun choisit une couleur de baskets et se range en bas de l’image.</li>
+    <li>Quand tes baskets entrent dans le quadrillage, entre avec elles et saute exactement comme elles, en changeant de côté au rythme de la musique.</li>
+    <li>Arrivé en haut, sors de l’image, reviens en bas par le côté et attends le retour de tes baskets. On est plusieurs dans le quadrillage en même temps.</li>
+    <li>Raté, ou une feuille manquée ? Sors, et reprends au prochain passage de tes baskets.</li>
+    <li>Six pas, du plus simple au plus tordu, et la musique accélère à chaque palier.</li>
+  </ol>
+  <button id="go" class="vif" type="button">Lancer la partie</button>
+  <button type="button" data-image-sol>Régler l'image au sol</button>
+  <h2>Réglages</h2>
+  <div id="fRegl"></div>
+  <p class="doux" id="fDuree"></p>
+  <p class="doux">Mieux vaut jouer pieds nus ou en baskets : en chaussettes, ça glisse. Pendant le jeu : touche → pour passer au pas suivant, ← pour revenir au pas précédent, Échap pour revenir ici (ou bouge la souris : les mêmes boutons s’affichent). <a href="../menu.html">Tous les jeux du site</a></p>
+</div>
+<button id="reglages" type="button">Réglages</button>
+<script src="jeu.js"></script>
+</body>
+</html>

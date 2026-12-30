@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Tableau vivant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14100c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/tableau-192.png">
+<link rel="apple-touch-icon" href="icones/tableau-192.png">
+<title>Le tableau vivant</title>
+<meta name="description" content="Un portrait ancien accroché au mur, sur une tablette. Il suit les gens du regard, cligne de l'œil, réagit quand on le touche et change un détail dès qu'on a le dos tourné. Le premier qui trouve ce qui a changé gagne.">
+<link rel="stylesheet" href="tableau.css?v=1798509123">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body>
+<main id="mur">
+  <div id="accroche">
+    <div id="cadre">
+      <canvas id="toile" aria-label="Portrait d'un jeune homme, par Bronzino, vers 1530"></canvas>
+      <div id="vernis" aria-hidden="true"></div>
+      <div id="calques" aria-hidden="true"></div>
+      <div id="bulle" aria-live="polite" hidden><p id="bTexte"></p></div>
+    </div>
+    <button type="button" id="cartel" aria-live="polite"><i class="vis"></i><span id="cTexte"><b>Portrait d'un jeune homme</b><small>Bronzino · Florence, vers 1530</small></span><i class="vis"></i></button>
+  </div>
+</main>
+
+<section id="accueil" class="voile">
+  <div class="carton">
+    <p class="sur">Geogame présente</p>
+    <h1>Le tableau vivant</h1>
+    <p class="chapo">Un portrait de 1530 qui n'a pas l'intention de rester sage. Il vous suit du regard, parle, réagit quand on le touche et change un détail dès que vous avez le dos tourné.</p>
+    <div id="choixCam">
+      <h2>Qui vient ce soir ?</h2>
+      <p>Donnez-lui quelques prénoms : il glissera des commentaires sur vos invités, à sa façon.</p>
+      <input type="text" id="aInvites" class="champ" placeholder="Léa, Marco, Papi Jo…" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="300">
+      <h2>Lui donner des oreilles ?</h2>
+      <p>Avec le micro de la tablette, il sursaute aux cris, veut savoir ce qui fait rire et danse sur la musique. <strong>Il mesure seulement le bruit : rien n'est enregistré, rien n'est envoyé.</strong></p>
+      <div class="boutons"><button type="button" id="bAvec" class="plein">Avec le micro</button><button type="button" id="bSans">Sans le micro</button></div>
+    </div>
+    <div id="reprise" hidden><div class="boutons"><button type="button" id="bAccroche" class="plein">Accrocher le tableau</button></div></div>
+    <p class="note" id="noteAccueil">Tablette debout de préférence, branchée sur le secteur. Touchez le cartel doré, en bas, pour le classement et les réglages.</p>
+  </div>
+</section>
+
+<section id="carnet" class="voile" hidden>
+  <div class="carton">
+    <div class="entete"><h1>Les yeux de lynx</h1><button type="button" id="bFerme" aria-label="Fermer">Fermer</button></div>
+    <ol id="classement"></ol>
+    <p class="note" id="regle">Le tableau change un détail quand personne ne le regarde. Le premier qui touche ce qui a changé marque des points.</p>
+    <details id="reglages">
+      <summary>Réglages</summary>
+      <label class="ligne"><span>Le son</span><select id="rSon"><option value="1">Oui</option><option value="0">Non</option></select></label>
+      <label class="ligne colonne"><span>Les invités (prénoms séparés par des virgules)</span><input type="text" id="rInvites" class="champ" placeholder="Léa, Marco, Papi Jo…" autocomplete="off" autocapitalize="words" maxlength="300"></label>
+      <label class="ligne"><span>Ses commentaires sur les invités</span><select id="rPiquant"><option value="1">Taquins, un peu gênants</option><option value="0">Gentils (pour les plus jeunes)</option></select></label>
+      <label class="ligne"><span>Il parle</span><select id="rBavard"><option value="0.5">Beaucoup</option><option value="1">De temps en temps</option><option value="2">Rarement</option><option value="0">Jamais de lui-même</option></select></label>
+      <label class="ligne"><span>Il change de personnage</span><select id="rRoles"><option value="0.5">Souvent</option><option value="1">De temps en temps</option><option value="0">Jamais</option></select></label>
+      <label class="ligne"><span>Le micro (il entend les cris, les rires, la musique)</span><select id="rMicro"><option value="1">Oui</option><option value="0">Non</option></select></label>
+      <p class="note" id="etatMicro"></p>
+      <label class="ligne"><span>La caméra (pour suivre les gens du regard)</span><select id="rCam"><option value="1">Oui</option><option value="0">Non</option></select></label>
+      <p class="note" id="etatCam"></p>
+      <label class="ligne"><span>Il regarde du mauvais côté</span><select id="rMiroir"><option value="1">Non, c'est bon</option><option value="0">Oui, inverser</option></select></label>
+      <label class="ligne"><span>Un changement à trouver</span><select id="rRythme"><option value="0.5">Souvent (toutes les 2 minutes environ)</option><option value="1">De temps en temps (4 minutes)</option><option value="2">Rarement (8 minutes)</option><option value="0">Jamais : il vit sa vie, sans le jeu</option></select></label>
+      <label class="ligne"><span>Les farces</span><select id="rFarces"><option value="2">Toutes, même les plus bêtes</option><option value="1">Les discrètes seulement</option></select></label>
+      <label class="ligne"><span>Le cadre doré</span><select id="rCadre"><option value="1">Oui</option><option value="0">Non (la tablette est déjà dans un cadre)</option></select></label>
+      <div class="boutons"><button type="button" id="bPlein">Plein écran</button><button type="button" id="bFarce">Un changement, maintenant</button><button type="button" id="bZero">Remettre les scores à zéro</button></div>
+      <p class="note">Portrait d'un jeune homme, Agnolo Bronzino, vers 1530. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer. Œuvre du domaine public. <a href="../mentions.html">Mentions et crédits</a></p>
+    </details>
+  </div>
+</section>
+
+<section id="signature" class="voile" hidden>
+  <div class="carton">
+    <p class="sur" id="sQuoi">Bien vu !</p>
+    <h1>Qui a l'œil ?</h1>
+    <div id="sNoms" class="noms"></div>
+    <div id="sSaisie" hidden>
+      <p id="sNom" class="nom" aria-live="polite"></p>
+      <div id="clavier"></div>
+    </div>
+    <div class="boutons"><button type="button" id="sNouveau">Un nouveau prénom</button><button type="button" id="sOK" class="plein" hidden>C'est moi !</button><button type="button" id="sPasse">Sans prénom</button></div>
+  </div>
+</section>
+
+<script src="rig.js?v=1798509123"></script>
+<script src="acc.js?v=1798509123"></script>
+<script src="rendu.js?v=1798509123"></script>
+<script src="textes.js?v=1798509123"></script>
+<script src="sons.js?v=1798509123"></script>
+<script src="vision.js?v=1798509123"></script>
+<script src="oreilles.js?v=1798509123"></script>
+<script src="tableau.js?v=1798509123"></script>
+<script src="vie.js?v=1798509123"></script>
+<script src="roles.js?v=1798509123"></script>
+</body>
+</html>

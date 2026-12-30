@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La baguette magique</title>
+<link rel="icon" href="icones/baguette-192.png">
+<style>html,body{margin:0;height:100%;background:#120a22;color:#f6efff;font:600 20px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}a{color:#ffd45e}</style>
+</head>
+<body>
+<p>La baguette agit sur les écrans de la soirée.<br><a id="va" href="../ensemble/">Ouvrir les écrans de la soirée</a></p>
+<script>
+/* La baguette magique n'est pas une page à part : les sorts tombent sur « Les écrans de la soirée ». Cette adresse y mène, avec le rôle que cet écran
+   tient d'habitude (demarrer/ le retient), et la leçon des six gestes s'ouvre d'emblée, avec le QR code pour prendre sa baguette. */
+{let r='';try{const o=JSON.parse(localStorage.getItem('geogame_poste')||'null');r=o&&(o.r||o.role)||'';if(!r)r=localStorage.getItem('ens_role')||''}catch(e){}
+const q=new URLSearchParams(location.search),u=new URL('../ensemble/',location.href);u.searchParams.set('r',/^(salon|tele|sol|tout)$/.test(r)?r:q.get('ecran')==='sol'?'sol':'tele');u.searchParams.set('calme','1');u.searchParams.set('magie','1');if(q.get('relais'))u.searchParams.set('relais',q.get('relais'));
+document.getElementById('va').href=u.href;location.replace(u.href+location.hash)}
+</script>
+</body>
+</html>

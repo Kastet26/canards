@@ -142,11 +142,20 @@ const CALME=[
   ['votre verre est toujours plein ?','un agent s’en occupe'],
   ['parlez normalement','ils écoutent']];
 
+/* « Une idée ? » sur le téléphone : des façons de s'y prendre, sans rien dire de la mission elle-même */
+const IDEES={
+  dire:['Joue le trou de mémoire : « Comment ça s’appelle, déjà… ? », et décris la chose.','Montre une photo sur ton téléphone et demande ce que c’est.','Dis une bêtise exprès, avec aplomb. Quelqu’un va te corriger.',
+    'Lance un petit quiz, avec ton mot comme réponse.','Mime-le ou dessine-le, et fais deviner.','Raconte une histoire et arrête-toi juste avant le mot.','Amène le sujet, puis tais-toi : les autres finiront par le dire.'],
+  faire:['Fais-le toi-même d’abord : on imite sans y penser.','Lance un défi : « Je parie que tu n’y arrives pas. »','Demande un petit service, l’air de rien.','Propose-le à tout le monde : ta cible se sentira moins visée.',
+    'Choisis quelqu’un de bien occupé à parler : il se méfiera moins.','Sers-toi d’un complice innocent, sans lui dire pourquoi.'],
+  soi:['Agis pendant que quelqu’un d’autre attire l’attention.','Prends ton temps : un geste lent se remarque moins.','Garde une excuse toute prête, au cas où.','Change de groupe ou de pièce : personne ne fera le lien.','Commence tout doucement, puis ose.'],
+  contact:['Essaie une personne à la fois, dans une conversation normale.','N’insiste pas : seul ton contact réagira.','Tends l’oreille : ton contact attend cette phrase.']};
+
 /* ---------- le catalogue, mis à plat : chaque mission a une clé stable, gardée dans la soirée ---------- */
 const fetes=t=>{const d=t?new Date(t):new Date();return d.getMonth()===11||d.getMonth()===0&&d.getDate()<3},cat=new Map();
 const mot=(m,e,fam,fe)=>cat.set('d:'+m,{k:'d:'+m,ty:'dire',e,ton:0,fe,cb:1,t:'Fais dire « '+m+' » à quelqu’un, sans jamais prononcer ce mot toi-même.',s:'DIRE '+(m.length>12?m.slice(0,11)+'.':m).toUpperCase(),q:'As-tu dit « '+m+' » ?',w:'a dit « '+m+' »',i:'veut vous faire dire '+fam});
 for(const[o,fe]of[[MOTS,0],[FETES,1]])for(const fam in o)o[fam].forEach((l,e)=>l.forEach(m=>mot(m,e+1,fam,fe)));
 for(const[e,ton,t,s,q,w,i]of FAIRE)cat.set('f:'+s,{k:'f:'+s,ty:'faire',e,ton,fe:0,cb:1,t,s,q,w,i:'veut vous '+i});
 for(const[L,fe]of[[SOI,0],[SOI_FETES,1]])for(const[e,ton,t,s,w,i]of L)cat.set('s:'+s,{k:'s:'+s,ty:'soi',e,ton,fe,cb:0,t,s,q:'',w,i});
-return{cat,fetes,CONTACTS,OPERATIONS,VEDETTES,LEURRE,NOMS,NIVEAUX,CALME}})();
+return{cat,fetes,CONTACTS,OPERATIONS,VEDETTES,LEURRE,NOMS,NIVEAUX,CALME,IDEES}})();
 if(typeof module!=='undefined')module.exports=LISTES;

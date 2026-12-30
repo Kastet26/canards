@@ -1,0 +1,55 @@
+GEOGAME, LES LUMIÈRES
+=====================
+
+Ce petit programme tourne sur le PC fixe. Il fait suivre aux lampes Philips Hue (par le pont
+Hue) et aux ampoules et rubans Tuya / Smart Life l'ambiance des jeux et de la musique de
+Geogame. Il n'a pas de fenêtre à lui : tout se règle sur la page « Lumières » du site.
+
+1. LANCER
+   - Double-clic sur lancer.bat. La première fois, il installe Python et quelques
+     bibliothèques (2 à 5 minutes, il faut Internet). Si Windows affiche un avertissement
+     bleu : « Informations complémentaires », puis « Exécuter quand même ».
+   - Une fenêtre noire reste ouverte : c'est le programme. Laisse-la ouverte (tu peux la
+     réduire). La page des lumières s'ouvre toute seule dans le navigateur.
+   - Si le pare-feu de Windows demande une autorisation : accepte pour les réseaux privés
+     (le programme cherche le pont et les ampoules sur le réseau de la maison).
+
+2. RELIER LE PONT HUE (une fois)
+   - Sur la page : « Chercher mon pont », puis appuie sur le gros bouton rond du pont, puis
+     « J'ai appuyé ». Choisis ensuite les lampes qui participent à la fête.
+
+3. RELIER LES AMPOULES ET RUBANS TUYA / SMART LIFE (une fois, 15 minutes)
+   - La page explique pas à pas comment obtenir les deux codes à recopier (un compte
+     gratuit sur la plateforme Tuya). Ces codes servent une seule fois et ne sont pas gardés.
+   - Pendant la soirée, ferme l'appli Smart Life sur les téléphones : une ampoule n'écoute
+     qu'un appareil à la fois.
+
+4. PENDANT LA SOIRÉE
+   - Rien à faire : dès qu'un écran de Geogame joue (le juke-box, un jeu), les lampes
+     suivent. Quand plus rien ne joue, elles reprennent leur état d'avant.
+   - Pour tout arrêter : le bouton « Rendre les lumières » de la page, ou ferme la fenêtre
+     noire.
+   - Pour que le programme se lance tout seul avec Windows : double-clic sur
+     avec-windows.bat (une deuxième fois pour l'enlever).
+
+CONFORT
+   - Les lumières ne clignotent jamais vite : au plus deux pulsations marquées par seconde
+     en « mode vif », une seule sans lui. La page a aussi un « mode calme », sans pulsation
+     du tout, pour les invités sensibles.
+
+OÙ SONT GARDÉS LES RÉGLAGES
+   - Dans ton dossier personnel de Windows : %APPDATA%\GeogameLumieres\reglages.json
+     (la clé du pont, les clés des ampoules, tes choix). Rien n'est envoyé sur Internet,
+     à part les messages chiffrés échangés avec les écrans de Geogame.
+   - Pour repartir de zéro : supprime ce fichier.
+
+METTRE À JOUR
+   - Quand la page annonce une version plus récente : télécharge le nouveau fichier .zip, ferme la
+     fenêtre noire, extrais le .zip par-dessus l'ancien dossier (« Remplacer les fichiers ») et
+     relance lancer.bat. Tes réglages sont gardés.
+
+EN CAS DE SOUCI
+   - Tout en bas de la page des lumières : « Diagnostic », puis « Copier ». Colle ce texte dans
+     ton message à Claude. Il dit ce que le programme reçoit, ce qu'il envoie aux lampes et ce
+     qu'elles répondent. Il ne contient aucune clé.
+   - La fenêtre noire affiche le même journal, au fil de l'eau.

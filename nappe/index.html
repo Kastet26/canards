@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" data-seul data-appli="La nappe vivante">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>La nappe vivante</title>
+<link rel="stylesheet" href="style.css">
+<script src="ambiances.js"></script><script>document.title=document.documentElement.dataset.appli=AMB.titre</script>
+<script>/* la touche I ouvre le calage de la table, pas le réglage d'image des jeux au sol */
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,textarea,select')&&window.NAPPE){e.stopImmediatePropagation();e.preventDefault();NAPPE.mode('cale')}},true)</script>
+<script src="../lib/image-sol.js" data-mode="manuel"></script>
+</head>
+<body>
+<canvas id="eau"></canvas>
+<canvas id="trait"></canvas>
+
+<main id="accueil" class="panneau">
+  <h1 data-mot="titre">La nappe vivante</h1>
+  <p class="chapo" data-mot="chapo">Une rivière coule entre les assiettes. Il faut un projecteur au-dessus de la table, une nappe blanche et une pièce sombre.</p>
+  <nav id="decors" class="choix" aria-label="Le décor"><a data-a="riviere">La nappe vivante<small>une rivière</small></a><a data-a="train">Le train miniature<small>un village enneigé</small></a><a data-a="craque">La table qui craque<small>un gouffre sous les plats</small></a></nav>
+  <section><h2>Ta table</h2>
+    <div class="choix" id="cForme" role="group" aria-label="Forme de la table">
+      <button data-v="ronde"><svg viewBox="0 0 60 36"><circle cx="30" cy="18" r="13"/></svg>Ronde<small>120 cm</small></button>
+      <button data-v="r1"><svg viewBox="0 0 60 36"><rect x="13" y="5" width="34" height="26" rx="13"/><path d="M26 5v26M34 5v26"/></svg>1 rallonge<small>154,5 × 120</small></button>
+      <button data-v="r2"><svg viewBox="0 0 60 36"><rect x="9.5" y="5" width="41" height="26" rx="13"/><path d="M22.5 5v26M30 5v26M37.5 5v26"/></svg>2 rallonges<small>189 × 120</small></button>
+      <button data-v="autre"><svg viewBox="0 0 60 36"><rect x="7" y="7" width="46" height="22" rx="2" stroke-dasharray="4 3"/></svg>Une autre<small>à mesurer</small></button>
+    </div>
+    <div id="mesures" class="ligne" hidden>
+      <label>Longueur <input id="mL" type="number" min="50" max="210" step="1"> cm</label><label>Largeur <input id="ml" type="number" min="50" max="140" step="1"> cm</label>
+      <label>Coins <select id="mC"><option value="0">droits</option><option value="1">arrondis</option><option value="2">bouts ronds</option></select></label></div>
+    <div class="ligne"><span>Convives</span><span class="pas"><button data-n="-1" aria-label="Un convive de moins">−</button><b id="nConv">8</b><button data-n="1" aria-label="Un convive de plus">+</button></span></div>
+  </section>
+  <div class="etapes">
+    <button id="bCale"><b>1</b><span>Caler l’image sur la table</span></button>
+    <button id="bPlace"><b>2</b><span>Placer assiettes et verres</span></button>
+    <button id="bGo" class="fort" data-mot="go">Lancer la nappe</button>
+  </div>
+  <p class="tel"><span id="qr1" class="qr"></span><span><b>Plus simple depuis ton téléphone</b><br>Scanne ce code : tu cales l’image et tu places les couverts debout devant la table, et <span data-mot="geste">tu jettes du pain aux poissons</span>.</span></p>
+</main>
+
+<nav id="barre" aria-label="Réglages de la nappe">
+  <button data-m="cale">Caler l’image</button><button data-m="place">Couverts</button><button data-m="ambiance">Ambiance</button><button data-m="tel">Téléphone</button><button data-m="plein">Plein écran</button><button data-m="accueil">Ma table</button>
+</nav>
+
+<aside id="pAmb" class="panneau cote" hidden>
+  <h2>Ambiance</h2>
+  <div class="grp"><span>Le moment</span><div class="choix petit" id="cHeure"><button data-v="defile" data-mot="heures.defile">La journée défile</button><button data-v="jour" data-mot="heures.jour">Plein jour</button><button data-v="soir" data-mot="heures.soir">Coucher de soleil</button><button data-v="nuit" data-mot="heures.nuit">Nuit des lanternes</button></div></div>
+  <div class="grp"><span>Une surprise maintenant</span><div class="choix petit" id="cMoment"></div></div>
+  <div class="grp" id="gVis" hidden><span>La créature de la hotte</span><div class="choix petit" id="cVis"><button data-v="oeil">Son œil s’échappe</button><button data-v="langue">Sa langue</button><button data-v="petits">Les petits yeux</button></div></div>
+  <div class="grp"><span>Dans les assiettes</span><div class="choix petit" id="cAss"><button data-v="lumiere">Lumière douce</button><button data-v="noir">Rien</button><button data-v="eau" data-mot="tapis">La mousse</button></div></div>
+  <div class="grp"><span data-mot="nombre.0">Poissons</span><div class="choix petit" id="cPoi"><button data-v="0" data-mot="nombre.1">Aucun</button><button data-v="1" data-mot="nombre.2">Quelques-uns</button><button data-v="2" data-mot="nombre.3">Beaucoup</button></div></div>
+  <label class="coche"><input type="checkbox" id="kMsg"> <span data-mot="messages"></span></label>
+  <label class="coche"><input type="checkbox" id="kSur"> Surprises automatiques</label>
+  <label class="coche"><input type="checkbox" id="kVer"> Lueur sous les verres</label>
+  <label class="coche"><input type="checkbox" id="kSon"> <span data-mot="son"></span></label>
+  <label class="glis">Clarté de l’image <input type="range" id="gCla" min="0.6" max="1.8" step="0.05"></label>
+  <button class="fort" data-ferme>Fermer</button>
+</aside>
+<aside id="pTel" class="panneau cote" hidden>
+  <h2>Depuis ton téléphone</h2><p><span id="qr2" class="qr grand"></span></p>
+  <p>Scanne le code avec le téléphone. Il montre ta table vue de dessus : fais glisser les assiettes et les verres, cale l’image, lance une surprise. Et pendant le repas, <span data-mot="geste"></span>.</p><p id="telEtat"></p>
+  <button class="fort" data-ferme>Fermer</button>
+</aside>
+<div id="outils" class="panneau outils" hidden></div>
+<p id="souci" class="panneau" hidden></p>
+<script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
+<script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="../lib/paire.js"></script>
+<script src="table.js"></script><script>for(const f of AMB.scripts)document.write('<script src="'+f+'"><\/script>')</script><script src="visite.js"></script><script src="nappe.js"></script>
+</body>
+</html>

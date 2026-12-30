@@ -33,7 +33,7 @@ async function relie(){base=await MAISON.sujet();const S=suit?[SUJET+code+'/m/+'
 function recoit(t,m){if(!m||typeof m!=='object')return;
   if(base&&t.startsWith(base)){const g=t.slice(base.length);if(m.id===MOI)return;return g==='/chef'?voisin(m):g==='/prise'?prise(m):g==='/ordre'?ordre(m):g==='/etat'?etatRecu(m):0}
   const g=t.slice((SUJET+code).length);
-  if(suit){if(g==='/e'){E=m;vuE=now();MUR.montre(vueDe(m),null);boutons()}else if(g==='/l'){if(Array.isArray(m.l)){nouveautes(m.l);MUR.montre(null,m)}}else if(g.startsWith('/r/')){const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}return}
+  if(suit){if(g==='/e'){E=m;vuE=now();zappee(m);MUR.montre(vueDe(m),null);boutons()}else if(g==='/l'){if(Array.isArray(m.l)){nouveautes(m.l);MUR.montre(null,m)}}else if(g.startsWith('/r/')){const a=attente.get(m.k);if(a){attente.delete(m.k);a.fin(m)}}return}
   if(typeof m.id!=='string'||!/^[a-z0-9]{4,12}$/.test(m.id))return;let p=J.get(m.id);
   if(!p){if(J.size>=140)return;p={id:m.id,fait:new Map()};J.set(m.id,p);setTimeout(liste,150)}else if(now()-p.vu>14)setTimeout(liste,150);
   p.vu=now();p.n=m.id.startsWith('mur')?'':nettoie(m.n,12,'Invité');p.c=clamp(m.c|0,0,COULEURS.length-1);if(g.startsWith('/a/')&&typeof m.k==='string'&&m.k.length<20)commande(p,m)}
@@ -60,17 +60,22 @@ function envol(c,n){for(let i=0;i<n;i++)setTimeout(()=>MUR.coeur(MUR.coul(c)),i*
 
 /* ce que voient les téléphones et les écrans qui recopient */
 let derE=0,derL=0;
-function vue(){const T=now(),c=JUKE.encours(),l=JUKE.lec,ph=JUKE.ph,x=ph==='joue'||ph==='pause'?c:ph==='autre'?l:null;
+/* ap : la chanson que Spotify jouera ensuite de lui-même, quand ce n'est pas celle d'un invité. z : combien de chansons ont été zappées */
+let zaps=0;
+function vue(){const T=now(),c=JUKE.encours(),l=JUKE.lec,ph=JUKE.ph,x=ph==='joue'?c:ph==='pause'?c||l:ph==='autre'?l:null,s=x&&JUKE.apres;
   return{ph,v:ver,np:presents().length,t:JUKE.depart?Math.max(0,Math.ceil(JUKE.depart-T)):0,c:x&&{k:x.k||0,ti:x.ti,ar:x.ar,mi:x.im||x.mi,d:x.d,p:Math.round(JUKE.pos()*10)/10,n:x.p?.n||'',c:x.p?.c,id:x.p?.id||'',co:x.co?x.co.length:0},
-    pa:[JUKE.passeurs().size,JUKE.besoin(presents().length),[...JUKE.passeurs()]],vp:JUKE.REG.passe,jo:JUKE.REG.joue,pn:JUKE.panne,mx:JUKE.REG.max,url:JUKE.REG.garde?JUKE.S.url:'',j:JUKE.jeu,nb:JUKE.S.items.length,so:l&&l.app||'',vo:l?l.vol??-1:-1}}
-function etat(force){if(role!=='chef')return;const T=now();E=vue();MUR.montre(ICI.etat==='touche'?{...E,muet:['Touche l’écran',ICI.dit()]}:E,null);boutons();if(!force&&T-derE<1.4)return;derE=T;salle('/e',{...E,cc:lache});lache=[]}
-const rangees=()=>({v:ver,l:JUKE.suite().slice(0,40).map(i=>[i.k,i.id,i.ti,i.ar,i.mi,i.p.id,i.p.n,i.p.c,i.co.length]),j:JUKE.S.items.filter(i=>i.e===2).length});
+    pa:[JUKE.passeurs().size,JUKE.besoin(presents().length),[...JUKE.passeurs()]],vp:JUKE.REG.passe,jo:JUKE.REG.joue,pn:JUKE.panne,mx:JUKE.REG.max,ap:s&&!s.k?{id:s.id,ti:s.ti,ar:s.ar,mi:s.mi||s.im,g:s.g}:0,z:zaps,url:JUKE.REG.garde?JUKE.S.url:'',j:JUKE.jeu,nb:JUKE.S.items.length,so:l&&l.app||'',vo:l?l.vol??-1:-1}}
+function etat(force){if(role!=='chef')return;const T=now();E=vue();zappee(E);MUR.montre(ICI.etat==='touche'?{...E,muet:['Touche l’écran',ICI.dit()]}:E,null);boutons();if(!force&&T-derE<1.4)return;derE=T;salle('/e',{...E,cc:lache});lache=[]}
+/* la moitié des présents a voté contre : l'aiguille dérape, et tous les écrans le disent */
+let zapVu=null;function zappee(e){if(zapVu!==null&&e.z>zapVu){SON.scratch();MUR.annonce('Zappée ! Au suivant','#d9412f')}zapVu=e.z||0}
+const rangees=()=>({v:ver,l:prochaine(JUKE.suite()).slice(0,40).map(i=>[i.k,i.id,i.ti,i.ar,i.mi,i.p.id,i.p.n,i.p.c,i.co.length]),j:JUKE.S.items.filter(i=>i.e===2).length});
+const prochaine=L=>{const k=JUKE.apres?.k,i=k?L.findIndex(i=>i.k===k):0;return i>0?[L[i],...L.slice(0,i),...L.slice(i+1)]:L};
 function liste(){if(role!=='chef')return;derL=now();const l=rangees();MUR.montre(null,l);salle('/l',l)}
 let tCopie=0;
-JUKE.sur((e,d)=>{if(role!=='chef')return;if(e==='liste'){ver++;liste();etat(true);if($('fiche').open)peint();if(now()-copies<60){clearTimeout(tCopie);tCopie=setTimeout(()=>maison('/etat',{id:MOI,code,S:JUKE.S}),2500)}}
+JUKE.sur((e,d)=>{if(role!=='chef')return;if(e==='liste'||e==='apres'){ver++;liste();etat(true);if($('fiche').open)peint();if(now()-copies<60){clearTimeout(tCopie);tCopie=setTimeout(()=>maison('/etat',{id:MOI,code,S:JUKE.S}),2500)}}
   else if(e==='ajout')nouvelle(d.p.n,d.p.c,d.p.id,JUKE.suite().indexOf(d));
   else if(e==='morceau'||e==='jeu'||e==='lecture')etat(e!=='lecture');
-  else if(e==='passe')MUR.annonce('Allez, on passe !','#d9412f');
+  else if(e==='passe'){zaps++;etat(true)}
   else if(e==='playlist'&&$('fiche').open)peint()});
 function nouvelle(n,c,id,rang){SON.ting();MUR.annonce(id==='*'?'Un disque de plus':n+' ajoute un disque'+(rang>=(MUR.G?.n||4)?' · '+(rang+1)+'e':''),id==='*'?'#26222a':MUR.coul(c))}
 /* un écran qui recopie devine ce qui vient d'arriver en comparant deux listes */
@@ -80,6 +85,8 @@ let connus=null;function nouveautes(l){const ici=new Set(l.map(f=>f[0]));if(conn
 const jeux=new Map();let dernierJeu=0;
 function prise(m){if(typeof m.id!=='string'||jeux.size>20&&!jeux.has(m.id))return;if(m.on)jeux.set(m.id,{t:now(),a:nettoie(m.a,40,'Un jeu'),s:m.s?1:0});else jeux.delete(m.id);regle()}
 function regle(){if(role!=='chef')return;const T=now();for(const[k,j]of jeux)if(T-j.t>11)jeux.delete(k);const j=[...jeux.values()].pop();if(j){dernierJeu=T;JUKE.prise(j)}else if(JUKE.jeu&&T-dernierJeu>2.5)JUKE.prise(null)}
+/* dans « Les écrans de la soirée » (ensemble/), la page autour prévient quand un jeu commence sur un des écrans, même un jeu sans Spotify */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.geogame!=='prise')return;prise({id:'ecrans',on:e.data.on?1:0,a:e.data.a,s:0})});
 
 /* ---------- qui commande ? ---------- */
 function devientChef(){if(role!=='cherche')return;role='chef';depuis=Date.now();if(SPOT.on&&veut())ls('jb_veut',null);JUKE.allume();if(ICI.voulu)ICI.allume();annonceChef();liste();etat(true);lien();if($('fiche').open)peint()}
@@ -109,8 +116,10 @@ setInterval(()=>{annonceChef();if(role==='copie'){maison('/ordre',{id:MOI,t:'cop
 const lien=()=>{if(relaisOk<0)return;const r=new URLSearchParams(location.search).get('relais');MUR.lien(adresse=ICIURL()+'m.html'+paramsManette(r)+APPLIS.ancre(code,relaisOk))};let adresse='';
 const ICIURL=()=>location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');
 
-/* ---------- son : une petite cloche quand un disque arrive ---------- */
-const SON={ac:null,ouvre(){try{this.ac=this.ac||new(window.AudioContext||webkitAudioContext)();this.ac.resume()}catch(e){}},ting(){const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime;for(const[f,q,v]of[[1318,0,.05],[1976,.09,.045],[2637,.09,.015]]){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+q);g.gain.linearRampToValueAtTime(v,t+q+.01);g.gain.exponentialRampToValueAtTime(.0004,t+q+.9);o.connect(g).connect(a.destination);o.start(t+q);o.stop(t+q+1)}}};
+/* ---------- son : une petite cloche quand un disque arrive, l'aiguille qui dérape quand on zappe ---------- */
+const SON={ac:null,ouvre(){try{this.ac=this.ac||new(window.AudioContext||webkitAudioContext)();this.ac.resume()}catch(e){}},ting(){const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime;for(const[f,q,v]of[[1318,0,.05],[1976,.09,.045],[2637,.09,.015]]){const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+q);g.gain.linearRampToValueAtTime(v,t+q+.01);g.gain.exponentialRampToValueAtTime(.0004,t+q+.9);o.connect(g).connect(a.destination);o.start(t+q);o.stop(t+q+1)}},
+  scratch(){const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime,n=a.sampleRate*.5|0,b=a.createBuffer(1,n,a.sampleRate),D=b.getChannelData(0);for(let i=0;i<n;i++)D[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=4;
+    for(const[q,h,v]of[[0,500,.001],[.03,900,.2],[.1,2900,.24],[.14,1800,.01],[.18,2600,.2],[.3,650,.22],[.34,500,.01],[.38,900,.16],[.47,3400,.001]]){f.frequency[q?'exponentialRampToValueAtTime':'setValueAtTime'](h,t+q);g.gain[q?'exponentialRampToValueAtTime':'setValueAtTime'](v,t+q)}s.connect(f).connect(g).connect(a.destination);s.start(t)}};
 
 /* ---------- toucher le mur ---------- */
 const PLAY='M7 4l13 8-13 8z',PAUSE='M6 4h4.500v16H6zM13.500 4H18v16h-4.500z';

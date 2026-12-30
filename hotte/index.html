@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" data-seul data-appli="Les yeux dans le noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>Les yeux dans le noir</title>
+<link rel="stylesheet" href="style.css">
+<script>/* la touche I ouvre le calage de la hotte, pas le réglage d'image des jeux au sol */
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&window.HOTTE){e.stopImmediatePropagation();e.preventDefault();HOTTE.mode('cale')}},true)</script>
+<script src="../lib/image-sol.js" data-mode="manuel"></script>
+</head>
+<body class="debut">
+<canvas id="scene"></canvas><canvas id="trait"></canvas>
+<main id="accueil" class="panneau">
+  <div><h1>Les yeux dans le noir</h1>
+  <p>Une créature vit dans ta hotte. Elle regarde, réclame, mange ce qu’on lui lance et s’occupe seule toute la soirée.</p>
+  <p id="tourne"><b>Tourne l’appareil à l’horizontale.</b></p>
+  <ol><li>Scanne ce code avec <b>ton</b> téléphone : c’est ta télécommande.</li><li>Appuie sur « Réveiller » sur l’écran qui envoie l’image.</li><li>Cale l’image sur la hotte depuis la télécommande, ou ici même avec « Caler sur cet écran », puis éteins la lumière de la cuisine.</li></ol>
+  <div class="rang"><button id="bGo" class="fort">Réveiller la créature</button><button id="bCale">Caler sur cet écran</button></div>
+  <p class="petit" id="telEtat">Aucun téléphone relié pour l’instant.</p></div>
+  <span id="qrHote" class="qr"></span>
+</main>
+<div id="outils" class="panneau" hidden></div>
+<div id="invite" hidden><span class="qr"></span><b>Scanne, et donne-lui à manger</b></div>
+<p id="souci" class="panneau" hidden></p>
+<script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
+<script>window.JEU_SUJET='jeuxausol-hotte-v1/'</script><script src="../relais.js"></script>
+<script src="rendu.js"></script><script src="vie.js"></script><script src="pont.js"></script><script src="sons.js"></script><script src="hotte.js"></script>
+</body>
+</html>

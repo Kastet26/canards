@@ -11,9 +11,24 @@ Les textes complets des trois licences les plus courantes sont dans le dossier `
 | three.js r147, avec ses passes de post-traitement | `lib/three.min.js`, `lib/bloom.js` | Copyright 2010-2022 Three.js Authors (https://github.com/mrdoob/three.js) | MIT |
 | MQTT.js 5.18.0 | `lib/mqtt.min.js` | Copyright (c) 2015-2016 MQTT.js contributors (https://github.com/mqttjs/MQTT.js) | MIT |
 | qrcode-generator 1.4.4 | `lib/qrcode.js` | Copyright (c) 2009 Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator) | MIT |
+| jsQR 1.4.0 (version réduite) | `demarrer/jsqr.js` | Cosmo Wolfe et contributeurs (https://github.com/cozmo/jsQR) | Apache 2.0 |
 | Rapier 3D 0.21 (`@dimforge/rapier3d-compat`) | `chateaux/rapier/` | Dimforge et contributeurs (https://rapier.rs) | Apache 2.0, voir `chateaux/rapier/LICENSE` |
+| pico.js, avec sa cascade de détection de visages « facefinder » | `tableau/vision/pico.js`, `tableau/vision/facefinder.bin` | Copyright (c) Nenad Markuš (https://github.com/nenadmarkus/picojs, https://github.com/nenadmarkus/pico) | MIT, voir `tableau/vision/LICENCE.txt` |
 
 Détails : `lib/LICENCES.txt` et `chateaux/LICENCES.txt`.
+
+Le programme des lumières (`lumieres/programme/`, à installer sur le PC) s'appuie sur des bibliothèques Python. **Elles ne sont pas dans le dépôt ni dans le fichier à télécharger** : `lancer.bat` les fait installer par pip, depuis PyPI, sur le PC de la personne. Chacune arrive avec sa propre licence.
+
+| Bibliothèque | Rôle | Auteurs | Licence |
+|---|---|---|---|
+| TinyTuya | parler aux ampoules et rubans Tuya / Smart Life | Jason Cox (https://github.com/jasonacox/tinytuya) | MIT |
+| Eclipse Paho MQTT | liaison avec les écrans par les relais | Roger Light et contributeurs (https://github.com/eclipse-paho/paho.mqtt.python) | EPL 2.0 ou BSD 3 clauses |
+| cryptography | chiffrement des messages | The Python Cryptographic Authority et contributeurs (https://github.com/pyca/cryptography) | Apache 2.0 ou BSD 3 clauses |
+| NumPy | calcul du rythme de la musique | NumPy Developers (https://numpy.org) | BSD 3 clauses |
+| SoundCard | écoute du son du PC | Bastian Bechtold (https://github.com/bastibe/SoundCard) | BSD 3 clauses |
+| python-zeroconf | recherche du pont Hue sur le réseau | The python-zeroconf authors (https://github.com/python-zeroconf/python-zeroconf) | LGPL 2.1 ou plus récente |
+
+La page des lumières (`lumieres/`) réutilise MQTT.js et qrcode-generator, cités plus haut, et la police Lilita One, citée plus bas. Détails : `lumieres/LICENCES.txt`.
 
 ## Polices
 
@@ -26,37 +41,40 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
-| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bazar/`, `bruitages/`, `crime/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
-| Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bouton/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `carres/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
-| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `pensees/`, `tombeau/`, `traducteur/`, `voyante/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/` (repris par `espace/`), `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
-| DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
+| DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `bouton/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
-| Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
+| Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL OFL 1.1 | `magicien/` |
+| Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `baguette/` (fichier de `chateaux/`), `chateaux/` |
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
-| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `voyante/` |
+| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `magicien/`, `nappe/` (repris par `hotte/`), `tableau/`, `voyante/` |
+| Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/`, `sondage/` |
-| Outfit | Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) | SIL OFL 1.1 | `cachee/` |
+| Outfit | Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) | SIL OFL 1.1 | `cachee/` (repris par `espace/`) |
 | Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` |
 | Overpass Mono | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `jukebox/` |
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
-| Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` |
+| Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` (repris par `espace/`) |
 | Patrick Hand | Copyright (c) 2012 Patrick Wagesreiter | SIL OFL 1.1 | `bac/` |
-| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `oscars/`, `traducteur/` |
+| Playfair Display | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". | SIL OFL 1.1 | `magicien/`, `oscars/`, `traducteur/` |
 | Playwrite FR Moderne | Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite) | SIL OFL 1.1 | `bac/` |
 | Saira Stencil One | Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira) | SIL OFL 1.1 | `bombe/`, `crime/`, `repondeur/` |
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
+| Shippori Mincho B1 | Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho) | SIL OFL 1.1 | `ombres/` |
 | Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `ouinon/`, `repondeur/`, `tueur/` |
 | VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
 | Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |
@@ -75,6 +93,10 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 ## Photos
 
 - **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
+
+- **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
+
+- **Les cartes à jouer du magicien de poche** (`magicien/img/cartes.webp`, `magicien/img/g/`) : « Vector Playing Cards » de Byron Knoll, versées au domaine public par leur auteur (https://code.google.com/archive/p/vector-playing-cards/ , copie : https://github.com/notpeter/Vector-Playing-Cards). Les index K, Q, J ont été remplacés par R, D, V ; le dos des cartes est dessiné pour le projet.
 
 ## Cartes et données
 
@@ -113,7 +135,10 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 
 - **Spotify** : les titres, les artistes et les pochettes viennent en direct de l'API de Spotify avec le compte de la personne qui joue. Rien n'est enregistré dans le site. Spotify et son logo sont des marques de Spotify AB.
 - **YouTube** : les vidéos du karaoké sont lues par le lecteur officiel de YouTube, sans rien par-dessus. YouTube est une marque de Google LLC.
+- **LRCLIB** (https://lrclib.net) : les paroles affichées à côté d'une version originale du karaoké sont demandées en direct à ce service libre, sans clé. Rien n'est copié dans le site ; les paroles restent la propriété de leurs auteurs et éditeurs.
 - **QR Code** est une marque déposée de DENSO WAVE INCORPORATED.
+- **Philips Hue** : le programme des lumières parle au pont Hue de la maison par son interface locale, avec une clé créée en appuyant sur le bouton du pont. Philips et Philips Hue sont des marques de Koninklijke Philips N.V., l'éclairage Hue est conçu par Signify.
+- **Tuya et Smart Life** : le programme parle aux ampoules et rubans sur le réseau de la maison. Leurs clés se lisent une fois avec le compte de la personne sur la plateforme de Tuya. Tuya et Smart Life sont des marques de Tuya Inc.
 
 Geogame n'est affilié à aucune de ces sociétés et n'est approuvé par aucune d'elles.
 

@@ -18,6 +18,14 @@ addEventListener('pointerdown',veille);document.addEventListener('visibilitychan
 let der=null;function etat(m){const a=String(m.a||'').slice(0,60);if(a===der)return;der=a;veille();$('moment').hidden=!a;$('m_nom').textContent=a}
 setInterval(()=>{if(v&&Date.now()>vFin)v.release();const S=window.SALON;$('etat').textContent=S&&S.recu?'Relié à la soirée '+code:S&&S.lie?'L’écran ne répond pas encore…':'On cherche la soirée…'},1000);
 
+/* les applis de la soirée ouvertes sur les écrans : une tuile chacune, et le buzzer « J'ai soif ! » (lib/applis.js) */
+const VERBES={'photos/':'Envoyer une photo','jukebox/':'Choisir une chanson','missions/':'Ma mission secrète','baguette/':'Ma baguette magique','oscars/':'Voter aux Oscars','bestiole/':'La bestiole','bar/':'Commander un verre'},TEXTE=$('texte').textContent;
+function tuiles(){const A=window.APPLIS;if(!A||!A.ouvertes)return;const L=A.ouvertes();document.body.classList.toggle('applis',L.length>0);$('applisT').hidden=!L.length;$('soifB').hidden=!A.soif.dispo;
+  $('texte').textContent=L.length?'Choisis ce que tu veux faire. Quand un jeu à téléphones commence, il s’ouvre ici tout seul.':TEXTE;
+  $('applisT').replaceChildren(...L.map(a=>{const e=document.createElement('a');e.href=a.href;e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+a.d+'"/></svg><span></span>';e.lastChild.textContent=VERBES[a.j]||a.nom;
+    e.onclick=x=>{x.preventDefault();location.replace(a.href)};return e}))}
+if(window.APPLIS&&APPLIS.surListe){APPLIS.surListe(tuiles);tuiles();$('soifB').onclick=()=>APPLIS.soif.ouvre()}
+
 peint();
 if(!/^[A-Z]{4}$/.test(code)){$('accueil').hidden=false;$('avis').textContent='Scanne le QR code affiché sur l’écran pour entrer dans la soirée.';$('go').disabled=true;$('go').style.opacity=.45}
 else if(moi.n)entre();else $('accueil').hidden=false;
