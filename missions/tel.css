@@ -1,0 +1,166 @@
+/* Le téléphone de l'agent : le même bureau que le mur, la nuit. Une chemise en kraft qui s'ouvre, une feuille, un tampon.
+   Tout ce qu'on touche souvent est en bas, sous le pouce (#dock), au-dessus de la barre des applis (--applis-bas). */
+@font-face{font-family:Volet;font-weight:600;font-display:swap;src:url(polices/volet.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(polices/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(polices/barlow-700.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:800;font-display:swap;src:url(polices/barlow-800.woff2) format("woff2")}
+:root{--nuit:#0e1630;--nuit2:#18234a;--encre:#16130f;--brun:#5a4322;--vif:#ffcf3a;--rouge:#c8371f;--doux:#bcc5df;--bas:var(--applis-bas,0px);--sur:max(0px,calc(env(safe-area-inset-bottom) - var(--bas)));--dock:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--nuit);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(120% 340px at 30% 0,rgba(255,226,170,.17),transparent 76%) no-repeat,var(--nuit);color:#fff;font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-wrap:break-word;overscroll-behavior-y:contain}
+p{margin:0;text-wrap:pretty}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid #8fbaff;outline-offset:3px}
+.titre,h1,h2{font:600 32px/1 Volet,"Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0;text-wrap:balance}
+.page{display:none;max-width:540px;margin:0 auto}.page.on{display:block}
+
+/* les boutons : 56 points de haut au moins, l'action principale en jaune */
+.b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:17px;line-height:1.15;text-align:center;transition:transform .12s,background .2s,opacity .2s}
+.b:active{transform:scale(.97)}
+.b.vif{background:var(--vif);color:var(--encre);font-weight:800;font-size:20px;min-height:62px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.b:disabled{opacity:.45}
+.b small{display:block;font-weight:500;font-size:14px;opacity:.85;margin-top:2px}
+
+/* ---------- l'arrivée ---------- */
+#accueil{padding:max(20px,env(safe-area-inset-top)) 20px calc(20px + var(--bas) + var(--sur))}
+#accueil.on{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;gap:18px;justify-content:center}
+#accueil h1{font-size:44px;line-height:.95}
+#accueil>p{color:var(--doux);max-width:32em}
+/* la carte d'agent, qui se remplit pendant qu'on écrit */
+#badge{position:relative;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:20px 18px 18px;border-radius:18px;color:var(--encre);background:url(papier.webp) 0 0/360px;box-shadow:0 16px 34px rgba(0,0,0,.45)}
+#badge::before{content:"";position:absolute;left:50%;top:9px;width:54px;height:7px;margin-left:-27px;border-radius:9px;background:var(--nuit);box-shadow:inset 0 1px 2px #000}
+#badge .photo{width:84px;height:98px;margin-top:8px;border-radius:8px;overflow:hidden;background:var(--c,#888)}
+#badge .photo svg{display:block;width:100%;height:100%;fill:rgba(12,14,24,.86)}
+#badge div{min-width:0;padding-top:8px}#badge small{display:block;font-size:14px;color:var(--brun);font-weight:700}
+#badgeN{display:block;font:600 34px/1.05 Volet,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#badge .tampon{position:absolute;right:12px;bottom:12px;font-size:17px;border-width:2.500px;padding:3px 8px 1px;transform:rotate(-8deg)}
+#nom{display:block;width:100%;height:60px;padding:0 18px;border:0;border-radius:16px;background:#fff;color:var(--encre);font-weight:700;font-size:22px}
+#nom::placeholder{color:#6f6a62;font-weight:500}
+#couleurs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 0;justify-items:center}
+#couleurs button{width:100%;max-width:56px;height:48px;display:grid;place-items:center;border-radius:50%}
+#couleurs button::before{content:"";width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.32);transition:transform .15s}
+#couleurs button.choisi::before{transform:scale(1.08);box-shadow:0 0 0 3px var(--nuit),0 0 0 6px #fff}
+#pascode{min-height:1.4em;color:var(--vif);font-weight:700;font-size:16px}#pascode:empty{display:none}
+
+/* ---------- la page de l'agent ---------- */
+#salle{padding:max(10px,env(safe-area-inset-top)) 14px calc(20px + var(--dock) + var(--bas) + var(--sur))}
+#carte{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border-radius:18px}
+.rond{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--c,#888);color:var(--ce,#16130f);font:800 21px/1 Barlow,sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#carte>span:nth-child(2){flex:1;min-width:0}
+#carteQui{display:block;font-size:15px;line-height:1.2;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nomCode{display:block;font:600 29px/1.05 Volet,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#etoiles{flex:none;display:flex;align-items:center;gap:7px;height:46px;padding:0 15px;border-radius:99px;background:rgba(255,207,58,.14);box-shadow:inset 0 0 0 1.500px rgba(255,207,58,.55);color:var(--vif);font:600 26px/1 Volet,sans-serif}
+#etoiles.saute{animation:saute .6s}@keyframes saute{35%{transform:scale(1.22)}}
+#coupure{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);font-size:15px}
+
+.avis{margin-top:10px;padding:8px 8px 8px 16px;border-radius:16px;background:url(papier.webp) 0 0/360px;color:var(--encre);display:flex;gap:10px;align-items:center;font-weight:800;line-height:1.25;animation:arrive .35s}
+.avis span{flex:1}.avis small{display:block;font-weight:500;font-size:15px;color:#51432e}.avis button{flex:none;width:52px;height:52px;border-radius:14px;font-weight:800;background:rgba(80,55,15,.13)}
+.avis.bravo{background:var(--vif)}@keyframes arrive{from{opacity:0;transform:translateY(-10px)}}
+
+/* ---------- la chemise ---------- */
+#chemise{position:relative;margin-top:38px;perspective:1300px;--h:clamp(292px,calc(100dvh - var(--dock) - var(--bas) - 218px),430px)}
+#onglet{position:absolute;left:16px;top:-27px;height:34px;padding:8px 18px 0;border-radius:10px 10px 0 0;background:url(kraft.webp) 0 0/300px;color:var(--brun);font:700 14px/1 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+#onglet.neuf::after{content:"";display:inline-block;width:9px;height:9px;margin-left:9px;border-radius:50%;background:var(--rouge);vertical-align:1px}
+#fond{position:relative;display:flex;min-height:var(--h);padding:12px;border-radius:4px 16px 14px 14px;background:linear-gradient(rgba(60,35,5,.2),rgba(60,35,5,.05)),url(kraft.webp) 0 0/300px;box-shadow:0 16px 34px rgba(0,0,0,.45);color:var(--encre)}
+#ferme{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-radius:4px 16px 14px 14px;color:var(--encre);background:linear-gradient(165deg,rgba(255,255,255,.22),transparent 38%,rgba(70,40,5,.14)),url(kraft.webp) 90px 40px/300px;box-shadow:inset 0 0 0 1px rgba(90,60,15,.28),0 2px 6px rgba(40,22,0,.4);
+  transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.25,1),visibility 0s}
+#chemise.ouverte #ferme{transform:rotateX(112deg);visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.25,1),visibility 0s .5s}
+#ferme::before{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:1px;background:rgba(90,60,15,.3)}
+#ferme b{font-weight:800;font-size:20px}#ferme small{font-size:16px;color:var(--brun);font-weight:500;padding:0 20px;text-align:center}
+.tampon{display:inline-block;transform:rotate(-7deg);padding:7px 16px 3px;border:5px solid currentColor;border-radius:9px;color:var(--rouge);font:600 min(46px,12.500vw)/1 Volet,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;mix-blend-mode:multiply;opacity:.9}
+#feuille{flex:1;display:flex;flex-direction:column;border-radius:4px;padding:18px 18px 8px;background:url(papier.webp) 0 0/360px;box-shadow:0 3px 9px rgba(50,28,0,.38);min-width:0}
+#feuille .haut{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#genre{font:700 14px/1.1 Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--rouge)}
+#vaut{flex:none;font-weight:700;font-size:16px;color:#51432e;white-space:nowrap}#vaut b{color:#9b6a00;font-size:19px;letter-spacing:.06em}
+#texte{font-weight:800;font-size:26px;line-height:1.2;margin:14px 0 10px}
+#texte.long{font-size:21px;line-height:1.28}
+#texte mark{background:linear-gradient(transparent 12%,#ffe07a 12% 90%,transparent 90%);color:inherit;padding:0 .12em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#rappel{font-size:16px;color:#51432e}
+#idee{margin-top:auto;padding:12px 0 2px}
+#ideeT{padding:10px 14px;border-radius:12px;background:rgba(90,60,15,.1);font-size:16px;line-height:1.35}
+#feuille .bas,#consigne{scroll-margin-bottom:calc(var(--dock) + var(--bas) + 22px)}
+#feuille .bas{display:flex;justify-content:space-between;margin:2px -10px 0}
+#feuille .bas button{min-height:48px;padding:0 10px;font-weight:700;font-size:16px;color:#4c391a;display:flex;align-items:center;gap:7px}
+#feuille .bas svg{width:21px;height:21px;fill:currentColor}
+
+/* pas de mission : un repos, avec son compte à rebours */
+#attente{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:14px 12px}
+#attente .titre{font-size:28px}#attente p{max-width:19em;color:#3f2f14}
+#cadran{position:relative;width:138px;height:138px}#cadran svg{width:100%;height:100%;transform:rotate(-90deg)}#cadran circle{fill:none;stroke-width:8;stroke:rgba(80,50,8,.2)}#cadran circle+circle{stroke:var(--encre);stroke-linecap:round;stroke-dasharray:264;transition:stroke-dashoffset 1s linear}
+#compte{position:absolute;inset:0;display:grid;place-items:center;font:600 40px/1 Volet,sans-serif;letter-spacing:.03em}
+
+#consigne{margin-top:14px;padding:16px;border-radius:18px;background:var(--nuit2);box-shadow:inset 0 0 0 1.500px rgba(255,207,58,.5)}
+#consigne b{color:var(--vif)}#consT{margin:6px 0 14px}
+#consT q{quotes:none;font-weight:800}
+
+/* ---------- l'agence ---------- */
+.bloc{margin-top:16px;padding:18px 16px 16px;border-radius:18px;background:var(--nuit2)}
+.bloc h2{font-size:15px;font-family:Barlow,sans-serif;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--doux);margin-bottom:10px;line-height:1.2}
+#grade{font:600 30px/1 Volet,sans-serif;letter-spacing:.03em;text-transform:uppercase;text-wrap:balance}
+#jauge{height:12px;border-radius:12px;background:rgba(255,255,255,.16);overflow:hidden;margin:12px 0 10px}#jauge i{display:block;height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,#ffb02a,var(--vif));transition:width 1s}
+#agMot{color:var(--doux);font-size:16px}
+#direct{margin-top:16px;padding:9px;border-radius:12px;background:#08090c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.35)}#direct canvas{display:block;margin:0 auto}
+.fil{list-style:none;margin:0;padding:0}.fil li{padding:11px 0;border-top:1px solid rgba(255,255,255,.13);display:flex;gap:12px;justify-content:space-between;align-items:baseline;line-height:1.3}.fil li:first-child{border-top:0;padding-top:0}.fil li:last-child{padding-bottom:0}
+.fil em{font-style:normal;font-weight:700;color:var(--vif);white-space:nowrap}.fil .rg{color:var(--doux);min-width:1.4em}.fil .n{flex:1}.fil .moi{color:var(--vif);font-weight:800}
+#vote{margin-top:16px}#vote[aria-pressed=true]{background:#fff;color:var(--encre)}
+
+/* ---------- les actions, sous le pouce ---------- */
+#dock{position:fixed;z-index:20;left:0;right:0;bottom:var(--bas);padding:22px 14px calc(12px + var(--sur));background:linear-gradient(transparent,rgba(14,22,48,.94) 22px,var(--nuit) 60%);pointer-events:none}
+#dock>div{max-width:512px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.duo{display:flex;gap:8px}.duo .b{font-size:16px;padding:8px}
+#bOk{position:relative;overflow:hidden}#bOk i{position:absolute;inset:0;background:rgba(22,19,15,.17);transform-origin:100% 0;transform:scaleX(0);transition:transform 1s linear}#bOk span{position:relative}
+#bOk.tot{background:#cdb978;box-shadow:none}
+
+/* ---------- l'opération générale ---------- */
+#operation{margin-top:12px;padding:16px;border-radius:18px;background:var(--rouge);animation:arrive .35s}
+#opQuand{font:600 40px/1 Volet,sans-serif;letter-spacing:.03em;margin:6px 0 8px;text-transform:uppercase}#opOrdre{font-weight:700;font-size:19px;line-height:1.3}
+#operation .titre{font-size:20px}#opOk{display:none}
+#operation.plein{position:fixed;inset:0;z-index:70;margin:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:14px;padding:24px 22px calc(26px + env(safe-area-inset-bottom));animation:none;overflow:auto}
+#operation.plein .titre{font-size:27px}#operation.plein #opQuand{font-size:clamp(52px,17vw,84px)}#operation.plein.signal #opQuand{font-size:min(15.500vw,84px);white-space:nowrap}#operation.plein #opOrdre{font-size:25px;max-width:17em;line-height:1.25}
+#operation.plein #opOk{display:flex;margin-top:auto;background:#fff;color:var(--encre);max-width:512px}#operation.plein::before{content:"";margin-top:auto}
+/* une respiration, pas un clignotement : un aller-retour en deux secondes */
+#operation.signal{animation:respire 2s ease-in-out infinite}@keyframes respire{50%{background:#ea5a32}}
+
+/* ---------- les feuilles qui montent du bas ---------- */
+dialog{border:0;padding:0;width:100%;max-width:540px;max-height:none;margin:auto auto 0;background:transparent;color:var(--encre);overflow:visible}
+dialog[open]{animation:monte .28s cubic-bezier(.2,.8,.3,1)}@keyframes monte{from{transform:translateY(60px);opacity:0}}
+dialog::backdrop{background:rgba(6,9,20,.74)}
+.sheet{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;border-radius:24px 24px 0 0;background:url(papier.webp) 0 0/360px;overflow:hidden}
+.sheet header{display:flex;align-items:flex-start;gap:12px;padding:20px 10px 8px 20px}.sheet header>div{flex:1;padding-top:4px}.sheet header p{margin-top:6px;color:#51432e;font-size:16px}
+.sheet .titre{font-size:30px}
+.x{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center}.x svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;fill:none}
+.corps{flex:1;overflow:auto;padding:8px 20px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pied{padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(80,55,15,.16)}
+.sheet .b{background:rgba(80,55,15,.13)}.sheet .b.vif{background:var(--encre);color:#fff;box-shadow:none}
+#noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:2px 0 6px}
+#noms button{min-height:104px;padding:10px 4px 8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:16px;line-height:1.1;min-width:0}
+#noms button span{max-width:100%;overflow-wrap:anywhere}#noms .rond{width:56px;height:56px;font-size:25px;box-shadow:inset 0 0 0 1.500px rgba(0,0,0,.2)}
+#noms button[aria-pressed=true]{background:var(--encre);color:#fff}
+#noms .sans{background:none;box-shadow:inset 0 0 0 2px #8b7650;color:#6b5733}
+.pas{list-style:none;margin:0;padding:0;counter-reset:p}.pas li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:12px 0;font-size:17px}.pas li b{display:block;font-weight:800;font-size:18px}
+.pas svg{width:44px;height:44px;padding:9px;border-radius:14px;background:var(--encre);fill:var(--vif)}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}.chiffres div{padding:14px 4px 10px;border-radius:14px;background:rgba(80,55,15,.1);text-align:center;font-size:15px;line-height:1.15}.chiffres b{display:block;font:600 34px/1 Volet,sans-serif}
+#moiF .fil li{border-color:rgba(80,55,15,.2)}#moiF .fil em{color:#8a5d00}#moiF .fil .rate{color:#7a6a50}#moiF h2{font:800 18px/1.2 Barlow,sans-serif;letter-spacing:0;text-transform:none;margin:0 0 12px}
+#lien{font-size:15px;color:#51432e;text-align:center;margin-top:16px}
+
+/* ---------- la réussite ---------- */
+#bravo{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:24px 22px calc(26px + env(safe-area-inset-bottom));background:radial-gradient(90% 60% at 50% 42%,#2b3a72,var(--nuit) 75%);overflow:hidden}
+#bravo canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#bravo>*{position:relative}
+#bravo::before{content:"";margin-top:auto}
+#bravoT{color:#ff6a4c;font-size:clamp(38px,12.500vw,58px);line-height:.95;border:6px solid currentColor;border-radius:12px;padding:14px 18px 8px;transform:rotate(-6deg);animation:tamponne .42s cubic-bezier(.2,.9,.3,1.1) both}@keyframes tamponne{from{transform:rotate(-14deg) scale(2.400);opacity:0}}
+#bravoE{font:600 88px/1 Volet,sans-serif;color:var(--vif);animation:arrive2 .4s .32s both}@keyframes arrive2{from{opacity:0;transform:scale(.5)}}
+#bravoP{max-width:19em;font-size:18px;animation:arrive2 .4s .5s both}#bravo .b{margin-top:auto;max-width:512px}
+
+#dit{position:fixed;z-index:90;left:14px;right:14px;bottom:calc(14px + var(--dock) + var(--bas) + var(--sur));margin:auto;max-width:512px;background:#fff;color:var(--encre);font-weight:700;border-radius:16px;padding:15px 18px;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);animation:arrive .25s}
+
+/* petit téléphone */
+@media (max-height:620px){#chemise{--h:clamp(240px,calc(100dvh - var(--dock) - var(--bas) - 178px),430px)}#texte{font-size:23px}#texte.long{font-size:19px}.tampon{font-size:42px}#cadran{width:104px;height:104px}#compte{font-size:31px}#accueil.on{justify-content:flex-start;gap:13px}#accueil h1{font-size:36px}#badge .photo{width:62px;height:72px}#badgeN{font-size:28px}}
+@media (max-width:350px){.duo .b{font-size:15px}#noms{grid-template-columns:repeat(3,1fr)}#etoiles{padding:0 11px}}
+/* téléphone couché : la chemise à gauche, l'agence à droite, les actions sur une ligne */
+@media (orientation:landscape) and (max-height:520px){#salle{max-width:940px}#salle.on{display:grid;grid-template-columns:1.150fr 1fr;column-gap:18px;align-items:start}#salle>*{grid-column:1}#agence{grid-column:2;grid-row:1/span 12}#agence .bloc:first-child{margin-top:4px}#chemise{--h:200px}#dock>div{max-width:912px;flex-direction:row}#dock>div>*{flex:1}.b.vif,.b{min-height:52px}
+  #accueil.on{display:grid;grid-template-columns:1fr 1fr;max-width:900px;align-content:center;align-items:center;gap:10px 22px}#accueil>*{grid-column:2}#accueil h1,#accueil>p:not([role]),#badge{grid-column:1}#accueil h1{grid-row:1}#accueil>p:not([role]){grid-row:2;font-size:16px}#badge{grid-row:3/span 3}#nom{grid-row:1}#couleurs{grid-row:2/span 2}
+  dialog{max-width:760px}.sheet header{padding-top:12px}#qui header p{display:none}.pas li{padding:7px 0}
+  #operation.plein{justify-content:flex-start;gap:8px}#operation.plein #opQuand{font-size:48px}#bravoE{font-size:52px}#bravo{gap:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}#operation.signal{animation:none}}

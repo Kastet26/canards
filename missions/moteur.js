@@ -23,7 +23,8 @@ const D={
   OP_2:[10,18,28],  // « souvent »
   SOIREE:14*3600,MAX:60};
 const SEUILS=[2,5,9,13,18,24]; // étoiles par agent pour chaque grade de l'agence
-const REG={ton:0,ops:1,son:1};try{Object.assign(REG,JSON.parse(lit('mi_reg')||'{}'))}catch(e){}
+/* lam, ecr : une réussite fait réagir les lampes, et passe sur les autres écrans de la soirée */
+const REG={ton:0,ops:1,son:1,lam:1,ecr:1};try{Object.assign(REG,JSON.parse(lit('mi_reg')||'{}'))}catch(e){}
 const neuf=()=>({v:1,t0:now(),vu:now(),n:1,np:1,tot:0,niv:0,A:{},J:[],faites:[],op:null,opn:0,opVu:[],opT:0,ctVu:[],fin:null,dv:[]});
 let S=neuf();try{const e=JSON.parse(lit('mi_etat')||'null');if(e&&e.v===1&&e.A&&now()-e.vu<D.SOIREE*1000)S={...neuf(),...e}}catch(e){}
 const sur=[],dit=(e,d)=>{for(const f of sur)try{f(e,d)}catch(x){console.error(x)}};
@@ -76,7 +77,7 @@ const ACTIONS={
     if(!c.cb)x=maj(c.w);else if(m.v==='*')x='Quelqu’un '+c.w;else{vic=parP(m.v|0);if(!vic||vic===a)return{err:'qui'};x=vic.n+' '+c.w}
     gagne(a,M.e);a.ok++;a.h.push([c.s,M.e,1]);S.faites.push(M.k);journal(x,M.e);
     if(vic){vic.pg++;vic.av.push({t:now(),g:'piege',x});if(vic.av.length>6)vic.av.shift();vic.v++}
-    a.m=null;a.pro=now()+D.PAUSE*1000;dit('annonce',{ty:'ok',x,e:M.e,s:c.s});niveau();return{ok:1,e:M.e}},
+    a.m=null;a.pro=now()+D.PAUSE*1000;dit('annonce',{ty:'ok',x,e:M.e,s:c.s});niveau();return{ok:1,e:M.e,x}},
   /* « Contact établi » : l'un des deux désigne l'autre, et le mur vérifie tout seul */
   contact(a,m){const b=parP(m.v|0),M=a.m&&a.m.ty==='contact'?a.m:null;let ini,rep;
     if(M&&b&&b.p===M.avec){ini=a;rep=b}else if(a.cons&&b&&b.p===a.cons.avec&&b.m&&b.m.ty==='contact'&&b.m.avec===a.p){ini=b;rep=a}else return{err:'contact'};
@@ -90,6 +91,8 @@ const ACTIONS={
   autre(a,m){const non=bonne(a,m,0);if(non)return non;const s=sec(a.jok);if(s)return{err:'joker',s};libere(a);a.jok=now()+D.JOKER*1000;a.m=null;donne(a);return{ok:1}},
   /* l'ordre de l'opération générale a été lu */
   recu(a,m){if(S.op&&S.op.n===(m.o|0)&&S.op.ph!=='bilan'&&a.op!==S.op.n){a.op=S.op.n;a.v++}return{ok:1}},
+  /* la chemise a été ouverte : le mur sait qui n'a pas encore vu sa mission, et le rappelle à la ronde, sans nommer personne */
+  ouvre(a,m){if(a.m&&a.m.n===(m.mn|0))a.m.lu=1;return{ok:1}},
   vu(a,m){const n=a.av.length;a.av=a.av.filter(x=>x.t!==m.a);if(a.av.length!==n)a.v++;return{ok:1}},
   /* le dévoilement final se vote : la moitié des téléphones présents, deux au moins */
   devoile(a,m,ctx){if(S.fin)return{err:'fin'};if(!peutDevoiler())return{err:'tot'};const i=S.dv.indexOf(a.id);if(m.o&&i<0)S.dv.push(a.id);else if(!m.o&&i>=0)S.dv.splice(i,1);
@@ -127,10 +130,11 @@ let derFin='';
 function tourneFin(){const F=S.fin;if(!F||F.fait)return;const e=etapeFin();if(!e){F.fait=1;derFin='';for(const a of agents())a.v++;garde();dit('fin',null);return}if(e.k!==derFin){derFin=e.k;dit('fin',e)}}
 
 /* ---------- chaque seconde ---------- */
-function tic(){const fin=S.fin&&!S.fin.fait;tourneOp();tourneFin();
+/* jeu : un jeu occupe un écran de la soirée. L'opération générale attend qu'il soit fini. */
+function tic(jeu){const fin=S.fin&&!S.fin.fait;tourneOp();tourneFin();
   if(!fin)for(const a of agents())if(!a.m&&a.pro&&now()>=a.pro)donne(a);
   /* l'opération générale part toute seule, s'il y a du monde */
-  if(REG.ops&&S.opT&&now()>=S.opT&&!S.op&&!fin){if(agents().length>=3&&actifs(20).length>=2)lanceOp();else S.opT=now()+10*60e3}
+  if(REG.ops&&S.opT&&now()>=S.opT&&!S.op&&!fin){if(jeu)S.opT=now()+3*60e3;else if(agents().length>=3&&actifs(20).length>=2)lanceOp();else S.opT=now()+10*60e3}
   if(sale)garde()}
 
 /* ---------- ce que voient les téléphones ---------- */
@@ -147,10 +151,12 @@ function prive(a){const M=a.m,O=S.op,C=classement(),su=S.fin&&S.fin.fait;
     att:!M&&a.pro?sec(a.pro):0,jok:sec(a.jok),cons:a.cons?{i:a.cons.i}:null,
     op:O&&O.ph!=='bilan'?{n:O.n,ph:O.ph,s:O.ph==='annonce'?sec(O.ts):sec(O.ts+D.SIGNAL*1000),t:ordre(a),ok:a.op===O.n?1:0}:null,
     av:a.av.slice(-4),h:a.h.slice(-10),dv:S.dv.includes(a.id)?1:0,su:su?1:0}}
+/* les agents dont la mission attend dans la chemise depuis un moment */
+const nonLus=()=>agents().filter(a=>a.m&&!a.m.lu&&now()-a.m.t>40e3&&now()-a.m.t<20*60e3).length;
 /* un indice pour le mur, sur une mission en cours depuis un moment */
 function indice(){const C=actifs(40).filter(a=>a.m&&now()-a.m.t>180e3);if(!C.length)return'';const M=tire(C).m;return M.ty==='contact'?'Deux agents se cherchent : écoutez les phrases bizarres':'Un agent '+(L.cat.get(M.k)?.i||'prépare quelque chose')}
 
-return{D,REG,SEUILS,sur:f=>sur.push(f),voit,agit,tic,publique,liste,prive,indice,lanceOp,presse,devoile,etapeFin,faitOp,classement,besoin,
+return{D,REG,SEUILS,sur:f=>sur.push(f),voit,agit,tic,publique,liste,prive,indice,nonLus,lanceOp,presse,devoile,etapeFin,faitOp,classement,besoin,
   regle(k,v){REG[k]=v;ecrit('mi_reg',JSON.stringify(REG));if(k==='ops')S.opT=v&&agents().length>=3?now()+D['OP_'+v][0]*60e3:0;garde();dit('liste')},
   neuve(){S=neuf();derFin='';garde();dit('neuve')},
   get S(){return S},get agents(){return agents()},garde}}

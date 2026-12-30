@@ -8,7 +8,10 @@
    seulement (sa mission, chiffrée avec la clé de la soirée quand le téléphone l'a), /e l'état pour tous, /l agents, classement, nouvelles.
 
    Dans la page « ensemble » (plusieurs applis dans des cadres) : l'écran continue de répondre quand il est caché, se fige à
-   {geogame:'cache'}, et demande à passer devant avec {geogame:'regarde'} pour une promotion ou une opération générale. */
+   {geogame:'cache'}, et demande à passer devant avec {geogame:'regarde'} pour une promotion ou une opération générale.
+
+   La maison réagit : chaque annonce part aussi vers les autres écrans de la soirée, qui la montrent et la disent aux lampes (protocole en tête de
+   ensemble/missions.js). Sans eux, c'est cet écran qui parle aux lampes. */
 {
 const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},
   ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}},
@@ -58,8 +61,10 @@ const PAGES={
   calme(){if(E.n<2)return null;const[a,b]=LISTES.CALME[(tour*3+calme++)%LISTES.CALME.length];return page('Message de l’agence','g',[...coupe(a.replace('{n}',E.n)),'',...jaune(coupe(b))])},
   agence(){if(!E.n)return null;const k=E.s1?Math.max(0,Math.min(16,Math.round(16*(E.tot-E.s0)/Math.max(1,E.s1-E.s0)))):16;
     return page(E.nn,'j',[E.tot+' ★ gagnées ensemble',['█'.repeat(k)+'░'.repeat(16-k),'j'],...(E.s1?['Encore '+Math.max(1,E.s1-E.tot)+' ★ pour être',[E.ns,'j']]:['Grade maximum',['Vous êtes des légendes','j']])])},
+  /* des agents n'ont pas encore ouvert leur chemise */
+  lire(){const n=AG?AG.nonLus():0;return n?page('Message de l’agence','g',[...coupe(n>1?n+' agents n’ont pas lu leur mission':'Un agent n’a pas lu sa mission'),'',['Et si c’était toi ?','j']],'Regarde ton téléphone'):null},
   regle:()=>E.n>=2?page('Un agent louche ?','j',coupe('Dites tout haut ce qu’il essaie de faire'),'Il sera démasqué'):null};
-const ORDRE=['recrute','nouvelles','avis','classement','calme','agence','regle','principe'];let tour=0,calme=0,iPage=0;
+const ORDRE=['recrute','nouvelles','avis','lire','classement','calme','agence','regle','principe'];let tour=0,calme=0,iPage=0;
 
 /* une annonce : ce qui vient d'arriver */
 function annonce(d){let tb,st='fete',son=d.ty,regarde=0;
@@ -68,7 +73,7 @@ function annonce(d){let tb,st='fete',son=d.ty,regarde=0;
   else if(d.ty==='niveau'){tb=page('Promotion !','j',['Votre agence devient',...jaune(coupe(d.nom))],d.tot+' ★ gagnées ensemble');regarde=18}
   else if(d.ty==='contact')tb=page('Contact établi','j',[...coupe(d.x),'',...coupe('« '+LISTES.CONTACTS[d.i][0]+' »').map(t=>[t,'g'])],gains(d.e)),son='reussi';
   else if(d.ty==='agent'){const i=file.findIndex(a=>a.ty==='agent');if(i>=0)file.splice(i,1);if(file.length>2)return;tb=page('Nouvel agent','j',coupe('Un nouvel agent est parmi vous'),pl(AG.agents.length,'agent')+' en mission');st=''}
-  else return;file.push({ty:d.ty,tb,st,son,regarde,d:DUREES[d.ty]});if(file.length>8)file.shift()}
+  else return;file.push({ty:d.ty,tb,st,son,regarde,e:d.e||0,d:DUREES[d.ty]});if(file.length>8)file.shift()}
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function pageOp(O){const s=E.op?E.op.s:0;
   if(O.ph==='annonce')return[s>10?page('Opération générale','r',['Agents, vos ordres','sont sur vos','téléphones'],'Signal dans '+mmss(s)):page('Opération générale','r',['Agents, tenez-vous','prêts'],'Signal dans '+mmss(s)),'veille'];
@@ -87,12 +92,23 @@ function pageFin(F){const a=F.a,st=a?a.e||a.ok?'★ '+a.e+' · '+pl(a.ok,'missio
 const file=[];let cour=null,tb=null,st='',sn=[0,''],derE=0,derTb='';
 function son(n){if(!n)return;sn=[sn[0]+1,n];SONS.joue(n)}
 function pose(t,s){tb=t;st=s||'';const k=JSON.stringify(t)+st;if(k===derTb)return;derTb=k;TABLEAU.montre(t);document.body.dataset.st=st;$('lecture').textContent=TABLEAU.lu;publieE(true)}
+/* ---------- la maison réagit : les lampes, et une bande en haut des autres écrans ---------- */
+/* des houles, jamais un clignotement : fondus d'une demi-seconde au moins, moins d'un aller-retour par seconde */
+const OR='#ffc640',FEU='#ff4a1f',LAMPES={ok:[{c:OR,l:1,f:.5,d:.6},{c:OR,l:.4,f:.7,d:.2},{c:'#ffe2a0',l:1,f:.6,d:1}],contact:[{c:'#35d6c0',l:1,f:.6,d:.7},{c:OR,l:.5,f:.7,d:.2},{c:OR,l:1,f:.6,d:1}],
+    grille:[{c:FEU,l:.95,f:.5,d:.8},{c:FEU,l:.3,f:.9,d:.4},{c:FEU,l:.8,f:.8,d:.8}],niveau:[{c:OR,l:1,f:.5,d:.7},{c:'#ff5f9e',l:.95,f:.7,d:.6},{c:'#3cc8ff',l:.95,f:.7,d:.6},{c:'#5dff8a',l:.95,f:.7,d:.6},{c:'#fff0c8',l:1,f:.7,d:1.4}],
+    op:[{c:FEU,l:.3,f:1,d:1},{c:FEU,l:.8,f:1.2,d:1}],signal:[{c:'#ffffff',l:1,f:.4,d:.9},{c:FEU,l:1,f:.7,d:2}],fin:[{c:'#8fa8ff',l:.12,f:1.5,d:2.5},{c:'#c9d6ff',l:.7,f:1.5,d:1}]};
+let maisonVue={t:0,jeu:0,lu:0},cMaison=null,nM=0;if(role==='chef'&&window.APPLIS)APPLIS.coffre('maison').then(c=>{cMaison=c});
+const SUJM=window.APPLIS&&APPLIS.soiree?'jeuxausol-soiree-v1/'+APPLIS.soiree:'',maisonLa=()=>now()-maisonVue.t<14e3,jeuEnCours=()=>maisonLa()&&!!maisonVue.jeu,lampesIci=()=>!!(window.LUM&&LUM.vivant);
+async function maison(ty,lignes,e){if(role!=='chef')return;const lu=AG.REG.lam?LAMPES[ty]:null,ec=AG.REG.ecr?1:0;
+  if(lu&&lampesIci()&&!(maisonLa()&&maisonVue.lu)&&!jeuEnCours())LUM.signe(lu);
+  if(!SUJM||!cMaison||!(lu||ec))return;const x=await cMaison.ecrit({k:MOI+(++nM),ty,tb:ec?lignes.filter(l=>l[0].trim()):[],...(lu?{lu}:{}),ec,e:e||0}),s=JSON.stringify({mi:1,x});for(const c of clients)if(c.connected)c.publish(SUJM+'/f/mission',s,{qos:0})}
+async function entendMaison(t,p){if(t!==SUJM+'/a/maison'||!cMaison||p.length>1500)return;try{const o=await cMaison.lit(JSON.parse(p.toString()).x);if(o)maisonVue={t:now(),jeu:o.jeu?1:0,lu:o.lu?1:0}}catch(e){}}
 function devant(s,urgent){if(CADRE)try{parent.postMessage({geogame:'regarde',s,urgent:urgent?1:0,j:'missions/'},location.origin)}catch(e){}}
 function programme(){const T=now();E={...AG.publique(),np:presents()};const O=AG.S.op,F=AG.etapeFin();
   if(O){cour=null;return pose(...pageOp(O))}if(F){cour=null;return pose(pageFin(F),F.ph==='meilleur'?'fete':'scene')}
   /* une annonce n'attend pas la fin d'une page de veille, seulement que ses volets se soient posés */
   if(cour&&T<(cour.veille&&file.length?cour.debut+3000:cour.fin))return;
-  if(file.length){const a=file.shift();cour={fin:T+a.d*1000};pose(a.tb,a.st);son(a.son);if(a.regarde)devant(a.regarde);return}
+  if(file.length){const a=file.shift();cour={fin:T+a.d*1000};pose(a.tb,a.st);son(a.son);maison(a.ty,a.tb,a.e);if(a.regarde)devant(a.regarde);return}
   for(let i=0;i<ORDRE.length;i++){const k=ORDRE[iPage++%ORDRE.length];if(iPage%ORDRE.length===0)tour++;const p=PAGES[k]();if(p){cour={fin:T+PAGE*1000,debut:T,veille:1};return pose(p,'')}}}
 
 /* ---------- relais ---------- */
@@ -109,13 +125,13 @@ function recoit(t,m){if(!m||typeof m!=='object')return;const g=t.slice((SUJET+co
   J.set(m.id,{vu:now(),nc:m.nc?1:0});const a=AG.voit(m.id,m.n,m.c);if(!a)return;
   if(g[1]==='a'&&typeof m.k==='string')envoie(a,{k:m.k,...AG.agit(m.id,m,{np:presents()})});else if(m.v!==a.v)envoie(a)}
 let vuE0=0;
-function relie(){const S=[SUJET+code+'/j/+',...(role==='chef'?[SUJET+code+'/a/+']:[SUJET+code+'/e',SUJET+code+'/l'])];
-  listeRelais().forEach((url,i)=>clients.push(brancheRelais(url,S,recoit,e=>{if(e!=='ok')return;if(relaisOk<0||i<relaisOk){relaisOk=i;lien()}if(role==='chef'){publieE(true);publieL()}})))}
+function relie(){const S=[SUJET+code+'/j/+',...(role==='chef'?[SUJET+code+'/a/+',...(SUJM?[SUJM+'/a/maison']:[])]:[SUJET+code+'/e',SUJET+code+'/l'])];
+  listeRelais().forEach((url,i)=>{const c=brancheRelais(url,S,recoit,e=>{if(e!=='ok')return;if(relaisOk<0||i<relaisOk){relaisOk=i;lien()}if(role==='chef'){publieE(true);publieL()}});clients.push(c);if(role==='chef')c.on('message',entendMaison)})}
 if(AG){AG.sur((e,d)=>{if(e==='annonce'||e==='agent'){if(e==='agent')annonce({ty:'agent'});else annonce(d);publieL()}else if(e==='liste'||e==='neuve'){publieL();if(e==='neuve'){file.length=0;cour=null;envoye.clear()}}
-    else if(e==='op'){if(d&&d.ph==='annonce'){son('alerte');devant(AG.D.ANNONCE+AG.D.SIGNAL+AG.D.BILAN,true)}else if(d&&d.ph==='signal')son('signal');else if(d&&d.ph==='bilan'){son('reussi');publieL()}}
-    else if(e==='fin'){if(d){if(d.ph==='intro'){son('alerte');devant(240,true)}else son(d.ph==='q'?'question':d.ph==='r'?'revele':'niveau')}else publieL()}
+    else if(e==='op'){if(d&&d.ph==='annonce'){son('alerte');maison('op',page('Opération générale','r',coupe('Agents, vos ordres sont sur vos téléphones')));devant(AG.D.ANNONCE+AG.D.SIGNAL+AG.D.BILAN,true)}else if(d&&d.ph==='signal'){son('signal');maison('signal',[[centre('OPÉRATION GÉNÉRALE'),'r'],[centre('MAINTENANT !'),'r'],[centre('AGENTS, À VOUS'),'r']])}else if(d&&d.ph==='bilan'){son('reussi');publieL()}}
+    else if(e==='fin'){if(d){if(d.ph==='intro'){son('alerte');maison('fin',page('Le grand dévoilement','j',coupe('Rendez-vous devant le tableau des missions')));devant(240,true)}else son(d.ph==='q'?'question':d.ph==='r'?'revele':'niveau')}else publieL()}
     if($('fiche').open)fiche()});
-  setInterval(()=>{AG.tic();programme();const O=AG.S.op;if(O&&O.ph==='annonce'&&E.op&&E.op.s<=5&&E.op.s>0)SONS.joue('tic');
+  setInterval(()=>{AG.tic(jeuEnCours());programme();const O=AG.S.op;if(O&&O.ph==='annonce'&&E.op&&E.op.s<=5&&E.op.s>0)SONS.joue('tic');
     const T=now();for(const[id,j]of J){if(T-j.vu>14000)continue;const a=AG.S.A[id];if(a&&envoye.get(id)!==a.v)envoie(a)}publieE();peint()},1000);
   setInterval(publieL,9000)}
 else setInterval(()=>{if(now()-vuE>15000){const L=page('Missions secrètes','j',vuE?['Le mur ne répond plus','','Cet écran reprendra','dès qu’il revient']:['On cherche le mur…'],'Code '+code,'g');derTb='';TABLEAU.montre(L,!vuE);document.body.dataset.st=''}peint()},2000);
@@ -129,7 +145,7 @@ let derP='';
 function peint(){const d=new Date(),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if($('heure').textContent!==h)$('heure').textContent=h;
   const k=[E.n,E.tot,E.niv,E.s1,E.fin,innerWidth,innerHeight].join();if(k===derP)return;derP=k;const g=$('agGrade');g.textContent=E.nn||'';g.style.fontSize='';if(g.scrollWidth>g.clientWidth)g.style.fontSize=parseFloat(getComputedStyle(g).fontSize)*g.clientWidth/g.scrollWidth*.985+'px';
   $('jauge').firstElementChild.style.width=(E.s1?Math.max(3,Math.min(100,100*(E.tot-E.s0)/Math.max(1,E.s1-E.s0))):100)+'%';
-  $('agMot').textContent=!E.n?'Les étoiles de tous les agents font monter l’agence en grade.':E.s1?E.tot+' ★ gagnées ensemble · encore '+Math.max(1,E.s1-E.tot)+' pour devenir « '+E.ns+' »':E.tot+' ★ gagnées ensemble : le plus haut grade !';
+  $('agMot').textContent=!E.n?'Les étoiles de tous les agents font monter l’agence en grade.':E.s1?E.tot+' ★ gagnées ensemble · encore '+Math.max(1,E.s1-E.tot)+' pour devenir «\u00a0'+E.ns+'\u00a0»':E.tot+' ★ gagnées ensemble : le plus haut grade !';
   $('agNb').textContent=E.n?pl(E.n,'agent')+' en mission':'Aucun agent pour l’instant';$('sous').textContent=E.fin===2?'Les agents sont dévoilés':'L’agence de la soirée'}
 
 /* la place de chaque chose, en centièmes de hauteur */
@@ -176,6 +192,7 @@ function fiche(){const copie=role==='copie';$('copie').hidden=!copie;$('chef').h
   if(AG){const A=AG.classement(),O=AG.S.op,F=AG.S.fin;$('bilan').textContent=A.length?pl(A.length,'agent')+', '+pl(AG.S.tot,'étoile')+', '+pl(A.reduce((s,a)=>s+a.ok,0),'mission')+' réussie(s). Grade : '+E.nn+'.':'Personne n’a encore scanné le code.';
     for(const g of document.querySelectorAll('.pastilles[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(+b.dataset.v===(AG.REG[g.dataset.k]||0)));
     $('bOp').disabled=A.length<2||!!AG.etapeFin();$('bOp').textContent=O?(O.ph==='annonce'?'Donner le signal':'En cours…'):'Lancer maintenant';$('bFin').disabled=!A.length||!!AG.etapeFin();
+    $('lampesT').textContent=lampesIci()||maisonLa()&&maisonVue.lu?'Les lampes sont reliées.':'Aucune lampe reliée pour l’instant : la page « Lumières » de Geogame les relie.';
     if(!sur.fin)$('bFin').textContent=F&&F.fait?'Dévoiler à nouveau':'Dévoiler les agents';
     /* l'hôte ne voit pas qui est qui : seulement les noms de code, sauf après le dévoilement */
     $('agents').replaceChildren(...A.map(a=>{const s=el('span','',F&&F.fait?a.n+' · '+a.nom:'Agent '+a.nom);s.append(el('i','','★ '+a.e));return s}))}
@@ -202,5 +219,5 @@ if(suit&&QUOI!=='ordinateur'&&!CADRE&&!matchMedia('(display-mode:fullscreen)').m
 if(new URLSearchParams(location.search).has('reglages'))ouvre();
 document.body.classList.add('calme');
 window.__mur={AG,TABLEAU,J,file,annonce,get role(){return role},get code(){return code},get relaisOk(){return relaisOk},get E(){return E},get Li(){return Li},get adresse(){return adresse},get tb(){return tb},get st(){return st},presents,ouvre,
-  saute(){cour=null;programme()},va(k){const p=PAGES[k]();if(p){cour={fin:now()+PAGE*1000};pose(p,'')}return!!p}};
+  saute(){cour=null;programme()},maison,get maisonVue(){return maisonVue},va(k){const p=PAGES[k]();if(p){cour={fin:now()+PAGE*1000};pose(p,'')}return!!p}};
 }

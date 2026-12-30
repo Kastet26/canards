@@ -1,9 +1,10 @@
 /* Le tableau à volets, comme dans une gare : 7 lignes de 22 lettres, chaque lettre sur un volet qui bascule.
    TABLEAU.montre(lignes) reçoit 7 paires [texte, encres]. encres : une lettre pour toute la ligne, ou une par case
    (c crème, j jaune, g gris, r volet rouge ; une ligne « r » est rouge d'un bout à l'autre). Seules les cases qui changent basculent, de gauche à droite, en passant par quelques lettres.
+   creeTableau(colonnes, lignes) en fabrique un autre (la bande des autres écrans de la soirée : ensemble/missions.js).
    Tout est dessiné dans une toile : chaque lettre est peinte une fois, puis recopiée par moitiés pendant la bascule. */
-const TABLEAU=(()=>{
-const COLS=22,ROWS=7,DUREE=92,HASARD='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+function creeTableau(COLS=22,ROWS=7){
+const DUREE=92,HASARD='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   ENCRES={c:['#f3ead8',0],j:['#ffcf3a',0],g:['#8d96a6',0],r:['#fff',1]},C=[],atlas=new Map();
 let cv,x,cw=0,ch=0,gx=0,gy=0,dpr=1,anim=0,vu=true,surVolets=null;
 for(let i=0;i<COLS*ROWS;i++)C.push({a:' ',ac:'c',b:' ',bc:'c',z:' ',zc:'c',f:[],t:0,p:-1,t0:0});
@@ -52,4 +53,5 @@ return{COLS,ROWS,
     if(direct)fige();else if(n&&!anim)anim=requestAnimationFrame(pas);return n},
   /* caché (une autre appli est devant) : plus rien ne bouge ; de retour, le tableau est à jour d'un coup */
   vue(v){vu=v;if(!v)fige();else tout()},redessine(){atlas.clear();tout()},
-  sur(f){surVolets=f},get lu(){let t='';for(let r=0;r<ROWS;r++)t+=C.slice(r*COLS,r*COLS+COLS).map(c=>c.z).join('').trim()+'\n';return t.replace(/\n+/g,'\n').trim()}}})();
+  sur(f){surVolets=f},get lu(){let t='';for(let r=0;r<ROWS;r++)t+=C.slice(r*COLS,r*COLS+COLS).map(c=>c.z).join('').trim()+'\n';return t.replace(/\n+/g,'\n').trim()}}}
+const TABLEAU=creeTableau();
