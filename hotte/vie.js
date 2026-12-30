@@ -29,7 +29,7 @@ function semeCopains(){const[A,B,E,F]=geo.angle,m=(u,v)=>[mix(mix(A[0],B[0],u),m
 /* ---------- le visage ---------- */
 const VIT={haut:13,bas:13,inc:7,pli:8,pu:6,o:13,j:15,s:6,w:8,la:5,fr:7,rouge:2,lueur:5,clair:4,dx:10,feu:7,nuit:2,givre:0,chaud:1.6,dy:14};
 const f={haut:-.47,bas:.47,inc:0,pli:0,pu:.5,o:0,j:0,s:0,w:.6,la:0,fr:0,rouge:0,lueur:0,clair:0,dx:0,feu:0,nuit:1,chaud:0,dy:0};
-let expr={},humeur='curieux',forcee='',reg={peau:'nuit',yeux:'dragon',calme:1,copains:true,bouche:true},T=0,clar=1,peau={p:PEAUX.nuit.p.slice(),r:PEAUX.nuit.r.slice()};
+let expr={},humeur='curieux',forcee='',reg={peau:'nuit',yeux:'dragon',calme:1,copains:true,bouche:true,table:1},T=0,clar=1,peau={p:PEAUX.nuit.p.slice(),r:PEAUX.nuit.r.slice()};
 const yeux=[0,1].map(i=>({i,rx:0,ry:0,tx:0,ty:0,cli:1,ferme:0,vide:0,boule:null,saut:0,aff:0,yx:'dragon',a:0}));
 let reg_={x:8,y:7,t:0},cible=null,cligne=2,cliT=-1,givre=0,secousse=0,forme=-1,aig=[0,0],tremble=0,ivre=0,langue=null,spots=0,bpm=112,tBat=0,cernes=0,chiffres=null,noirceur=0,mille=0,doigt=null,ronfle=null;
 const P=[],vol=[],D_=[];   /* particules, choses qui volent, coulures */
@@ -40,9 +40,12 @@ const eclat=(x,y,c,n=26,v=4)=>gerbe(n,k=>{const a=al(6.28),q=v*al(.3,1);return{i
 /* ---------- les scénarios ---------- */
 const actes=[];let principal=null,file=[],tPetit=6,tGrand=70,dernierG='',dernierP='',faim=.35,mange=0;
 function lance(g,nom){const a={g,nom,att:0,fin:false};actes.push(a);return a}
-function joue(nom,...x){stoppe();principal=lance(SC[nom](...x),nom);return principal}
+const manque=()=>yeux.some(y=>y.parti);let retour='';
+/* minuit n'attend pas : l'œil parti reprend sa place d'un coup */
+function complete(){for(const y of yeux){y.parti=0;y.boule=null;y.vide=0}retour='';if(VIE.pont)VIE.pont.oublie()}
+function joue(nom,...x){if(nom==='minuit')complete();if(nom==='chute'&&manque())nom='aie';stoppe();principal=lance(SC[nom](...x),nom);return principal}
 function stoppe(){if(principal){principal.fin=true;principal=null}range()}
-function range(){expr={};forme=-1;cible=null;tremble=0;ivre=0;spots=0;chiffres=null;noirceur=0;mille=0;langue=null;for(const y of yeux){y.vide=0;y.boule=null;y.a=0;y.aff=0;y.haut=undefined}if(givre>0&&givre<1.2)givre=-givre;vol.length=0;bulle=null;spotT=null;for(const y of yeux)y.pro=null}
+function range(){expr={};forme=-1;cible=null;tremble=0;ivre=0;spots=0;chiffres=null;noirceur=0;mille=0;langue=null;for(const y of yeux){y.vide=y.parti?1:0;y.boule=null;y.a=0;y.aff=0;y.haut=undefined}if(givre>0&&givre<1.2)givre=-givre;vol.length=0;bulle=null;spotT=null;for(const y of yeux)y.pro=null}
 let bulle=null,spotT=null;
 function avance(dt){for(const a of actes){if(a.fin)continue;if(typeof a.att==='function'){a.lim-=dt;if(!a.att()&&a.lim>0)continue;a.att=0}else if((a.att-=dt)>0)continue;const r=a.g.next();if(r.done){a.fin=true;if(a===principal){principal=null;range()}}else{a.att=r.value;a.lim=20}}for(let i=actes.length;i--;)if(actes[i].fin)actes.splice(i,1)}
 const e=(o)=>{expr=o};
@@ -76,6 +79,24 @@ const SC={
   expr={haut:.95,bas:.8,o:1,j:1,s:0,w:.78,pu:.2,fr:-.8};yield .5;for(let k=0;k<22;k++){const q=k/21;b.y=mix(sol-b.r,g()[1],q*q);b.r=geo.r*.92*mix(1,.42,q);if(k>10)b.dedans=1;b.a+=.1;yield 1/40}
   y.boule=null;son('gloup');expr={haut:.95,bas:.8,o:0,j:0,s:-.4,pu:.18,fr:-.8};cible=null;yield 1.1;tremble=.03;son('ventre');yield .7;tremble=0;
   /* il remonte par l'intérieur */y.vide=0;y.a=3.14;y.saut=1;son('pop');secousse=.1;expr={haut:.95,bas:.85,s:.2,pu:.3};yield .9;for(let k=0;k<=16;k++){y.a=3.14+3.14*ST(0,1,k/16);yield 1/40}y.a=0;son('clin');yeux.forEach(q=>q.ferme=1);yield .22;yeux.forEach(q=>q.ferme=0);expr={s:1,o:.3,j:0,w:.84};yield 1.6},
+ /* ----- les voyages vers la table du repas (pont.js) ----- */
+ *evasion(){const c=reg.table<0?-1:1,y=yeux[c>0?1:0],o=geo.o[y.i],R0=geo.r*.92,W=Math.min(8.95,Math.max(S[8][1],S[9][1])),bout=8+c*(8+R0*1.3);e({haut:.9,bas:.8,s:-.2,pu:.3});tremble=.02;son('grince');cible=[8+c*6,8];yield .9;tremble=0;y.vide=1;son('pop');const b=y.boule={x:o[0],y:o[1],r:R0,a:0};let vx=c*1.1,vy=-3.4,re=0;expr={haut:.95,bas:.8,s:-.6,o:.3,j:.2,pu:.22,fr:-.7};
+  for(let k=0;k<420&&c*(b.x-bout)<0;k++){const sur=b.x>geo.g&&b.x<geo.d&&b.y+b.r<geo.bas+.25,sol=sur?geo.bas-.06:W;vy+=11/40;if(re>1)vx+=(c*5.2-vx)*.035;b.x+=vx/40;b.y+=vy/40;b.a+=vx/b.r/40;if(b.y+b.r>sol&&vy>0){b.y=sol-b.r;vy*=-.5;if(Math.abs(vy)<.5)vy=0;else son('rebond',Math.max(.2,1-re*.2));re++;secousse=Math.max(secousse,vy?.05:0)}cible=[b.x,b.y];if(re===2)expr.o=.7;yield 1/40}
+  y.boule=null;y.parti=1;y.cote=c;VIE.pont&&VIE.pont.part();cible=[8+c*8,8];expr={haut:1,bas:.9,o:.6,j:.6,s:-.5,pu:.14,fr:-1};son('inspire');yield 1.3;yeux[1-y.i].ferme=1;yield .16;yeux[1-y.i].ferme=0;yield .7;expr={haut:.9,s:-.7,inc:-.5,o:.1,pu:.5,fr:-.3};cible=[8-c*5,8];yield 1;cible=[8+c*8,7];yield 1.2},
+ /* un seul œil : elle le cherche, l'appelle, tend le cou */
+ *cherche(){const c=(yeux[0].parti?yeux[0].cote:yeux[1].cote)||1,p=VIE.pont&&VIE.pont.voyage&&VIE.pont.voyage.p||[0,0];e({haut:.95,bas:.7,pu:.3,s:-.4,inc:-.35,dx:.05*c,fr:-.5});for(let k=0;k<3;k++){cible=[8+c*8+p[0]*3,6.6+p[1]*1.6+al(-.5,.5)];yield al(.5,1)}if(al()<.5){son('renifle');expr.dy=-.06;yield .3;expr.dy=0;yield .5}else{expr.o=.55;expr.j=.5;expr.la=.6;tremble=.02;son('ventre',.6);yield .8;tremble=0}cible=null;e({s:-.6,haut:.4});yield .6},
+ /* on a touché l'œil, là-bas : elle le sent ici */
+ *aie(){const q=yeux.find(y=>!y.parti)||yeux[0];q.ferme=1;f.rouge=.6;secousse=.3;son('rebond',.8);e({haut:.6,o:.6,j:.3,s:-.8,inc:.5,rouge:.8,dy:-.1});yield .5;q.ferme=0;e({haut:1,bas:.9,pu:.12,s:-.6,o:.3,rouge:.8,fr:-.9});const o=geo.o[q.i];for(let k=0;k<4;k++){part({i:5,x:o[0]+al(-.5,.5),y:o[1]+geo.r*.6,vy:.4,g:2.4,l:.2,h:.32,d:1.3,c:[.8,.95,1,.9]});yield .28}},
+ *revient(){const y=yeux.find(y=>y.parti);if(!y)return;const c=y.cote,o=geo.o[y.i],r=geo.r*.92,W=Math.min(8.95,Math.max(S[8][1],S[9][1]));const b=y.boule={x:8+c*(8+r*1.3),y:W-r,r,a:0},bx=o[0]+c*.9;e({haut:.95,bas:.8,s:.4,o:.3,pu:.7});cible=[b.x,b.y];son('rebond',.5);
+  const x0=b.x;for(let k=1;k<=62;k++){const u=k/62,x=mix(x0,bx,1-(1-u)*(1-u));b.a+=(x-b.x)/r;b.x=x;b.y=W-r-Math.abs(Math.sin(u*9.4))*.5*(1-u);cible=[b.x,b.y];yield 1/40}yield .25;expr={haut:1,bas:.95,pu:.85,s:.7,o:.4,j:.3};b.y=W-r+.12;yield .16;son('ressort');const y0=W-r;for(let k=1;k<=26;k++){const u=k/26;b.x=mix(bx,o[0],u);b.y=mix(y0,o[1],u)-Math.sin(u*3.1416)*1.3;b.a+=.12;cible=[b.x,b.y];yield 1/40}
+  y.boule=null;y.parti=0;y.vide=0;y.a=3.14;y.saut=1;son('pop');secousse=.12;cible=null;expr={haut:.95,bas:.85,s:.2,pu:.3};yield .8;for(let k=0;k<=16;k++){y.a=3.14+3.14*ST(0,1,k/16);yield 1/40}y.a=0;yeux.forEach(q=>q.ferme=1);yield .22;yeux.forEach(q=>q.ferme=0);son('carillon');expr={s:1,o:.3,j:0,w:.84};yield*SC.clin()},
+ /* la langue part vers la table, y reste le temps de lécher un plat, et revient avec quelque chose */
+ *langueT(){const c=reg.table<0?-1:1,x=8+c*11,y=()=>bp(.5,.7)[1]-.5;e({haut:.85,bas:.6,pu:.75,la:.8,s:.6,o:.3,j:.3});cible=[8+c*8,7.5];son('ventre');yield 1.1;e({o:1,j:1,la:1,s:.1,w:.82,haut:.95,bas:.8,pu:.8});yield .4;son('fouet');for(let k=1;k<=16;k++){langue={x,y:y(),k:k/16,l:1.35};yield 1/40}VIE.pont&&VIE.pont.part();const t0=T;let k=0;
+  while(VIE.pont&&VIE.pont.dehors('langue')&&T-t0<26){k++;langue={x,y:y()+.28*Math.sin(T*3.1)+.10*Math.sin(T*13),k:1,l:1.35};expr.haut=.8+.15*Math.sin(T*2);cible=[8+c*8,7+Math.sin(T*1.3)];if(k%70===0)son('langue');yield 1/30}
+  for(let k=10;k>=0;k--){langue={x,y:y(),k:Math.max(.05,k/10),l:1.35};yield 1/40}langue=null;cible=null;son('gloup');faim=Math.max(0,faim-.3);miette=[1,.85,.6,1];yield*mache(4);yield*avale();e({s:1,o:.3,j:0,haut:.55});yield 1.1;yield*SC.lecher()},
+ /* les petits yeux s'ouvrent partout sur la hotte, puis s'éteignent un par un : ils sont sur la table */
+ *petits(){const c=reg.table<0?-1:1;e({haut:.85,pu:.6,s:.7});son('magie');mille=1;for(const o of foule)o.re=al(0,.9);yield 2.2;cible=[8+c*8,8];e({haut:.9,pu:.4,s:.9,inc:.2});yield .8;for(const o of foule){o.re=.4+al(1.4);o.x0=o.x}yield 1.3;mille=0;VIE.pont&&VIE.pont.part();son('clin');yield .4;e({s:1,o:.3,j:0,haut:.6});yeux[c>0?1:0].ferme=1;yield .3;yeux[c>0?1:0].ferme=0;yield 1.6},
+ *rentrent(){cible=[8+(reg.table<0?-7:7),8];e({haut:.85,pu:.6,s:.5});yield .8;cible=null;mille=1;for(const o of foule)o.re=al(0,1.2);son('magie');e({haut:.8,s:1,o:.3,j:0});yield 3.2;mille=0;yield .8},
  *yeux(){e({haut:.3,bas:.3,s:.2});son('magie');yield .8;mille=1;e({haut:.8,pu:.6,s:.7});for(const o of foule)o.re=al(0,2.4);for(let k=0;k<9;k++){cible=[al(1,15),al(4,9)];if(k===5)mille=2;yield k===5?1.2:al(1.6,2.6);mille=1}cible=[8,8];e({o:.4,j:0,s:1});yield 1.4;mille=0;yield 1.4},
  *hypnose(){forme=4;cible=[8.6,6.5];e({haut:.92,bas:.80,pu:.5,s:.4,lueur:.7,w:.62});son('magie');for(let k=0;k<12;k++){for(const o of geo.o)part({i:14,x:o[0],y:o[1],l:geo.r*1.6,gr:2.6,d:2.2,c:[...mel([1,.5,.1],[.4,.5,1],k%2),2.4],en:.3,so:1});yield 1.05}},
  *noir(){e({haut:-.5,bas:.5,s:0,o:0});yield .4;noirceur=1;son('souffle',.5);yield 3.2;e({haut:-.5,bas:.5,o:.46,j:0,s:1,w:.88});son('dents');yield 2.4;yeux[1].haut=.55;expr.bas=.42;cible=[2,8];yield 1.6;cible=[14,8];yield 1.5;yeux[1].haut=undefined;expr={haut:-.5,bas:.5,o:0,s:0};yield 1.8;noirceur=0;f.nuit=1;f.haut=f.bas=.92;f.o=f.j=1;expr={haut:.95,bas:.85,pu:.14,o:.95,j:1,s:.3,w:.86,la:1};cible=[8.6,7];secousse=.22;son('boum');yield 1.1;expr={s:1,o:.3,j:0,haut:.6};yield 1.6},
@@ -124,7 +145,9 @@ const APRES={
 };
 /* ---------- l'humeur selon l'heure ---------- */
 function heureHumeur(){const d=new Date(VIE.heure()),h=d.getHours()+d.getMinutes()/60;return h>=7&&h<17.5?'somnole':h>=17.5&&h<20?'curieux':h>=20&&h<22.5?'affame':h>=22.5||h<1.5?'fete':h<3?'fou':'dort'}
+const SEUL=['cherche','cherche','cherche','regarde','renifle'];   /* pendant qu'un œil est à la table */
 const PETITS={dort:[],somnole:['baille','baille','renifle','sourcil','regarde'],curieux:['regarde','clin','sourcil','renifle','louche','lecher','copain','fixe'],affame:['ventre','bave','lecher','renifle','regarde','fixe','bave'],fete:['sourit','clin','roule','louche','lecher','copain','sourcil'],fou:['roule','louche','grince','fixe','sourit','clin','regarde'],repu:['baille','lecher','sourit','sourcil']};
+const VOYAGE=['evasion','revient','langueT','petits','rentrent'];
 const GRANDS=['mouche','chute','yeux','hypnose','noir','phares','eternue','danse','artifice','heure'];
 let repuT=0,minuitFait='',heureFaite=-1,dernierAppel=0;
 function pas(dt){T+=dt;tBat+=dt*bpm/60;faim=Math.min(1,faim+dt/1500);if(mange>=6){mange=0;repuT=150}repuT-=dt;
@@ -133,9 +156,11 @@ function pas(dt){T+=dt;tBat+=dt*bpm/60;faim=Math.min(1,faim+dt/1500);if(mange>=6
   /* minuit le 31, et les heures qui sonnent */
   const now=VIE.heure(),d=new Date(now);if(d.getMonth()===11&&d.getDate()===31&&d.getHours()===23&&d.getMinutes()===59){const an=d.getFullYear()+1;if(minuitFait!==an){minuitFait=an;file=[];joue('minuit',new Date(an,0,1).getTime(),[String(an).slice(0,2),String(an).slice(2)])}}
   else if(d.getMinutes()===0&&d.getHours()!==heureFaite){if(heureFaite>=0&&!principal&&humeur!=='dort'&&reg.calme>0)joue('heure');heureFaite=d.getHours()}else if(heureFaite<0||d.getMinutes()>0)heureFaite=d.getMinutes()?d.getHours():heureFaite;
+  /* rien n'est resté dehors, mais il manque un œil : il rentre */if(!principal&&!retour&&manque()&&!(VIE.pont&&VIE.pont.voyage))retour='revient';
+  if(!principal&&retour){const r=retour;retour='';if(humeur==='dort'&&!forcee)forcee_reveil();joue(r)}
   if(!principal){if(file.length){const q=file.shift();if(humeur==='dort'&&!forcee){joue('reveille');file.unshift(q);forcee_reveil()}else joue(...q)}
     else if(humeur==='dort'){tGrand=Math.max(tGrand,60)}
-    else{tPetit-=dt;tGrand-=dt;const kc=[2.4,1,.45][reg.calme]??1;if(tGrand<0){tGrand=al(300,560)*kc;let g=pi(GRANDS);if(g===dernierG||humeur==='somnole'&&g==='danse')g='mouche';dernierG=g;joue(g)}else if(tPetit<0){tPetit=al(13,28)*kc;const L=PETITS[humeur]||[];if(L.length){let g=pi(L);if(g===dernierP)g=pi(L);dernierP=g;joue(g)}}}}
+    else{tPetit-=dt;tGrand-=dt;const kc=[2.4,1,.45][reg.calme]??1;if(tGrand<0){tGrand=al(300,560)*kc;let g=pi(GRANDS);if(VIE.pont&&!VIE.pont.voyage&&al()<.5&&VIE.pont.lance(pi(['oeil','oeil','langue','petits'])))return;if(g===dernierG||humeur==='somnole'&&g==='danse')g='mouche';dernierG=g;joue(g)}else if(tPetit<0){tPetit=(manque()?al(7,14):al(13,28))*kc;const L=manque()?SEUL:PETITS[humeur]||[];if(L.length){let g=pi(L);if(g===dernierP)g=pi(L);dernierP=g;joue(g)}}}}
   /* le visage rejoint l'expression voulue */
   const H=HUM[humeur]||HUM.curieux,sp=Math.sin(T*(humeur==='dort'?1.05:1.7)),v={rouge:0,lueur:0,clair:0,dx:0,feu:0,nuit:1,chaud:0,dy:0,...H,...expr};if(noirceur)v.nuit=0;if(humeur==='dort'&&!principal){v.o=.05+.13*Math.max(0,sp);v.j=v.o*1.2;v.dy=.03*sp;if(sp>.98&&!ronfle){ronfle=1;son('ronfle')}if(sp<0)ronfle=null}else if(!principal){v.dy+=.016*sp;if(humeur==='fete'){const k=Math.abs(Math.sin(tBat*Math.PI/2));v.dy+=.05*k;v.o+=.08*k}}
   for(const k in f){const w=v[k]??0,vv=VIT[k]||6;f[k]+=(w-f[k])*Math.min(1,dt*vv)}
@@ -166,7 +191,7 @@ function dessine(){const sx=secousse*Math.sin(T*61)+tremble*Math.sin(T*83),sy=se
   R.vide();for(const q of yeux)if(q.boule&&!q.boule.dedans)balle(q);
   if(givre){const g=Math.abs(givre);R.givre([S[0],S[1],S[2],S[3],S[4],S[5]],{g,cl:clar})}
   if(reg.bouche){const b={b1:[bor(f.o,0,1),bor(f.j,0,1),f.s,f.w*geo.rap/2*.98],b2:[f.dx,.42+f.dy*.35+sy*.1,f.la,geo.rap/2],b3:[f.inc*.0+ivre*.4*Math.sin(T*1.3),tremble*20,f.feu,0],cp:cp.map(v=>v*nu),cr:cr.map(v=>v*nu)};R.bouche(geo.Q,geo.rap,b,0);for(const v of vol)if(v.dedans)R.lutin('bouchees',v.i,v.x,v.y,v.l,v.l,v.a,[1,1,1,1]);R.vide();for(const q of yeux)if(q.boule&&q.boule.dedans)balle(q);R.bouche(geo.Q,geo.rap,b,1);if(givre>0)R.givre(geo.Q,{g:givre*.8,cl:clar})}
-  if(langue){const g=gueule(),a=[g[0],g[1]+geo.lv*.10],k=langue.k,tx=mix(a[0],langue.x,k),ty=mix(a[1],langue.y,k),L=[],cx=mix(a[0],tx,.35)+(ty<a[1]?.5:-.2)*(1-k)+Math.sin(T*9)*.03,cy=langue.l===1?mix(a[1],ty,.5)+geo.lv*.22:mix(a[1],ty,.55);for(let i=0;i<=16;i++){const u=i/16;L.push([(1-u)*(1-u)*a[0]+2*u*(1-u)*cx+u*u*tx,(1-u)*(1-u)*a[1]+2*u*(1-u)*cy+u*u*ty])}if(k>.03)R.ruban('langue',L,geo.lv*.135*langue.l,[1,.95,.95,1])}
+  if(langue){const g=gueule(),a=[g[0],g[1]+geo.lv*.10],k=langue.k,tx=mix(a[0],langue.x,k),ty=mix(a[1],langue.y,k),L=[],cx=mix(a[0],tx,.35)+(ty<a[1]?.5:-.2)*(1-k)+Math.sin(T*9)*.03,cy=langue.l===1?mix(a[1],ty,.5)+geo.lv*.22:mix(a[1],ty,.55);for(let i=0;i<=16;i++){const u=i/16;L.push([(1-u)*(1-u)*a[0]+2*u*(1-u)*cx+u*u*tx,(1-u)*(1-u)*a[1]+2*u*(1-u)*cy+u*u*ty])}if(k>.03)R.ruban('langue',L,geo.lv*.135*langue.l,[1,.95,.95,1],langue.l>1.2?-.25:.25)}
   for(const q of D_){const a=ST(0,.12,q.t)*ST(q.d,q.d-3,q.t),l=q.l*(.6+.4*ST(0,.12,q.t));if(q.t>1)R.lutin('effets',5,q.x+l*.08,q.y+l*.42+(q.t-1)*q.v*.9,l*.22,l*.5+(q.t-1)*q.v*1.6,0,[...q.c,a]);R.lutin('effets',8,q.x,q.y,l,l,q.a,[...q.c,a])}
   if(bulle){const r=bulle.r*2.12;R.lutin('effets',0,bulle.x,bulle.y,r*1.15,r*1.15,0,[1,.35,.65,.55]);R.lutin('effets',6,bulle.x,bulle.y,r,r,0,[1,.52,.78,1]);R.lutin('effets',6,bulle.x,bulle.y,r,r,.5,[1,.42,.72,.8])}
   for(const v of vol){if(v.k==='mouche'){const m=v.m;R.lutin('effets',0,m.x,m.y,2.6,2.6,0,[1,.85,.5,2.42]);R.lutin('effets',m.q?9+(T*30&1):10,m.x,m.y,.95,.95,m.a,[2,2,2,1])}else if(!v.dedans)R.lutin('bouchees',v.i,v.x,v.y,v.l,v.l,v.a,[1.15,1.15,1.15,1])}
@@ -179,10 +204,11 @@ function chiffre(t,i,o){R.mots('n'+chiffres.join('|'),x=>{x.fillStyle='#fff';x.t
 /* ---------- ce que la page et les téléphones peuvent demander ---------- */
 const api={T:()=>T,son:null,surMange:null,heure:()=>Date.now(),surfaces,DEFAUT,MENU,PEAUX,YEUX,HUM,GRANDS,pas,dessine,
  moment(n,...x){if(!SC[n]||n==='mange')return false;joue(n,...x);return true},
- mange(n,de){if(!MENU.includes(n)||file.filter(q=>q[0]==='mange').length>=5)return false;file.push(['mange',n,de]);if(principal&&!['mange','minuit','change','chute','vote'].includes(principal.nom)&&T-dernierAppel>1){dernierAppel=T;stoppe()}return true},
+ mange(n,de){if(!MENU.includes(n)||file.filter(q=>q[0]==='mange').length>=5)return false;file.push(['mange',n,de]);if(principal&&!['mange','minuit','change','chute','vote',...VOYAGE].includes(principal.nom)&&T-dernierAppel>1){dernierAppel=T;stoppe()}return true},
  geste(n,...x){if(n==='doigt'){const p=doigt;doigt={x:x[0],y:x[1],t:T,v:p&&T-p.t<.5?p.v*.8+(x[2]??Math.hypot(x[0]-p.x,x[1]-p.y)):0};if(doigt.v>15&&(!principal||PETITS.curieux.includes(principal.nom)||principal.nom==='regarde')){doigt.v=0;if(humeur==='dort')forcee_reveil();joue('chatouille')}return true}
-   if(principal&&['mange','minuit','change','chute','chatouille','peur','oeil'].includes(principal.nom))return false;if(!['peur','oeil','reveille'].includes(n))return false;if(humeur==='dort'){forcee_reveil();joue('reveille');return true}joue(n==='reveille'&&humeur!=='somnole'?'sourit':n,...x);return true},
+   if(principal&&['mange','minuit','change','chute','chatouille','peur','oeil',...VOYAGE].includes(principal.nom))return false;if(!['peur','oeil','reveille'].includes(n))return false;if(humeur==='dort'){forcee_reveil();joue('reveille');return true}joue(n==='reveille'&&humeur!=='somnole'?'sourit':n,...x);return true},
  tape(){const t=performance.now(),d=t-(api.tt||0);api.tt=t;if(d>250&&d<1500){api.bs=(api.bs||[]).concat(d).slice(-5);const m=api.bs.reduce((a,b)=>a+b)/api.bs.length;bpm=bor(60000/m,60,190);while(bpm>150)bpm/=2;tBat=Math.round(tBat);if(api.bs.length>=3&&(!principal||principal.nom!=='danse')&&!(principal&&['mange','minuit'].includes(principal.nom)))joue('danse',22)}else api.bs=[]},
- regle(o){if('peau'in o&&PEAUX[o.peau])reg.peau=o.peau;if('yeux'in o&&YEUX[o.yeux]){reg.yeux=o.yeux;yeux.forEach(y=>y.yx=o.yeux)}if('calme'in o)reg.calme=o.calme;if('copains'in o)reg.copains=o.copains;if('bouche'in o)reg.bouche=o.bouche;if('clarte'in o)clar=o.clarte;if('humeur'in o){forcee=HUM[o.humeur]?o.humeur:'';api.humeurHote=forcee}},
- humeurHote:'',stoppe(){file=[];stoppe()},get etat(){return{humeur,faim,acte:principal&&principal.nom,file:file.length,P:P.length,vol:vol.length,f:{...f},givre,bpm,geo,yeux,foule,copains,D:D_.length,T,chiffres,mille,spots,reg,tGrand}},SC,APRES};
+ regle(o){if('peau'in o&&PEAUX[o.peau])reg.peau=o.peau;if('yeux'in o&&YEUX[o.yeux]){reg.yeux=o.yeux;yeux.forEach(y=>y.yx=o.yeux)}if('calme'in o)reg.calme=o.calme;if('copains'in o)reg.copains=o.copains;if('bouche'in o)reg.bouche=o.bouche;if('table'in o)reg.table=o.table<0?-1:1;if('clarte'in o)clar=o.clarte;if('humeur'in o){forcee=HUM[o.humeur]?o.humeur:'';api.humeurHote=forcee}},
+ pont:null,rentre(q,nom){retour=nom},ressent(n){if(!manque()&&n!=='aie')return;f.rouge=Math.max(f.rouge,.5);secousse=Math.max(secousse,.12);if(!principal||SEUL.includes(principal.nom))joue('aie')},complete,
+ humeurHote:'',stoppe(){file=[];stoppe()},get etat(){return{humeur,faim,acte:principal&&principal.nom,file:file.length,P:P.length,vol:vol.length,f:{...f},givre,bpm,geo,yeux,foule,copains,D:D_.length,T,retour,chiffres,mille,spots,reg,tGrand}},SC,APRES};
 return api})();

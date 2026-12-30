@@ -48,6 +48,7 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.meta
   <h2>Ambiance</h2>
   <div class="grp"><span>Le moment</span><div class="choix petit" id="cHeure"><button data-v="defile" data-mot="heures.defile">La journée défile</button><button data-v="jour" data-mot="heures.jour">Plein jour</button><button data-v="soir" data-mot="heures.soir">Coucher de soleil</button><button data-v="nuit" data-mot="heures.nuit">Nuit des lanternes</button></div></div>
   <div class="grp"><span>Une surprise maintenant</span><div class="choix petit" id="cMoment"></div></div>
+  <div class="grp" id="gVis" hidden><span>La créature de la hotte</span><div class="choix petit" id="cVis"><button data-v="oeil">Son œil s’échappe</button><button data-v="langue">Sa langue</button><button data-v="petits">Les petits yeux</button></div></div>
   <div class="grp"><span>Dans les assiettes</span><div class="choix petit" id="cAss"><button data-v="lumiere">Lumière douce</button><button data-v="noir">Rien</button><button data-v="eau" data-mot="tapis">La mousse</button></div></div>
   <div class="grp"><span data-mot="nombre.0">Poissons</span><div class="choix petit" id="cPoi"><button data-v="0" data-mot="nombre.1">Aucun</button><button data-v="1" data-mot="nombre.2">Quelques-uns</button><button data-v="2" data-mot="nombre.3">Beaucoup</button></div></div>
   <label class="coche"><input type="checkbox" id="kMsg"> <span data-mot="messages"></span></label>
@@ -65,7 +66,7 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i'&&!e.ctrlKey&&!e.meta
 <div id="outils" class="panneau outils" hidden></div>
 <p id="souci" class="panneau" hidden></p>
 <script src="../lib/mqtt.min.js"></script><script src="../lib/qrcode.js"></script>
-<script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script>
-<script src="table.js"></script><script>for(const f of AMB.scripts)document.write('<script src="'+f+'"><\/script>')</script><script src="nappe.js"></script>
+<script>window.JEU_SUJET='jeuxausol-nappe-v1/'</script><script src="../relais.js"></script><script src="../lib/paire.js"></script>
+<script src="table.js"></script><script>for(const f of AMB.scripts)document.write('<script src="'+f+'"><\/script>')</script><script src="visite.js"></script><script src="nappe.js"></script>
 </body>
 </html>

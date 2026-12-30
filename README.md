@@ -245,6 +245,12 @@ Une créature projetée sur la hotte de la cuisine (`hotte/`) : deux yeux sur la
 
 Fichiers : `rendu.js` (peau, œil, bouche en deux couches, givre, lutins), `vie.js` (humeurs, scènes : `VIE.moment('mouche')`, `VIE.mange('piment')`), `hotte.js` (calage, réglages, téléphones, vote), `sons.js` (bruits calculés, sans voix), `m.html` et `manette.js` (hôte et invités). Images : `outils/matieres.py` (numpy) et `outils/bouchees.py` (Blender). Ajouter une scène : une fonction génératrice dans `SC`, et son nom dans `GRANDS` ou `PETITS`.
 
+**Elle s'échappe sur la table** (`hotte/pont.js`, `nappe/visite.js`, `lib/paire.js`) : quand la hotte et la table du repas sont projetées en même temps, son œil tombe, sort de l'image de la cuisine et arrive en roulant entre les assiettes, dans n'importe quel décor. Il regarde les convives, se cache derrière un verre, saute quand le train passe ou qu'un gouffre s'ouvre. Sa langue peut aussi venir lécher un plat, ou ses petits yeux courir partout. Pendant ce temps la créature est borgne et cherche son œil. Taper sur l'œil depuis le téléphone de la table le fait fuir, et elle a mal dans la cuisine ; ce qu'on lui donne à manger se voit sur l'œil (il gèle avec le glaçon, rougit avec le piment). Trois coups, ou un peu plus d'une minute, et il rentre.
+
+- **Relier les deux** : scanner avec le même téléphone le code de l'hôte de la hotte et celui de la table, dans l'ordre qu'on veut. Une seule fois suffit. Le côté de la cuisine se choisit dans l'onglet « Caler » de la table, le côté de la table dans « Régler » de la hotte.
+- **Si l'une des pages manque** : la hotte joue seule, comme avant. Si la table s'éteint pendant une visite, l'œil revient de lui-même au bout de 12 secondes. À minuit, la créature a toujours ses deux yeux.
+- **Banc** : `node nappe/outils/tvisite.mjs` (`oeil`, `autres` ou `pannes` pour une partie).
+
 Banc : `node hotte/outils/thotte.mjs` (site sur le port 8800, relais MQTT local sur 8899 ; `vie` ou `tel` pour une moitié, `CAP=dossier` garde des images).
 
 Adresse : https://kastet26.github.io/canards/hotte/
