@@ -32,7 +32,7 @@ function place(){const vw=innerWidth,vh=innerHeight,f=vw>=vh?'L':'P';if(f!==F){F
   const bw=J.porte[2]*W,bh=J.porte[3]*H,k=Math.min(Math.min(devicePixelRatio||1,1.5),960/bw)*finesse;vue.width=Math.round(bw*k);vue.height=Math.round(bh*k);$('mots').style.fontSize=Math.min(bh*.125,bw*.085)+'px';$('affiche').style.fontSize=J.affiche[3]*H*.78+'px';tient($('nom'),J.affiche[3]*H*.78,$('nom').textContent,true);tient($('lcd').firstElementChild,0,$('lcd').firstElementChild.textContent);if(phase!=='repos')peint()}
 /* le plus grand texte qui tient */
 function tient(e,h,t,ligne){e.textContent=t;const c=ligne?e:e.parentElement;if(ligne){e.style.fontSize='';const l=e.clientWidth;let f=parseFloat(getComputedStyle(e).fontSize)||20;if(e.scrollWidth>l)e.style.fontSize=f*l/e.scrollWidth*.98+'px';return}
-  const mh=c.clientHeight*.92,mw=c.clientWidth*.94;let a=8,b=c.clientHeight*.62;for(let i=0;i<9;i++){const m=(a+b)/2;e.style.fontSize=m+'px';e.offsetHeight<=mh&&e.scrollWidth<=mw+1?a=m:b=m}e.style.fontSize=a+'px'}
+  const mh=c.clientHeight*.86,mw=c.clientWidth*.94;let a=8,b=c.clientHeight*.62;for(let i=0;i<9;i++){const m=(a+b)/2;e.style.fontSize=m+'px';e.offsetHeight<=mh&&e.scrollWidth<=mw+1?a=m:b=m}e.style.fontSize=a+'px'}
 let non=0;function lcd(t,refus){clearTimeout(non);$('lcd').classList.toggle('non',!!refus);tient($('lcd').firstElementChild,0,t)}
 const affiche=(n,nom='')=>{$('num').textContent=n;tient($('nom'),0,nom,true)},fleche=d=>{$('fleche').className=d>0?'haut':d<0?'bas':''};
 /* ---------- les portes : o = 0 fermées, 1 ouvertes */
