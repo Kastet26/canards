@@ -44,7 +44,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
 | Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bruitages/`, `carres/`, `crime/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `carres/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `bestiole/`, `jukebox/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
 | Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/`, `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
@@ -52,7 +52,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `bombe/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
 | Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL OFL 1.1 | `magicien/` |
-| Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `chateaux/` |
+| Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `baguette/` (fichier de `chateaux/`), `chateaux/` |
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |

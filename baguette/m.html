@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120a22">
+<link rel="icon" href="icones/baguette-192.png">
+<title>Ma baguette magique</title>
+<style>
+@font-face{font-family:Gotisch;font-weight:700;font-display:swap;src:url(../chateaux/polices/grenze-gotisch-700.woff2) format("woff2")}
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
+:root{--c1:#ffd45e;--c2:#fff3cf;--or:#ffd45e;--bas:var(--applis-bas,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#120a22}
+body{color:#f6efff;font:600 17px/1.32 Bricolage,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:90%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#tout{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(90% 60% at 50% 74%,#3a1f66,#1d1038 58%,#120a22)}
+/* la page garde son sens quand le téléphone, agité, croit être couché */
+#tout.couche{width:100vh;height:100vw;transform-origin:0 0}
+button{font:700 17px/1.2 inherit;font-family:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #8fc4ff;outline-offset:3px}
+
+/* ---------- l'entrée ---------- */
+.entree{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) 20px calc(18px + max(var(--bas),env(safe-area-inset-bottom)));text-align:center;overflow:auto}
+h1{margin:0;font:700 clamp(38px,12vw,54px)/.95 Gotisch,serif;color:#ffe9ad;text-shadow:0 0 24px #ffb83d77;text-wrap:balance}
+.entree p{margin:0;max-width:22em;color:#dccff0;text-wrap:balance}
+.gros{min-height:62px;padding:0 34px;border-radius:999px;background:linear-gradient(#ffe08a,#f5b52e);color:#2a1503;font-weight:800;font-size:21px;box-shadow:0 5px 0 #8d5a08,0 12px 26px #0007}
+.gros:active{transform:translateY(4px);box-shadow:0 1px 0 #8d5a08}
+input{width:min(320px,100%);padding:14px 16px;border:0;border-radius:16px;background:#fff;color:#1c1030;font:700 22px Bricolage,system-ui,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
+#couleurs{display:grid;grid-template-columns:repeat(6,44px);gap:10px}#couleurs button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff55}#couleurs button[aria-pressed=true]{box-shadow:0 0 0 3px #1d1038,0 0 0 6px #fff}
+#prenom{justify-content:center}
+#ratelier{flex:1 1 0;min-height:200px;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#ratelier button{position:relative;border-radius:18px;background:#ffffff0d;overflow:hidden;transition:background .25s,box-shadow .25s}
+#ratelier img{position:absolute;left:0;right:0;top:3%;height:94%;margin:auto;object-fit:contain;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.5,.5,1),filter .3s;filter:brightness(.72)}
+#ratelier button[aria-pressed=true]{background:#ffd45e2b;box-shadow:inset 0 0 0 3px var(--or)}#ratelier button[aria-pressed=true] img{transform:translateY(-2%) scale(1.05);filter:none}
+.petit{font-size:15px;color:#bfaed8;min-height:1.3em}
+
+/* ---------- la baguette en main ---------- */
+#scene{position:absolute;inset:0;bottom:var(--bas);transition:bottom .2s}
+#halo{position:absolute;inset:0;background:radial-gradient(70% 46% at 50% 76%,var(--c1),transparent);opacity:.20;transition:opacity .3s,background .4s}
+#bois{position:absolute;left:0;right:0;margin:auto;height:calc(100% - 96px - env(safe-area-inset-top));bottom:-3%;pointer-events:none;transition:bottom .2s,height .2s;filter:drop-shadow(0 14px 18px #0009)}
+#scene.vise #bois{bottom:52px;height:calc(100% - 134px - env(safe-area-inset-top))}
+#feu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tete{position:absolute;left:0;right:0;top:max(6px,env(safe-area-inset-top));display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;transition:opacity .2s;z-index:3}
+#tete b{display:block;font:700 clamp(36px,11.4vw,52px)/1 Gotisch,serif;color:var(--c2);text-shadow:0 0 18px var(--c1),0 0 5px var(--c1);white-space:nowrap}
+#tete span{display:block;margin-top:2px;font-size:17px;font-weight:700;color:#fff}
+.fleche{height:64px;display:grid;place-items:center}.fleche svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#gauche,#droite{position:absolute;top:calc(96px + env(safe-area-inset-top));width:calc(50% - 34px);transition:opacity .2s;z-index:2}
+#gauche{left:0;height:clamp(130px,30%,220px)}#gauche canvas{width:100%;height:100%;display:block}
+#droite{right:10px;width:calc(50% - 42px);padding-top:12px;font-size:16.5px;line-height:1.28;font-weight:700;text-align:left;text-wrap:pretty}
+#droite small{display:block;margin-top:10px;font-size:14.5px;color:#cdbbe6;font-weight:600}
+#points{display:flex;gap:7px;margin-top:8px}#points i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff77}#points i.su{background:var(--c);box-shadow:0 0 8px var(--c)}
+#pierre{position:absolute;left:0;right:0;bottom:0;height:52%;touch-action:none;z-index:4}
+#pierre:focus-visible{outline-offset:-6px}
+#gemme{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff,var(--c2) 22%,var(--c1) 60%,transparent 72%);mix-blend-mode:screen;opacity:.55;transition:opacity .15s,transform .15s}
+#anneau{position:absolute;pointer-events:none;border-radius:50%;box-sizing:border-box;border:3px solid var(--c1);opacity:0}
+.repos #anneau{animation:pose 1.8s ease-out infinite}@keyframes pose{0%{transform:scale(.8);opacity:.95}100%{transform:scale(2.1);opacity:0}}
+#charge{position:absolute;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .2s;background:conic-gradient(var(--c1) calc(var(--p,0)*1turn),#ffffff26 0);-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84%);mask:radial-gradient(closest-side,#0000 82%,#000 84%)}.recharge #charge{opacity:1}
+#mot{position:absolute;left:16px;right:16px;bottom:calc(52% + 6px);z-index:5;text-align:center;pointer-events:none}
+#mot span{display:inline-block;max-width:100%;padding:9px 18px 10px;border-radius:18px;background:#0b0517d9;font-size:19px;font-weight:800;line-height:1.2;text-wrap:balance}
+#cible{position:absolute;left:0;right:0;bottom:6px;z-index:6;display:flex;justify-content:center;gap:7px;padding:0 6px;transition:opacity .2s;pointer-events:none}
+#cible button{pointer-events:auto;min-height:44px;min-width:0;padding:0 13px;border-radius:999px;background:#0b0517b8;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px #ffffff3d}#cible button[aria-pressed=true]{background:var(--or);color:#251302;box-shadow:none}
+/* le pouce est posé : plus rien ne distrait, et la barre du bas ne risque pas d'être touchée */
+.pose #tete,.pose #droite,.pose #cible{opacity:.16}.pose #halo{opacity:.5}.pose #gemme{opacity:1;transform:scale(1.18)}
+.pose~nav,body:has(.pose) #applis{visibility:hidden}
+#scene.dort #bois{filter:drop-shadow(0 14px 18px #0009) brightness(.42) saturate(.5)}#scene.dort #gemme,#scene.dort #anneau,#scene.dort #gauche{opacity:.12;animation:none}
+#scene.noir{background:#04020a}#scene.noir #bois{filter:brightness(.55)}#scene.noir #halo{opacity:.07}#scene.noir #droite,#scene.noir #gauche{opacity:0}
+@media (prefers-reduced-motion:reduce){.repos #anneau{animation:none;opacity:.7}}
+</style>
+</head>
+<body>
+<div id="tout">
+  <section class="entree" id="prenom" hidden>
+    <h1>Ta baguette t’attend</h1>
+    <p>Dis d’abord qui tu es : ton prénom paraîtra sur les écrans quand tu jetteras un sort.</p>
+    <input id="nom" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+    <div id="couleurs" role="group" aria-label="Ta couleur"></div>
+    <button type="button" class="gros" id="ok">C’est moi</button>
+    <p class="petit" id="nomAvis" role="status"></p>
+  </section>
+  <section class="entree" id="choix" hidden>
+    <h1>Choisis ta baguette</h1>
+    <div id="ratelier" role="group" aria-label="Les baguettes"></div>
+    <p>Ton téléphone devient la baguette. Tiens-le bien, avec de la place autour de toi.</p>
+    <button type="button" class="gros" id="prend">Prendre ma baguette</button>
+    <p class="petit" id="avis" role="status"></p>
+  </section>
+  <main id="scene" class="repos" hidden>
+    <div id="halo"></div>
+    <img id="bois" alt="" draggable="false">
+    <i id="charge"></i><i id="gemme"></i><i id="anneau"></i>
+    <canvas id="feu"></canvas>
+    <div id="tete"><button type="button" class="fleche" id="avant" aria-label="Le sort d’avant"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><b id="sNom"></b><span id="sEffet"></span></div><button type="button" class="fleche" id="apres" aria-label="Le sort d’après"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div id="gauche"><canvas id="dessin" aria-hidden="true"></canvas></div>
+    <div id="droite"><span id="sGeste"></span><small id="connus"></small><div id="points"></div></div>
+    <div id="mot" role="status"><span></span></div>
+    <div id="pierre" role="button" tabindex="0" aria-label="Pose le pouce sur la pierre et fais le geste"></div>
+    <div id="cible" role="group" aria-label="Où jeter le sort" hidden></div>
+  </main>
+</div>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../relais.js"></script>
+<script src="../lib/baguette.js"></script>
+<script src="gestes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

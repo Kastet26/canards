@@ -860,6 +860,25 @@ D'un coup, tous les écrans de la soirée et tous les téléphones des invités 
 - `lib/applis.js` : le téléphone d'un invité charge `lib/alertes.js` à la première alerte et la montre par-dessus sa page (accueil du téléphone et applis de soirée ; pas pendant un jeu).
 
 Banc (`ensemble/outils/talertes.mjs`, site sur 8800, relais local sur 8899) : PC du salon avec un faux Spotify, télé, vidéoprojecteur, télécommande et deux invités ; les trois alertes de bout en bout, l'arrêt, la sirène à la demande, le volume, les lampes, un écran allumé en retard, les alertes au hasard.
+## La baguette magique
+Les invités agitent leur téléphone comme une baguette et les écrans de la soirée obéissent, lampes comprises. Ce n'est pas une page à part : les sorts tombent sur « Les écrans de la soirée » (`ensemble/`). La carte de l'accueil (`baguette/`) y mène et ouvre la leçon des six gestes, avec un QR code.
+
+| Sort | Geste | Ce qui arrive | Lampes |
+|---|---|---|---|
+| Patatrax | coup sec, de haut en bas | l'écran éclate, puis se répare à l'or | éclair, braise, or |
+| Noctambulus | abaisser lentement | tout s'éteint, lucioles, une flamme rallume | éteintes six secondes |
+| Toutvabienum | lever et tenir | rayons d'or ; range le sort en cours | or |
+| Chlorofollum | un grand rond | le lierre pousse sur l'image | vertes |
+| Tourneboulum | tourner comme une clé | ce que montre l'écran se retourne | violettes |
+| Grelottus | secouer de côté | givre | bleu glacé |
+
+- `lib/baguette.js` : le catalogue des sorts, leur dessin (toile WebGL posée sur la page, qui continue dessous), les sons, les croquis des gestes et la leçon. Mode d'emploi et marche à suivre pour ajouter un sort en tête du fichier.
+- `baguette/gestes.js` : la reconnaissance des gestes, sans affichage. Tous les seuils sont dans `S` : c'est là qu'on adoucit un geste jugé trop difficile. `baguette/m.html`, `manette.js` : le téléphone.
+- `ensemble/baguette.js` : les règles (un seul grand sort à la fois, sorts à plusieurs, repos, sommeil pendant un jeu, une alerte, les Oscars, le QR code et minuit) et le protocole. `ensemble/baguette-tele.js` : la rubrique de la télécommande (ranger les baguettes, tout arrêter, essayer un sort, sorts permis, repos, lampes).
+- Images : baguettes Blender (`outils/baguettes.py` puis `images.py`), givre et lierre calculés (`outils/givre.py`, `outils/lierre.py`), carte d'accueil (`outils/apercu.mjs`).
+- Bancs : `node baguette/outils/tgestes.mjs 500` (gestes simulés), `node baguette/outils/banc.mjs [sorts|regles|regie|sommeil]` (écrans, télécommande et téléphones, site sur 8800 et relais local sur 8899).
+- Confort : aucun clignotement, une seule lueur à l'explosion, fondus d'au moins un quart de seconde sur les lampes.
+
 ## Minuit partout
 
 À l'heure choisie, toute la maison bascule ensemble : une pastille « Minuit dans… » huit minutes avant, la dernière minute sur tous les écrans
