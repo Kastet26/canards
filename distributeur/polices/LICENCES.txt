@@ -1,0 +1,10 @@
+Le distributeur : ce qui vient d'ailleurs
+
+Polices (ce dossier), sous licence SIL Open Font License 1.1 (https://openfontlicense.org, texte dans ../../licences/OFL-1.1.txt) :
+- Barlow Condensed (700) et Barlow Semi Condensed (600), Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+- Lilita One, Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One"
+- VT323, Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+
+Les étiquettes des articles (outils/etiquettes.mjs) sont dessinées avec des polices déjà présentes sur le site, sous la même licence.
+La machine, les douze articles et les ressorts sont modélisés et calculés pour cette page (outils/, Blender). Tous les bruits sont fabriqués par le navigateur (sons.js).
+Les marques et les produits sont inventés.
