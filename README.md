@@ -159,6 +159,23 @@ Banc : `node bouton/outils/tbouton.mjs` (site sur le port 8800, relais local sur
 
 Adresse : https://kastet26.github.io/canards/bouton/
 
+## Le distributeur
+
+Un distributeur automatique sur la tablette du mur (`distributeur/`), avec douze articles absurdes derrière la vitre : câlin en conserve, courage liquide, boîte mystère, silence en bocal, talent de danse, dignité d'occasion, compliments surgelés, excuse en spray, chaussette célibataire, caillou, sans gêne, canard de conseil. Aucun téléphone, rien à expliquer.
+
+- On tape deux chiffres (ou on touche l'article), la machine réclame un paiement (une grimace, un clin d'œil, un pas de danse…), le ressort tourne, l'article bascule et tombe dans la trappe. Un ticket dit ce que l'on a gagné : un bon, un défi, un pouvoir, un gage, une question…
+- Une fois sur trois, l'article se coince contre la vitre : il faut la tapoter vite, à plusieurs (il ne sert à rien de taper fort). Personne ne tape : la machine s'en charge au bout de 17 secondes.
+- Des numéros hors étiquettes (00, 42, 77, 99…), et un cadeau pour qui insiste sur la vitre. Le 99 éteint la machine.
+- Tablette couchée ou debout. Réglages par un appui long sur l'enseigne : son, paiement, articles coincés.
+
+Fichiers : `textes.js` (les 108 tickets et tout ce que dit la machine : le fichier à modifier pour changer un mot), `machine.js` (le déroulé, la vitrine, l'afficheur à diodes), `sons.js` (bruits fabriqués dans la page), `places.js` (la place des touches et des cases, écrite par `outils/images.py`). Images : `outils/etiquettes.mjs`, `articles.py`, `machine.py`, `spire.py`, puis `images.py`.
+
+`window.SURPRISE.occupe()` dit si quelqu'un s'en sert : c'est ce que lit la rotation de la tablette du mur.
+
+Banc : `node distributeur/outils/tdistri.mjs` (site sur le port 8800 ; parties `couche`, `debout`, `codes`, `billets`, `tel`). Adresse : `?essai` (tout va plus vite).
+
+Adresse : https://kastet26.github.io/canards/distributeur/
+
 ## Le tableau vivant
 
 Un portrait ancien qui vit, sur une tablette accrochée au mur (`tableau/`) : le *Portrait d'un jeune homme* de Bronzino, peint vers 1530 (The Metropolitan Museum of Art, domaine public). Aucun téléphone, aucun arbitre, rien à lancer : on ouvre la page, on donne quelques prénoms, on choisit « Avec le micro » ou « Sans le micro », et il reste là toute la soirée.

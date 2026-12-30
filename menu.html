@@ -397,6 +397,17 @@
       </div>
     </a>
     <!-- /appli:bouton -->
+    <!-- appli:distributeur -->
+    <a class="jeu" href="distributeur/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/distributeur.jpg" alt="Un distributeur automatique laqué bleu canard, enseigne « N'importe quoi » : derrière la vitre, un câlin en conserve, du courage liquide, un canard de conseil ; à droite, l'afficheur dit « Coincé, tape ! » au-dessus d'un clavier" loading="lazy">
+      <div class="corps">
+        <h2>Le distributeur</h2>
+        <p>Un vrai distributeur automatique sur la tablette du mur, avec de vraies absurdités derrière la vitre : câlin en conserve, courage liquide, dignité d'occasion, excuse en spray, canard de conseil. On tape un numéro, on paie d'une grimace, le ressort tourne et l'article tombe. Ou se coince, et il faut tapoter la vitre à plusieurs. Le ticket donne un gage, un pouvoir, une question ou un bon pour un câlin. Quelques numéros ne sont pas sur les étiquettes. Sans téléphone.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Sur une tablette</span></div>
+        <span class="lancer">Brancher la machine</span>
+      </div>
+    </a>
+    <!-- /appli:distributeur -->
     <!-- appli:nappe -->
     <a class="jeu" href="nappe/" data-projete data-rayon="soiree" data-besoin="rien">
       <img src="apercus/nappe.jpg" alt="Table vue de dessus : une rivière transparente coule entre des assiettes blanches, des carpes rouges, blanches et dorées nagent autour des verres, au milieu des nénuphars, des fougères et des galets" loading="lazy">
@@ -1436,7 +1447,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

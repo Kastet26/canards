@@ -41,8 +41,8 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name "Alfa Slab". | SIL OFL 1.1 | `bille/` |
 | Anton | Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git) | SIL OFL 1.1 | `preferes/` |
 | Archivo Narrow | Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) | SIL OFL 1.1 | `braquage/` |
-| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bouton/`, `bruitages/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
-| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `bombe/`, `bouton/`, `bruitages/`, `distributeur/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/` |
+| Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `distributeur/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `carres/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
@@ -56,7 +56,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
-| Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `soiree/` |
+| Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `distributeur/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
 | Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `magicien/`, `nappe/` (repris par `hotte/`), `tableau/`, `voyante/` |
 | Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
@@ -76,7 +76,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Share Tech Mono | Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (www.carrois.com), with Reserved Font Name 'Share' | SIL OFL 1.1 | `braquage/` |
 | Shippori Mincho B1 | Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho) | SIL OFL 1.1 | `ombres/` |
 | Special Elite | Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). | Apache 2.0 | `bombe/`, `crime/`, `lac/`, `mensonge/`, `ouinon/`, `repondeur/`, `tueur/` |
-| VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `lac/` |
+| VT323 | Copyright 2011, The VT323 Project Authors | SIL OFL 1.1 | `distributeur/`, `lac/` |
 | Zilla Slab | Copyright 2017, The Mozilla Foundation | SIL OFL 1.1 | `bille/` |
 
 Quelques images calculées pour La disparue du lac portent aussi des textes peints avec Alfa Slab One, Anton (SIL OFL 1.1), Permanent Marker (Apache 2.0) et les polices du dossier `lac/polices/` : voir `lac/LICENCES.txt`.
