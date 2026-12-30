@@ -108,7 +108,14 @@ $('fTuya').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
 
 /* ---------- le confort ---------- */
 function confort(){if(Date.now()-touche<1500)return;const C=E.confort;for(const k of['calme','musique','noir','vif'])$(k).checked=!!C[k];if(document.activeElement!==$('intensite')){$('intensite').value=Math.round(C.intensite*100);$('intVal').textContent=Math.round(C.intensite*100)+' %'}}
-for(const k of['actif','calme','musique','noir','vif'])$(k).onchange=e=>{touche=Date.now();if(E){E.confort[k]=e.target.checked;scene()}demande('confort',{[k]:e.target.checked})};
+for(const k of['actif','calme','musique','noir','vif'])$(k).onchange=async e=>{const v=e.target.checked;touche=Date.now()+20e3; // l'état encore en route ne défait pas le choix : on attend la réponse du programme
+  if(E){E.confort[k]=v;scene()}await demande('confort',{[k]:v});if(E)E.confort[k]=v;touche=Date.now()};
+/* un programme d'avant la version 1.1 ne connaît pas le mode vif : l'interrupteur se décocherait tout seul. On le dit, et on dit quoi faire. */
+const VIF=$('vifMot').textContent,versions=new Map();
+function version(){const vieux=parseFloat(E.v)<VERSION_PROGRAMME,t=Date.now();versions.set(E.v,t);for(const[v,d]of versions)if(t-d>15e3)versions.delete(v);const deux=versions.size>1;
+  $('maj').hidden=!vieux&&!deux;$('majTitre').textContent=deux?'Deux versions du programme tournent en même temps':'Le programme du PC fixe est à mettre à jour';
+  $('majMot').textContent=deux?'Elles se contredisent, et les réglages sautent. Ferme toutes les fenêtres noires « Geogame, les lumières », puis relance seulement la nouvelle. Si tu ne l’as pas encore :':'Il tourne encore dans une ancienne version ('+E.v+') : le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.';
+  const sait='vif'in E.confort;$('vif').disabled=!sait;$('vifMot').textContent=sait?VIF:'Demande la nouvelle version du programme : marche à suivre en haut de cette page.'}
 $('intensite').oninput=e=>{touche=Date.now();$('intVal').textContent=e.target.value+' %';clearTimeout(confort.t);confort.t=setTimeout(()=>demande('confort',{intensite:e.target.value/100}),250)};
 
 /* ---------- l'écoute de la musique ---------- */
@@ -154,5 +161,5 @@ $('diagOuvre').onclick=()=>{const d=$('diag');d.hidden=!d.hidden;if(!d.hidden)di
 $('diagRelit').onclick=diagnostic;
 $('diagCopie').onclick=async()=>{const T=$('diagTexte');try{await navigator.clipboard.writeText(T.value)}catch(e){T.select();document.execCommand('copy')}note('Diagnostic copié : colle-le dans ton message à Claude.')};
 
-function peint(force){if(!E)return;$('maj').hidden=!(parseFloat(E.v)<VERSION_PROGRAMME);scene();lampes(force);hue();tuya();confort();son();ambiances()}
+function peint(force){if(!E)return;version();scene();lampes(force);hue();tuya();confort();son();ambiances()}
 })();

@@ -75,6 +75,9 @@
       <label class="grand-inter"><input type="checkbox" id="actif"><span class="glisse" aria-hidden="true"></span><span>Lumières de la fête</span></label>
       <div class="orbes" id="orbes" aria-hidden="true"></div>
     </div>
+    <div class="alerte" id="maj" hidden><b id="majTitre">Le programme du PC fixe est à mettre à jour</b>
+      <p id="majMot">Il tourne encore dans une ancienne version : le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.</p>
+      <ol><li><a href="geogame-lumieres.zip" download>Télécharge la nouvelle version</a>.</li><li>Ferme toutes les fenêtres noires « Geogame, les lumières ».</li><li>Extrais le fichier .zip par-dessus l'ancien dossier (« Remplacer les fichiers ») et relance <code>lancer.bat</code>. Tes lampes et tes réglages sont gardés.</li></ol></div>
     <p class="alerte" id="alerte" hidden></p>
 
     <div class="cartes">
@@ -120,7 +123,7 @@
         <label class="curseur">Intensité<output id="intVal">80 %</output><input type="range" id="intensite" min="10" max="100" step="5" value="80"></label>
         <label class="inter"><input type="checkbox" id="calme"><span class="glisse" aria-hidden="true"></span><span><b>Mode calme</b><small>Aucune pulsation, des fondus très lents. Pour un invité sensible à la lumière : il passe devant le mode vif.</small></span></label>
         <label class="inter"><input type="checkbox" id="musique"><span class="glisse" aria-hidden="true"></span><span><b>Suivre le rythme de la musique</b><small>Les couleurs changent sur le temps, jamais plus d'une fois par seconde.</small></span></label>
-        <label class="inter"><input type="checkbox" id="vif"><span class="glisse" aria-hidden="true"></span><span><b>Mode vif</b><small>Couleurs à chaque battement, transitions sèches. Reste sous le seuil de sécurité (jamais plus de deux pulsations par seconde, rouge vif ralenti). Éteins-le pour des lumières plus posées.</small></span></label>
+        <label class="inter"><input type="checkbox" id="vif"><span class="glisse" aria-hidden="true"></span><span><b>Mode vif</b><small id="vifMot">Couleurs à chaque battement, transitions sèches. Reste sous le seuil de sécurité (jamais plus de deux pulsations par seconde, rouge vif ralenti). Éteins-le pour des lumières plus posées.</small></span></label>
         <label class="inter"><input type="checkbox" id="noir"><span class="glisse" aria-hidden="true"></span><span><b>Autoriser le noir complet</b><small>Sinon une veilleuse reste toujours allumée.</small></span></label>
         <p class="petit">Quoi que demande un jeu, les lampes ne clignotent jamais vite : jamais plus de deux pulsations marquées par seconde, une seule sans le mode vif, aucune en mode calme.</p>
       </article>
@@ -161,7 +164,6 @@
   </section>
   <!-- pour comprendre une panne : ce que le programme a vu passer -->
   <section id="cDiag" class="diag" hidden>
-    <p class="alerte" id="maj" hidden>Une version plus récente du programme est disponible. <a href="geogame-lumieres.zip" download>Télécharge-la</a>, ferme la fenêtre noire, extrais le fichier .zip par-dessus l'ancien dossier (« Remplacer les fichiers ») et relance <code>lancer.bat</code>.</p>
     <p class="petit">Quelque chose ne marche pas ? <button type="button" class="lien" id="diagOuvre">Diagnostic</button></p>
     <div id="diag" hidden>
       <p class="sous">Ce texte dit ce que le programme reçoit, ce qu'il envoie aux lampes et ce qu'elles répondent. Il ne contient aucune clé. Copie-le et envoie-le à Claude.</p>
