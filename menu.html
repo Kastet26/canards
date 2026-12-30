@@ -248,9 +248,56 @@
   @media (max-width:820px){.champ{flex-basis:100%;min-width:0}.tete .outil{flex:1 1 40%;justify-content:center;padding:0 10px}.onglet i{white-space:normal;font-size:13px}.onglet b{font-size:15.5px}.onglet{padding:10px 9px}.ligne{font-size:15px}.ligne img{width:52px;height:38px}}
   @media (max-width:460px){.colonnes{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.ligne{transition:none}}
+  /* mes favoris (30/12) : un cœur sur chaque jeu, un onglet pour les retrouver. La liste est tenue par lib/favoris.js, que la télécommande partage */
+  .onglets{grid-template-columns:minmax(0,.7fr) minmax(0,.98fr) minmax(0,1.05fr) minmax(0,1.07fr)}
+  .onglet{padding:10px 16px}
+  .onglet b{font-size:23px}
+  @media (min-width:821px){.onglet b,.onglet small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+  @media (min-width:821px) and (max-width:1500px){.onglet{padding:10px 14px;gap:10px}.onglet b{font-size:20px}.onglet small{font-size:13px}.onglet i{display:none}}
+  @media (min-width:821px) and (max-width:1180px){.onglet b{font-size:18px}}
+  @media (max-width:820px){.onglet{padding:10px 9px}.onglet b{font-size:15.5px}}
+  .onglet[data-o=fav] svg path{fill:none}
+  .onglet[data-o=fav][data-n] svg path{fill:currentColor}
+  .rangee{position:relative}
+  .ligne.fav>span::after{content:" \2665\FE0E";color:#ff8296}
+  .coeur{position:absolute;right:-9px;top:50%;width:32px;height:32px;margin-top:-16px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#3a3129;color:#ff8296;cursor:pointer;opacity:0;transition:opacity .12s;-webkit-tap-highlight-color:transparent}
+  .coeur svg{fill:none;transition:transform .12s}
+  .coeur[aria-pressed=true] svg{fill:currentColor}
+  .coeur:hover svg{transform:scale(1.18)}
+  .coeur:focus-visible{outline:3px solid var(--texte);outline-offset:1px}
+  .rangee:hover>.coeur,.rangee:focus-within>.coeur{opacity:1}
+  .ligne.pale+.coeur{display:none}
+  .rangee.t{width:195px;display:flex}
+  .rangee.t .tuile{width:100%}
+  .rangee.t>.coeur{top:6px;right:6px;margin:0;background:rgba(20,17,14,.82)}
+  .rangee.t>.coeur[aria-pressed=true]{opacity:1}
+  #pFav h2{margin:18px 0 10px;font:400 23px/1.15 "Lilita One",system-ui,sans-serif;color:var(--or)}
+  #pFav h2:first-child{margin-top:4px}
+  #pFav .favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+  #pFav .rangee.t{width:auto}
+  #pFav .tuile{transition:opacity .15s}
+  #pFav .tuile b{font-size:17px}
+  #pFav .rangee.parti .tuile{opacity:.35}
+  #pFav .rien{display:flex;align-items:center;gap:22px;max-width:760px;margin:26px auto;padding:26px 28px;border-radius:18px;background:var(--carte)}
+  #pFav .rien svg{flex:none;width:64px;height:64px;fill:none;color:#ff8296}
+  #pFav .rien h2{margin:0 0 6px}
+  #pFav .rien p{margin:0;color:var(--doux)}
+  #pFav .rien b{color:var(--texte)}
+  #ficheFav{display:inline-flex;align-items:center;gap:9px}
+  #ficheFav svg{flex:none;fill:none;color:#ff8296}
+  #ficheFav[aria-pressed=true] svg{fill:currentColor}
+  @media (min-width:821px){.groupe .rangee.t{width:100%}.groupe .rangee.t>.coeur{right:auto;left:74px;top:5px}}
+  @media (max-width:820px){.onglets{grid-template-columns:repeat(4,minmax(0,1fr))}.groupe .rangee.t{width:calc(50% - 6px)}#pFav .favs{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}#pFav .tuile b{font-size:15.5px}}
+  @media (max-width:560px){.onglets{grid-template-columns:repeat(2,minmax(0,1fr))}#pFav .rien{flex-direction:column;align-items:flex-start;padding:20px}}
+  /* au doigt, rien ne se survole : le cœur reste visible là où les lignes ont la place ; ailleurs, il est dans la fiche */
+  @media (hover:none){.rangee:hover>.coeur,.rangee:focus-within>.coeur{opacity:0;pointer-events:none}.rangee.t>.coeur,.rangee.t:hover>.coeur{opacity:1;pointer-events:auto;width:42px;height:42px}}
+  @media (hover:none) and (min-width:821px){.groupe .rangee.t>.coeur{left:66px}}
+  @media (hover:none) and (max-width:820px){.rangee>.coeur,.rangee:hover>.coeur,.rangee:focus-within>.coeur{opacity:1;pointer-events:auto}.rangee:not(.t)>.coeur{right:0;width:44px;height:44px;margin-top:-22px;background:none}.rangee .ligne{padding-right:48px}.ligne.fav>span::after{content:none}}
+  @media (prefers-reduced-motion:reduce){.coeur,.coeur svg,#pFav .tuile{transition:none}}
 </style>
 <script src="lib/image-sol.js" data-mode="menu"></script>
 <script src="lib/rangement.js"></script>
+<script src="lib/favoris.js"></script>
 <script src="ensemble/pilote-prog.js"></script>
 </head>
 <body>
@@ -262,14 +309,16 @@
     <button type="button" class="outil" id="ouvreMes"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="10" rx="1.5"/><path d="M6 18h6"/></svg>Mes écrans<b id="nbTel"></b></button>
     <button type="button" class="outil" id="ouvreRegl"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Réglages</button>
   </header>
-  <!-- les trois onglets : où l'on joue. Tout ce qui suit est rempli par le script du bas de page, avec les cartes écrites plus bas et lib/rangement.js -->
+  <!-- les onglets : les favoris, puis les trois lieux où l'on joue. Tout ce qui suit est rempli par le script du bas de page, avec les cartes écrites plus bas et lib/rangement.js -->
   <div class="onglets" role="tablist" aria-label="Où joue-t-on ?">
+    <button type="button" class="onglet" role="tab" data-o="fav" aria-selected="false"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.500C7 16.500 3 13.200 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 4.200-4 7.500-9 11.500z"/></svg><span><b>Mes favoris</b><small>Marqués d’un cœur</small></span><i></i></button>
     <button type="button" class="onglet" role="tab" data-o="tele" aria-selected="true"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span><b>Sur la télé</b><small>Face à l’écran, téléphone en main</small></span><i></i></button>
     <button type="button" class="onglet" role="tab" data-o="sol" aria-selected="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l4-9h10l4 9z"/><path d="M12 3v5M9 5l3 3 3-3"/></svg><span><b>Au sol</b><small>Debout sur l’image du vidéoprojecteur</small></span><i></i></button>
-    <button type="button" class="onglet" role="tab" data-o="amb" aria-selected="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span><b>L’ambiance de la fête</b><small>Juke-box, photos, missions, lumières</small></span><i></i></button>
+    <button type="button" class="onglet" role="tab" data-o="amb" aria-selected="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span><b>L’ambiance de la fête</b><small>Juke-box, photos, lumières</small></span><i></i></button>
   </div>
   <div class="filtres" id="filtres" role="group" aria-label="Montrer"></div>
   <div id="rayons">
+    <div id="pFav" role="tabpanel" hidden></div>
     <div id="pTele" role="tabpanel" class="colonnes"></div>
     <div id="pSol" role="tabpanel" class="colonnes" hidden></div>
     <div id="pAmb" role="tabpanel" hidden></div>
@@ -1402,7 +1451,7 @@
 <dialog id="fiche" aria-labelledby="ficheT">
   <div class="dans"><img src="" alt="">
     <div class="mots"><h2 id="ficheT"></h2><p id="ficheP"></p><div class="infos" id="ficheI"></div><p class="ou" id="ficheOu"></p><p class="aussi" id="ficheAussi" hidden></p>
-      <div class="actes"><a class="bouton" id="ficheGo" href="#">Lancer le jeu</a><a class="bouton autre" id="ficheAutre" href="#" hidden></a><form method="dialog"><button class="bouton autre">Fermer</button></form></div></div></div>
+      <div class="actes"><a class="bouton" id="ficheGo" href="#">Lancer le jeu</a><a class="bouton autre" id="ficheAutre" href="#" hidden></a><button type="button" class="bouton autre" id="ficheFav" aria-pressed="false"></button><form method="dialog"><button class="bouton autre">Fermer</button></form></div></div></div>
 </dialog>
 <dialog id="dMes" aria-labelledby="mesT">
   <h2 id="mesT">Mes écrans</h2>
@@ -1494,7 +1543,7 @@ const TXT_MUR={'karaoke/':['','Chacun choisit sa chanson sur son téléphone. L�
   'soiree/?jeu=radeau':['','Debout face à l’écran, chacun pilote son radeau dans un couloir de la rivière. Rochers, troncs et crocodile arrivent : un pas de côté pour les éviter, et on saute par-dessus les rapides. Cinq niveaux jusqu’au lac.']};
 /* ===== l'accueil « tout sur un écran » =====
    Les cartes restent écrites plus haut, rubrique par rubrique (les créations en cours continuent d'y ajouter la leur) : ici on les range en trois onglets,
-   « Sur la télé », « Au sol », « L'ambiance de la fête », une colonne par famille. Les familles sont dans lib/rangement.js (mode d'emploi en tête de ce fichier).
+   « Sur la télé », « Au sol », « L'ambiance de la fête », une colonne par famille. Un quatrième, « Mes favoris », reprend ceux que l'hôte a marqués d'un cœur. Les familles sont dans lib/rangement.js (mode d'emploi en tête de ce fichier).
    Une carte qu'aucune famille ne cite paraît dans une colonne « Nouveautés ». */
 const R=window.RANGEMENT||{TELE:[],SOL:[],AMB:[],VERSIONS:{},CACHES:[],BALLOTS:[],MOTS:{}},FI=(window.PILOTE_PROG&&PILOTE_PROG.FICHES)||{};
 const sansAccent=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-’']/g,''),el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
@@ -1512,6 +1561,9 @@ const jouable=c=>!c.appli&&!CACHE.has(c.h)&&!AUTRES.has(c.h)&&!AMBI.has(c.h),
   titre=(c,lieu)=>(R.TITRES&&R.TITRES[c.h])||((lieu==='tele'&&TXT_MUR[c.h]&&TXT_MUR[c.h][0])||c.t).replace(R.VERSIONS[c.h]?/\s+3D$/:/^$/,''),
   texte=(c,lieu)=>(lieu==='tele'&&TXT_MUR[c.h]&&TXT_MUR[c.h][1])||c.p,
   mots=(c,lieu)=>sansAccent(titre(c,lieu)+' '+texte(c,lieu)+' '+c.infos.join(' ')+' '+(R.MOTS[c.h]||'')+' '+(c.tel?'telephone':''));
+const FV=window.FAVORIS;
+/* un jeu et son cœur, côte à côte (un bouton n'a pas le droit d'être dans un lien) ; majCoeurs les accorde tous après chaque changement */
+function avecCoeur(a,h,lieu,tuile){const d=el('div','rangee'+(tuile?' t':''));d.append(a);if(FV){const b=el('button','coeur');b.type='button';b.dataset.h=h;b.append(FV.coeur());b.onclick=()=>marque(h,lieu);d.append(b)}return d}
 const NOMS={tele:'Sur la télé',sol:'Au sol',amb:'L’ambiance de la fête'},LISTE={tele:[],sol:[]}; /* LISTE : les lignes de chaque onglet, {c,lieu,fam,e} */
 function ligne(c,lieu,fam,sous){const a=el('a','ligne'),im=el('img'),s=el('span','',titre(c,lieu));a.href=c.h;im.src=c.i;im.alt='';im.loading='lazy';im.width=52;im.height=38;if(sous)s.append(el('small','',sous));a.append(im,s);
   a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(c,lieu,fam)};return a}
@@ -1519,7 +1571,7 @@ for(const lieu of['tele','sol']){const P=$(lieu==='tele'?'#pTele':'#pSol'),bons=
   for(const c of bons)if(c.fam&&!F.some(f=>f[2].includes(c))){const f=F.find(f=>f[0]===c.fam);if(f)f[2].push(c)}
   for(const f of F)for(const c of f[2])pris.add(c);
   const neufs=bons.filter(c=>!pris.has(c));if(neufs.length)F.unshift(['Nouveautés','Les derniers arrivés',neufs]);
-  let n=0;for(const[nom,sous,L]of F){if(!L.length)continue;const s=el('section','famille');s.append(el('h2','',nom),el('p','',sous));for(const c of L){const e=ligne(c,lieu,nom);s.append(e);LISTE[lieu].push({c,lieu,fam:nom,e})}P.append(s);n++}
+  let n=0;for(const[nom,sous,L]of F){if(!L.length)continue;const s=el('section','famille');s.append(el('h2','',nom),el('p','',sous));for(const c of L){const e=ligne(c,lieu,nom);s.append(avecCoeur(e,c.h,lieu));LISTE[lieu].push({c,lieu,fam:nom,e})}P.append(s);n++}
   P.style.setProperty('--n',n);document.querySelector('.onglet[data-o="'+lieu+'"] i').textContent=LISTE[lieu].length+' jeux'}
 /* l'ambiance de la fête : ce qui reste allumé toute la soirée */
 const AMB=[];{const P=$('#pAmb'),dep=par[R.DEPART],G=R.AMB.map(g=>[g[0],g[1].map(x=>{const c=par[x[0]]||{h:x[0],infos:[],lancer:''};return{c:{...c,t:x[2]||c.t,p:x[3]||c.p,i:x[4]||c.i,tc:/^telecommande:/.test(x[0])},ou:x[1]}}).filter(x=>x.c.t)]);
@@ -1529,8 +1581,24 @@ const AMB=[];{const P=$('#pAmb'),dep=par[R.DEPART],G=R.AMB.map(g=>[g[0],g[1].map
     k.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="10" rx="1.5"/><path d="M6 18h6"/></svg>';
     k.append(el('h3','','Tout lancer sur mes écrans'),el('p','','Salon, télé, sol, tablette : chaque écran prend son rôle, et ton téléphone pilote le tout.'),b);d.append(k);A.append(d)}
   for(const[nom,L]of G){if(!L.length)continue;const g=el('section','groupe'),d=el('div');g.append(el('h2','',nom),d);for(const x of L){const a=el('a','tuile'),im=el('img');a.href=x.c.tc?R.DEPART:x.c.h;im.src=x.c.i;im.alt='';im.loading='lazy';a.append(im,el('b','',x.c.t),el('span','',x.c.p));if(x.ou)a.append(el('i','',x.ou));
-      a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(x.c,'amb',nom,x.ou)};d.append(a);AMB.push({c:x.c,lieu:'amb',fam:nom,ou:x.ou})}B.append(g)}
+      a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(x.c,'amb',nom,x.ou)};d.append(avecCoeur(a,x.c.h,'amb',1));AMB.push({c:x.c,lieu:'amb',fam:nom,ou:x.ou})}B.append(g)}
   A.append(B);P.append(A);document.querySelector('.onglet[data-o="amb"] i').textContent=AMB.length+' animations'}
+/* mes favoris : l'onglet, les cœurs, et ce qu'on voit quand il n'y en a pas encore. Un jeu qu'on retire depuis l'onglet y reste, pâli, jusqu'à la prochaine
+   visite : un clic de trop se rattrape au même endroit */
+let ficheH='',ficheL='tele',onglet='tele',gele=false;
+function marque(h,lieu){gele=onglet==='fav'&&!$('#pFav').hidden;FV.bascule(h,lieu);gele=false}
+const trouve=f=>{for(const l of[f.l,'tele','sol','amb']){const x=(l==='amb'?AMB:LISTE[l]).find(x=>x.c.h===f.h);if(x)return x}return null};
+function majCoeurs(){if(!FV)return;for(const b of document.querySelectorAll('.coeur')){const on=FV.a(b.dataset.h),t=(on?'Retirer des favoris : ':'Ajouter aux favoris : ')+(b.previousElementSibling.querySelector('b,span')?.firstChild?.textContent||'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',t);b.title=on?'Retirer de mes favoris':'Ajouter à mes favoris';
+    b.previousElementSibling.classList.toggle('fav',on);b.parentElement.classList.toggle('parti',!on)}
+  const n=FV.liste().filter(trouve).length,o=document.querySelector('.onglet[data-o="fav"]');o.querySelector('i').textContent=n||'';if(n)o.dataset.n=n;else delete o.dataset.n;
+  const k=$('#ficheFav'),on=FV.a(ficheH);k.setAttribute('aria-pressed',String(on));k.replaceChildren(FV.coeur(),on?'Dans mes favoris':'Ajouter à mes favoris')}
+function peintFav(){if(!FV)return;const Z=$('#pFav'),L=FV.liste().map(trouve).filter(Boolean);Z.replaceChildren();
+  if(!L.length){const r=el('div','rien'),d=el('div'),p=el('p');p.innerHTML='Passe la souris sur un jeu et clique sur son <b>cœur</b>, ou ouvre sa fiche et choisis <b>« Ajouter à mes favoris »</b>. Il se range ici, et tout en haut de la liste des jeux de ta télécommande.';d.append(el('h2','','Pas encore de favoris'),p);r.append(FV.coeur(),d);Z.append(r)}
+  for(const lieu of['tele','sol','amb']){const F=L.filter(x=>x.lieu===lieu);if(!F.length)continue;const g=el('div','favs');Z.append(el('h2','',NOMS[lieu]),g);
+    for(const x of F){const a=el('a','tuile'),im=el('img');a.href=x.c.tc?R.DEPART:x.c.h;im.src=x.c.i;im.alt='';im.loading='lazy';a.append(im,el('b','',lieu==='amb'?x.c.t:titre(x.c,lieu)),el('i','',lieu==='amb'?x.ou||x.fam:x.fam+(FI[x.c.h]?' · '+FI[x.c.h][1]+' min':'')));
+      a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(x.c,lieu,x.fam,x.ou)};g.append(avecCoeur(a,x.c.h,lieu,1))}}
+  majCoeurs()}
+if(FV){FV.surChange(()=>gele?majCoeurs():peintFav());$('#ficheFav').onclick=()=>marque(ficheH,ficheL)}else{$('#ficheFav').hidden=true;document.querySelector('.onglet[data-o="fav"]').hidden=true}
 /* la fiche : un clic sur un jeu l'ouvre, le gros bouton le lance là où dit l'onglet (le lieu est retenu pour le jeu : ECRAN.choisit) */
 const fiche=$('#fiche');
 function ouvre(c,lieu,fam,ou){const j=fiche.querySelector('img'),go=$('#ficheGo'),au=$('#ficheAutre'),as=$('#ficheAussi'),f=FI[c.h],I=$('#ficheI'),v=lieu!=='amb'&&R.VERSIONS[c.h];j.src=c.i;j.alt=c.alt||'';
@@ -1542,23 +1610,23 @@ function ouvre(c,lieu,fam,ou){const j=fiche.querySelector('img'),go=$('#ficheGo'
   au.hidden=!v;if(v){au.href=v[0];au.textContent=v[2];au.onclick=pose}
   const autre=lieu==='tele'?'sol':'tele',x=lieu!=='amb'&&LISTE[autre].find(x=>x.c===c);as.hidden=!x;
   if(x){const b=el('button','',lieu==='tele'?'Voir la version au sol':'Voir la version télé');b.type='button';b.onclick=()=>ouvre(c,autre,x.fam);as.replaceChildren(lieu==='tele'?'Se joue aussi au sol, debout sur l’image. ':'Se joue aussi sur la télé. ',b)}
-  if(!fiche.open)fiche.showModal();go.focus()}
+  ficheH=c.h;ficheL=lieu;majCoeurs();if(!fiche.open)fiche.showModal();go.focus()}
 /* les onglets, et les filtres qui estompent ce qui ne correspond pas */
 const FILTRES={tele:[['tout','Tout',()=>1],['sans','Sans téléphone',x=>!x.c.tel],['court','10 minutes ou moins',x=>FI[x.c.h]&&FI[x.c.h][1]<=10],['deux','Jouable à 2',x=>FI[x.c.h]&&FI[x.c.h][2]<=2]],
   sol:[['tout','Tout',()=>1],['spo','Avec ta musique Spotify',x=>x.c.spo||!!(R.VERSIONS[x.c.h]&&par[R.VERSIONS[x.c.h][0]]?.spo)],['ballots','Avec des ballots',x=>R.BALLOTS.includes(x.c.h)],['tele','Se joue aussi sur la télé',x=>surTele(x.c)]]};
-let onglet='tele';try{const o=localStorage.getItem('geogame_onglet');if(o==='sol'||o==='amb')onglet=o}catch(e){}
+try{const o=localStorage.getItem('geogame_onglet');if(o==='sol'||o==='amb'||(o==='fav'&&FV))onglet=o}catch(e){}
 function filtre(f){for(const x of LISTE[onglet]||[])x.e.classList.toggle('pale',!f[2](x));for(const b of $('#filtres').querySelectorAll('.puce'))b.setAttribute('aria-pressed',String(b.dataset.f===f[0]))}
 function montre(o,garde){onglet=o;if(!garde)try{localStorage.setItem('geogame_onglet',o)}catch(e){}
   for(const b of document.querySelectorAll('.onglet'))b.setAttribute('aria-selected',String(b.dataset.o===o));
-  const B=$('#filtres');B.replaceChildren();if(FILTRES[o]){B.append(el('span','','Montrer'));for(const f of FILTRES[o]){const b=el('button','puce',f[1]);b.type='button';b.dataset.f=f[0];b.onclick=()=>filtre(f);B.append(b)}B.append(el('p','aideF','Un clic sur un jeu ouvre sa fiche, avec le bouton pour le lancer.'));filtre(FILTRES[o][0])}
-  cherche()}
+  const B=$('#filtres');B.replaceChildren();if(FILTRES[o]){B.append(el('span','','Montrer'));for(const f of FILTRES[o]){const b=el('button','puce',f[1]);b.type='button';b.dataset.f=f[0];b.onclick=()=>filtre(f);B.append(b)}B.append(el('p','aideF','Un clic sur un jeu ouvre sa fiche, pour le lancer. Son cœur le range dans tes favoris.'));filtre(FILTRES[o][0])}
+  peintFav();cherche()}
 for(const b of document.querySelectorAll('.onglet'))b.onclick=()=>{$('#cherche').value='';montre(b.dataset.o)};
-/* la recherche porte sur les trois onglets à la fois */
-function cherche(){const q=sansAccent($('#cherche').value.trim()),Z=$('#resultats');$('#pTele').hidden=!!q||onglet!=='tele';$('#pSol').hidden=!!q||onglet!=='sol';$('#pAmb').hidden=!!q||onglet!=='amb';$('#filtres').hidden=!!q||!FILTRES[onglet];Z.hidden=!q;$('#vide').hidden=true;if(!q)return;
+/* la recherche porte sur les trois lieux à la fois */
+function cherche(){const q=sansAccent($('#cherche').value.trim()),Z=$('#resultats');$('#pFav').hidden=!!q||onglet!=='fav';$('#pTele').hidden=!!q||onglet!=='tele';$('#pSol').hidden=!!q||onglet!=='sol';$('#pAmb').hidden=!!q||onglet!=='amb';$('#filtres').hidden=!!q||!FILTRES[onglet];Z.hidden=!q;$('#vide').hidden=true;if(!q)return;
   Z.replaceChildren();let n=0;for(const lieu of['tele','sol','amb']){const L=(lieu==='amb'?AMB:LISTE[lieu]).filter(x=>(lieu==='amb'?sansAccent(x.c.t+' '+x.c.p+' '+(R.MOTS[x.c.h]||'')):mots(x.c,lieu)).includes(q));if(!L.length)continue;n+=L.length;
     const h=el('h2','',NOMS[lieu]),d=el('div','trouves');h.append(el('small','',L.length+(lieu==='amb'?' animation':' jeu')+(L.length>1?(lieu==='amb'?'s':'x'):'')));
-    for(const x of L){const a=ligne({...x.c,t:lieu==='amb'?x.c.t:x.c.t},lieu==='amb'?'sol':lieu,x.fam,x.fam);a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(x.c,lieu,x.fam,x.ou)};d.append(a)}Z.append(h,d)}
-  $('#vide').hidden=n>0}
+    for(const x of L){const a=ligne({...x.c,t:lieu==='amb'?x.c.t:x.c.t},lieu==='amb'?'sol':lieu,x.fam,x.fam);a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvre(x.c,lieu,x.fam,x.ou)};d.append(avecCoeur(a,x.c.h,lieu))}Z.append(h,d)}
+  majCoeurs();$('#vide').hidden=n>0}
 $('#cherche').addEventListener('input',cherche);montre(onglet,true);
 /* Mes écrans, le QR code des invités et les réglages */
 $('#ouvreMes').onclick=()=>$('#dMes').showModal();$('#ouvreQr').onclick=()=>{$('#dMes').close();$('#dQr').showModal()};
