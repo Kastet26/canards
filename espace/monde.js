@@ -128,9 +128,9 @@ function cale(q,vite=false){const h=homog(DEFAUT.slice(7,11),q.slice(7,11));if(!
  cam.projectionMatrix.multiplyMatrices(K,P0);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();U.inv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);if(R&&!vite)construit();return true}
 /* ---------- chaque image ---------- */
 const ecrit=(g,tris,te)=>{const P=g.attributes.position.array,N=g.attributes.normal.array,C=g.attributes.teinte.array;let o=0;for(let i=0;i<tris.length;i+=3){const a=V(tris[i]),b=V(tris[i+1]),c=V(tris[i+2]),n=nor(cross(sub(b,a),sub(c,a)));for(const [q,k] of[[a,i],[b,i+1],[c,i+2]]){P.set(q,o);N.set(n,o);C.set(te[k],o);o+=3}}g.setDrawRange(0,o/3);for(const k of['position','normal','teinte'])g.attributes[k].needsUpdate=true};
-function plie(p,o,trem){const ph=[],w=p.to/NB;for(let k=0;k<NB;k++){const d=(NB-1-k)/NB*.55;let a=ss(d,d+.45,o)*1.475;a+=trem*(.10*Math.sin(U.t.value*9+k*1.7)+.13)*(k/NB);ph.push(cl(a,0,1.475))}
- const us=[0],hs=[0];ph.forEach((a,k)=>{us.push(us[k]+Math.cos(a)/NB);hs.push(Math.max(0,hs[k]+(k%2?-1:1)*Math.sin(a)*w*.62))});
- const pt=(k,j)=>{const a=ph[Math.min(k,NB-1)],z=(j%2?1:-1)*.034*Math.sin(a)*(k/NB*.6+.4)*(k?1:0);return add(p.sur(cl(us[k]+z,0,1),j/RG),p.nrm(us[k]),hs[k])};
+function plie(p,o,trem,r=1){const ph=[],w=p.to/NB;for(let k=0;k<NB;k++){const d=(NB-1-k)/NB*.55;let a=ss(d,d+.45,o)*1.475;a+=trem*(.10*Math.sin(U.t.value*9+k*1.7)+.13)*(k/NB);ph.push(cl(a,0,1.475))}
+ const us=[0],hs=[0];ph.forEach((a,k)=>{us.push(us[k]+Math.cos(a)/NB*r);hs.push(Math.max(0,hs[k]+(k%2?-1:1)*Math.sin(a)*w*.62*r))});
+ const pt=(k,j)=>{const a=ph[Math.min(k,NB-1)],z=(j%2?1:-1)*.034*Math.sin(a)*(k/NB*.6+.4)*(k?r:0);return add(p.sur(cl(us[k]+z,0,1),j/RG),p.nrm(us[k]),hs[k])};
  const tr=[],te=[];for(let k=0;k<NB;k++)for(let j=0;j<RG;j++){const a=pt(k,j),b=pt(k+1,j),c=pt(k+1,j+1),d=pt(k,j+1),f=Math.sin(ph[k]);const t0=[1-.72*f*(k%2?0:1),f,k%2?1:.2],t1=[1-.72*f*(k%2?1:0),f,k%2?.2:1];if((j+k)%2){tr.push(a,b,c,a,c,d);te.push(t0,t1,t1,t0,t1,t0)}else{tr.push(a,b,d,b,c,d);te.push(t0,t1,t0,t1,t1,t0)}}ecrit(p.g,tr,te)}
 /* la poussière aspirée */
 const NF=130,gF=new THREE.BufferGeometry();for(const n of['position','teinte'])gF.setAttribute(n,new THREE.BufferAttribute(new Float32Array(NF*18),3).setUsage(THREE.DynamicDrawUsage));let filets;
@@ -143,7 +143,8 @@ function image(e){if(!R)return;R.info.reset();   /* sans cela, three ne renvoie 
  const dim=e.dim||0;U.autre.value=dim?(e.boum>0?1:ss(0,.35,e.ouvert)):0;U.dim.value=dim||1;U.ouvert.value=e.ouvert*(1+(e.lueur||0));uT.tete.value=e.tete||0;uT.garde.value=e.garde||0;uT.fente.value=e.fente||0;arete.visible=e.tete>0||e.fente>0;
  if(e.palette){const p=e.palette;for(const k of['pa1','pa2','pa3','pa4','neA','neB','ciel'])U[k].value.set(...p[k]);U.anneau.value=p.anneau}
  const boum=e.boum||0,suc=e.succion||0,decolle=boum>0||e.ouvert>0||e.trem>0;
- plie(PANS[0],e.ouvert,e.trem||0);plie(PANS[1],e.ouvert,e.trem||0);for(const p of PANS)p.m.visible=!(boum>2.6);
+ /* après l'explosion, le papier plié rentre dans le bord de la hotte (et en ressort quand elle se rebâtit) */
+ const plis=1-ss(.9,1.7,boum);for(const p of PANS){p.m.visible=plis>0;if(plis>0)plie(p,e.ouvert,e.trem||0,plis)}
  const tr=[],te=[],PR=.24;if(decolle){const bo=[...TT,...[...BB].reverse()];for(let i=0;i<8;i++){const a=bo[i],b=bo[(i+1)%8],a2=add(a,[0,0,PR]),b2=add(b,[0,0,PR]);tr.push(...quad(a,b,b2,a2));te.push([1,1,0],[1,1,0],[.1,1,0],[1,1,0],[.1,1,0],[.1,1,0])}}
  const der=e.derive||[0,0];
  for(const m of MORC){let p=m.c,ang=0,vol=0,man=false,sc=1,ar=0;const T=suc-m.dep;

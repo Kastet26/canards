@@ -5,7 +5,7 @@
 `kit.py` est l'atelier commun : maillages numpy, matières, rendu Cycles par éclairage séparé. `lave.py`, `foret.py` et `mer.py` sont les trois mondes.
 L'horloge et l'espace n'ont pas d'image : ils sont calculés en direct par la page.
 
-    pip install bpy==5.3.1 pillow numpy      # Python 3.13
+    pip install bpy==5.3.1 pillow numpy opencv-python-headless      # Python 3.13
     mkdir -p hd && FILS=4 python foret.py 2144 32 hd # largeur (2144 : un point de décor par point d'image), échantillons, dossier : un quart d'heure sur 4 cœurs
     python range.py foret hd/foret.npz ../img        # WebP, profondeur et gains.json
 
