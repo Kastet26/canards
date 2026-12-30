@@ -68,6 +68,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffd23f}
 .jeu img{grid-row:span 2;width:86px;height:56px;object-fit:cover;border-radius:10px;background:#1d1418}
 .jeu b{font-weight:800;line-height:1.15;align-self:end}.jeu small{color:#c9b9c0;font-size:13.5px;align-self:start}
 .jeu p{font-size:15px;color:#e6d9de;margin:8px 2px 0}.jeu>.b{width:100%;margin-top:10px}
+.jeu>.b svg{fill:none;color:#ff8296}.jeu>.b.fav svg{fill:currentColor}b.fav::after{content:" \2665\FE0E";color:#ff8296}
 #qrIci .q{align-self:center;width:min(78vw,340px);height:min(78vw,340px);border-radius:16px;overflow:hidden;background:#fff}#qrIci .q svg{width:100%;height:100%;display:block}
 #dit{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:92vw;padding:12px 20px;border-radius:999px;background:#fbf6ee;color:#1d1418;font-weight:700;box-shadow:0 8px 30px #000a;text-align:center}
 .plein{position:fixed;inset:0;z-index:40;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:28px 20px;background:#1d1418;text-align:center}
@@ -110,6 +111,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffd23f}
 <script src="../lib/rangement.js"></script>
 <script src="regie.js"></script>
 <script src="surprises.js"></script>
+<script src="../lib/favoris.js"></script>
 <script src="tele.js"></script>
 <script src="tablette-tele.js"></script>
 <script src="pilote-prog.js"></script>

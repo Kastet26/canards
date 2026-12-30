@@ -846,13 +846,21 @@ Fichiers (`ouinon/`) : `questions.js` (les 408 questions par rafales de trois, l
 
 ## Accueil « tout sur un écran » (menu.html, 29/12)
 
-L'accueil tient en trois onglets : « Sur la télé », « Au sol » et « L'ambiance de la fête » (ce qui reste allumé pendant la soirée : juke-box, photos, missions, lumières…). Dans les deux premiers, tous les jeux sont visibles d'un coup, une colonne par famille. La recherche porte sur les trois onglets à la fois. Un clic sur un jeu ouvre sa fiche ; le gros bouton le lance là où dit l'onglet (il pose `ECRAN.choisit('mur'|'sol')` avant d'ouvrir le jeu).
+L'accueil tient en trois lieux, un onglet chacun : « Sur la télé », « Au sol » et « L'ambiance de la fête » (ce qui reste allumé pendant la soirée : juke-box, photos, missions, lumières…), plus « Mes favoris » (ci-dessous). Dans les deux premiers, tous les jeux sont visibles d'un coup, une colonne par famille. La recherche porte sur les trois lieux à la fois. Un clic sur un jeu ouvre sa fiche ; le gros bouton le lance là où dit l'onglet (il pose `ECRAN.choisit('mur'|'sol')` avant d'ouvrir le jeu).
 Les cartes restent écrites dans menu.html comme avant (une carte `<a class="jeu">` dans une grille) : le script du bas de page les range. Ce rangement remplace les rayons du 24/12.
 
 Les familles sont dans `lib/rangement.js` (mode d'emploi en tête du fichier), que la télécommande (`ensemble/m.html`) lit aussi pour ranger sa liste de jeux de la même façon.
 Pour ajouter un jeu : écrire sa carte au format habituel, puis ajouter son adresse dans une famille de `TELE` et, ou, de `SOL` de `lib/rangement.js` (ou écrire `data-famille="Rire"` sur la carte). Le lieu ne change pas : « sur la télé » si l'adresse est dans `AU_MUR` de menu.html, « au sol » si le jeu ne demande pas de téléphones ou s'il est dans `AU_SOL_AUSSI`. Une carte qu'aucune famille ne cite paraît dans une colonne « Nouveautés ». Une appli de soirée absente de `AMB` paraît de même dans l'onglet de l'ambiance.
 Deux versions d'un même jeu (3D et 2D, Sol en lave avec ou sans Spotify) tiennent sur une seule ligne : table `VERSIONS`. Les cartes de `CACHES` (le bar) restent dans la page sans être montrées.
 Les filtres estompent ce qui ne correspond pas ; « 10 minutes ou moins » et « Jouable à 2 » lisent les fiches du pilote (`ensemble/pilote-prog.js`).
+
+### Mes favoris (30/12)
+
+Chaque jeu a un cœur, au survol de son nom (toujours visible au doigt sur téléphone) et dans sa fiche (« Ajouter à mes favoris »). L'onglet « Mes favoris » les montre en grandes vignettes, rangés par lieu, dans l'ordre où on les a marqués. Un jeu retiré depuis cet onglet pâlit et y reste jusqu'à la visite suivante, pour rattraper un clic de trop. Dans la télécommande, « Mes favoris » est la première famille de la liste des jeux (seulement ceux qui conviennent à l'écran visé), et le cœur se met dans la fiche dépliée d'un jeu.
+
+`lib/favoris.js` tient la liste (`localStorage`, clé `geogame_favoris`, format en tête du fichier). Chaque appareil a la sienne ; la télécommande et les écrans de la soirée les accordent entre eux par leur liaison chiffrée dès qu'ils sont reliés : l'écran annonce une empreinte de sa liste (`fv`), le téléphone envoie la sienne si elle diffère (ordre `fav`), le geste le plus récent l'emporte jeu par jeu. Les invités n'y ont pas accès. Rien à faire pour un nouveau jeu : son cœur vient avec sa ligne.
+
+Banc : `node ensemble/outils/tfavoris.mjs` (site sur 8800, relais local sur 8899 ; 38 contrôles, moins d'une minute).
 
 ## Tour du monde : les cartes
 
