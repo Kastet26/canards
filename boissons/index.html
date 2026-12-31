@@ -8,7 +8,7 @@
 <link rel="icon" href="../icones/geogame-192.png">
 <title>Les boissons</title>
 <meta name="description" content="Tout ce qu’il y a à boire ce soir, les cocktails qu’on peut faire avec, et qui veut quoi.">
-<link rel="stylesheet" href="boissons.css?v=3">
+<link rel="stylesheet" href="boissons.css?v=4">
 <script>
 /* le téléphone de l'hôte garde la clé de la soirée ailleurs que les écrans (voir lib/applis.js) : on la passe comme un écran la passe à un autre */
 (()=>{try{const lit=k=>JSON.parse(localStorage.getItem(k))||{},c=lit('geogame_tele').code,k=lit('geogame_cles')[c],g=lit('geogame_hote')[c];
@@ -39,11 +39,11 @@
 <script>
 /* dans un cadre (la télécommande, un écran de la soirée), la liste est celle de la page autour : même mémoire, même liaison */
 window.CHEZ=(()=>{try{return window!==parent&&parent.BOISSONS&&parent.COCKTAILS?parent:null}catch(e){return null}})();
-document.write('<script src="../lib/cocktails.js?v=3"><\/script>');
+document.write('<script src="../lib/cocktails.js?v=4"><\/script>');
 if(CHEZ){window.BOISSONS=CHEZ.BOISSONS;/* la page autour peut dater d'avant la dernière mise en ligne */if(!BOISSONS.aBoire)BOISSONS.aBoire=()=>BOISSONS.liste().filter(x=>x.g!=='m')}
 else document.write('<script src="../lib/boissons.js?v=2"><\/script>');
 </script>
-<script src="../lib/ardoise.js?v=3"></script>
-<script src="boissons-page.js?v=3"></script>
+<script src="../lib/ardoise.js?v=4"></script>
+<script src="boissons-page.js?v=4"></script>
 </body>
 </html>
