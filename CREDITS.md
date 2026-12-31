@@ -44,9 +44,9 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `ascenseur/`, `bombe/`, `bouton/`, `bruitages/`, `distributeur/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/` |
 | Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `carres/`, `crime/`, `distributeur/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `carres/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` et `boissons/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
-| Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
+| Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/`, `boissons/` (fichier de `bac/`) |
 | Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `devin/`, `fantome/` (repris par `espace/`), `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
 | Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `devin/`, `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `ascenseur/`, `bombe/`, `bouton/`, `rythmes/` |

@@ -383,6 +383,17 @@
       </div>
     </a>
     <!-- /appli:bar -->
+    <!-- appli:boissons -->
+    <a class="jeu" href="boissons/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/boissons.jpg" alt="Une ardoise de café où l'on lit à la craie tout ce qu'il y a à boire, à côté des photos des cocktails qu'on peut faire avec, et deux tickets de commande en papier" loading="lazy">
+      <div class="corps">
+        <h2>Les boissons</h2>
+        <p>Tout ce qu'il y a à boire ce soir, écrit sur une ardoise. Tu touches ce que tu as, ou tu le tapes : la liste se complète et se corrige en un geste. Avec elle, Geogame propose les cocktails possibles, photo et recette, avec ou sans alcool. Et on sait qui veut quoi : les invités choisissent sur leur téléphone avec « J'ai soif ! », ou tu notes un prénom, et tu touches « Servi ». La même liste s'affiche sur tous tes écrans et sur ta télécommande.</p>
+        <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Téléphones facultatifs</span></div>
+        <span class="lancer">Ouvrir la liste</span>
+      </div>
+    </a>
+    <!-- /appli:boissons -->
     <!-- appli:oscars -->
     <a class="jeu" href="oscars/" data-rayon="soiree">
       <img src="apercus/oscars.jpg" alt="Statuette dorée qui brandit une étoile devant un rideau de velours rouge ; à côté, la catégorie « Meilleur film romantique », le nombre de voix et le QR code pour voter en secret" loading="lazy">
@@ -1532,7 +1543,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','devin/','scanner/','ascenseur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','boissons/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','devin/','scanner/','ascenseur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

@@ -1,0 +1,5 @@
+/* La vignette de l'accueil (../../apercus/boissons.jpg) : la vraie page, en 4:3.   node apercu.mjs   (site sur 8800) ; il reste à la réduire en 640 × 480 */
+import {createRequire} from 'module';const require=createRequire('/opt/node22/lib/node_modules/');const {chromium}=require('playwright');
+const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1024,height:768},deviceScaleFactor:1.25})).newPage();await p.goto('http://127.0.0.1:8800/boissons/?relais=ws://127.0.0.1:1');
+await p.evaluate(()=>{BOISSONS.ajoute('Eau gazeuse, Limonade, Jus d’orange, Jus d’ananas, Coca, Cidre, Bière blonde, Champagne, Vin rouge, Rhum, Vodka, Aperol, Citrons verts, Menthe fraîche, Sirop de grenadine');document.getElementById('feuille').close();BOISSONS.commande({p:'Léa',b:'Mojito'});BOISSONS.commande({p:'Karim',b:'Spritz'})});
+await p.addStyleTag({content:'nav{display:none!important}'});await p.waitForTimeout(1800);await p.screenshot({path:process.argv[2]||'/tmp/apercu.png'});await b.close();

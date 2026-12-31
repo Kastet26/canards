@@ -1,0 +1,148 @@
+/* Les boissons : une ardoise de café. La craie pour ce qu'il y a à boire, les photos pour les cocktails, des tickets de papier pour les commandes. */
+@font-face{font-family:Craie;src:url(../bac/polices/caveat-brush.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Bricolage;src:url(../jukebox/polices/bricolage-ext.woff2) format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Bricolage;src:url(../jukebox/polices/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215}
+:root{--craie:#f3f0e6;--pale:#b9c4bf;--jaune:#ffd66b;--vert:#a6dcc0;--pierre:#2b3233;--pierre2:#394243;--papier:#faf4e4;--encre:#28241d;--u:clamp(15px,1.02vw + .5vh,38px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1f2526}
+body{font:500 var(--u)/1.3 Bricolage,system-ui,sans-serif;color:var(--craie);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+#ardoise{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:'h h' 'l c' 't t';gap:calc(var(--u)*.9) calc(var(--u)*2);
+  padding:max(calc(var(--u)*1.1),env(safe-area-inset-top)) max(calc(var(--u)*1.7),env(safe-area-inset-right)) max(calc(var(--u)*1.1),env(safe-area-inset-bottom)) max(calc(var(--u)*1.7),env(safe-area-inset-left));
+  background:#232a2b url(img/ardoise.webp) center/cover}
+header{grid-area:h;display:flex;align-items:center;gap:calc(var(--u)*1.4);flex-wrap:wrap}
+h1{flex:1;font:400 calc(var(--u)*3.1)/1 Craie,cursive;letter-spacing:.005em;white-space:nowrap}
+nav{display:flex;gap:calc(var(--u)*.6)}
+nav button,.bt{min-height:max(48px,calc(var(--u)*2.7));padding:0 calc(var(--u)*1.2);border-radius:calc(var(--u)*.8);background:var(--pierre2);font-weight:650;white-space:nowrap;box-shadow:inset 0 0 0 1px #ffffff12}
+nav button:hover,.bt:hover{background:#465152}
+nav .vif,.bt.vif{background:var(--jaune);color:var(--encre);box-shadow:none}nav .vif:hover,.bt.vif:hover{background:#ffe08e}
+.rond{padding:0!important;width:max(48px,calc(var(--u)*2.7));display:grid;place-items:center}.rond svg{width:55%;fill:currentColor}
+#onglets{display:none}
+
+/* ce qu'il y a à boire : la taille des lettres suit la place (boissons-page.js, ajuste) */
+#liste{grid-area:l;min-height:0;position:relative}
+#cols{position:absolute;inset:0;column-gap:1em;column-fill:auto;font-size:var(--t,28px)}
+#cols.defile{columns:auto;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-content:start;overflow-y:auto;overscroll-behavior:contain}
+.rub{min-width:0;break-inside:auto;margin-bottom:.75em}
+.rub h2{font:400 .86em/1.1 Craie,cursive;color:var(--jaune);margin:0 0 .12em;padding-top:.05em;break-after:avoid}
+.rub button{display:block;width:calc(100% + .4em);margin-left:-.2em;padding:.13em .2em;background:none;border-radius:.25em;text-align:left;font:400 1em/1.14 Craie,cursive;break-inside:avoid;overflow-wrap:anywhere}
+.rub button:hover{background:#ffffff14}
+.rub h2+button,.rub h2+button+button,.rub button:last-child{break-before:avoid}
+.rub .fini{color:#8e9995;text-decoration:line-through;text-decoration-thickness:.09em;text-decoration-color:#cfd6d2}
+.rub .neuf{animation:neuf 1.3s ease-out}
+@keyframes neuf{0%{color:var(--jaune);opacity:.1;clip-path:inset(0 100% 0 0)}55%{color:var(--jaune);opacity:1;clip-path:inset(0)}100%{clip-path:inset(0)}}
+.vide{grid-column:1/-1;column-span:all;font:400 1em/1.25 Craie,cursive;color:var(--pale)}
+#liste .vide{font-size:calc(var(--u)*2)}
+
+/* les cocktails : chaque photo sur sa propre couleur */
+#cock{grid-area:c;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
+#cockT,#com h2{font:400 calc(var(--u)*1.75)/1 Craie,cursive;color:var(--jaune)}
+#cartes{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;gap:calc(var(--u)*.7);grid-template-columns:repeat(var(--c,3),minmax(0,1fr));grid-auto-rows:var(--h,200px);align-content:start;border-radius:calc(var(--u)*.9)}
+#cartes::-webkit-scrollbar{display:none}
+.carte{position:relative;display:flex;flex-direction:column;padding:0;border-radius:calc(var(--u)*.9);overflow:hidden;text-align:left;background:var(--f);color:var(--x)}
+.carte:focus-visible{outline-offset:-4px}
+.carte .im{flex:1;min-height:0;width:100%;background:center 42%/var(--b,cover) no-repeat;-webkit-mask:linear-gradient(#000 91%,#0000);mask:linear-gradient(#000 91%,#0000);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.carte:hover .im{transform:scale(1.04)}
+.carte .tx{flex:none;padding:0 calc(var(--k,1)*var(--u)*.85) calc(var(--k,1)*var(--u)*.75);position:relative}
+.carte b{display:block;font-weight:750;font-size:calc(var(--k,1)*var(--u)*1.28);line-height:1.08;text-wrap:balance}
+.carte small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:.3em;font-size:calc(var(--k,1)*var(--u)*.86);line-height:1.22;font-weight:500}
+.carte i{font-style:normal;font-weight:750}
+.manque{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*.5);align-self:start}
+.manque p{width:100%;color:var(--pale)}
+
+/* qui veut quoi : des tickets de papier */
+#com{grid-area:t;min-width:0;display:flex;align-items:center;gap:calc(var(--u)*1.2)}
+#com h2{flex:none;max-width:5.5em}
+#tickets{flex:1;min-width:0;display:flex;gap:calc(var(--u)*.7);overflow-x:auto;scrollbar-width:none;padding:calc(var(--u)*.3) 2px}
+#tickets::-webkit-scrollbar{display:none}
+.ticket{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.9);max-width:calc(var(--u)*25);padding:calc(var(--u)*.55) calc(var(--u)*.6) calc(var(--u)*.55) calc(var(--u)*1);background:var(--papier);color:var(--encre);border-radius:3px;box-shadow:0 .4em 1em #0007;
+  -webkit-mask:radial-gradient(circle at 0 50%,#0000 0 .28em,#000 .3em) 0 0/100% .8em repeat-y;mask:radial-gradient(circle at 0 50%,#0000 0 .28em,#000 .3em) 0 0/100% .8em repeat-y}
+.ticket div{min-width:0}
+.ticket b{display:block;font:400 calc(var(--u)*1.65)/1.02 Craie,cursive}
+.ticket span{display:block;font-size:calc(var(--u)*.92);line-height:1.2;font-weight:600}
+.ticket small{font-size:1em;font-weight:500;color:#6a6251}
+.ticket button{min-height:max(48px,calc(var(--u)*2.5));padding:0 calc(var(--u)*1);border-radius:calc(var(--u)*.6);background:#1f6b4b;color:#fff;font-weight:700}
+.ticket button:hover{background:#27835c}
+.ticket.neuf{animation:arrive .5s cubic-bezier(.2,1.2,.3,1)}
+@keyframes arrive{from{transform:translateY(120%)}}
+
+/* la feuille : une seule à la fois */
+#feuille{border:0;padding:0;margin:auto;width:min(94vw,calc(var(--v)*46));max-width:none;max-height:92dvh;border-radius:calc(var(--v)*1.3);background:var(--pierre);color:var(--craie);box-shadow:0 1.5em 5em #000a;outline:none;--v:clamp(16px,.62vw + .8vh,30px);font-size:var(--v);overflow:hidden}
+#feuille.large{width:min(94vw,calc(var(--v)*66))}
+#feuille::backdrop{background:#0b0e0fcc}
+#feuille[open]{display:flex;animation:monte .22s ease-out}@keyframes monte{from{opacity:0;transform:translateY(2vh)}}
+#contenu{flex:1;min-width:0;display:flex;flex-direction:column;max-height:92dvh}
+.tete{flex:none;display:flex;align-items:center;gap:1em;padding:1em 1em .7em 1.4em}
+.tete h2{flex:1;min-width:0;font:400 2.1em/1.02 Craie,cursive;overflow-wrap:anywhere}
+.corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.2em 1.4em 1.3em;display:flex;flex-direction:column;gap:1em}
+.pied{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:.7em;padding:.9em 1.4em max(.9em,env(safe-area-inset-bottom));background:#21282a}
+.pied p{flex:1;min-width:9em;color:var(--pale);line-height:1.25}
+#feuille .bt{min-height:max(48px,2.9em);padding:.4em 1.1em;border-radius:.75em;white-space:normal;line-height:1.15}
+#feuille .rond{width:max(48px,2.9em)}
+#feuille h3{font-weight:700;font-size:1em;color:var(--pale)}
+.puces{display:flex;flex-wrap:wrap;gap:.5em}
+.puces button{min-height:max(46px,2.6em);padding:.35em .95em;border-radius:.75em;background:var(--pierre2);font-weight:600;line-height:1.15;text-align:left}
+.puces button:hover{background:#465152}
+.puces button[aria-pressed=true]{background:var(--jaune);color:var(--encre)}
+.puces button[aria-pressed=true]:hover{background:#ffe08e}
+.puces small{display:block;font-size:.84em;font-weight:500;color:var(--pale)}
+.champ{display:flex;gap:.6em}.champ .bt{flex:none}
+#feuille input,#feuille select{flex:1;min-width:0;width:100%;min-height:max(50px,3em);padding:0 1em;border:0;border-radius:.75em;background:var(--papier);color:var(--encre);font-weight:600;font-size:max(17px,1em)}
+#feuille input::placeholder{color:#7b7360;font-weight:500}
+.rang{display:flex;flex-wrap:wrap;gap:.6em}
+.grp{display:flex;flex-direction:column;gap:.5em}
+.filet{height:1px;background:#ffffff1c}
+.recette{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:1.4em;align-items:start}
+.recette .im{aspect-ratio:1;border-radius:1em;background:center/cover}
+.recette ul,.recette ol{margin:.35em 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.3em;line-height:1.3}
+.recette ul b{font-weight:750}.recette ol{counter-reset:n;gap:.5em}.recette ol li{counter-increment:n;padding-left:1.7em;position:relative}.recette ol li:before{content:counter(n);position:absolute;left:0;top:-.05em;font:400 1.35em/1 Craie,cursive;color:var(--jaune)}
+.ok{color:var(--vert);font-weight:700}.petit{font-size:.84em;color:var(--pale)}
+#qr{width:min(100%,18em);align-self:center;background:#fff;border-radius:.8em;padding:.5em}#qr svg{display:block;width:100%}
+
+#mot{position:fixed;left:50%;bottom:calc(var(--u)*1.2 + env(safe-area-inset-bottom));transform:translate(-50%,180%);z-index:5;display:flex;align-items:center;gap:.9em;max-width:94vw;padding:.55em .65em .55em 1.2em;min-height:3.2em;border-radius:1em;background:var(--papier);color:var(--encre);font-weight:650;box-shadow:0 .6em 2em #0009;transition:transform .3s cubic-bezier(.2,.9,.3,1);visibility:hidden}
+#mot.la{transform:translate(-50%,0);visibility:visible}
+#mot button{min-height:46px;padding:0 1em;border-radius:.7em;background:#e4dac0;font-weight:700}
+
+/* en hauteur : la liste, puis les cocktails */
+body.debout #ardoise{grid-template:auto minmax(0,.8fr) minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:'h' 'l' 'c' 't'}
+body.debout{--u:clamp(15px,1.9vw,30px)}
+
+/* une seule chose à la fois : téléphone, ou petit cadre d'un écran */
+body.serre{--u:clamp(15px,2.1vw,20px)}
+body.serre #ardoise{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'h' 'o' 'p';gap:12px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+body.serre #liste,body.serre #cock,body.serre #com{grid-area:p;display:none}
+body.serre[data-vue=l] #liste{display:block}body.serre[data-vue=c] #cock{display:flex}body.serre[data-vue=q] #com{display:flex}
+body.serre #onglets{grid-area:o;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;border-radius:15px;background:#14191acc}
+#onglets button{min-height:46px;padding:0 6px;border-radius:11px;background:none;font-weight:650;font-size:16px;line-height:1.1}
+#onglets button[aria-pressed=true]{background:var(--craie);color:var(--encre)}
+body.serre header{gap:10px}body.serre h1{font-size:34px;flex-basis:auto}
+body.serre nav{gap:8px}body.serre nav button{padding:0 14px;font-size:16px}
+body.serre #cockT,body.serre #com h2{display:none}
+body.serre #cols{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;overflow-y:auto;overscroll-behavior:contain;font-size:26px}
+body.serre .rub button{padding-block:.26em}
+body.serre #cartes{--c:2;grid-auto-rows:max-content;border-radius:0}
+body.serre .carte .im{flex:none;aspect-ratio:1.12}
+body.serre .carte{--k:1.05}
+body.serre #com{flex-direction:column;align-items:stretch;overflow-y:auto}
+body.serre #tickets{flex:none;flex-direction:column;overflow:visible;gap:12px}
+body.serre .ticket{max-width:none;padding:10px 10px 10px 18px}body.serre .ticket div{flex:1}body.serre .ticket b{font-size:27px}body.serre .ticket span{font-size:16px}
+@media (max-width:620px){
+  body.serre nav{width:100%}body.serre nav button:not(.rond){flex:1;white-space:normal;line-height:1.1}
+  body.integre h1{display:none}
+  .recette{grid-template-columns:1fr}.recette .im{aspect-ratio:1.7;background-position:center 40%}
+  #feuille,#feuille.large{width:100vw;height:auto;margin:auto 0 0;border-radius:22px 22px 0 0}
+  .tete{padding:14px 12px 8px 18px}.corps{padding:2px 18px 18px}.pied{padding:12px 18px max(14px,env(safe-area-inset-bottom))}
+}
+/* un petit cadre sur un écran de la soirée : on regarde, on ne touche pas */
+body.regarde nav,body.regarde #onglets{display:none!important}
+body.regarde.serre #ardoise{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'h' 'p'}
+body.regarde.serre #cols{display:block;column-fill:auto;overflow:hidden;font-size:var(--t,28px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pg{margin-left:.35em;width:max(44px,1.7em);height:max(40px,1.35em);border-radius:.35em;background:#ffffff14;color:var(--craie);font:400 1.1em/1 Craie,cursive;vertical-align:middle;padding:0}.pg:first-child{margin-left:.8em}.pg:hover{background:#ffffff28}
+.pied .puces{max-height:7.2em;overflow-y:auto}
+@media (max-width:1500px){body.chez:not(.regarde) #ardoise{padding-top:76px}}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1f2526">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icones/geogame-192.png">
+<title>Les boissons</title>
+<meta name="description" content="Tout ce qu’il y a à boire ce soir, les cocktails qu’on peut faire avec, et qui veut quoi.">
+<link rel="stylesheet" href="boissons.css?v=1">
+<script>
+/* le téléphone de l'hôte garde la clé de la soirée ailleurs que les écrans (voir lib/applis.js) : on la passe comme un écran la passe à un autre */
+(()=>{try{const lit=k=>JSON.parse(localStorage.getItem(k))||{},c=lit('geogame_tele').code,k=lit('geogame_cles')[c],g=lit('geogame_hote')[c];
+  if(!location.hash&&window===parent&&/^[A-Z]{4}$/.test(c||'')&&k&&g){history.replaceState(null,'','#'+new URLSearchParams({p:c,k,g}));addEventListener('DOMContentLoaded',()=>history.replaceState(null,'',location.pathname+location.search))}}catch(e){}})();
+</script>
+</head>
+<body>
+<main id="ardoise">
+  <header>
+    <h1>À boire ce soir</h1>
+    <nav>
+      <button type="button" id="bAjout" class="vif">Ajouter une boisson</button>
+      <button type="button" id="bCom">Noter une commande</button>
+      <button type="button" id="bMenu" class="rond" aria-label="Autres réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg></button>
+    </nav>
+  </header>
+  <div id="onglets" role="group" aria-label="Que montrer ?"></div>
+  <section id="liste" aria-label="Ce qu’il y a à boire"><div id="cols"></div></section>
+  <section id="cock"><h2 id="cockT"></h2><div id="cartes" tabindex="-1"></div></section>
+  <section id="com" hidden><h2>Qui veut quoi</h2><div id="tickets"></div></section>
+</main>
+<dialog id="feuille" tabindex="-1"><div id="contenu"></div></dialog>
+<div id="mot" role="status"></div>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/applis.js"></script>
+<script src="../ensemble/regie.js"></script>
+<script>
+/* dans un cadre (la télécommande, un écran de la soirée), la liste est celle de la page autour : même mémoire, même liaison */
+window.CHEZ=(()=>{try{return window!==parent&&parent.BOISSONS&&parent.COCKTAILS?parent:null}catch(e){return null}})();
+if(CHEZ){window.BOISSONS=CHEZ.BOISSONS;window.COCKTAILS=CHEZ.COCKTAILS}
+else document.write('<script src="../lib/cocktails.js"><\/script><script src="../lib/boissons.js"><\/script>');
+</script>
+<script src="boissons-page.js?v=1"></script>
+</body>
+</html>

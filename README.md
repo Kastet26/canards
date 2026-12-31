@@ -106,6 +106,21 @@ Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la 
 
 Le mode d'emploi pour une nouvelle appli est en tête de `lib/applis.js`. Banc : `outils/tapplis.mjs` du dossier `photos/`.
 
+## Les boissons
+
+Tout ce qu'il y a à boire ce soir sur une ardoise (`boissons/`), les cocktails qu'on peut faire avec, et qui veut quoi. C'est une simple liste, pas un bar à gérer : ni stock, ni carte, ni quantités.
+
+- **La liste.** « Ajouter une boisson » : on tape ce qu'on veut (plusieurs à la fois, séparées par des virgules) ou on touche parmi 60 idées. La rubrique se devine d'après le nom. Toucher une boisson : la commander pour quelqu'un, dire qu'il n'y en a plus (elle est barrée, ses cocktails s'en vont), la corriger, la retirer. Tout peut s'annuler.
+- **Les cocktails.** 79 recettes, 21 sans alcool. Une recette paraît dès que toutes ses bouteilles sont dans la liste, quelle que soit la marque écrite (« Havana Club 3 ans » est un rhum). Le frais et le placard (citron, menthe, sucre, glaçons) ne bloquent jamais : ils sont signalés « à prévoir ». Le panneau d'ajout dit quelle bouteille en plus ouvrirait le plus de recettes.
+- **Les commandes.** Les invités touchent « J'ai soif ! » sur leur téléphone et choisissent dans la liste ou les cocktails ; ils peuvent annuler, et leur téléphone les prévient quand on touche « Servi ». On peut aussi noter soi-même un prénom et une boisson. Aucun compte par personne n'est tenu ni affiché.
+- **Partout la même.** La liste vit sur chaque appareil de l'hôte : les écrans de la soirée, la télécommande (rubriques « Qui veut quoi » et « Les boissons ») et cette page. Le geste le plus récent l'emporte. Un téléphone d'invité la lit, il ne peut pas la changer. Ouverte seule, sans écran de la soirée, la page répond elle-même aux téléphones ; son QR code est dans « ⋯ ».
+
+Fichiers : `lib/boissons.js` (la liste, les commandes, le partage entre appareils, la télécommande ; mode d'emploi en tête), `lib/boissons-tel.js` (le téléphone d'un invité), `lib/cocktails.js` (les recettes et la reconnaissance des noms : le fichier à retoucher pour ajouter une recette ou une marque), `boissons/boissons-page.js` et `boissons.css` (la page). Photos : `boissons/outils/cocktails.py` et `verres.py` (Blender, avec le studio de `bar/outils/`), `images.py`, `ardoise.py`.
+
+Banc : `node boissons/outils/tboissons.mjs` (site sur 8800, relais local sur 8899 ; parties `page`, `maison`, `seule`, `CAP=dossier` pour les captures).
+
+Adresse : https://kastet26.github.io/canards/boissons/
+
 ## La bestiole de la fête
 
 Une créature à fourrure qui vit sur le mur toute la soirée (`bestiole/`), dans l'esprit des animaux de compagnie électroniques, mais pour tout un groupe. C'est une appli « toute la soirée » : une tablette au mur, un PC ou la télé l'affichent, et chaque invité s'en occupe depuis son téléphone, par petites touches.
