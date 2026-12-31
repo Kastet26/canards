@@ -51,7 +51,7 @@ function dodo(){if(!regl.on)return'range';
 
 /* ---------- sur cet écran ---------- */
 /* ce que l'écran montre vraiment, pour le faire trembler ou le retourner : la mosaïque du salon, l'appli de devant, la leçon */
-const cibles=()=>[...document.querySelectorAll('#zones iframe,#pleins iframe.vue,#lecon')].filter(x=>x.offsetWidth>0),peut=()=>E.pret&&E.role&&!E.jeu,mode=()=>E.role==='sol'?'sol':'mur';
+const cibles=()=>[...document.querySelectorAll('#zones iframe,#pleins iframe.vue,#lecon')].filter(x=>x.offsetWidth>0&&!x.inert),peut=()=>E.pret&&E.role&&!E.jeu,mode=()=>E.role==='sol'?'sol':'mur';
 function sort(o){if(!est(o.s)||!o.k||!peut())return;if(o.r)B.range();
   B.montre({s:o.s,k:o.k,g:+o.g||1,qui:(Array.isArray(o.qui)?o.qui:[]).map(n=>txt(n,12)).slice(0,8),gr:0,rep:o.r},{mode:mode(),ac:(o.v?sonIci():sonneur())?E.audio():null,cibles,surFin:()=>E.publie()});E.publie()}
 function stop(){B.arrete();lampes(null);if(grand){grand=null;libre=T()+1500}E.publie()}
