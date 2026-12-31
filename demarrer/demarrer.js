@@ -44,7 +44,7 @@ const dessin=k=>'<svg viewBox="0 0 92 62" aria-hidden="true">'+(DESSINS[k]||DESS
 /* les rôles d'un écran de la soirée, avec leurs noms de ensemble/ */
 const ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',mur:'Tablette du mur',tout:'Écran en plus'},ORDRE=['salon','tele','sol','mur','tout'];
 const CARTES=[
-  ['salon','Écran du salon','Il reste allumé toute la soirée : les photos en grand, les missions et le juke-box.'],
+  ['salon','Écran du salon','Il reste allumé toute la soirée : les photos en grand et les missions secrètes.'],
   ['tele','Télé','Les jeux à téléphones, la bestiole entre deux jeux, la cérémonie des Oscars.'],
   ['sol','Vidéoprojecteur au sol','Les jeux où l’on joue debout sur l’image.'],
   ['tab','Tablette','Au mur ou sur un support : les surprises de la soirée, l’une après l’autre, ou une seule.'],

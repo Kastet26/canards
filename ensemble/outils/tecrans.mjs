@@ -20,11 +20,11 @@ const E=p=>p.evaluate(()=>({role:__ensemble.role,z:__ensemble.zones,a:__ensemble
 /* ----- le PC fixe : le choix du rôle, puis les trois zones ----- */
 console.log('— le PC fixe');
 const pc=await ecran('pc',3440,1440,'',true);await pc.waitForSelector('#roles:not([hidden])');await cap(pc,'roles');
-await pc.click('#roles button[data-r=salon]');await pc.waitForFunction(()=>window.__ensemble&&__ensemble.zones.length===3,null,{timeout:20000});
+await pc.click('#roles button[data-r=salon]');await pc.waitForFunction(()=>window.__ensemble&&__ensemble.zones.length===2,null,{timeout:20000});
 ok(/[?&]r=salon/.test(pc.url()),'le rôle est rangé dans l’adresse');
 ok(await pc.evaluate(()=>document.getElementById('regl').open),'la première fois, l’écran montre comment relier la télécommande');await cap(pc,'reglages');
-const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].map(f=>{const r=f.getBoundingClientRect();return[f.title,r.x,r.y,r.width,r.height]}));
-ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,1720,1440],['Missions',1720,0,1720,720],['Juke-box',1720,720,1720,720]]),'photos sur la moitié gauche, missions au-dessus du juke-box sur l’autre moitié : '+JSON.stringify(geo));
+const geo=await pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].filter(f=>getComputedStyle(f).opacity!=='0').map(f=>{const r=f.getBoundingClientRect();return[f.title,r.x,r.y,r.width,r.height]}));
+ok(JSON.stringify(geo)===JSON.stringify([['Photos',0,0,1720,1440],['Missions',1720,0,1720,1440]]),'photos sur la moitié gauche, missions sur l’autre, pas de juke-box : '+JSON.stringify(geo));
 const lienTele=await pc.evaluate(()=>REGIE.lienTele(APPLIS.soiree,APPLIS.cle,APPLIS.regie,0)),lienInv=await pc.evaluate(()=>APPLIS.lienSoiree(0)),soiree=await pc.evaluate(()=>APPLIS.soiree),g=await pc.evaluate(()=>APPLIS.regie);
 ok(!lienInv.includes(g)&&lienTele.includes(g),'la clé de l’hôte est dans le lien de la télécommande, pas dans celui des invités');
 await pc.waitForFunction(()=>[...document.querySelectorAll('#zones iframe')].every(f=>f.contentWindow.APPLIS&&f.contentDocument.querySelector('#carte canvas,#dossier canvas')),null,{timeout:30000});
@@ -51,8 +51,14 @@ await hote.waitForFunction(()=>document.getElementById('muP').textContent==='Rep
 await jb.waitForFunction(()=>__ecran.JUKE.ph==='joue',null,{timeout:8000}).then(()=>ok(true,'« Reprendre » la relance'),()=>ok(false,'« Reprendre » la relance'));
 await hote.waitForSelector('#muVol:not([hidden])',{timeout:8000});await hote.$eval('#muV',e=>{e.value=30;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});
 await jb.waitForFunction(()=>__ecran.JUKE.lec&&__ecran.JUKE.lec.vol===30,null,{timeout:8000}).then(()=>ok(true,'le curseur règle le volume'),()=>ok(false,'le curseur règle le volume'));await cap(hote,'tele-musique');
+/* la case de la télécommande remet le juke-box sous les missions, puis le retire : la musique ne s'arrête pas */
+const visJ=()=>pc.evaluate(()=>[...document.querySelectorAll('#zones iframe')].filter(f=>getComputedStyle(f).opacity!=='0').map(f=>[f.title,f.offsetWidth,f.offsetHeight].join()).join(' '));
+await cap(pc,'salon-2');await hote.click('#jbSalon');await pc.waitForFunction(()=>__ensemble.zones.length===3,null,{timeout:8000}).catch(()=>{});
+ok(await visJ()==='Photos,1720,1440 Missions,1720,720 Juke-box,1720,720','la case remet le juke-box sous les missions : '+await visJ());await dort(5000);
+ok(await hote.isChecked('#jbSalon'),'la case reste cochée');await hote.click('#jbSalon');await pc.waitForFunction(()=>__ensemble.zones.length===2,null,{timeout:8000}).catch(()=>{});
+ok(await visJ()==='Photos,1720,1440 Missions,1720,1440'&&await jb.evaluate(()=>__ecran.JUKE.ph)==='joue','décochée, le juke-box disparaît et la musique continue');
 await hote.click('.ecran .b:has-text("Boutons et réglages")');await hote.waitForSelector('#piCorps .parts .b',{timeout:10000});
-ok((await hote.$$eval('#piCorps .parts .b',L=>L.map(b=>b.textContent))).join()==='Photos,Missions,Juke-box','« Boutons et réglages » propose les trois applis de l’écran du salon');
+ok((await hote.$$eval('#piCorps .parts .b',L=>L.map(b=>b.textContent))).join()==='Photos,Missions','« Boutons et réglages » propose les deux applis de l’écran du salon');
 const mi=cadre(pc,'missions/');await hote.click('#piCorps .parts .b:has-text("Missions")');await hote.waitForSelector('#piCorps .parts .b[aria-pressed=true]:has-text("Missions")',{timeout:8000});
 await hote.click('#piCorps .b:has-text("Réglages")');await mi.waitForSelector('#fiche[open]',{timeout:8000}).then(()=>ok(true,'« Réglages », touché sur le téléphone, ouvre les réglages des missions sur l’écran'),()=>ok(false,'« Réglages » ouvre les réglages des missions sur l’écran'));
 await hote.waitForSelector('#piCorps .rang:has-text("Ton des missions")',{timeout:8000});await cap(hote,'tele-boutons');
@@ -110,7 +116,7 @@ await pt.waitForFunction(()=>__ensemble.jeu==='bac/',null,{timeout:10000});ok(tr
 await inv.waitForURL(/\/bac\/m\.html/,{timeout:25000}).then(()=>ok(true,'le téléphone de l’invité suit le jeu'),()=>ok(false,'le téléphone de l’invité suit le jeu : '+inv.url()));
 ok(new URL(hote.url()).pathname.endsWith('/ensemble/m.html'),'la télécommande, elle, ne bouge pas');
 await jb.waitForFunction(()=>!!__ecran.JUKE.jeu,null,{timeout:9000}).then(()=>ok(true,'le juke-box du salon se tait pendant le jeu'),()=>ok(false,'le juke-box du salon se tait pendant le jeu'));
-e=await E(pc);ok(e.z.length===3&&!e.jeu,'l’écran du salon garde ses trois zones');await cap(pt,'jeu-tele');
+e=await E(pc);ok(e.z.length===2&&!e.jeu,'l’écran du salon garde ses deux zones');await cap(pt,'jeu-tele');
 await hote.waitForFunction(()=>/Jeu : Le petit bac/.test(document.querySelector('.ecran:nth-child(2) .quoi').textContent),null,{timeout:8000});ok(true,'la télécommande dit quel jeu tourne');await cap(hote,'tele-3');
 ok(await hote.$eval('#pilote',d=>d.open),'après un lancement, les boutons du jeu s’ouvrent tout seuls sur le téléphone');
 await hote.waitForSelector('#piCorps .b:has-text("Thème")',{timeout:10000}).then(()=>ok(true,'les réglages du salon d’attente du jeu sont là (thème, temps, manches)'),()=>ok(false,'les réglages du salon d’attente du jeu sont là'));await cap(hote,'tele-jeu-boutons');

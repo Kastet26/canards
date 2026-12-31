@@ -38,7 +38,7 @@ button:focus-visible,.b:focus-visible,input:focus-visible{outline:3px solid #fff
 #soifs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 #soifs li{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#4a1a22;box-shadow:inset 0 0 0 1px #ff8f8f33}
 #soifs li div{flex:1;min-width:0}#soifs b{display:block;font-size:19px;font-weight:800}#soifs small{color:#f3c4c4;font-size:14px}
-.bascule{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.bascule input{width:26px;height:26px;accent-color:#ffd23f;flex:none}
+.bascule{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.bascule input{width:26px;height:26px;accent-color:#ffd23f;flex:none}.bascule[hidden]{display:none}
 .aide{font-size:15px;color:#c9b9c0}
 #aucun{padding:18px;border-radius:20px;background:#2b1e25;color:#e6d9de}
 #aucun ol{margin:8px 0 0;padding-left:1.25em}#aucun li{margin:4px 0}
@@ -89,7 +89,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffd23f}
     <p class="aide">Un seul QR code pour toute la soirée : imprime-le depuis les réglages de l’écran du salon, ou montre-le ici.</p>
     <div class="ligne"><button type="button" class="b" id="bQrTous">Sur tous les écrans, 30 s</button><button type="button" class="b" id="bQrIci">Sur ce téléphone</button></div>
     <div class="ligne" id="applis"></div></div></section>
-  <section><h2>Réglages</h2><div class="carte"><label class="bascule"><input type="checkbox" id="muet" checked><span>Le juke-box se tait pendant les jeux</span></label></div></section>
+  <section><h2>Réglages</h2><div class="carte"><label class="bascule"><input type="checkbox" id="muet" checked><span>Le juke-box se tait pendant les jeux</span></label><label class="bascule" id="jbSalonL" hidden><input type="checkbox" id="jbSalon"><span>Montrer le juke-box sur l’écran du salon</span></label></div></section>
 </main>
 <div class="plein" id="sans" hidden><h1>Télécommande</h1><p>Ce téléphone n’a pas encore la clé de la soirée. Ouvre « Les écrans de la soirée » sur un écran, puis scanne son QR code « Télécommande ».</p></div>
 <div class="plein" id="autre" hidden><h1>Un nouvel écran</h1><p id="autreP"></p><button type="button" class="b vif" id="bAjoute"></button><button type="button" class="b" id="bChange"></button><p class="aide" id="autreE" role="status"></p></div>

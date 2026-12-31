@@ -63,7 +63,7 @@ function carte(x){const e=x.e,a=el('article','carte ecran'+(vif(x)?'':' muet')),
   if(avis.length)a.append(el('p','avis','À faire une fois sur place : '+avis.join(' ; ')+'.'));
   if((e.cmd||[]).length){const l=el('div','ligne cmd');for(const[k,nom]of e.cmd)l.append(bouton(k==='suite'?nom+' ▶':'◀ '+nom,()=>ordre(e.id,{c:'touche',k}),k==='suite'?'vif':''));a.append(l)}
   if((e.apps||[]).length){const l=el('div','ligne'),puce=(nom,on,f)=>{const b=bouton(nom,f,'pt');b.setAttribute('aria-pressed',String(!!on));return b};
-    if((e.zones||[]).length)l.append(puce('Les trois applis',!e.v.j&&!e.v.d,()=>ordre(e.id,{c:'montre',d:''})));for(const j of e.apps)l.append(puce(NOMS[j]||j,e.v.d===j,()=>ordre(e.id,{c:'montre',d:j})));a.append(l)}
+    if((e.zones||[]).length)l.append(puce(e.zones.map(d=>NOMS[d]).join(' et ').replace(/ et (?=.* et )/,', '),!e.v.j&&!e.v.d,()=>ordre(e.id,{c:'montre',d:''})));for(const j of e.apps)l.append(puce(NOMS[j]||j,e.v.d===j,()=>ordre(e.id,{c:'montre',d:j})));a.append(l)}
   if(e.r==='tele'||e.r==='sol'){const l=el('div','ligne'),s=(nom,r)=>{const b=bouton(nom,()=>{if(e.r!==r)ordre(e.id,{c:'role',r})},'pt');b.setAttribute('aria-pressed',String(e.r===r));return b};
     l.append(el('span','','Son image va'),s('sur la télé','tele'),s('au sol','sol'));a.append(l)}
   const l=el('div','ligne');if(e.v.deco&&e.v.l)l.append(commande(e));if(e.v.j)l.append(bouton(e.v.deco?'Arrêter le décor':'Arrêter le jeu',()=>ordre(e.id,{c:'fin'}),'rouge'));l.append(bouton(e.v.deco?'Lancer autre chose':e.v.j?'Changer de jeu':'Lancer un jeu',()=>ouvreJeux(e.id),e.v.j||e.r==='salon'||e.r==='mur'?'':'vif'));
@@ -72,6 +72,7 @@ function peint(){const L=[...ecrans.values()].sort((a,b)=>ORDRE.indexOf(a.e.r)-O
     s=JSON.stringify(L.map(x=>[x.e.id,x.e.r,x.e.v,x.e.cmd,x.e.apps,x.e.zones,x.e.plein,x.e.son,vif(x),x.e.tb&&x.e.tb.s]));
   if(s!==sig){sig=s;$('ecrans').replaceChildren(...L.map(carte));$('aucun').hidden=!!L.length}
   etat('Soirée '+SOIREE+(V.length?' · '+V.length+(V.length>1?' écrans':' écran'):R.lie?' · aucun écran pour l’instant':' · on cherche le relais…'),R.lie&&V.length>0);
+  const sj=V.find(x=>x.e.r==='salon'&&x.e.jb!==undefined);$('jbSalonL').hidden=!sj;if(sj&&Date.now()>tJb)$('jbSalon').checked=!!sj.e.jb;
   if(V.length&&document.activeElement!==$('muet'))$('muet').checked=!!V[0].e.muet;
   peintMusique(V);peintPilote();for(const f of peints)try{f(V)}catch(e){console.warn(e)}
   $('bQrTous').textContent=V.some(x=>x.e.qr>0)?'Cacher le QR code':'Sur tous les écrans, 30 s';
@@ -86,6 +87,7 @@ setInterval(()=>{for(const[id,x]of ecrans)if(Date.now()-x.vu>60e3)ecrans.delete(
 /* ---------- les invités, les réglages ---------- */
 $('bQrTous').onclick=()=>{const on=[...ecrans.values()].some(x=>vif(x)&&x.e.qr>0);if(![...ecrans.values()].some(vif))return dit('Aucun écran ne répond.');tous({c:'qr',s:on?0:30});dit(on?'Le QR code est retiré des écrans.':'Le QR code s’affiche 30 secondes sur les écrans.')};
 $('bQrIci').onclick=()=>{REGIE.qr($('qrQ'),APPLIS.lienSoiree(R.relais));$('qrIci').showModal()};$('qFerme').onclick=()=>$('qrIci').close();
+var tJb=0;$('jbSalon').onchange=()=>{const v=$('jbSalon').checked;tJb=Date.now()+4000;tous({c:'juke',v:v?1:0});dit(v?'Le juke-box revient sur l’écran du salon.':'L’écran du salon ne montre plus que les photos et les missions.')};
 $('muet').onchange=()=>{tous({c:'regl',muet:$('muet').checked?1:0});dit($('muet').checked?'Le juke-box se taira pendant les jeux.':'Le juke-box continuera pendant les jeux.')};
 function applis(){const L=APPLIS.ouvertes();$('applis').replaceChildren(...(L.length?[el('span','','Sur ce téléphone :')]:[]),...L.map(a=>{const b=el('a','b pt',a.j==='photos/'?'Photos : voir, retirer':NOMS[a.j]||a.nom);b.href=a.href;return b}))}
 APPLIS.surListe(applis);applis();
