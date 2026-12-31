@@ -117,14 +117,11 @@ body.serre{--u:clamp(15px,2.1vw,20px)}
 body.serre #ardoise{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'h' 'o' 'p';gap:12px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 body.serre #liste,body.serre #cock,body.serre #com{grid-area:p;display:none}
 body.serre[data-vue=l] #liste{display:block}body.serre[data-vue=c] #cock{display:flex}body.serre[data-vue=q] #com{display:flex}
-body.serre #onglets{grid-area:o;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;border-radius:15px;background:#14191acc}
-#onglets button{min-height:46px;padding:0 6px;border-radius:11px;background:none;font-weight:650;font-size:16px;line-height:1.1}
+body.serre #onglets{grid-area:o;display:flex;gap:4px;padding:5px;border-radius:15px;background:#14191acc}
+#onglets button{flex:1 1 auto;min-height:46px;padding:0 6px;border-radius:11px;background:none;font-weight:650;font-size:16px;line-height:1.1}
 #onglets button[aria-pressed=true]{background:var(--craie);color:var(--encre)}
 body.serre header{gap:10px}body.serre h1{font-size:34px;flex-basis:auto}
-body.serre nav{gap:8px}body.serre nav button{padding:0 14px;font-size:16px}
 body.serre #cockT,body.serre #com h2{display:none}
-body.serre #cols{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start;overflow-y:auto;overscroll-behavior:contain;font-size:26px}
-body.serre .rub button{padding-block:.26em}
 body.serre #cartes{--c:2;grid-auto-rows:max-content;border-radius:0}
 body.serre .carte .im{flex:none;aspect-ratio:1.12}
 body.serre .carte{--k:1.05}
@@ -132,12 +129,28 @@ body.serre #com{flex-direction:column;align-items:stretch;overflow-y:auto}
 body.serre #tickets{flex:none;flex-direction:column;overflow:visible;gap:12px}
 body.serre .ticket{max-width:none;padding:10px 10px 10px 18px}body.serre .ticket div{flex:1}body.serre .ticket b{font-size:27px}body.serre .ticket span{font-size:16px}
 @media (max-width:620px){
-  body.serre nav{width:100%}body.serre nav button:not(.rond){flex:1;white-space:normal;line-height:1.1}
-  body.integre h1{display:none}
   .recette{grid-template-columns:1fr}.recette .im{aspect-ratio:1.7;background-position:center 40%}
-  #feuille,#feuille.large{width:100vw;height:auto;margin:auto 0 0;border-radius:22px 22px 0 0}
+  #feuille,#feuille.large{width:100vw;height:fit-content;margin:auto 0 0;border-radius:22px 22px 0 0}
   .tete{padding:14px 12px 8px 18px}.corps{padding:2px 18px 18px}.pied{padding:12px 18px max(14px,env(safe-area-inset-bottom))}
 }
+/* la carte de poche : les onglets en haut, ce qu'on fait en bas, sous le pouce, et rien à faire défiler entre les deux (lib/ardoise.js) */
+.pocheL,.pocheC,.pocheV{display:none}
+body.poche #ardoise{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;grid-template-areas:'o m' 'p p' 'a a';gap:10px 8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body.poche header,body.poche nav{display:contents}
+body.poche h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.poche #bMenu{grid-area:m;width:52px;min-height:56px;border-radius:15px}
+body.poche #bAjout,body.poche #bCom{grid-area:a;display:none;min-height:54px;font-size:17px;border-radius:15px}
+body.poche[data-vue=l] #bAjout,body.poche[data-vue=q] #bCom:not([hidden]){display:block}body.poche #bCom{background:var(--jaune);color:var(--encre)}
+body.poche #cols:not(.seul),body.poche #cartes{display:none}
+body.poche .pocheL{display:block;position:absolute;inset:0}
+body.poche .pocheC:not([hidden]){display:flex;flex:1}body.poche .pocheV{display:flex;flex-direction:column;gap:10px;flex:none}
+body.poche[data-vue=c] #cock{grid-row:2/4;gap:10px}
+body.poche #liste .vide,body.poche .pocheV .vide{font-size:26px}
+.agit{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}.agit .bt{min-height:54px;font-size:17px;border-radius:15px;padding:0 10px}
+.choix{flex:1;min-height:210px}body.poche .puces small{display:inline}body.poche .ok[role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.poche #mot{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.poche #feuille.large{height:100dvh;max-height:none;border-radius:0}body.poche #feuille.large #contenu{max-height:none;width:100%}
+body.poche #feuille.large:has(.recette){height:fit-content;max-height:100dvh;border-radius:22px 22px 0 0}
+body.poche .recette{grid-template-columns:1fr}body.poche .recette .im{display:none}
 /* un petit cadre sur un écran de la soirée : on regarde, on ne touche pas */
 body.regarde nav,body.regarde #onglets{display:none!important}
 body.regarde.serre #ardoise{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'h' 'p'}
