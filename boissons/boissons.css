@@ -29,8 +29,8 @@ nav .vif,.bt.vif{background:var(--jaune);color:var(--encre);box-shadow:none}nav 
 #cols{position:absolute;inset:0;column-gap:1em;column-fill:auto;font-size:var(--t,28px)}
 #cols.defile{columns:auto;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-content:start;overflow-y:auto;overscroll-behavior:contain}
 .rub{min-width:0;break-inside:auto;margin-bottom:.75em}
-.rub h2{font:400 .86em/1.1 Craie,cursive;color:var(--jaune);margin:0 0 .12em;padding-top:.05em;break-after:avoid}
-.rub button{display:block;width:calc(100% + .4em);margin-left:-.2em;padding:.13em .2em;background:none;border-radius:.25em;text-align:left;font:400 1em/1.14 Craie,cursive;break-inside:avoid;overflow-wrap:anywhere}
+.rub h2{font:400 1.12em/1.1 Craie,cursive;color:var(--c,var(--jaune));margin:0 0 .16em;padding-top:.05em;break-after:avoid}
+.rub button{display:block;width:calc(100% + .4em);margin-left:-.2em;padding:.13em .2em;background:none;border-radius:.25em;text-align:left;font-weight:600;font-size:1em;line-height:1.14;break-inside:avoid;overflow-wrap:break-word}
 .rub button:hover{background:#ffffff14}
 .rub h2+button,.rub h2+button+button,.rub button:last-child{break-before:avoid}
 .rub .fini{color:#8e9995;text-decoration:line-through;text-decoration-thickness:.09em;text-decoration-color:#cfd6d2}
@@ -49,7 +49,7 @@ nav .vif,.bt.vif{background:var(--jaune);color:var(--encre);box-shadow:none}nav 
 .carte .im{flex:1;min-height:0;width:100%;background:center 42%/var(--b,cover) no-repeat;-webkit-mask:linear-gradient(#000 91%,#0000);mask:linear-gradient(#000 91%,#0000);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .carte:hover .im{transform:scale(1.04)}
 .carte .tx{flex:none;padding:0 calc(var(--k,1)*var(--u)*.85) calc(var(--k,1)*var(--u)*.75);position:relative}
-.carte b{display:block;font-weight:750;font-size:calc(var(--k,1)*var(--u)*1.28);line-height:1.08;text-wrap:balance}
+.carte b{display:block;hyphens:auto;overflow-wrap:break-word;font-weight:750;font-size:calc(var(--k,1)*var(--u)*1.28);line-height:1.08;text-wrap:balance}
 .carte small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:.3em;font-size:calc(var(--k,1)*var(--u)*.86);line-height:1.22;font-weight:500}
 .carte i{font-style:normal;font-weight:750}
 .manque{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*.5);align-self:start}
@@ -108,8 +108,11 @@ nav .vif,.bt.vif{background:var(--jaune);color:var(--encre);box-shadow:none}nav 
 #mot.la{transform:translate(-50%,0);visibility:visible}
 #mot button{min-height:46px;padding:0 1em;border-radius:.7em;background:#e4dac0;font-weight:700}
 
+/* une longue liste prend plus de place que les cocktails, qu'on feuillette */
+body.longue:not(.debout):not(.serre) #ardoise{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 /* en hauteur : la liste, puis les cocktails */
 body.debout #ardoise{grid-template:auto minmax(0,.8fr) minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:'h' 'l' 'c' 't'}
+body.debout.longue #ardoise{grid-template-rows:auto minmax(0,1.5fr) minmax(0,1fr) auto}
 body.debout{--u:clamp(15px,1.9vw,30px)}
 
 /* une seule chose à la fois : téléphone, ou petit cadre d'un écran */
@@ -133,7 +136,7 @@ body.serre .ticket{max-width:none;padding:10px 10px 10px 18px}body.serre .ticket
   #feuille,#feuille.large{width:100vw;height:fit-content;margin:auto 0 0;border-radius:22px 22px 0 0}
   .tete{padding:14px 12px 8px 18px}.corps{padding:2px 18px 18px}.pied{padding:12px 18px max(14px,env(safe-area-inset-bottom))}
 }
-/* la carte de poche : les onglets en haut, ce qu'on fait en bas, sous le pouce, et rien à faire défiler entre les deux (lib/ardoise.js) */
+/* la carte de poche : les onglets en haut, ce qu'on fait en bas, sous le pouce, et des pages à tourner entre les deux (lib/ardoise.js) */
 .pocheL,.pocheC,.pocheV{display:none}
 body.poche #ardoise{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;grid-template-areas:'o m' 'p p' 'a a';gap:10px 8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 body.poche header,body.poche nav{display:contents}
@@ -142,15 +145,15 @@ body.poche #bMenu{grid-area:m;width:52px;min-height:56px;border-radius:15px}
 body.poche #bAjout,body.poche #bCom{grid-area:a;display:none;min-height:54px;font-size:17px;border-radius:15px}
 body.poche[data-vue=l] #bAjout,body.poche[data-vue=q] #bCom:not([hidden]){display:block}body.poche #bCom{background:var(--jaune);color:var(--encre)}
 body.poche #cols:not(.seul),body.poche #cartes{display:none}
-body.poche .pocheL{display:block;position:absolute;inset:0}
-body.poche .pocheC:not([hidden]){display:flex;flex:1}body.poche .pocheV{display:flex;flex-direction:column;gap:10px;flex:none}
+body.poche .pocheL:not([hidden]){display:flex;position:absolute;inset:0}
+body.poche .pocheC:not([hidden]){display:flex;flex:1}body.poche .pocheV:not([hidden]){display:flex;flex-direction:column;gap:10px;flex:none}
 body.poche[data-vue=c] #cock{grid-row:2/4;gap:10px}
 body.poche #liste .vide,body.poche .pocheV .vide{font-size:26px}
-.agit{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}.agit .bt{min-height:54px;font-size:17px;border-radius:15px;padding:0 10px}
-.choix{flex:1;min-height:210px}body.poche .puces small{display:inline}body.poche .ok[role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.poche #mot{bottom:calc(76px + env(safe-area-inset-bottom))}
+.choix{flex:1;min-height:230px}body.poche .puces small{display:inline}body.poche .ok[role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.poche #mot{bottom:calc(76px + env(safe-area-inset-bottom))}
 body.poche #feuille.large{height:100dvh;max-height:none;border-radius:0}body.poche #feuille.large #contenu{max-height:none;width:100%}
 body.poche #feuille.large:has(.recette){height:fit-content;max-height:100dvh;border-radius:22px 22px 0 0}
-body.poche .recette{grid-template-columns:1fr}body.poche .recette .im{display:none}
+body.poche .recette{display:block}body.poche .recette .im{float:right;width:38%;aspect-ratio:.8;margin:0 0 10px 14px;background-position:center 45%}body.poche .recette .grp{display:block}body.poche .recette h3{margin-top:14px}body.poche .recette ol{clear:right}
+body.poche .qui{flex:1}body.poche .pied .champ{margin:0}
 /* un petit cadre sur un écran de la soirée : on regarde, on ne touche pas */
 body.regarde nav,body.regarde #onglets{display:none!important}
 body.regarde.serre #ardoise{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'h' 'p'}
