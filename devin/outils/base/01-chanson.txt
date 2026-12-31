@@ -1,0 +1,283 @@
+# R FR ch va
+*Johnny Hallyday;1943-2017;h rk ac bl ps cou fam;A-t-il allumé le feu au Stade de France ?
+*Jean-Jacques Goldman;1951;h mu;A-t-il écrit « Je marche seul » ?
+*Céline Dion;1968;f CA -FR pop lg;A-t-elle chanté pour un paquebot qui coule ?
+*Édith Piaf;1915-1963;f ps bio pet;Ne regrette-t-elle rien, rien de rien ?
+*Charles Aznavour;1924-2018;h pet ac;A-t-il chanté « La Bohème » ?
+*Mylène Farmer;1961;f rx ps lg CA;Se dit-elle « libertine » dans une chanson ?
+*Claude François;1939-1978;h bl trg dan bio;Est-il mort électrocuté dans sa salle de bains ?
+*Dalida;1933-1987;f ps bio lg trg;Chantait-elle « Gigi l'amoroso » ?
+*Serge Gainsbourg;1928-1991;h mu ps bio cou fam re;A-t-il brûlé un billet de 500 francs à la télévision ?
+*Jacques Brel;1929-1978;h BE -FR ac;Supplie-t-il « Ne me quitte pas » ?
+*Georges Brassens;1921-1981;h ms mu;Chantait-il un gorille, la moustache au vent et la pipe au bec ?
+*Renaud;1952;h bl un ac;Est-ce la mer qui l'a pris, et pas l'inverse ?
+*Patrick Bruel;1959;h ac;Avait-il rendez-vous dans dix ans, place des Grands-Hommes ?
+*Florent Pagny;1961;h ba;Veut-il qu'on lui laisse « sa liberté de penser » ?
+*Michel Sardou;1947;h fam;Chante-t-il « Les Lacs du Connemara » ?
+Michel Polnareff;1944;h lu bl fr mu;Porte-t-il toujours d'énormes lunettes blanches à verres noirs ?
+Joe Dassin;1938-1980;h US;S'est-il promené sur une avenue très chic, le cœur ouvert à l'inconnu ?
+France Gall;1947-2018;f bl cou eur;A-t-elle gagné l'Eurovision avec une poupée de cire ?
+Michel Berger;1947-1992;h mu cou fr;A-t-il composé l'opéra-rock « Starmania » ?
+Daniel Balavoine;1952-1986;h fr trg;Est-il mort en hélicoptère pendant le Paris-Dakar ?
+Jean Ferrat;1930-2010;h ms;Trouvait-il que la montagne est belle ?
+Barbara;1930-1997;f un ps mu;Chantait-elle un aigle noir ?
+Charles Trenet;1913-2001;h cp;Le surnommait-on « le Fou chantant » ?
+Yves Montand;1921-1991;h ac ps cou IT;Chantait-il « Les Feuilles mortes » ?
+Léo Ferré;1916-1993;h cv mu;Chante-t-il qu'« avec le temps, va, tout s'en va » ?
+Claude Nougaro;1929-2004;h;A-t-il chanté sa ville, Toulouse ?
+Alain Souchon;1944;h fr ac fam;Est-il « bidon » dans une chanson ?
+Laurent Voulzy;1948;h fr mu;A-t-il chanté « Rockollection » ?
+Francis Cabrel;1953;h ms mu;L'a-t-il aimée « à mourir », avec l'accent du Sud-Ouest ?
+*Jean-Louis Aubert;1955;h rk grp;Était-il le chanteur de Téléphone ?
+Indochine;1981;n rk grp gro;Ont-ils chanté l'aventurier Bob Morane ?
+Nicola Sirkis;1959;h rk grp;Est-il le chanteur d'Indochine ?
+Étienne Daho;1956;h pop;Est-il parti « week-end à Rome » ?
+Véronique Sanson;1949;f bl mu fam;Est-elle « amoureuse » au piano ?
+Julien Clerc;1947;h fr;Chante-t-il « Ma préférence » ?
+Hugues Aufray;1929;h mu;Chante-t-il « Santiano » ?
+Eddy Mitchell;1942;h ps rk ac cow;Présentait-il « La Dernière Séance » ?
+Jacques Dutronc;1943;h ac lu cou fam;Se levait-il à cinq heures, quand Paris s'éveille ?
+Françoise Hardy;1944-2024;f lg cou fam;Chantait-elle « Tous les garçons et les filles » de son âge ?
+Sylvie Vartan;1944;f bl cou fam;Se disait-elle « la plus belle pour aller danser » ?
+Sheila;1945;f ps;Chantait-elle les Rois mages et l'école finie ?
+Nana Mouskouri;1934;f lu EUR -FR lg;Est-elle la chanteuse grecque aux grosses lunettes noires ?
+Enrico Macias;1938;h AFR mu;Chante-t-il pour les gens du Nord ?
+Frédéric François;1950;h IT BE;Est-ce un crooner belge d'origine sicilienne ?
+C. Jérôme;1946-2000;h ps;Chantait-il « Kiss Me » et « Et tu danses avec lui » ?
+Carlos;1943-2008;h ps ba gros hum;Chantait-il « Big Bisou » en chemise à fleurs ?
+Annie Cordy;1928-2020;f BE -FR ac hum;Chantait-elle « Tata Yoyo » ?
+Henri Salvador;1917-2008;h hum mu;Chantait-il que Zorro est arrivé ?
+Pierre Perret;1934;h hum;A-t-il chanté « Le Zizi » ?
+Dorothée;1953;f tv ps lg;A-t-elle présenté un club pour enfants le mercredi ?
+Chantal Goya;1942;f enf;A-t-elle chanté un lapin qui a tué un chasseur ?
+Gilbert Montagné;1951;h mu lu;Va-t-il s'aimer « Sous les sunlights des tropiques » ?
+Patrick Sébastien;1953;h tv hum ps;Fait-il tourner les serviettes ?
+Bézu;1943;h hum ba;A-t-il fait faire « la queue leu leu » à toute la France ?
+Philippe Lavil;1947;h ps;Tape-t-il sur des bambous ?
+Gérard Lenorman;1945;h fr;Rêvait-il d'être « un président de la République » qui rend heureux ?
+Nicoletta;1944;f ps un;Chantait-elle « Mamy Blue » ?
+Mireille Mathieu;1946;f;A-t-elle la même coupe au bol depuis soixante ans ?
+Michel Fugain;1942;h grp;Avait-il un « Big Bazar » qui voulait faire comme l'oiseau ?
+Michel Delpech;1946-2016;h ba;Est-il parti « pour un flirt » ?
+Michel Jonasz;1947;h fr;Allait-il en vacances au bord de la mer regarder les bateaux ?
+Hervé Vilard;1946;h ps;Capri, est-ce fini pour lui ?
+Dave;1944;h bl un ps EUR -FR tv;Est-ce un Néerlandais à la coupe au bol qui voulait remonter chez Swann ?
+Desireless;1952;f un ps pop;Avait-elle les cheveux dressés sur la tête pour chanter « Voyage, voyage » ?
+Jeanne Mas;1958;f pop;Voulait-elle finir « En rouge et noir » ?
+Patricia Kaas;1966;f bl;Chantait-elle « Mademoiselle chante le blues » ?
+Vanessa Paradis;1972;f ac bl cou fam mo;A-t-elle chanté un chauffeur de taxi à 14 ans ?
+Lio;1962;f BE -FR ps un ac;A-t-elle croqué un « banana split » ?
+Elsa Lunghini;1973;f un ac lg;Chantait-elle « T'en va pas » à 13 ans ?
+Hélène Rollès;1966;f sr lg bl;Se disait-elle « une fille comme les autres » dans un sitcom ?
+Marc Lavoine;1962;h ac tv;A-t-il chanté les yeux revolver ?
+Philippe Katerine;1968;h hum ac cv ps bleu;S'est-il montré tout bleu à l'ouverture des Jeux de Paris ?
+Bernard Lavilliers;1946;h ps;Chante-t-il « On the Road Again » avec une boucle d'oreille ?
+Alain Bashung;1947-2009;h rk ac cp;Osait-il Joséphine ?
+Jacques Higelin;1940-2018;h fam fr;Est-il « tombé du ciel » ?
+Arthur H;1966;h fam ba ps;Est-ce le fils d'Higelin, à la voix très grave ?
+Izïa;1990;f fam ac rk un;Est-ce la fille d'Higelin ?
+Matthieu Chedid (-M-);1971;h rk mu fam ps;Se coiffait-il les cheveux en forme de M ?
+Louis Bertignac;1954;h rk mu grp;Était-il le guitariste de Téléphone ?
+Manu Chao;1961;h grp cp;Est-il clandestin dans une chanson ?
+Raphael;1975;h un fr;Est-il parti « en caravane » ?
+Calogero;1971;h un mu;Est-il face à la mer, avec Passi ?
+Pascal Obispo;1965;h cv cp tv;Est-il « tombé pour elle », puis coach à la télé avec un bonnet ?
+Christophe Maé;1975;h ba tv;A-t-il joué le frère du roi dans « Le Roi Soleil » ?
+Vianney;1991;h un tv mu;Demande-t-il à sa belle de s'en aller sans se retourner ?
+*Slimane;1989;h un ba eur tv;A-t-il représenté la France avec « Mon amour » à l'Eurovision 2024 ?
+*Amir;1984;h un eur;A-t-il « cherché » jusqu'à l'Eurovision ?
+Claudio Capéo;1985;h ba mu ps;Chante-t-il « Un homme debout » avec un accordéon ?
+Kendji Girac;1996;h mu;Chante-t-il « Color Gitano » ?
+*Clara Luciani;1992;f pop;Allume-t-elle sa grenade ?
+*Zaho de Sagazan;1999;f pop el;A-t-elle « dansé » Modern Love pieds nus à Cannes ?
+*Angèle;1995;f BE -FR pop bl un fam;Balance-t-elle ton quoi ?
+*Louane;1996;f bl ac tv un eur;A-t-elle joué dans « La Famille Bélier » ?
+*Zaz;1980;f ps un;Veut-elle d'l'amour, d'la joie, et surtout pas une suite au Ritz ?
+*Jenifer;1982;f un tv;A-t-elle gagné la toute première Star Academy ?
+Nolwenn Leroy;1982;f tv;A-t-elle fait un carton avec un album breton ?
+Grégory Lemarchal;1983-2007;h tv bl;A-t-il gagné la Star Academy avant de mourir d'une maladie rare ?
+Élodie Frégé;1982;f tv lg ac;A-t-elle gagné la Star Academy 3 ?
+Olympe;1989;h un tv;A-t-il fini finaliste de The Voice avec un pseudo de reine ?
+Pierre Garnier;2002;h tv;Chante-t-il « Ceux qu'on était » ?
+*Santa;1991;f bl grp mu ps un;Chante-t-elle « Popcorn salé », parfois la tête en bas ?
+*Hoshi;1996;f un ps lu cp;Est-elle la chanteuse de « Ta marinière » ?
+Pomme;1996;f un ps mu;Porte-t-elle un nom de fruit ?
+Juliette Armanet;1984;f pop mu;Veut-elle brûler le « dernier jour du disco » ?
+Eddy de Pretto;1993;h rx;Chante-t-il « Kid » et la virilité ?
+Benjamin Biolay;1973;h ac cou mu;Chante-t-il « Comment est ta peine ? » ?
+Carla Bruni;1967;f IT mo cou lg;A-t-elle épousé un président en exercice ?
+Jane Birkin;1946-2023;f UK -FR ac mo cou fam;Un sac de luxe porte-t-il son nom ?
+Charlotte Gainsbourg;1971;f ac fam cou;Est-elle la fille de Serge et de Jane ?
+Juliette Gréco;1927-2020;f ac;Voulait-elle qu'on la déshabille, mais pas trop vite ?
+Christine and the Queens;1988;f pop dan ps;Se fait-il ou elle appeler Chris, ou Redcar ?
+Yseult;1994;f un mo tv;A-t-elle chanté « My Way » à la fermeture des Jeux de Paris ?
+Barbara Pravi;1993;f eur;A-t-elle fini deuxième de l'Eurovision avec « Voilà » ?
+Marie Myriam;1957;f eur;Est-elle la dernière à avoir gagné l'Eurovision pour la France ?
+Patrick Fiori;1969;h eur;A-t-il joué Phœbus dans « Notre-Dame de Paris » ?
+Garou;1972;h CA -FR un ps;A-t-il joué Quasimodo sur scène ?
+Hélène Ségara;1971;f ps tv;A-t-elle joué Esmeralda dans une comédie musicale ?
+Lara Fabian;1970;f BE bl;Le public lui a-t-il chanté « Je t'aime » à sa place ?
+Natasha St-Pier;1981;f CA -FR eur;Chante-t-elle « Tu trouveras » avec Obispo ?
+Isabelle Boulay;1972;f CA -FR rx;Est-elle la Québécoise rousse de « Parle-moi » ?
+Robert Charlebois;1944;h CA -FR fr;Reviendra-t-il à Montréal dans un grand Boeing bleu de mer ?
+Roch Voisine;1963;h CA -FR;Chante-t-il « Hélène, things you do » ?
+Cœur de pirate;1989;f CA -FR ps ta bl mu;Est-elle la Québécoise tatouée de « Comme des enfants » ?
+Gilles Vigneault;1928;h CA -FR;Pour lui, son pays n'est-il pas un pays, mais l'hiver ?
+Lynda Lemay;1966;f CA -FR mu;Chante-t-elle « Les Souliers verts » ?
+Zazie;1964;f un ps tv;Veut-elle qu'on soit zen ?
+Liane Foly;1962;f ps hum;Est-elle à la fois chanteuse et imitatrice ?
+Amel Bent;1985;f ps tv;Chante-t-elle « Ma philosophie », le poing levé ?
+Vitaa;1983;f un ps;Chante-t-elle « Avant toi » avec Slimane ?
+Diam's;1980;f rap ps un;Rappait-elle « Jeune demoiselle » et « La Boulette » ?
+Natasha Atlas;1964;f BE -FR ORI;Mêle-t-elle chant arabe et électro ?
+Khaled;1960;h AFR -FR un ms;Chante-t-il « Aïcha » ?
+Faudel;1978;h un AFR;Le surnommait-on « le petit prince du raï » ?
+Cheb Mami;1966;h AFR -FR ps;A-t-il chanté « Desert Rose » avec Sting ?
+Magic System;1996;n AFR -FR grp gro hum;Ont-ils chanté « Premier Gaou » ?
+Francky Vincent;1956;h ps;Est-ce le roi du zouk coquin, avec « Fruit de la passion » ?
+Kassav';1979;n grp gro;Ont-ils le seul médicament qui marche, le zouk ?
+Jocelyne Béroard;1954;f grp;Est-elle la voix féminine de Kassav' ?
+Boney M.;1975;n DE -FR grp gro -va;Ont-ils chanté « Rasputin » et « Daddy Cool » ?
+Laurent Garnier;1966;h el -ch -va;Est-ce un pionnier français de la techno ?
+*David Guetta;1967;h el -ch -va bl lg;Est-ce le DJ français de « Titanium » ?
+Bob Sinclar;1969;h el -ch -va ps;Est-ce le DJ de « Love Generation » ?
+Martin Solveig;1976;h el -ch -va ps;Est-ce le DJ de « Hello » ?
+DJ Snake;1986;h el -ch -va ps lu ta;Est-ce le DJ de « Turn Down for What » ?
+*Daft Punk;1993;n el -ch -va grp gro mq gro;Se cachaient-ils derrière des casques de robots ?
+Jean-Michel Jarre;1948;h el -ch -va mu fam;Joue-t-il de la harpe laser ?
+Justice;2003;n el -ch -va grp gro ba;Est-ce un duo électro avec une croix lumineuse ?
+Kavinsky;1975-2026;h el -ch -va ps un;Est-ce lui, « Nightcall » ?
+Gims;1986;h rap ps un lu AFR;Ne quitte-t-il jamais ses lunettes de soleil, même pour « Sapés comme jamais » ?
+*Aya Nakamura;1995;f ps AFR dan;A-t-elle chanté « Djadja » ?
+Dadju;1991;h un fam ps;Est-ce le petit frère de Gims, « Reine » en tête ?
+Tayc;1996;h un ps dan;A-t-il gagné « Danse avec les stars » et chanté « Le temps » ?
+Black M;1984;h rap ps AFR cp;Est-ce le rappeur de « Sur ma route » ?
+*Jul;1990;h rap ps un;Fait-on son signe avec les deux mains ?
+*Booba;1976;h rap ps un ta ba;Le surnomme-t-on « le Duc de Boulogne » ?
+Kaaris;1980;h rap ps un cv ba ac;S'est-il battu dans un aéroport avec un autre rappeur ?
+Rohff;1977;h rap ps un;Est-ce le rappeur de « Qui est l'exemple ? » ?
+La Fouine;1981;h rap ps tv;Porte-t-il un nom d'animal et rappe-t-il depuis Trappes ?
+*Orelsan;1982;h rap ps un ac;Est-ce un Caennais à qui on répète que « basique » ?
+Gringe;1980;h rap ps un ac;Forme-t-il les Casseurs Flowters avec un copain ?
+*Nekfeu;1990;h rap ps un ac;A-t-il sorti « Feu » puis « Les étoiles vagabondes » ?
+*Soprano;1979;h rap ps un tv cp;Est-ce un Marseillais au nom de voix aiguë, avec « Cosmo » ?
+*MC Solaar;1969;h rap ps AFR;Est-ce lui, « Bouge de là » ?
+Akhenaton;1968;h rap ps grp un;Est-ce un membre d'IAM au nom de pharaon ?
+IAM;1989;n rap grp gro;Dansaient-ils le Mia ?
+NTM;1989;n rap grp gro;Un duo de Seine-Saint-Denis au nom très insolent ?
+*JoeyStarr;1967;h rap ps ac grp ta;Est-ce une moitié de NTM, à la voix rauque ?
+Kool Shen;1966;h rap ps grp;Est-ce l'autre moitié de NTM, devenue joueur de poker ?
+Doc Gynéco;1974;h rap ps;A-t-il sorti « Première consultation » ?
+Oxmo Puccino;1974;h rap ps ba;Le surnomme-t-on « Black Jacques Brel » ?
+Passi;1972;h rap un;Est-ce le rappeur de « Je zappe et je mate » ?
+Kery James;1977;h rap ps;Est-ce lui, « Lettre à la République » ?
+Youssoupha;1979;h rap un AFR;A-t-il fait la chanson des Bleus pour l'Euro 2021 ?
+*Grand Corps Malade;1977;h rap ps gea re ba;Slame-t-il avec une béquille ?
+Abd al Malik;1975;h rap ps;Est-ce le slameur de « Gibraltar » ?
+*PNL;2014;n rap grp gro fam ps;Sont-ils deux frères montés sur la tour Eiffel ?
+*Ninho;1996;h rap un ps;Est-ce le rappeur de « Destin » qui collectionne les disques d'or ?
+*SCH;1993;h rap ps un lg;Est-ce le rappeur marseillais de « JVLIVS » ?
+*Damso;1992;h rap BE -FR un ps ba;Est-ce le rappeur belge de « Macarena » ?
+*Lomepal;1991;h rap un ps;Est-ce un rappeur skateur, avec « Trop beau » ?
+*Vald;1992;h rap un ps bl;Est-ce le rappeur de « Désaccordé » ?
+*Bigflo et Oli;2012;n rap grp gro fam;Sont-ils deux frères de Toulouse ?
+*Naps;1986;h rap un ps;Est-ce le rappeur de « La Kiffance » ?
+Lacrim;1985;h rap un ps ba;Est-ce le rappeur de « Force et honneur » ?
+Sinik;1980;h rap un ps;Est-ce le rappeur d'« Une époque formidable » ?
+Sexion d'Assaut;2002;n rap grp gro;Gims et Black M y ont-ils rappé ensemble ?
+Tiakola;1999;h rap un ps;Est-ce un rappeur-chanteur de La Courneuve, « Meuda » pour les fans ?
+*Gazo;1994;h rap un ps;Est-ce le roi de la drill française, avec « Die » ?
+Werenoi;1994-2025;h rap un ps lu;Est-ce un rappeur discret de Montreuil, disparu en 2025 ?
+Shay;1990;f rap un ps BE -FR;Est-ce une rappeuse belge devenue jurée de « Nouvelle École » ?
+Niska;1994;h rap un ps dan;Faisait-il danser les footballeurs avec un charo ?
+Maes;1995;h rap un ps;Est-ce le rappeur de « Madrina » ?
+Koba LaD;2000;h rap ps lg;Est-ce le rappeur du « bâtiment 7 » ?
+Médine;1983;h rap un ba cv;Est-ce un rappeur du Havre à la grande barbe ?
+Alizée;1984;f un dan pop;Disait-elle « Moi… Lolita » ?
+Lorie;1982;f un ps bl pop;Chantait-elle « Près de moi », en mode positive attitude ?
+Priscilla;1989;f un;Était-elle une toute jeune chanteuse des années 2000, « Regarde-moi » ?
+Ophélie Winter;1974;f bl tv ac pop;Disait-elle « Dieu m'a donné la foi » ?
+Larusso;1979;f un ps pop;Chantait-elle « Tu m'oublieras » ?
+Billy Crawford;1982;h ASI -FR pop dan -va;Chantait-il « Trackin' » ?
+Matt Pokora;1985;h ps dan tv pop ta;A-t-il joué Robin des Bois sur scène ?
+Corneille;1977;h un CA AFR;Voulait-il qu'on vive « Parce qu'on vient de loin » ?
+Tragédie;2003;n grp gro;Disaient-ils « Hey oh » sous un balcon ?
+Willy Denzey;1982;h pop;Chantait-il « Le mur du son » ?
+Kyo;1994;n rk grp gro;Est-ce un groupe de « Dernière danse » ?
+Superbus;1999;n rk grp gro;Est-ce le groupe de « Lola » et de Jennifer Ayache ?
+Noir Désir;1980;n rk grp gro;Est-ce le groupe du « Vent nous portera » ?
+Téléphone;1976;n rk grp gro;Rêvaient-ils d'« Un autre monde » ?
+Trust;1977;n rk grp gro;Criaient-ils « Antisocial » ?
+Louise Attaque;1994;n rk grp gro mu;Est-ce un groupe avec un violon, « J't'emmène au vent » ?
+Tryo;1995;n grp gro;Est-ce le groupe reggae acoustique de « L'Hymne de nos campagnes » ?
+Les Négresses vertes;1987;n grp gro;Chantaient-ils « Voilà l'été » ?
+Les Rita Mitsouko;1979;n rk grp gro cou;Est-ce le groupe de « Marcia Baïla » ?
+Catherine Ringer;1957-2026;f rk grp;Était-elle la voix de « Marcia Baïla » ?
+Niagara;1984;n rk grp gro;Est-ce le duo breton de « J'ai vu » et « Pendant que les champs brûlent » ?
+Les Innocents;1982;n rk grp gro;Est-ce le groupe de « L'Autre Finistère » ?
+Gold;1981;n grp gro;Étaient-ils « Un peu plus près des étoiles » ?
+Images;1986;n grp gro pop;Étaient-ils « Les Démons de minuit » ?
+Début de soirée;1984;n grp gro pop;Faisaient-ils danser « Nuit de folie » ?
+Partenaire particulier;1985;n grp gro pop;Cherchaient-ils un partenaire dans leur seul tube ?
+Emile et Images;1999;n grp gro pop;Font-ils revivre les années 80 en mêlant deux groupes ?
+Émile Wandelmer;1949;h grp;Est-ce le chanteur de Gold ?
+Ève Angeli;1980;f ps bl tv;Chantait-elle « Avant de partir » avant d'aller à la Ferme Célébrités ?
+Les Enfoirés;1989;n gro grp hum;Chantent-ils tous ensemble pour les Restos du Cœur ?
+Les Compagnons de la chanson;1941;n grp gro;Chantaient-ils « Les Trois Cloches » avec Piaf ?
+Les Frères Jacques;1944;n grp gro hum cp ms;Chantaient-ils en collants, gants blancs et moustaches ?
+Fernandel;1903-1971;h ac hum;Avait-il un sourire de cheval et une vache nommée Marguerite ?
+Bourvil;1917-1970;h ac hum un ps;Vantait-il l'eau ferrugineuse ?
+Maurice Chevalier;1888-1972;h ac cp;Portait-il un canotier et chantait-il « Prosper, yop la boum » ?
+Mistinguett;1875-1956;f ps un dan cp;Vantait-on ses jambes, assurées une fortune ?
+Joséphine Baker;1906-1975;f US dan ac;Dansait-elle avec une ceinture de bananes ?
+Tino Rossi;1907-1983;h ac;Chantait-il « Petit Papa Noël » ?
+Luis Mariano;1914-1970;h ES ps ac;Chantait-il « Mexico » dans des opérettes ?
+Boby Lapointe;1922-1972;h hum ac;Est-ce le roi du calembour, avec « Aragon et Castille » ?
+Boris Vian;1920-1959;h ec mu;A-t-il écrit « L'Écume des jours » et « Le Déserteur » ?
+Richard Cocciante;1946;h IT mu;A-t-il composé « Notre-Dame de Paris », la comédie musicale ?
+Bernard Minet;1953;h enf tv ps;Chantait-il les génériques de Bioman et des Chevaliers du Zodiaque ?
+Stone et Charden;1971;n gro cou grp;Avaient-ils « l'avventura » ?
+Demis Roussos;1946-2015;h EUR -FR ba gros lg;Portait-il de grandes djellabas et une barbe pour « Quand je t'aime » ?
+Adamo;1943;h BE IT -FR un;Avait-il invité quelqu'un un soir où la neige tombait ?
+Plastic Bertrand;1954;h BE -FR ps bl rk;Est-ce que ça plane pour lui ?
+Maurane;1960-2018;f BE -FR un ps;Chantait-elle « Sur un prélude de Bach » ?
+Sandra Kim;1972;f BE -FR eur;A-t-elle gagné l'Eurovision à 13 ans pour la Belgique ?
+*Stromae;1985;h BE -FR el un ps pop AFR;Demande-t-il « Papaoutai » ?
+Roméo Elvis;1992;h rap BE -FR ps fam;Est-ce un rappeur belge, grand frère d'une chanteuse pop ?
+Axelle Red;1968;f BE -FR rx ps;Chante-t-elle « Sensualité » ?
+Loïc Nottet;1996;h BE -FR eur dan;A-t-il gagné « Danse avec les stars » et chanté « Rhythm Inside » ?
+Jain;1992;f pop un;Chantait-elle « Makeba » en robe noire à col blanc ?
+Camille;1978;f un;Fait-elle de la musique avec sa bouche, « Ta douleur » ?
+Yael Naim;1978;f ORI mu;Son « New Soul » a-t-il lancé un ordinateur ultra-plat ?
+Phoenix;1995;n rk grp gro;Est-ce un groupe versaillais avec « If I Ever Feel Better » ?
+Air;1995;n el grp gro;Est-ce le duo versaillais de « Sexy Boy » ?
+Gojira;1996;n rk grp gro;Ont-ils joué du métal aux fenêtres de la Conciergerie en 2024 ?
+Patrick Juvet;1950-2021;h SUI -FR bl pop;Demandait-il où sont les femmes ?
+Alain Chamfort;1949;h ps pop;Est-ce « Manureva » qu'il chantait ?
+Yannick Noah;1960;h te sp fam fr AFR;A-t-il gagné Roland-Garros, puis chanté « Saga Africa » ?
+Guesch Patti;1946-2026;f ps dan;Chantait-elle « Étienne, Étienne » ?
+William Sheller;1946-2026;h ps mu;Voulait-il être « un homme heureux » ?
+Didier Barbelivien;1954;h;A-t-il écrit des centaines de tubes et chanté « Les Mariés de Vendée » ?
+Pierre Bachelet;1944-2005;h;Chantait-il « Les Corons » ?
+Nino Ferrer;1934-1998;h ms IT ps trg;Cherchait-il partout son chien Mirza ?
+Antoine;1944;h lg pub fr;A-t-il fait des « élucubrations » avant de partir sur un bateau ?
+Pascal Danel;1944;h ps;Chantait-il « Les Neiges du Kilimandjaro » ?
+Serge Lama;1943;h ps;Est-il malade, complètement malade ?
+Nicolas Peyrac;1949;h ps lg;Chantait-il « So Far Away from L.A. » ?
+Marie Laforêt;1939-2019;f ac ps;La surnommait-on « la fille aux yeux d'or » ?
+Jeane Manson;1950;f US -FR bl;Faisait-elle « avant de nous dire adieu » ?
+Karen Cheryl;1955;f ps tv;Chantait-elle « Oh ! Chéri chéri » avant de reprendre son nom Isabelle Morizet ?
+Thierry Pastor;1960;h pop;Avait-il « le coup de folie » ?
+Jean-Pierre Mader;1955;h pop;Cherchait-il « Macumba » ?
+Herbert Léonard;1945-2025;h ps;Était-il « pour le plaisir » ?
+Julie Pietri;1955;f lg;Chantait-elle « Ève lève-toi » ?
+Rose Laurens;1953-2018;f;Chantait-elle « Africa » ?
+Cookie Dingler;1984;n grp gro pop;Chantaient-ils « Femme libérée » ?
+Peter et Sloane;1984;n grp gro cou;Avaient-ils « besoin de rien, envie de toi » ?
+Marie-Paule Belle;1946-2026;f mu;Est-elle « la Parisienne » ?
+Anne Sylvestre;1934-2020;f enf;A-t-elle écrit les « Fabulettes » pour les enfants ?
+Henri Dès;1940;h SUI -FR enf;Chante-t-il pour les tout-petits, « La Petite Charlotte » ?
+Aldebert;1973;h enf;Fait-il des « Enfantillages » ?
+Yves Duteil;1949;h;Prend-il « un enfant par la main » ?
+Maxime Le Forestier;1949;h ba ps;Connaît-il une maison bleue adossée à la colline ?
+Graeme Allwright;1926-2020;h -FR AUS;A-t-il fait chanter « Jusqu'à la ceinture » et « Petit Garçon » ?

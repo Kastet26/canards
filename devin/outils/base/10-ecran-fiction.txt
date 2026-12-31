@@ -1,0 +1,240 @@
+# F cmc sh fi hum oUS
+*Batman;1939;h dc mq cap noir orp ric her voi;Vit-il dans un manoir avec une grotte et un majordome ?
+*Superman;1938;h dc ext -hum cap vo ft bleu rouge orp jou her;Se change-t-il dans une cabine téléphonique ?
+*Wonder Woman;1941;f dc ft ep roy;A-t-elle un lasso qui fait dire la vérité ?
+*Le Joker;1940;h dc -sh mn vert violet dro;Est-ce un clown criminel au sourire immense ?
+*Harley Quinn;1992;f dc -sh mn bl rouge dro cou;Est-elle folle d'un clown criminel, avec une batte ?
+Robin;1940;h dc mq cap ado rouge vert ami;Est-ce le jeune compagnon d'une chauve-souris ?
+Catwoman;1940;f dc mq noir cr;Est-ce une voleuse en combinaison noire de félin ?
+Le Pingouin;1941;h dc -sh mn gros cp pet lu;Est-ce un méchant au parapluie et au haut-de-forme ?
+Aquaman;1941;h dc mer roy lg ba ft;Parle-t-il aux poissons avec un trident ?
+Flash;1940;h dc mq rouge;Est-ce l'homme le plus rapide du monde ?
+Double-Face;1942;h dc -sh mn;Joue-t-il chaque décision à pile ou face ?
+Supergirl;1959;f dc ext -hum bl cap vo;Est-ce la cousine de l'homme d'acier ?
+Lex Luthor;1940;h dc -sh mn cv ric;Est-ce un milliardaire chauve qui déteste un homme volant ?
+Alfred Pennyworth;1943;h dc -sh vi;Est-ce le plus célèbre majordome de Gotham ?
+*Spider-Man;1962;h mv mq rouge bleu orp ado her ny;Une araignée l'a-t-elle mordu ?
+*Iron Man;1963;h mv rouge ric ba vo mor;Est-ce un milliardaire en armure rouge et or ?
+*Captain America;1941;h mv bl bleu mil;Lance-t-il un bouclier rond après avoir été congelé ?
+*Hulk;1962;h mv vert ft gea sci;Devient-il énorme quand il se fâche ?
+*Thor;1962;h mv my bl lg cap ft vo roy;Un marteau obéit-il à lui seul, ou presque ?
+*Loki;1962;h mv my -sh mn vert ma roy fam cp;Est-ce un dieu farceur aux cornes dorées, frère adoptif ?
+*Black Widow;1964;f mv rx noir esp mor;Est-ce une espionne russe chez les Avengers ?
+*Deadpool;1991;h mv mq rouge dro ep;Parle-t-il au public en disant des horreurs ?
+*Wolverine;1974;h mv ba xmn;Sort-il des griffes de ses poings ?
+*Black Panther;1966;h mv mq noir roy AFR;Est-ce le roi du Wakanda ?
+Docteur Strange;1963;h mv ma cap rouge vo med;Est-ce un chirurgien devenu maître des arts mystiques ?
+*Groot;1960;n mv ext -hum ami;Ne dit-il qu'une seule phrase : « Je s'appelle… » ?
+*Rocket Raccoon;1976;h mv ani -hum esf dro arm;Est-ce un raton laveur armé jusqu'aux dents ?
+Star-Lord;1976;h mv esf mq dro arm;Écoute-t-il des tubes des années 70 dans l'espace ?
+*Thanos;1973;h mv ext -hum -sh mn violet cv gea;A-t-il claqué des doigts pour effacer la moitié de l'univers ?
+Venom;1984;h mv ext -hum noir mn peur;Est-ce une masse noire à longue langue ?
+Scarlet Witch;1964;f mv ma rouge;Est-ce une sorcière en rouge qui aimait Vision ?
+Vision;1968;h mv rob -hum rouge vo;Est-ce un androïde avec une pierre au front ?
+Ant-Man;1962;h mv mq rouge dro;Rétrécit-il et commande-t-il des fourmis ?
+Œil-de-Faucon;1964;h mv arc -ma;Est-ce l'Avenger qui tire à l'arc ?
+Nick Fury;1963;h mv -sh cv esp noir;A-t-il un bandeau sur l'œil et réunit-il des héros ?
+Magneto;1963;h mv xmn mn cap cp violet;Contrôle-t-il le métal ?
+Professeur Xavier;1963;h mv xmn cv;Lit-il dans les pensées depuis son fauteuil ?
+Mystique;1978;f mv xmn mn bleu rx;Est-elle toute bleue et change-t-elle d'apparence ?
+Tornade;1975;f mv xmn blanc vo;Commande-t-elle à la météo ?
+Le Surfer d'argent;1966;h mv ext -hum gris vo;Vole-t-il sur une planche ?
+La Chose;1961;h mv orange ft gros;Est-ce un homme tout en rochers ?
+Daredevil;1964;h mv mq rouge;Est-ce un avocat aveugle qui se bat la nuit ?
+Punisher;1974;h mv arm noir;A-t-il une tête de mort sur la poitrine ?
+Le Bouffon vert;1964;h mv -sh mn vert vo mq;Lance-t-il des citrouilles explosives depuis un planeur ?
+Docteur Octopus;1963;h mv -sh mn sci lu;A-t-il quatre bras mécaniques dans le dos ?
+Captain Marvel;1968;f mv bl vo ft esf rouge bleu;Est-ce une pilote aux poings lumineux, un des plus puissants Avengers ?
+Hellboy;1993;h -hum mon rouge ft;Est-ce un démon rouge aux cornes limées ?
+Judge Dredd;1977;h -sh pol mq oUK;Dit-il « La loi, c'est moi » sous un casque ?
+Spawn;1992;h fan -hum cap rouge vert;Est-ce un tueur revenu des Enfers avec une immense cape rouge ?
+Kick-Ass;2008;h ado mq vert;Est-ce un lycéen sans pouvoir en combinaison verte de plongée ?
+The Mask;1987;h -sh vert jaune dro ma;Est-ce un homme au visage vert en costume jaune ?
+Zorro;1919;h -cmc mq noir cap cp ep che oUS her LAT;Signe-t-il de la pointe de l'épée ?
+# F fi esf oUS sw
+*Dark Vador;1977;h hum mq noir cap ep mn fam mor;Est-il ton père ?
+*Luke Skywalker;1977;h hum bl ep her orp fam;Son père lui a-t-il coupé la main ?
+*Princesse Leia;1977;f hum roy blanc arm fam;Avait-elle deux macarons de cheveux ?
+*Han Solo;1977;h hum arm voi dro mor;A-t-il été congelé dans la carbonite ?
+*Yoda;1980;h ext vert pet vi ep;À l'envers parle-t-il ?
+*Chewbacca;1977;h ext gea np brun ami;Est-ce un grand poilu copilote qui grogne ?
+*R2-D2;1977;h rob np bleu blanc pet;Est-ce un petit robot qui fait « bip bip » dans l'espace ?
+*C-3PO;1977;h rob jaune dro;Est-ce un robot doré qui a toujours peur ?
+*Grogu (Bébé Yoda);2019;h ext vert pet en np ma se;Mange-t-il des œufs dans un berceau volant ?
+*Le Mandalorien;2019;h hum mq gris arm se cap;Enlève-t-il rarement son casque, chasseur de primes ?
+Obi-Wan Kenobi;1977;h hum ba ep mor vi;Est-ce le maître Jedi d'Anakin et de Luke ?
+Jabba le Hutt;1983;h ext gros mn vert;Est-ce une énorme limace gangster ?
+Jar Jar Binks;1999;h ext dro orange;Est-ce l'extraterrestre le plus détesté de la saga, avec de longues oreilles ?
+Padmé Amidala;1999;f hum roy amo mor;Est-ce la reine qui a épousé Anakin ?
+Boba Fett;1980;h hum mq vert arm;Est-ce un chasseur de primes en armure verte et jet-pack ?
+Palpatine;1980;h hum mn vi ma noir;Lance-t-il des éclairs, en empereur encapuchonné ?
+Dark Maul;1999;h ext rouge noir mn ep mor;A-t-il un double sabre rouge et des cornes ?
+Kylo Ren;2015;h hum mq noir ep mn fam;Son sabre rouge a-t-il une garde en croix ?
+Rey;2015;f hum ep her orp;Est-ce une pilleuse d'épaves devenue Jedi ?
+BB-8;2015;h rob orange blanc np pet;Est-ce un robot qui roule comme un ballon ?
+Ahsoka Tano;2008;f ext ep orange da;Est-ce l'ancienne élève d'Anakin, aux deux sabres blancs ?
+Stormtrooper;1977;n hum mq blanc arm uni mn;Rate-t-il toujours sa cible, en armure blanche ?
+# F li fi oUK ma hp hum
+*Harry Potter;1997;h ado lu orp her eco vo;A-t-il une cicatrice en forme d'éclair ?
+*Hermione Granger;1997;f ado eco fr sor;Lève-t-elle toujours la main en classe, en sorcière ?
+*Ron Weasley;1997;h ado eco rx sor ami fam;A-t-il peur des araignées et cinq frères ?
+*Dumbledore;1997;h sor vi ba lg lu cp mor eco;Est-ce le directeur à la longue barbe d'une école de magie ?
+*Voldemort;1997;h sor mn cv noir peur mor;N'ose-t-on pas prononcer son nom ?
+*Severus Rogue;1997;h sor noir mor eco lg;Est-ce le professeur de potions aux cheveux gras ?
+*Hagrid;1997;h gea ba gros lg eco;Est-ce un garde-chasse géant qui aime les dragons ?
+*Dobby;1998;h -hum pet mor mon;Une chaussette l'a-t-elle rendu libre ?
+Drago Malefoy;1997;h ado eco bl sor mn;Est-ce le blond arrogant de Serpentard ?
+Sirius Black;1999;h sor mor fam lg;Est-ce un parrain évadé d'Azkaban qui devient chien ?
+Luna Lovegood;2003;f ado eco bl sor;Est-ce une élève rêveuse aux boucles d'oreilles en radis ?
+Bellatrix Lestrange;2003;f sor mn noir fr mor;Est-ce une folle évadée, bras droit de Celui-dont-on-tait-le-nom ?
+Professeur McGonagall;1997;f sor vi lu cp eco vert;Se change-t-elle en chat tigré ?
+Neville Londubat;1997;h ado eco sor;Est-ce un élève maladroit qui a coupé la tête d'un serpent ?
+Dolores Ombrage;2003;f sor mn rose eco;S'habille-t-elle en rose et adore-t-elle punir ?
+Ginny Weasley;1997;f ado eco rx sor fam amo;Est-ce la petite sœur rousse qui épouse le héros ?
+Hedwige;1997;f -hum ani ois blanc np;Est-ce une chouette qui porte le courrier ?
+Norbert Dragonneau;2001;h sor;Porte-t-il une valise remplie d'animaux fantastiques ?
+# F li fi oUK hum lotr
+*Gandalf;1937;h sor vi ba lg cp gris blanc ma ep;Dit-il « Vous ne passerez pas ! » ?
+*Frodon;1954;h pet her;Porte-t-il un anneau jusqu'à un volcan ?
+*Gollum;1937;h mon -hum pet cv;Dit-il « Mon précieux » ?
+*Legolas;1954;h -hum arc bl lg be mon;Est-ce un elfe archer ?
+*Aragorn;1954;h roy ep ba lg her;Est-ce un rôdeur devenu roi ?
+Bilbon;1937;h pet her exp;A-t-il trouvé un anneau en suivant treize nains ?
+Gimli;1954;h pet ba rx arm;Est-ce un nain à la hache, ami d'un elfe ?
+Sauron;1954;h -hum mn noir gea mon;Est-ce un œil de feu au sommet d'une tour ?
+Saroumane;1954;h sor vi ba blanc mn lg;Est-ce le sorcier blanc qui trahit ?
+Sam Gamegie;1954;h pet ami gros;Est-ce le jardinier fidèle qui porte son ami sur son dos ?
+Galadriel;1954;f -hum bl lg roy ma blanc mon;Est-ce une reine elfe à la lumière éblouissante ?
+# F fi oUS hum
+*Indiana Jones;1981;h cp exp her fam;A-t-il peur des serpents mais pas des tombeaux ?
+*James Bond;1953;h esp li oUK arm voi her cos;Son numéro finit-il par sept ?
+*Jack Sparrow;2003;h pir mer lg ba cp ep dro her;Court-il bizarrement, en capitaine du Black Pearl ?
+Will Turner;2003;h pir mer ep amo;Est-ce le forgeron du Black Pearl ?
+Elizabeth Swann;2003;f pir mer amo bl;Est-ce la fille du gouverneur devenue pirate ?
+Davy Jones;2006;h mon -hum pir mer mn;Une pieuvre lui sert-elle de barbe ?
+*Forrest Gump;1994;h her mil dro;Court-il sans s'arrêter à travers tout un pays ?
+*Rocky Balboa;1976;h bx mus her;Crie-t-il « Adrienne ! » en sueur ?
+*Rambo;1972;h arm mus mil her lg;A-t-il un bandeau rouge et un très grand couteau ?
+*Terminator;1984;h rob -hum arm lu mus noir voi;Vient-il du futur, tout nu, pour réclamer une moto ?
+*Neo;1999;h noir lu her vo;Esquive-t-il des balles en se penchant en arrière ?
+Trinity;1999;f noir lu arm amo;Est-ce une pirate informatique en cuir noir, dans la Matrice ?
+Morpheus;1999;h cv lu noir;Propose-t-il une pilule bleue ou rouge ?
+*Marty McFly;1985;h ado voi mu her rouge;Joue-t-il « Johnny B. Goode » en 1955 ?
+*Doc Brown;1985;h sci vi voi dro blanc;A-t-il transformé une DeLorean en machine à remonter le temps ?
+*E.T.;1982;h ext -hum pet brun ma;Veut-il téléphoner à la maison ?
+*Kevin McCallister;1990;h en noe bl dro her;Pose-t-il des pièges aux cambrioleurs à Noël ?
+*Mme Doubtfire;1993;h vi lu dro fam;Est-ce un papa déguisé en nounou ?
+*Edward aux mains d'argent;1990;h noir amo orp;A-t-il des ciseaux au bout des bras ?
+*Beetlejuice;1988;h fan dro vert blanc noir;Faut-il dire son nom trois fois ?
+*Willy Wonka;1964;h li cp cui violet dro;Fait-il visiter sa chocolaterie ?
+Charlie Bucket;1964;h li en oUK;A-t-il trouvé un ticket d'or dans une tablette ?
+Matilda;1988;f li en ma eco oUK;Est-ce une petite lectrice qui déplace les objets par la pensée ?
+Le Grinch;1957;h mon -hum vert noe li mn;A-t-il volé Noël ?
+*Jack Dawson;1997;h bl mer amo mor;Est-il « le maître du monde » à la proue d'un paquebot ?
+*Rose (Titanic);1997;f rx mer amo ric;S'est-elle cramponnée à une porte flottante ?
+*Hannibal Lecter;1981;h mn li med mq peur;Accompagne-t-il ses invités de chianti… et les mange-t-il ?
+*Freddy Krueger;1984;h fan mn cp peur rouge vert;Attaque-t-il dans les rêves avec un gant à griffes ?
+*Jason Voorhees;1980;h mn mq peur ft;Porte-t-il un masque de hockey le vendredi 13 ?
+Michael Myers;1978;h mn mq peur np;Tue-t-il à Halloween avec un masque blanc ?
+*Chucky;1988;h toy -hum obj mn peur rx pet;Est-ce une poupée tueuse ?
+*Ghostface;1996;n mn mq peur noir;Téléphone-t-il avant de tuer, avec un masque de fantôme qui crie ?
+*Grippe-Sou;1986;h mon -hum mn peur li rx blanc;Est-ce un clown caché dans les égouts, avec un ballon rouge ?
+Annabelle;2014;f toy -hum obj mn peur np;Est-ce une poupée possédée dans une vitrine ?
+Jigsaw;2004;h mn peur vi;Demande-t-il « Je veux jouer à un jeu » ?
+Norman Bates;1959;h mn peur li;Tient-il un motel avec sa « mère » et une douche ?
+Jack Torrance;1977;h mn peur li;Devient-il fou dans un hôtel vide sous la neige ?
+Carrie;1974;f ado li ma peur eco;Reçoit-elle un seau de sang au bal du lycée ?
+La Nonne;2016;f fan mn peur noir rel;Est-ce une religieuse démoniaque aux yeux jaunes ?
+M3GAN;2022;f rob toy -hum mn peur dan;Est-ce une poupée-robot qui danse avant de tuer ?
+Alien (le Xénomorphe);1979;n ext -hum mn peur esf noir np;Bave-t-il de l'acide et sort-il du ventre des gens ?
+Ellen Ripley;1979;f esf arm;Est-ce la survivante du Nostromo, avec son chat ?
+Predator;1987;h ext -hum mq arm gea;Est-ce un chasseur invisible à dreadlocks venu d'ailleurs ?
+RoboCop;1987;h rob pol arm gris;Est-ce un policier mi-homme mi-machine ?
+*King Kong;1933;h ani -hum sin gea ny mor noir;A-t-il grimpé en haut d'un gratte-ciel avec une blonde ?
+Le T-Rex de Jurassic Park;1993;n din -hum gea np peur ani;Fait-il trembler l'eau dans un verre ?
+Le requin des Dents de la mer;1975;h poi -hum mer np peur ani;Deux notes de musique l'annoncent-elles ?
+Optimus Prime;1984;h rob -hum voi bleu rouge toy da;Est-ce un camion qui se transforme ?
+Bumblebee;1984;h rob -hum voi jaune toy;Est-ce un robot jaune qui parle par la radio de sa voiture ?
+Jake Sully;2009;h ext bleu esf for vo;Est-ce un marine dans un corps bleu, sur Pandora ?
+Neytiri;2009;f ext -hum bleu for arc amo;Est-ce une grande chasseuse bleue de Pandora ?
+*Katniss Everdeen;2008;f arc li her ado;S'est-elle portée volontaire à la place de sa sœur ?
+*Edward Cullen;2005;h vam li amo voi;Brille-t-il au soleil et boit-il du sang de biche ?
+*Bella Swan;2005;f li amo ado;Est-elle amoureuse d'un vampire végétarien ?
+Jacob Black;2005;h li mus;Se change-t-il en loup, torse nu ?
+*Barbie;1959;f toy bl rose lg mode;A-t-elle un métier différent dans chaque boîte ?
+Ken;1961;h toy mus amo;Son métier est-il « la plage » ?
+Tony Montana;1983;h cr arm mor LAT;Présente-t-il sa « petite amie », une énorme mitraillette ?
+*Vito Corleone;1969;h cr li IT mor fam vi;Caresse-t-il un chat en faisant une offre impossible à refuser ?
+*Maximus;2000;h gue ep mor her pas;Demande-t-il au public s'il n'est « pas diverti » ?
+*William Wallace (Braveheart);1995;h gue ep mor her lg pas oUK;Se peint-il la moitié du visage en bleu ?
+John Wick;2014;h noir arm ba her;S'est-il vengé à cause de son chien ?
+Ethan Hunt;1996;h esp her;Ses messages s'autodétruisent-ils ?
+Jason Bourne;1980;h esp li her;A-t-il oublié qu'il était un tueur ?
+Dominic Toretto;2001;h voi cv mus fam;Vit-il sa vie « un quart de mile à la fois » ?
+*Austin Powers;1997;h esp lu dro;Est-ce un espion des années 60 aux dents affreuses ?
+Dr. Evil;1997;h mn cv dro gris;Demande-t-il « un million de dollars », le petit doigt sur la bouche ?
+The Dude;1998;h ba lg dro lu;Tient-il beaucoup à son tapis, au bowling ?
+Tyler Durden;1996;h li;La première règle est-elle de ne pas parler de lui… enfin, de son club ?
+Travis Bickle;1976;h arm voi;Est-ce un chauffeur de taxi à crête ?
+Vincent Vega;1994;h arm noir dan mor;Danse-t-il un twist avec la femme de son patron ?
+Beatrix Kiddo;2003;f ep bl jaune her;Veut-elle tuer Bill ?
+Vivian (Pretty Woman);1990;f rx amo rouge;Un milliardaire lui offre-t-il Rodeo Drive ?
+Bridget Jones;1996;f li oUK dro amo bl;Tient-elle un journal et compte-t-elle ses cigarettes ?
+Bébé (Dirty Dancing);1987;f dan amo;Ne laisse-t-on pas… dans un coin ?
+Johnny Castle;1987;h dan amo mus;Porte-t-il une danseuse à bout de bras dans l'eau ?
+Sandy (Grease);1971;f bl dan amo ch th;Finit-elle en cuir noir après avoir été très sage ?
+Danny Zuko;1971;h dan amo ch th;Est-ce le chef des T-Birds à la banane ?
+*Dorothy (Magicien d'Oz);1900;f li en bleu her;A-t-elle des souliers rouges et un chien nommé Toto ?
+Maria (La Mélodie du bonheur);1959;f mu amo ch bl th;Est-ce une gouvernante qui chante dans les montagnes ?
+Scarlett O'Hara;1936;f li amo pas;Veut-elle penser à ça demain, sa terre à la main ?
+Truman Burbank;1998;h dro her;Est-il filmé depuis sa naissance sans le savoir ?
+Ace Ventura;1994;h pol dro;Cherche-t-il des animaux disparus, mèche dressée ?
+*Borat;2000;h ms dro oUK;Vient-il du Kazakhstan en maillot vert fluo ?
+Elle Woods;2001;f bl rose mode chi;Est-ce une blonde en rose à la faculté de droit ?
+Miranda Priestly;2003;f mode vi blanc li;Est-ce la patronne glaciale d'un magazine de mode ?
+Regina George;2004;f bl ado rose mn eco;Porte-t-on du rose le mercredi avec elle ?
+Gizmo;1984;h pet mon -hum;Ne faut-il surtout pas le mouiller ni le nourrir après minuit ?
+Les Ghostbusters;1984;n gro uni dro ny voi;Qui appelle-t-on quand il y a un truc étrange dans le quartier ?
+Paul Atréides;1965;h li esf roy ado her;Chevauche-t-il des vers géants dans le désert ?
+Rick Deckard;1968;h pol li;Chasse-t-il des réplicants sous la pluie ?
+Glinda (Wicked);1900;f li ma bl rose sor ch;Est-ce la gentille sorcière en bulle rose ?
+Elphaba;1995;f li ma vert sor ch noir cp;Est-ce la sorcière verte de l'Ouest ?
+# F fi oFR hum
+*Amélie Poulain;2001;f paris amo her;Brise-t-elle la croûte des crèmes brûlées à la petite cuillère ?
+*Jacquouille la Fripouille;1993;h dro pas;Crie-t-il « Okaaay ! » et sent-il très mauvais ?
+*Godefroy de Montmirail;1993;h dro gue ep pas gea;Est-ce un chevalier du Moyen Âge perdu dans le présent ?
+*Brice de Nice;2005;h bl jaune dro her;Attend-il la vague et te casse-t-il ?
+*OSS 117;1949;h esp dro li cos her;Aime-t-il se beurrer la biscotte ?
+*Jean-Claude Dusse;1978;h dro cv lu ms pet;« Sur un malentendu, ça peut marcher », est-ce lui ?
+*Popeye (Les Bronzés);1978;h dro;Est-ce le moniteur dragueur du Splendid ?
+*Zézette;1979;f dro noe th;A-t-elle une valise, un gros ventre et un mari nommé Félix ?
+Katia (Le Père Noël est une ordure);1979;h dro noe th;Danse-t-elle un slow gênant avec Pierre Mortez ?
+Pierre Mortez;1979;h dro noe th lu;Dit-il « C'est cela, oui… » ?
+*Le gendarme Cruchot;1964;h dro pol uni cp pet;Fait-il « Ma biche ! » et court-il après les nudistes ?
+*Rabbi Jacob;1973;h dro rel ba cp dan;Danse-t-on avec lui rue des Rosiers ?
+*François Pignon;1973;h dro th;Est-ce « le con » qu'on invite à dîner ?
+Fantômas;1911;h li mn mq bleu;Est-ce un criminel au masque bleu-vert ?
+*Fernand Naudin;1963;h dro cr arm;Est-ce « le gugusse de Montauban » parmi les Tontons flingueurs ?
+Raoul Volfoni;1963;h dro cr cv ms;Dit-il « Aux quatre coins de Paris qu'on va le retrouver » ?
+*Léon;1994;h arm lu cp ba;Boit-il du lait et arrose-t-il une plante ?
+Mathilda;1994;f en arm orp;Demande-t-elle à un tueur de lui apprendre le métier ?
+Nikita;1990;f arm esp her;Est-ce une tueuse au service de l'État, héroïne de Besson ?
+Leeloo;1997;f rx esf orange;Dit-elle « Multipass » ?
+Korben Dallas;1997;h esf voi bl orange;Est-ce un chauffeur de taxi volant blond ?
+*Daniel (Taxi);1998;h voi dro;Conduit-il une Peugeot blanche à 300 à l'heure dans Marseille ?
+*Philippe Abrams (Bienvenue chez les Ch'tis);2008;h dro;Se fait-il muter dans le Nord en croyant mourir de froid ?
+*Antoine Bailleul (Ch'tis);2008;h dro uni;Est-ce le facteur qui dit « biloute » ?
+*Driss (Intouchables);2011;h dro ami;S'occupe-t-il d'un riche en fauteuil et danse-t-il sur Earth, Wind & Fire ?
+Patrick Chirac;2006;h dro;Porte-t-il un slip bleu au camping des Flots Bleus ?
+Tuche (Jeff Tuche);2011;h dro ric fam;A-t-il gagné au loto et adore-t-il les frites ?
+Cathy Tuche;2011;f dro ric fam cui;Fait-elle les frites de la famille la plus riche de Bouzolles ?
+Didier (le chien);1997;h dro chi foo;Est-ce un labrador devenu homme et footballeur ?
+Angélique, marquise des Anges;1956;f li amo bl pas;Est-ce la marquise blonde qui aime Joffrey de Peyrac ?
+Antoine Doinel;1959;h en her;Fugue-t-il jusqu'à la mer, chez Truffaut ?
+Monsieur Hulot;1953;h dro cp np her;Est-ce un grand maladroit avec pipe et imper ?
+Don Camillo;1948;h rel dro li IT noir cp ft;Est-ce un curé qui se dispute avec un maire communiste ?
+Peppone;1948;h dro li IT ms;Est-ce le maire communiste rival d'un curé ?
+Marius;1929;h th mer amo li;Quitte-t-il Fanny et le Vieux-Port pour la mer ?
+César (Marseille);1929;h th dro fam ms;Tient-il un bar où l'on « fend le cœur » aux cartes ?
+Ugolin;1963;h li amo;Coud-il un ruban sur sa poitrine par amour pour Manon ?
+Manon des sources;1952;f li;Garde-t-elle des chèvres et bouche-t-elle une source ?

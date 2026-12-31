@@ -176,6 +176,25 @@ Banc : `node distributeur/outils/tdistri.mjs` (site sur le port 8800 ; parties `
 
 Adresse : https://kastet26.github.io/canards/distributeur/
 
+## Le devin dans sa boule
+
+Une boule de cristal sur la tablette du mur (`devin/`), avec un vieux devin de fumée enfermé dedans. On pense à quelqu'un (célébrité, héros de film ou de dessin animé, ou un invité de la soirée), on répond par oui, plutôt oui, aucune idée, plutôt non ou non, et il trouve, le plus souvent en dix à vingt questions. Tout est dans la page : aucun compte, aucune clé, aucun service appelé.
+
+- **Le ciel** : une étoile par personnage qu'il connaît (3 043, plus les invités). Elles s'éteignent à chaque réponse. **Le visage** change avec ce qu'il pense : il plisse les yeux quand il doute, il les ouvre grand quand il tient quelqu'un.
+- **La question qui tue** : juste avant de donner le nom, une question qui ne va qu'à ce personnage. Il y en a une pour chacun.
+- **Les mauvaises réponses** : une ou deux réponses fausses ne le perdent pas, et il dit ensuite lesquelles (« tu m'as mal répondu à la question 4 »).
+- **Les invités** : « Me présenter au devin », un prénom, neuf questions et une phrase à choisir. Il en faut six ou sept pour que ce soit intéressant. Tout reste dans la tablette.
+- **Quand il perd** : trois noms refusés, il donne sa langue au chat et demande qui c'était, avec une question dont la réponse est oui. Il s'en souvient la fois suivante.
+- Tablette couchée ou debout. Réglages par un appui long sur la boule au repos : son, invités, personnages appris, score de la soirée.
+
+Fichiers : `outils/base/` (les personnages, une ligne chacun : nom, dates, étiquettes, question qui tue ; `questions.txt`, les 233 questions et leurs règles ; `tres-connus.txt`), à recompiler par `node devin/outils/base.mjs`, qui écrit `base.js`. `moteur.js` (il choisit la question et tient les probabilités), `textes.js` (tout ce qu'il dit, et les questions aux invités), `boule.js` (le visage de fumée et les étoiles, en WebGL), `devin.js` (le déroulé), `sons.js`. Images : `outils/visage.py` (le visage, d'après le corps de base de MakeHuman, CC0), `outils/decor.py` (la table, avec Blender), puis `images.py` et `icones.py`.
+
+`window.SURPRISE.occupe()` dit si quelqu'un joue : c'est ce que lit la rotation de la tablette du mur.
+
+Bancs : `node devin/outils/tmoteur.mjs` (des centaines de parties simulées, avec ou sans erreurs de réponse), `node devin/outils/tdevin.mjs` (la vraie page, site sur le port 8800 ; parties `veille`, `partie`, `erreur`, `invite`, `perdu`). Adresse : `?essai` (tout va plus vite).
+
+Adresse : https://kastet26.github.io/canards/devin/
+
 ## Le scanner corporel
 
 Une console de laboratoire sur la tablette du mur (`scanner/`), le « Véritomètre 3000 ». On pose la main sur la plaque, un rayon la parcourt cinq secondes, un corps en fils de lumière se balance sur le moniteur avec trois trouvailles (« Foie : en réunion »), et le rapport remplit la tablette : trois ingrédients en pour cent, un diagnostic, une ordonnance à suivre tout de suite, un coup de tampon.
@@ -211,9 +230,10 @@ Adresse : https://kastet26.github.io/canards/ascenseur/
 
 ## Les surprises de la tablette du mur
 
-Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou Geogame sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le scanner corporel à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.
+Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou Geogame sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le devin dans sa boule à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.
 
 - Elle ne change jamais sous les doigts de quelqu'un : deux minutes sans que personne la touche, et la page qui dit que rien n'est en cours (`window.SURPRISE.occupe()`). Rien ne bouge non plus pendant une alerte, minuit ou un jeu lancé dessus.
+- Le scanner corporel ne passe plus tout seul depuis le 31 décembre : on l'ouvre depuis la télécommande ou depuis Geogame.
 - La télécommande a une rubrique « La tablette du mur » : surprise suivante, garder celle-ci, en montrer une tout de suite, passer à un autre moment de la soirée, régler les heures.
 - La bestiole y est la même que sur la télé : la tablette la recopie, et les caresses partent à l'écran qui la tient. Si cet écran s'éteint, la tablette la reprend.
 - La barre du haut ne descend que la première minute, puis en touchant trois fois de suite tout en haut de l'écran.

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" data-appli="Devin" data-seul>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d24">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/devin-192.png">
+<link rel="apple-touch-icon" href="icones/devin-192.png">
+<title>Le devin dans sa boule</title>
+<meta name="description" content="Pense à quelqu’un : une célébrité, un héros de film ou de dessin animé, ou quelqu’un qui est là ce soir. Le vieux devin enfermé dans sa boule de cristal pose quelques questions, et il trouve.">
+<link rel="stylesheet" href="devin.css?v=1">
+<script src="../lib/image-sol.js"></script>
+</head>
+<body data-phase="charge">
+<main id="scene">
+  <img id="nuit" src="img/ciel.webp" alt="">
+  <canvas id="ciel" aria-hidden="true"></canvas>
+  <canvas id="boule" aria-hidden="true"></canvas>
+  <img id="table" alt=""><div id="lueur" aria-hidden="true"></div><div id="flammes" aria-hidden="true"></div>
+  <div id="voile" aria-hidden="true"></div>
+  <header id="haut" aria-live="polite"><p id="sur"></p><h1 id="texte"></h1><p id="sous"></p></header>
+  <div id="gauche" hidden><span>Question</span><b id="nQ">1</b><button type="button" id="bRetour">Corriger</button></div>
+  <div id="droite" hidden><b id="nE">3043</b><span id="nEt">étoiles allumées</span></div>
+  <form id="saisie" hidden autocomplete="off"><input id="champ" type="text" maxlength="80" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="submit" id="bValide">Valider</button><div id="idees"></div></form>
+  <div id="trucs" hidden></div>
+  <section id="bas"><div id="details" hidden></div><nav id="rep"></nav></section>
+</main>
+<section id="coulisses" hidden>
+  <div class="carton">
+    <div class="entete"><h2>Les coulisses</h2><button type="button" id="cFerme">Fermer</button></div>
+    <label class="ligne"><span><b>Le son</b></span><input type="checkbox" class="inter" data-regl="son"></label>
+    <label class="ligne"><span><b>Le devin peut deviner les invités</b><small>Ceux qui se sont présentés à lui</small></span><input type="checkbox" class="inter" data-regl="invites"></label>
+    <div class="liste"><b>Les invités qu’il connaît</b><p id="cInv"></p></div>
+    <div class="liste"><b>Ce qu’on lui a appris</b><p id="cApp"></p></div>
+    <div class="boutons"><button type="button" id="cPlein">Plein écran</button><button type="button" id="cZero">Remettre le score à zéro</button><a class="lien" href="../menu.html">Retour à Geogame</a></div>
+    <p class="note" id="cNote"></p>
+  </div>
+</section>
+<script src="base.js?v=1"></script>
+<script src="moteur.js?v=1"></script>
+<script src="textes.js?v=1"></script>
+<script src="sons.js?v=1"></script>
+<script src="boule.js?v=1"></script>
+<script src="devin.js?v=1"></script>
+</body>
+</html>

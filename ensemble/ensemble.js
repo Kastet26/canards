@@ -2,7 +2,7 @@
      salon   l'écran qui reste allumé toute la soirée : photos en grand, missions et juke-box à droite, chacun dans sa zone
      tele    la bestiole à l'accueil et aux pauses, les jeux lancés depuis la télécommande, la cérémonie des Oscars
      sol     le vidéoprojecteur : une veille sombre, puis les jeux au sol
-     mur     la tablette accrochée au mur : les surprises (scanner, bestiole, distributeur, bouton…) s'y relaient au fil de la soirée (tablette.js)
+     mur     la tablette accrochée au mur : les surprises (devin, bestiole, distributeur, bouton…) s'y relaient au fil de la soirée (tablette.js)
      tout    un écran en plus (tablette…) : toutes les applis, une à la fois, comme l'ancienne page « sur un seul écran » (le bar : avec &bar)
    Tous les écrans rejoignent la même soirée (lib/applis.js) et obéissent à la télécommande de l'hôte (m.html) : la liaison est dans regie.js.
    Une appli déjà tenue par un autre écran (annoncée sur …/a/<dossier>) s'ouvre ici en copie (#suit=CODE) : un seul écran tient ses comptes.

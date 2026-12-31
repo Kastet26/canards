@@ -6,10 +6,11 @@
 
    Les heures se comptent en minutes depuis midi : 19 h = 420, 2 h du matin = 840. Une soirée va d'un midi à l'autre. */
 window.SURPRISES=(()=>{
-const L={scanner:{h:'scanner/',n:'Le scanner corporel',inv:1},bestiole:{h:'bestiole/',n:'La bestiole',inv:1},distributeur:{h:'distributeur/',n:'Le distributeur automatique',inv:1},
+/* le scanner ne passe plus tout seul (le devin a pris sa place le 31/12), il reste au choix sur la télécommande */
+const L={devin:{h:'devin/',n:'Le devin dans sa boule',inv:1},scanner:{h:'scanner/',n:'Le scanner corporel',inv:0},bestiole:{h:'bestiole/',n:'La bestiole',inv:1},distributeur:{h:'distributeur/',n:'Le distributeur automatique',inv:1},
   bouton:{h:'bouton/',n:'Le bouton interdit',inv:1},ascenseur:{h:'ascenseur/',n:'L’ascenseur',inv:0}};
 /* s : ce qui passe. Plusieurs surprises : elles se relaient toutes les TOUR minutes */
-const MOMENTS=[{k:'arrivee',n:'L’arrivée',h:420,s:['scanner']},{k:'repas',n:'Le repas',h:510,s:['bestiole']},{k:'fete',n:'La fête',h:630,s:['distributeur','bouton']},{k:'nuit',n:'La fin de nuit',h:840,s:['ascenseur']}];
+const MOMENTS=[{k:'arrivee',n:'L’arrivée',h:420,s:['devin']},{k:'repas',n:'Le repas',h:510,s:['bestiole']},{k:'fete',n:'La fête',h:630,s:['distributeur','bouton']},{k:'nuit',n:'La fin de nuit',h:840,s:['ascenseur']}];
 /* minutes : relais entre les surprises d'un même moment, entre deux apparitions, durée d'une apparition, durée minimale d'un moment choisi à la main ; TRANQUILLE : secondes sans y toucher */
 const R={TOUR:12,ENTRE:15,VISITE:3,CHOISI:45,TRANQUILLE:120};
 const depuisMidi=t=>{const d=new Date(t);return((d.getHours()*60+d.getMinutes()+d.getSeconds()/60)+720)%1440},jour=t=>{const d=new Date(t-12*3600e3);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};

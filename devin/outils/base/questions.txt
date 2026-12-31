@@ -1,0 +1,245 @@
+# identifiant ; poids ; texte / autre texte ; règles « étiquettes=probabilité du oui », la première qui convient l'emporte, * = tous les autres
+# @avant 1980 : était déjà connu à cette date ; @moins 40 et @plus 65 : âge des vivants ; @mort 2006 : mort après ; @jeune 45 : mort avant cet âge ; @mortavant 1950
+# --- la nature du personnage
+reel;1.1;Ton personnage a-t-il vraiment existé ? / Est-ce quelqu'un de réel, en chair et en os, hier ou aujourd'hui ?;R&ani=.93,R=.98,rel=.35,my=.06,ct|li=.04,*=.02
+femme;1.1;Ton personnage est-il une femme, ou un personnage féminin ?;f=.98,n&gro=.14,n=.2,*=.015
+groupe;.95;Ton personnage est-il en fait plusieurs personnes à la fois ? / Sont-ils plusieurs, en vérité ?;gro=.95,duo=.93,*=.02
+humain;1;Ton personnage a-t-il l'apparence d'un être humain ? / Pourrait-on le prendre pour un être humain ?;R&ani=.02,R=.985,ani=.03,hum=.95,ext&!bleu&!vert=.35,fan|vam|fee|sor=.6,rob=.25,mon=.2,ext=.2,*=.12
+animal;1;Ton personnage est-il un animal ?;ani=.96,din|poi|chi|chat|our|sin|ois|lap=.75,pok=.55,mon=.12,*=.01
+chien;1;Est-ce un chien ?;chi&ani=.97,*=.01
+chat;1;Est-ce un félin, chat, lion ou tigre ?;(chat|lio)&ani=.97,chat|lio=.7,*=.01
+oiseau;1;Est-ce un oiseau ?;ois=.96,*=.01
+souris;1;Est-ce une souris, un rat ou un autre rongeur ?;sou=.96,*=.015
+ours;1;Est-ce un ours ?;our=.96,*=.01
+marin;.95;Est-ce un animal qui vit dans l'eau ?;poi=.95,ani&mer=.85,poi|mer&mon=.4,*=.01
+reptile;.95;Est-ce un dinosaure, un dragon, une tortue ou une grenouille ?;din=.95,*=.01
+oreilles;.8;A-t-il de grandes oreilles ?;lap|ele=.95,sou=.8,ani=.35,mon|ext=.3,F=.05,R=.05,*=.05
+robot;1;Est-ce un robot ou une machine ?;rob=.95,obj&voi|obj&net=.8,*=.02
+extra;1;Vient-il d'une autre planète ?;ext=.94,F&esf=.4,rob=.12,mon=.08,*=.015
+creature;.9;Est-ce une créature imaginaire, un monstre ou un être surnaturel ?;R=.01,mon|fan|vam|fee=.92,ext|pok=.75,my&!hum=.8,my&ma=.6,sor=.45,rob|obj=.25,din=.4,ani=.1,hum=.06,*=.3
+objet;.9;Est-ce un objet, un jouet ou une marionnette ?;obj&toy|toy&!hum=.94,obj=.88,toy=.75,rob=.3,R=.01,*=.03
+fantome;.9;Est-ce un mort qui revient, un fantôme ou un vampire ?;fan|vam=.9,peur&F=.12,*=.015
+# --- les gens qui ont existé : leur vie
+vivant;1.1;Est-il encore en vie aujourd'hui ? / Pourrait-il, en théorie, sonner à ta porte ce soir ?;F=.5,@vivant
+moins40;1;A-t-il moins de 40 ans ?;F=.5,@moins 40
+plus65;1;A-t-il plus de 65 ans ?;F=.5,@plus 65
+moins30;.95;A-t-il moins de 30 ans ?;F=.5,@moins 30
+mort2005;.95;Est-il mort il y a moins de vingt ans ?;F=.5,@mort 2006
+jeune;.95;Est-il mort jeune, avant 50 ans ?;F=.5,@jeune 49
+trg;.9;Sa mort a-t-elle été violente ou tragique ?;R&trg=.93,F&mor=.6,F=.12,*=.05
+av2000;1;Le connaissait-on déjà en l'an 2000 ?;@avant 1999
+av1980;1;Le connaissait-on déjà dans les années 1970 ? / Tes parents ou tes grands-parents le connaissaient-ils déjà vers 1975 ?;@avant 1976
+av1950;1;Le connaissait-on déjà avant la Seconde Guerre mondiale ?;@avant 1939
+av1900;1;Le connaissait-on déjà il y a cent cinquante ans ?;@avant 1876
+av1700;1;Le connaissait-on déjà il y a plus de trois cents ans ?;@avant 1700
+av500;1;Remonte-t-il à l'Antiquité ?;@avant 476
+recent;1;Ne le connaît-on que depuis une dizaine d'années ?;@apres 2015
+# --- d'où il vient
+fr;1.1;Est-il français ?;R&FR=.97,R&BE=.12,R=.02,F&FR=.9,oFR&hum&!my=.6,F&(oUS|oJP)=.06,F=.2,*=.05
+us;1.05;Est-il américain ?;R&US=.97,R&(CA|UK)=.12,R=.02,F&oUS&hum=.75,F&oUS=.45,F=.04,*=.04
+uk;1;Est-il britannique ?;R&UK=.96,R&(US|AUS)=.05,R=.015,F&oUK&hum=.8,F&UK=.8,F&oUK=.5,F=.03,*=.03
+be;1;Est-il belge ?;R&BE=.95,R&FR=.02,R=.01,F&BE=.95,oBE&hum=.45,oBE=.3,F=.01,*=.01
+europe;.95;Vient-il d'un pays d'Europe autre que la France ?;R&(UK|IT|ES|DE|BE|SUI|EUR)=.95,R&RUS=.7,R&FR=.05,R=.03,F&(oUK|IT|ES|EUR|DE|SUI|BE|grec)=.7,F=.06,*=.05
+italie;.95;Est-il italien ?;IT=.94,*=.015
+espagne;.95;Est-il espagnol ?;ES=.94,*=.015
+allemagne;.95;Est-il allemand ?;DE=.94,*=.012
+russie;.95;Est-il russe, ou né en Union soviétique ?;RUS=.94,*=.012
+suisse;.9;Est-il suisse ?;SUI=.93,*=.01
+canada;.95;Est-il canadien, du Québec ou d'ailleurs ?;CA=.93,*=.012
+afrique;.95;A-t-il des origines africaines, du Nord ou du Sud ?;AFR=.93,R&(rap|fo)=.2,F=.03,*=.05
+asie;.95;Vient-il d'Asie ?;ASI=.94,F&oJP&hum=.7,F&oJP=.4,R&(ORI|RUS)=.1,*=.015
+orient;.9;Vient-il du Moyen-Orient ou des pays des Mille et Une Nuits ?;ORI=.93,rel&my=.6,*=.015
+latin;.95;Vient-il d'Amérique latine ou des Antilles ?;LAT=.93,ES=.06,*=.02
+# --- les gens qui ont existé : leur métier
+chante;1.1;Est-il connu pour ses chansons ? / Peut-on chanter une de ses chansons en karaoké ?;R&ch=.97,R&grp=.93,R&cla=.25,R&el=.4,R&ac&mu=.3,R&(ac|hmr)=.08,R&mu=.35,R=.02,F&(ch|chs)=.6,F&dis&hum=.15,*=.05
+acteur;1.1;Est-il connu pour jouer dans des films ou des séries ?;F=.5,R&ac=.97,R&hmr&co=.8,R&hmr=.4,R&re=.35,R&ch=.13,R&mo=.15,R&tv=.08,*=.02
+sport;1.1;Est-ce un sportif ?;sp&R=.98,foo|F&sp=.8,R=.012,F&(bx|ch)=.2,F=.03,*=.02
+tele;1;Le connaît-on surtout grâce à la télévision ?;R&tv=.93,R&(ra|cui)=.85,R&jou=.75,R&sr=.55,R&im=.5,R&hmr=.25,R&ac=.08,R&po=.06,R=.03,F&se=.92,F&da&!dis&!px&!dw=.65,F&(li|ct|my|fi)=.08,F&pub=.6,F=.2,*=.1
+humour;1;Est-ce son métier de faire rire ?;R&hmr=.96,R&im=.95,R&co=.4,R&ac=.05,R&net=.3,R=.02,F&dro=.5,F=.08,*=.05
+politique;1.1;A-t-il fait de la politique ?;R&(po|pr|pm)=.97,R&dic=.93,R&emp=.7,R&roy=.4,R&mil=.2,R&(ec|ph)=.12,R=.02,F&(roy|po)=.15,F=.02,*=.02
+dirige;1;A-t-il dirigé un pays ?;R&(pr|pm|dic|emp)=.96,R&roy&h=.8,R&roy=.45,R&po=.05,R=.01,F&roy=.45,F=.03,*=.02
+presfr;1;A-t-il été président de la République française ?;R&pr&FR=.98,*=.008
+roy;1;Est-ce un roi, une reine, un prince ou une princesse ?;roy=.94,emp=.5,*=.02
+gauche;.9;Est-il plutôt classé à gauche ?;R&ga=.92,R&(dr|xd)=.02,R&po=.2,*=.5
+droite;.9;Est-il plutôt classé à droite ?;R&(dr|xd)=.93,R&ga=.02,R&po=.25,*=.5
+dictateur;.9;Est-ce un dictateur, ou un tyran ?;R&dic=.95,R&emp=.4,F&mn&roy=.5,F&mn=.12,*=.01
+ecrit;1;Est-il célèbre pour les livres qu'il a écrits ?;R&ec=.96,R&ph=.88,R&sc&ec=.7,R&po&ec=.5,R&sc=.15,R&(jou|po)=.08,R=.02,F=.015,*=.02
+philo;.95;Est-ce un philosophe ou un grand penseur ?;R&ph=.94,R&ec=.15,R&rel=.2,*=.01
+scien;1;Est-ce un savant, un inventeur ou un médecin ?;sc|sci=.95,R&(inv|med)=.92,med=.9,R=.015,F=.02,*=.02
+invente;.9;A-t-il inventé quelque chose dont on se sert encore ?;R&inv=.92,R&sc=.3,R&biz=.3,sci=.4,*=.03
+medecin;.9;Soigne-t-il des gens, ou a-t-il fait avancer la médecine ?;med=.93,R&sc=.08,*=.015
+peintre;1;Est-ce un peintre, un sculpteur ou un architecte ?;R&pe=.96,R&(arc2|pho)=.6,F&pe=.3,*=.012
+affaires;1;Est-ce quelqu'un qui a créé ou dirigé une grande entreprise ?;R&biz=.95,R&mode&!mo=.7,R&ric=.35,R&inv=.25,F&ric=.2,*=.02
+mode;1;Travaille-t-il dans la mode ou la beauté ?;R&(mode|mo)=.95,F&mode=.75,R&be&f=.1,*=.015
+miss;.95;A-t-il été mannequin, ou Miss ?;R&mo=.94,R&be&f=.2,F&toy&mode=.4,*=.015
+classique;1;Fait-il de la musique classique ou de l'opéra ?;R&cla=.96,R&mu=.08,*=.01
+instrument;.9;Est-il célèbre pour jouer d'un instrument ?;mu=.93,R&cla=.7,R&rk=.35,R&grp=.35,R&el=.2,R&ch=.15,*=.02
+danse;.9;Est-il connu pour sa façon de danser ?;dan=.92,R&(ch&!va)=.12,*=.03
+ecranre;.95;Réalise-t-il des films ?;R&re=.95,R&ac=.08,F=.01,*=.015
+journal;.95;Est-ce un journaliste, ou l'a-t-il été ?;jou=.94,R&tv=.2,R&ec=.1,*=.015
+animateur;.9;Présente-t-il des émissions de télévision ou de radio ?;R&(rad|tv)&!cui&!ra=.9,R&jou=.65,R&hmr=.2,R&cui=.35,R=.03,F=.03,*=.03
+cuisine;1;Fait-il la cuisine ?;cui=.96,*=.015
+internet;1;S'est-il fait connaître sur internet ?;net=.94,R&ra=.15,*=.015
+realite;.95;A-t-il participé à une émission de téléréalité ?;R&ra=.94,R&net=.15,R&mo=.08,*=.01
+religion;.95;Son histoire est-elle liée à la religion ?;rel=.94,my=.25,*=.015
+militaire;.95;Est-ce un soldat, un guerrier ou un chef de guerre ?;mil|gue=.93,R&emp=.6,R&(dic|roy&h)=.25,F&(sw|got|mv)&ep=.35,F&ep=.3,*=.02
+hors;.95;Est-ce un voleur, un bandit ou un criminel ?;cr=.93,pir=.6,F&mn=.35,*=.02
+explore;.95;Est-il connu pour ses voyages, ses exploits en mer ou dans le ciel ?;R&(exp|ast|avi|vl|apn)=.93,exp=.85,F&mer&hum=.4,*=.02
+espace;1;Est-il allé dans l'espace ? / Son histoire se passe-t-elle dans l'espace ?;R&ast=.97,R=.008,esf&!hp=.88,ext=.7,*=.03
+magicien;1;Fait-il des tours de magie sur scène ?;R&mag=.96,*=.01
+theatre;.85;Le rencontre-t-on surtout au théâtre ?;th=.88,R&co=.12,*=.03
+resist;.8;A-t-on tourné un film ou une série sur sa vie ?;R&bio=.9,R&(roy|emp)=.45,R&(ast|cr)=.4,R&(po|sc|pe)=.15,R=.07,*=.5
+nobel;.85;A-t-il reçu un prix Nobel ?;R&nob=.93,R&sc=.08,R&ec=.05,*=.01
+oscar;.85;A-t-il gagné un Oscar ?;R&osc=.92,R&(ac|re)&US=.12,R&(ac|re)=.05,*=.01
+enfants;.9;Est-ce surtout pour les enfants ?;R&enf=.93,R=.02,enf=.95,toy|chs=.7,da&dis=.75,da&px=.75,ct=.7,pok=.75,da=.5,mg=.35,sh=.35,peur=.04,F=.2,*=.2
+# --- la musique
+chfr;1;Chante-t-il surtout en français ?;R&ch&(FR|va)=.94,R&ch&BE=.6,R&ch=.03,*=.5
+rap;1;Fait-il du rap ?;R&rap=.96,R&ch=.03,*=.01
+rock;.9;Fait-il du rock ?;R&rk=.93,R&grp=.2,R&ch=.08,*=.01
+electro;.95;Est-ce un DJ, ou de la musique électronique ?;R&el=.94,R&pop=.06,*=.01
+membre;.95;A-t-il fait partie d'un groupe de musique ?;R&grp=.95,R&(rk|rap)=.25,R&ch=.08,*=.015
+eurov;.9;A-t-il participé à l'Eurovision ?;R&eur=.94,R&ch=.02,*=.005
+# --- le sport
+foot;1.05;Joue-t-il au football ?;R&fo=.98,F&foo=.97,R&sp=.01,*=.008
+equipe;.95;Est-ce un sport d'équipe ?;R&(fo|bk|ru|hb|vo2)=.96,F&(foo|spo)=.95,R&sp=.05,*=.5
+combat;.95;Son métier est-il de se battre, en boxe, en judo, en catch… ?;bx|ju|kar|wr=.95,esc=.6,F&(ft|gue)=.12,*=.01
+raquette;.95;Joue-t-il avec une raquette ?;te|tt=.97,*=.006
+moteur;.95;Va-t-il très vite avec un moteur ?;R&aut=.96,F&voi=.75,R&avi=.5,*=.015
+velo;.95;Fait-il du vélo ?;R&cy=.97,*=.008
+nage;.95;Fait-il un sport dans l'eau, ou sur l'eau ?;R&(na|vl|surf|apn|can)=.96,*=.012
+neige;.95;Fait-il un sport d'hiver, sur la neige ou la glace ?;R&(sk|pat)=.97,*=.006
+athle;.95;Fait-il de l'athlétisme ?;R&at=.96,*=.008
+olympique;.95;A-t-il gagné une médaille d'or aux Jeux olympiques ?;R&JO=.95,R&sp=.05,*=.004
+panier;1;Joue-t-il au basket ?;R&bk=.97,*=.006
+ovale;1;Joue-t-il au rugby ?;R&ru=.97,*=.006
+mondial;1;A-t-il gagné la Coupe du monde de football ?;R&(cm98|cm18|cmx)=.96,R&fo=.02,*=.004
+bleus98;1;Était-il là en 1998, avec les Bleus ?;R&cm98=.97,R&fo&FR=.03,*=.006
+ballon;.9;A-t-il reçu le Ballon d'or ?;R&bo=.95,R&fo=.03,*=.004
+entraine;.9;Est-il connu aussi comme entraîneur ?;R&ent=.93,R&fo=.05,R&sp=.03,*=.004
+gardien;1;Est-ce un gardien de but ?;R&gar=.97,*=.005
+buteur;.9;Est-il là surtout pour marquer des buts ?;R&att=.94,R&fo=.2,F&foo=.7,*=.01
+psg;.9;A-t-il joué au Paris Saint-Germain ?;R&psg=.94,R&fo=.05,*=.004
+om;.9;A-t-il joué à l'Olympique de Marseille ?;R&om=.94,R&fo=.05,*=.004
+madrid;.9;A-t-il joué au Real Madrid ?;R&mad=.94,R&fo=.04,*=.004
+barca;.9;A-t-il joué au FC Barcelone ?;R&barca=.94,R&fo=.04,*=.004
+juve;.8;A-t-il joué à la Juventus de Turin ?;R&juv=.92,R&fo=.04,*=.004
+# --- la vie privée et le nom
+unnom;.9;L'appelle-t-on par un seul nom, sans prénom ni nom de famille ?;@unnom
+faux;.75;Se fait-il appeler par un nom qui n'est pas son vrai nom ?;R&ps=.88,R&(rap|el)=.6,R&grp&gro=.3,R=.08,F&(sh|mq)=.6,F=.1,*=.1
+couple;.85;Est-il aussi connu pour son couple avec une autre célébrité ?;R&cou=.9,F&(cou|amo)=.7,R&(mo|ra)=.25,*=.07
+famille;.85;Quelqu'un d'autre de sa famille est-il célèbre ?;R&fam=.91,F&fam=.8,R&cou=.35,R&roy=.7,F=.12,*=.08
+riche;.85;Est-il immensément riche ?;ric=.92,R&(biz|roy)=.7,R&(fo&att|bo)=.4,R&sp=.15,R&(ac&US)=.3,F&roy=.3,*=.07
+reclame;.75;L'a-t-on vu dans des publicités ?;pub=.92,R&(mo|sp|tv)=.3,R&ac=.15,*=.06
+comedie;.9;Joue-t-il surtout dans des comédies ?;R&co=.93,R&ac&hmr=.8,R&hmr=.5,R&ac=.1,*=.5
+serie;.95;Le connaît-on surtout pour une série ?;R&sr=.93,R&ac=.06,F&se=.93,F&da=.3,F=.05,*=.02
+# --- à quoi il ressemble
+lunettes;1;Porte-t-il souvent des lunettes ?;lu=.94,R&(ec|sc|re)=.15,F=.03,*=.06
+barbe;1;Porte-t-il une barbe ? / A-t-il du poil au menton ?;ba=.94,f=.004,R&(emp|roy)&h=.12,R&h=.1,F=.03,*=.03
+moustache;1;Porte-t-il une moustache ?;ms=.94,ba=.35,f=.004,F=.03,*=.04
+blond;1;A-t-il les cheveux blonds ?;bl=.93,cv=.02,ani|rob|obj=.04,R&f=.14,R=.05,F=.05,*=.05
+roux;1;A-t-il les cheveux roux ?;rx=.94,orange&ani=.3,*=.02
+chauve;1;Est-il chauve, ou presque ?;cv=.94,f=.01,R&h=.06,F&hum=.03,*=.06
+longs;.85;A-t-il les cheveux longs ?;lg=.94,R&f=.45,F&f&hum=.5,R&pq=.7,R&rk=.35,*=.04
+frises;.85;A-t-il les cheveux frisés ou bouclés ?;fr=.92,R&pq=.5,*=.05
+perruque;.9;Porte-t-il une perruque ?;pq=.93,R&roy&h=.12,*=.02
+chapeau;.95;Porte-t-il presque toujours quelque chose sur la tête ?;cp=.93,mq=.45,R&(emp|roy)=.45,R&rap=.25,uni=.35,*=.05
+petit;.9;Est-il vraiment petit ?;pet=.92,sou|ins=.85,en=.4,F&obj=.4,*=.06
+geant;.9;Est-il très grand ?;gea=.93,R&bk=.85,pet=.01,F&ft=.25,*=.05
+rond;.9;Est-il plutôt rond ?;gros=.92,our=.5,*=.05
+muscle;.9;Est-il très musclé ?;mus=.93,R&(sp&!fo)=.35,R&sp=.2,F&ft=.55,sh&h=.6,*=.04
+tatoue;.85;Est-il couvert de tatouages ?;ta=.92,R&(rap|ra)=.3,R&(fo|rk)=.15,*=.03
+beau;.8;Est-il réputé pour sa beauté ?;be=.91,R&mo=.8,F&(roy&hum)=.35,F&amo=.35,R&ac&US=.15,*=.05
+masque;1;Porte-t-il un masque, ou un casque qui cache son visage ?;mq=.93,sh=.3,*=.02
+capeq;.95;Porte-t-il une cape ?;cap=.93,sh|ma=.12,vam=.6,*=.03
+uniforme;.8;Porte-t-il un uniforme ?;uni=.9,mil=.6,pol=.2,*=.05
+bleu;.9;Est-il bleu, ou habillé en bleu ?;bleu=.92,F=.06,*=.5
+vert;.9;Est-il vert, ou habillé en vert ?;vert=.92,F=.05,*=.5
+jaune;.9;Est-il jaune, ou habillé en jaune ?;jaune=.92,F=.05,*=.5
+rouge;.9;Est-il rouge, ou habillé en rouge ?;rouge=.92,F=.06,*=.5
+rose;.9;Y a-t-il beaucoup de rose sur lui ?;rose=.92,F=.03,*=.5
+noir;.9;Est-il noir, ou habillé tout en noir ?;noir=.91,F=.07,*=.5
+blanc;.9;Est-il blanc, ou habillé tout en blanc ?;blanc=.91,F=.06,*=.5
+orange;.9;Est-il orange, ou habillé en orange ?;orange=.92,F=.03,*=.5
+# --- la fiction : d'où il sort
+dessin;1.05;Le connaît-on surtout en dessin animé ?;R=.01,da=.95,mg=.8,bd=.35,jv=.12,li|ct=.12,cmc=.2,*=.03
+bd;1;Vient-il d'une bande dessinée ?;R=.01,bd=.95,cmc=.88,mg=.6,da=.06,*=.02
+film;1;L'as-tu vu au cinéma, joué par un vrai acteur ?;R&bio=.5,R=.5,fi=.95,cmc=.85,bd=.25,li&hum=.55,se=.12,da&dis&hum=.4,da=.05,my=.3,*=.08
+livre;1;Est-il né dans un livre ?;R=.02,li=.94,ct=.75,bd=.25,my=.3,fi|se=.04,*=.04
+conte;1;Vient-il d'un conte de fées ?;R=.005,ct=.93,fee=.6,*=.015
+mytho;1;Vient-il d'une légende très ancienne ou de la mythologie ?;R=.02,my=.94,ct&pas=.7,rel=.7,ct=.15,*=.03
+grec;.95;Vient-il de la mythologie grecque ?;grec=.95,my=.12,*=.01
+manga;1;Vient-il d'un manga ou d'un dessin animé japonais ?;mg=.95,oJP&jv=.12,oJP=.35,*=.008
+jeuvideo;1;Vient-il d'un jeu vidéo ?;jv&pok=.75,jv=.95,*=.02
+japon;.9;A-t-il été inventé au Japon ?;R=.01,oJP=.95,*=.01
+inventefr;.9;A-t-il été inventé en France ou en Belgique ?;R=.5,oFR|oBE=.94,oUS|oJP|oUK=.03,*=.12
+disney;1;Est-ce un personnage de Disney ?;dis=.96,px=.75,sw=.3,mv=.25,da&oUS=.1,ct=.15,*=.01
+pixar;.85;Est-il dans un film d'animation en images de synthèse ?;px=.95,dw=.92,da&dis&@recent=.8,da&@recent=.3,*=.02
+superh;1;Est-ce un super-héros, ou l'ennemi d'un super-héros ?;sh=.96,cmc=.9,sor=.03,*=.02
+marvel;1;Vient-il de l'univers Marvel ?;mv=.97,dc=.02,*=.006
+starwars;1;Vient-il de Star Wars ?;sw=.98,*=.005
+potter;1;Vient-il de l'univers de Harry Potter ?;hp=.98,*=.005
+anneaux;1;Vient-il du Seigneur des anneaux ou du Hobbit ?;lotr=.98,*=.005
+pokemon;1;Est-ce un Pokémon, ou quelqu'un qui en attrape ?;pok=.97,*=.005
+dragonball;1;Est-il dans Dragon Ball ?;db=.98,*=.004
+asterix;1;Le croise-t-on dans Astérix ?;ast=.98,*=.005
+tintin;1;Le croise-t-on dans Tintin ?;tin=.98,*=.004
+simpson;1;Habite-t-il chez les Simpson, ou à Springfield ?;sim=.98,*=.004
+thrones;1;Est-il dans Game of Thrones ?;got=.98,*=.004
+publicite;.9;Est-ce la mascotte d'une marque ?;F&pub=.93,F&toy=.2,F&sp=.4,*=.012
+comptine;.95;Le connaît-on grâce à une chanson ?;chs=.95,*=.03
+noel;1;Pense-t-on à lui surtout au moment de Noël ?;noe=.95,*=.01
+# --- la fiction : son caractère
+mechant;1;Est-ce un méchant ?;mn=.93,cr&F=.35,dic=.85,R&cr=.8,R=.03,*=.04
+magie;1;A-t-il des pouvoirs magiques ? / Est-il capable de choses impossibles pour toi et moi ?;ma|sor|fee=.94,sh=.75,db|nar|op=.8,pok=.6,R=.01,my=.4,ext|fan|vam=.45,*=.05
+sorcier;.95;Est-ce un sorcier, une sorcière ou un enchanteur ?;sor=.95,hp=.7,ma=.2,*=.012
+vole;.95;Peut-il voler dans les airs ?;vo=.94,ois=.75,R&avi=.3,R=.01,sh=.15,*=.03
+fort;.9;A-t-il une force extraordinaire ?;ft=.93,sh=.45,mus&F=.45,R&(wr|bx)=.4,db=.8,R=.03,gea&F=.4,*=.04
+epee;.95;Se bat-il avec une épée, un sabre ou une lance ?;ep=.94,gue=.45,pir=.5,R&(mil|emp)=.35,*=.02
+arc;.95;Tire-t-il à l'arc ?;arc=.95,*=.015
+fusil;.9;Se sert-il d'une arme à feu ?;arm=.93,cow=.6,pol|esp=.55,R&(cr|mil)=.45,mil=.5,*=.03
+enfant;1;Est-ce un enfant ?;en=.94,ado=.2,R=.008,*=.02
+ado;.9;Est-ce un adolescent ?;ado=.92,en=.25,R=.01,*=.05
+vieux;.9;Est-ce un vieux monsieur ou une vieille dame ?;F&vi=.94,F=.02,@plus 80
+muet;.9;Est-il incapable de parler comme toi et moi ?;np=.93,R=.01,ani&!da=.4,*=.04
+heros;.85;Est-ce le héros, le personnage principal de son histoire ?;R=.5,her=.93,ami|mn=.06,sh=.7,*=.25
+ami;.8;Est-ce surtout le fidèle ami du héros ?;R=.5,ami=.92,her=.03,mn=.02,*=.12
+drole;.8;Est-il là surtout pour faire rire ?;R&hmr=.95,R&co=.6,R=.05,dro=.9,mn=.08,*=.08
+peur;.9;Fait-il très peur ? / Ferait-il pleurer un petit enfant ?;peur=.94,mn&F=.3,R&(dic|cr)=.35,*=.02
+amour;.8;Est-ce le héros d'une histoire d'amour ?;F&amo=.9,R&cou=.35,F&roy&f=.35,*=.06
+meurt;.8;Meurt-il dans l'histoire ?;R=.5,mor=.9,mn=.25,*=.05
+enquete;1;Mène-t-il des enquêtes ?;pol=.95,jou=.3,esp=.35,*=.02
+espion;.95;Est-ce un espion ou un agent secret ?;esp=.95,pol=.06,*=.012
+pirate;1;Est-ce un pirate ?;pir|op=.95,F&mer&hum=.12,*=.008
+farwest;1;Vit-il au Far West ?;cow=.95,*=.008
+ecole;.9;Le voit-on souvent à l'école ?;eco=.93,en=.2,ado=.35,R=.02,*=.03
+voiture;.9;Le voit-on souvent avec sa voiture, ou en est-il une ?;voi=.93,R&aut=.7,*=.04
+mer;.9;Le trouve-t-on en mer, ou au bord de la mer ?;mer=.93,pir=.9,poi=.9,*=.03
+foret;.85;Vit-il dans la forêt ou dans la jungle ?;for=.93,our|ren=.35,*=.04
+passe;.9;Son histoire se passe-t-elle il y a très longtemps, avec des chevaux et des chandelles ?;R=.5,pas=.94,my|ct=.75,cow=.7,*=.05
+newyork;.85;Vit-il à New York ?;ny=.92,mv&hum=.3,R&US=.12,*=.02
+paris;.9;Son histoire se passe-t-elle à Paris ?;R=.5,F&paris=.93,oFR&li=.25,oFR=.12,*=.015
+princesse;.95;Est-ce une princesse ou un prince ?;F&roy&(dis|ct)=.9,R&roy=.45,F&roy=.4,*=.012
+orphelin;.8;A-t-il perdu ses parents ?;R=.5,orp=.92,sh=.15,*=.06
+metier;.75;Porte-t-il un costume cravate ?;cos=.92,R&(po|pr|pm)&h=.8,R&(biz|tv|jou)&h=.55,F&esp=.4,*=.04
+cheval;.95;Est-ce un cheval, ou le voit-on toujours avec son cheval ?;che&ani=.97,che=.92,cow=.6,F&gue&pas=.4,R&(emp|mil)=.35,*=.02
+singe;1;Est-ce un singe ?;sin=.96,*=.008
+lapin;1;Est-ce un lapin ?;lap=.97,*=.008
+insecte;1;Est-ce un insecte ?;ins=.95,*=.008
+cochon;1;Est-ce un cochon ?;coch=.96,*=.008
+renard;.9;Est-ce un renard ou un loup ?;ren=.95,ani&for&mn=.5,*=.01
+gants;.85;Porte-t-il des gants ?;gant=.93,sh=.45,*=.06
+violet;.9;Est-il violet, ou habillé en violet ?;violet=.92,F=.03,*=.5
+gris;.85;Est-il gris ?;gris=.9,sou|ele=.4,F=.03,*=.5
+marron;.8;Est-il marron ?;brun=.9,(sin|our|chi)&ani=.45,F=.04,*=.5
+nintendo;1;Le croise-t-on dans les jeux de Mario ou de Nintendo ?;nin=.97,pok=.3,*=.006
+friends;1;Boit-il son café au Central Perk, dans « Friends » ?;fri=.98,*=.004
+hawkins;1;Est-il dans « Stranger Things » ?;st=.98,*=.004
+zombies;.95;Est-il entouré de zombies ?;zom=.96,peur&fan=.1,*=.008
+naruto;1;Est-ce un ninja de Naruto ?;nar=.98,*=.004
+echecs;.9;Joue-t-il aux échecs ?;ech=.96,*=.02
+viking;.95;Est-ce un Viking ?;vik=.96,*=.012
+pompier;.95;Est-ce un pompier ?;pomp=.96,*=.006
+bijoux;.7;Porte-t-il de gros bijoux qui brillent ?;or=.92,R&rap=.45,*=.05
+moto;.9;Le voit-on souvent à moto ?;moto=.93,*=.02
+golf;1;Joue-t-il au golf ?;R&go=.97,*=.008
+grimpe;1;Escalade-t-il des façades ou des montagnes ?;R&cli=.97,F&vo=.03,*=.008

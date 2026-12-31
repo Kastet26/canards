@@ -1,0 +1,190 @@
+# R ch
+*Michael Jackson;1958-2009;h US pop dan fam cp gant;Faisait-il le moonwalk avec un seul gant ?
+*Elvis Presley;1935-1977;h US rk ac bio;Le surnommait-on « le King », banane sur la tête ?
+*Madonna;1958;f US pop dan bl un ac;Était-elle « Like a Virgin » ?
+*Beyoncé;1981;f US pop dan un cou lg grp;Était-elle dans les Destiny's Child avant « Single Ladies » ?
+*Rihanna;1988;f LAT pop un dan ric ta biz;Nous abritait-elle sous son « Umbrella » ?
+*Lady Gaga;1986;f US pop ps bl dan ac osc;A-t-elle porté une robe en viande ?
+*Taylor Swift;1989;f US pop bl mu cou;Ses fans échangent-ils des bracelets d'amitié ?
+*Shakira;1977;f LAT pop un dan bl lg cou;Ses hanches ne mentent-elles pas ?
+*Britney Spears;1981;f US pop bl dan;Avait-elle un uniforme d'écolière dans « Baby One More Time » ?
+*Katy Perry;1984;f US pop ps;A-t-elle embrassé une fille et rugi ?
+*Ariana Grande;1993;f US pop pet lg sr ac;Porte-t-elle une immense queue de cheval ?
+*Billie Eilish;2001;f US pop osc;S'habille-t-elle très large, avec « Bad Guy » ?
+*Dua Lipa;1995;f UK pop dan;Chante-t-elle « Levitating » et « New Rules » ?
+*Adele;1988;f UK un bl osc;Disait-elle « Hello » au téléphone ?
+*Amy Winehouse;1983-2011;f UK ta trg bio je;Refusait-elle d'aller en cure, avec son chignon géant ?
+*Miley Cyrus;1992;f US pop bl sr fam;Était-elle Hannah Montana avant sa boule de démolition ?
+*Selena Gomez;1992;f US pop sr ac;Était-elle une sorcière de Waverly Place ?
+*Justin Bieber;1994;h CA pop ta net;A-t-il fait hurler les ados avec « Baby » ?
+*Ed Sheeran;1991;h UK pop rx mu ta;Est-ce un rouquin avec une petite guitare et « Shape of You » ?
+*Bruno Mars;1985;h US pop ps dan pet cp mu;Met-il l'ambiance avec « Uptown Funk » ?
+*Harry Styles;1994;h UK pop grp ta ac;Est-ce l'ex-One Direction au boa et au « Watermelon » ?
+*The Weeknd;1990;h CA pop ps;S'est-il montré le visage en sang pour « Blinding Lights » ?
+*Eminem;1972;h US rap ps un bl ac osc;Était-il dans « 8 Mile » ?
+*Snoop Dogg;1971;h US rap ps lg;Est-ce un rappeur au nom de chien, tout en longueur ?
+*50 Cent;1975;h US rap ps mus;Porte-t-il un nom de petite monnaie ?
+*Jay-Z;1969;h US rap ps cou biz ric;Est-ce le mari de Beyoncé ?
+*Kanye West;1977;h US rap cou mode;A-t-il interrompu Taylor Swift sur scène ?
+*Drake;1986;h CA rap un ba;Dansait-il dans des cubes colorés pour « Hotline Bling » ?
+Tupac Shakur;1971-1996;h US rap trg je bio cv ta;Est-ce le rappeur au bandana tué à Las Vegas ?
+The Notorious B.I.G.;1972-1997;h US rap trg je bio ps;Est-ce le rappeur géant de Brooklyn, rival de Tupac ?
+Kendrick Lamar;1987;h US rap;A-t-il eu un prix Pulitzer et chanté au Super Bowl 2025 ?
+Travis Scott;1991;h US rap ps;A-t-il eu un menu à son nom dans un fast-food ?
+Pharrell Williams;1973;h US pop cp mode;Est-il « Happy » avec un grand chapeau ?
+Will Smith;1968;h US -ch ac sr rap fam osc;Était-il « le Prince de Bel-Air » ?
+Nicki Minaj;1982;f US LAT rap ps;Est-ce la rappeuse aux perruques roses de « Super Bass » ?
+Cardi B;1992;f US rap ps ta;Est-ce une rappeuse du Bronx aux ongles immenses ?
+Coolio;1963-2022;h US rap ps un;Vivait-il dans un « Gangsta's Paradise » ?
+Vanilla Ice;1967;h US rap ps;Chantait-il « Ice Ice Baby » ?
+MC Hammer;1962;h US rap ps dan;Portait-il un pantalon bouffant, intouchable ?
+*Freddie Mercury;1946-1991;h UK rk ms ps grp bio mu;Est-ce la voix moustachue de Queen ?
+*John Lennon;1940-1980;h UK rk lu trg grp mu cou;Imaginait-il un monde sans frontières, lunettes rondes au nez ?
+*Paul McCartney;1942;h UK rk grp mu;Chantait-il « Yesterday » et marchait-il pieds nus sur un passage piéton ?
+Ringo Starr;1940;h UK rk grp ps ba lu;Était-il le batteur des Beatles ?
+George Harrison;1943-2001;h UK rk grp mu ba;Était-il le plus discret des Beatles, à la guitare ?
+*Les Beatles;1960-1970;n UK rk grp gro mu;Vivaient-ils dans un sous-marin jaune ?
+*Les Rolling Stones;1962;n UK rk grp gro;Leur logo est-il une bouche qui tire la langue ?
+*Mick Jagger;1943;h UK rk grp dan;Est-ce le chanteur aux grosses lèvres des Rolling Stones ?
+Keith Richards;1943;h UK rk grp mu;A-t-il joué le père de Jack Sparrow ?
+*Queen;1970;n UK rk grp gro;Ont-ils chanté une « Rhapsodie » de Bohême ?
+*ABBA;1972;n EUR pop grp gro eur cou;Ont-ils gagné l'Eurovision avec « Waterloo » ?
+*AC/DC;1973;n AUS rk grp gro;Sont-ils sur l'autoroute de l'enfer, avec un guitariste en écolier ?
+Angus Young;1955;h AUS rk grp mu pet;Joue-t-il de la guitare en short d'écolier ?
+Metallica;1981;n US rk grp gro;Est-ce le groupe métal d'« Enter Sandman » ?
+Nirvana;1987-1994;n US rk grp gro;Un bébé nageait-il sur leur pochette d'album ?
+Kurt Cobain;1967-1994;h US rk grp trg je bl mu;Était-il le chanteur blond de Nirvana ?
+Guns N' Roses;1985;n US rk grp gro;Chantaient-ils « November Rain » ?
+Slash;1965;h US UK rk grp mu ps un cp fr lg;Joue-t-il de la guitare avec un haut-de-forme et des boucles ?
+Pink Floyd;1965;n UK rk grp gro;Ont-ils construit un mur et éclairé un prisme ?
+Led Zeppelin;1968;n UK rk grp gro;Montaient-ils un escalier vers le paradis ?
+The Doors;1965;n US rk grp gro;Chantaient-ils « Light My Fire » ?
+Jim Morrison;1943-1971;h US rk grp je trg lg bio;Est-il enterré au Père-Lachaise, à Paris ?
+Jimi Hendrix;1942-1970;h US rk mu je trg;Mettait-il le feu à sa guitare ?
+Janis Joplin;1943-1970;f US rk je trg lg lu;Demandait-elle une Mercedes au Seigneur ?
+*Bob Marley;1945-1981;h LAT lg rg bio;Est-ce le roi du reggae ?
+*Bob Dylan;1941;h US ps mu nob bio fr;A-t-il eu le prix Nobel de littérature en chantant ?
+*David Bowie;1947-2016;h UK rk ps ac;Était-il Ziggy Stardust, avec un éclair sur le visage ?
+*Elton John;1947;h UK pop mu ps lu osc bio;Porte-t-il des lunettes extravagantes au piano ?
+*George Michael;1963-2016;h UK pop ps grp;L'entend-on tous les Noëls avec « Last Christmas » ?
+*Prince;1958-2016;h US pop un mu pet;A-t-il remplacé son nom par un symbole ?
+*Stevie Wonder;1950;h US mu lu ps;Est-ce un génie aveugle au piano, « Superstition » ?
+Ray Charles;1930-2004;h US mu lu bio;Chantait-il « Hit the Road Jack » avec des lunettes noires ?
+*Tina Turner;1939-2023;f US rk ps dan cou;Était-elle « Simply the Best » ?
+*Whitney Houston;1963-2012;f US pop ac trg bio;Est-elle « The Bodyguard » en chanson ?
+Aretha Franklin;1942-2018;f US bio;Est-ce la reine de la soul qui réclamait du « Respect » ?
+Diana Ross;1944;f US pop grp;Était-elle la star des Supremes ?
+*Cher;1946;f US pop un ps ac osc;Croyait-elle à la vie après l'amour ?
+*Mariah Carey;1969;f US pop;Sort-elle du frigo chaque hiver pour Noël ?
+*Jennifer Lopez;1969;f US pop dan ac cou;Chante-t-elle « Let's Get Loud » et dit-on J.Lo ?
+*Christina Aguilera;1980;f US pop bl;Est-ce la chanteuse de « Dirrty » et « Beautiful » ?
+*Pink;1979;f US pop ps bl ta;Porte-t-elle un nom de couleur et chante-t-elle suspendue en l'air ?
+Avril Lavigne;1984;f CA rk bl;Chantait-elle « Complicated » avec une cravate ?
+Alicia Keys;1981;f US mu ps;Chante-t-elle New York au piano ?
+Norah Jones;1979;f US mu;Chante-t-elle « Don't Know Why » ?
+Sia;1975;f AUS pop un bl;Cache-t-elle son visage sous une perruque ?
+Lana Del Rey;1985;f US ps;Est-ce la voix mélancolique de « Summertime Sadness » ?
+Olivia Rodrigo;2003;f US pop sr;A-t-elle eu son « Drivers License » ?
+Sabrina Carpenter;1999;f US pop bl pet sr;Boit-elle un « Espresso » en étant toute petite ?
+Kylie Minogue;1968;f AUS pop bl pet dan;N'arrive-t-elle pas à te sortir de sa tête, la la la ?
+Rosalía;1992;f ES un pop;Est-ce la Catalane de « Malamente » ?
+Bad Bunny;1994;h LAT rap ps;Est-ce le Portoricain au nom de lapin ?
+Luis Fonsi;1978;h LAT;A-t-il fait danser le monde « Despacito » ?
+Ricky Martin;1971;h LAT pop dan;Vivait-il « la vida loca » ?
+Enrique Iglesias;1975;h ES pop fam;Est-ce le fils de Julio, avec « Bailando » ?
+*Julio Iglesias;1943;h ES fam;Est-ce un séducteur espagnol qui n'a « pas changé » ?
+Luciano Pavarotti;1935-2007;h IT cla ba gros;Est-ce un ténor italien avec un mouchoir blanc ?
+*Andrea Bocelli;1958;h IT cla;Est-ce un ténor aveugle, avec « Con te partirò » ?
+Maria Callas;1923-1977;f EUR cla bio;L'appelait-on « la Diva » de l'opéra ?
+Eros Ramazzotti;1963;h IT pop;Est-ce l'Italien de « Più bella cosa » ?
+Laura Pausini;1974;f IT;Chantait-elle « La solitudine » ?
+Toto Cutugno;1943-2023;h IT eur;Était-il « L'Italiano » ?
+Umberto Tozzi;1952;h IT;Chantait-il « Ti amo » et « Gloria » ?
+Gala;1975;f IT pop un;Est-elle « Freed from Desire », na na na na ?
+Zucchero;1955;h IT ps un cp mu;Porte-t-il le nom du sucre en italien ?
+Gigi D'Agostino;1967;h IT el;Est-ce le DJ de « L'Amour toujours » ?
+Måneskin;2016;n IT rk grp gro eur;Ont-ils gagné l'Eurovision en rock italien en 2021 ?
+Conchita Wurst;1988;h EUR eur ba ps lg;A-t-il gagné l'Eurovision avec une barbe et une robe ?
+Loreen;1983;f EUR eur un lg;A-t-elle gagné deux fois l'Eurovision pour la Suède ?
+*Björk;1965;f EUR un;A-t-elle porté une robe en forme de cygne et vient-elle d'Islande ?
+*Bonnie Tyler;1951-2026;f UK rk bl ps;Est-ce la voix cassée de « Total Eclipse of the Heart » ?
+Rod Stewart;1945;h UK rk bl;Demandait-il « Da Ya Think I'm Sexy » ?
+Phil Collins;1951;h UK grp mu cv;Battait-il la batterie d'« In the Air Tonight » ?
+Sting;1951;h UK rk ps un bl grp;Était-il le chanteur de Police, « Roxanne » ?
+Bono;1960;h EUR rk ps un lu grp;Est-ce le chanteur de U2 ?
+U2;1976;n EUR rk grp gro;Est-ce un groupe irlandais au nom d'avion espion ?
+*Coldplay;1996;n UK rk pop grp gro;Distribuent-ils des bracelets lumineux à leurs concerts ?
+Oasis;1991;n UK rk grp gro fam;Est-ce le groupe de deux frères qui se détestent ?
+Radiohead;1985;n UK rk grp gro;Est-ce le groupe de « Creep » ?
+Muse;1994;n UK rk grp gro;Est-ce le groupe de « Plug In Baby » ?
+The Cure;1978;n UK rk grp gro;Leur chanteur a-t-il les cheveux en pétard et du rouge à lèvres ?
+Depeche Mode;1980;n UK el grp gro;Ont-ils profité du silence, « Enjoy the Silence » ?
+Gorillaz;1998;n UK grp gro da;Est-ce un groupe dessiné ?
+Spice Girls;1994;n UK pop grp gro dan;Étaient-elles cinq à savoir ce qu'elles veulent vraiment ?
+One Direction;2010;n UK pop grp gro;Étaient-ils cinq garçons nés dans X Factor ?
+Backstreet Boys;1993;n US pop grp gro dan;Le voulaient-ils « that way » ?
+Boy George;1961;h UK pop ps cp;Chantait-il « Karma Chameleon » très maquillé ?
+Rick Astley;1966;h UK pop rx net;Ne te laissera-t-il jamais tomber, même par piège sur internet ?
+James Blunt;1974;h UK;Disait-il « You're Beautiful » ?
+Robbie Williams;1974;h UK pop grp ta bio;Chantait-il « Angels » après Take That ?
+Sam Smith;1992;n UK pop osc;Chante-t-on « Stay with Me » avec cette voix ?
+Lewis Capaldi;1996;h UK pop;Est-ce l'Écossais de « Someone You Loved » ?
+Susan Boyle;1961;f UK tv;A-t-elle stupéfié un jury de télé en chantant un air des « Misérables » ?
+Frank Sinatra;1915-1998;h US ac osc cp;L'appelait-on « The Voice », « My Way » ?
+Louis Armstrong;1901-1971;h US mu;Trouvait-il ce monde merveilleux, trompette à la main ?
+Ella Fitzgerald;1917-1996;f US;Est-ce la reine du jazz et du scat ?
+Billie Holiday;1915-1959;f US ps bio;Chantait-elle « Strange Fruit », une fleur dans les cheveux ?
+Nina Simone;1933-2003;f US mu ps;Est-ce la pianiste de « Feeling Good » et « My Baby Just Cares for Me » ?
+James Brown;1933-2006;h US dan bio;Était-il « Sex Machine » ?
+Barry White;1944-2003;h US gros ps;Avait-il une voix très, très grave pour les slows ?
+Gloria Gaynor;1943;f US ps;Survivra-t-elle, comme elle le chante ?
+Donna Summer;1948-2012;f US ps el;Est-ce la reine du disco, « I Feel Love » ?
+Village People;1977;n US grp gro dan;Étaient-ils déguisés en policier, cow-boy et ouvrier ?
+Bee Gees;1958-2003;n UK AUS grp gro fam;Chantaient-ils « Stayin' Alive » avec des voix aiguës ?
+Dolly Parton;1946-2026;f US bl ac;Est-ce la reine de la country, « Jolene » ?
+Johnny Cash;1932-2003;h US noir bio mu;L'appelait-on « l'homme en noir » ?
+Bruce Springsteen;1949;h US rk mu bio;L'appelle-t-on « The Boss » ?
+Lenny Kravitz;1964;h US rk mu ta ac lg fam;Est-il parti « Fly Away » avec une guitare et des lunettes noires ?
+Alice Cooper;1948;h US rk ps lg;Se maquille-t-il les yeux en noir et joue-t-il avec des serpents ?
+Marilyn Manson;1969;h US rk ps;Son nom mélange-t-il une actrice et un criminel ?
+Ozzy Osbourne;1948-2025;h UK rk lg lu grp ra;A-t-il croqué une chauve-souris sur scène ?
+Iggy Pop;1947;h US rk ps;Chante-t-il torse nu « The Passenger » ?
+KISS;1973;n US rk grp gro;Avaient-ils le visage peint en noir et blanc et la langue pendante ?
+Linkin Park;1996;n US rk grp gro;Est-ce le groupe d'« In the End » ?
+Red Hot Chili Peppers;1983;n US rk grp gro;Portent-ils un nom de piment ?
+Green Day;1987;n US rk grp gro;Est-ce le groupe d'« American Idiot » ?
+Daddy Yankee;1976;h LAT rap ps;Voulait-il plus de « Gasolina » ?
+*BTS;2013;n ASI pop grp gro dan;Est-ce le plus célèbre groupe de K-pop, avec sept garçons ?
+Blackpink;2016;n ASI pop grp gro dan;Est-ce un quatuor féminin de K-pop en noir et rose ?
+Psy;1977;h ASI pop un ps dan lu net;Dansait-il comme à cheval dans « Gangnam Style » ?
+Youssou N'Dour;1959;h AFR;Chantait-il « 7 Seconds » avec Neneh Cherry ?
+Myriam Makeba;1932-2008;f AFR;L'appelait-on « Mama Africa », « Pata Pata » ?
+Cesária Évora;1941-2011;f AFR;Chantait-elle pieds nus, venue du Cap-Vert ?
+Angélique Kidjo;1960;f AFR;Est-ce la Béninoise d'« Agolo » ?
+Alpha Blondy;1953;h AFR rg ps;Est-ce le reggaeman ivoirien de « Brigadier Sabari » ?
+Tiken Jah Fakoly;1968;h AFR rg ps;Est-ce un reggaeman ivoirien qui veut « ouvrir les frontières » ?
+Oum Kalthoum;1898-1975;f ORI lu;Est-ce « l'Astre de l'Orient » égyptien ?
+Fairuz;1934;f ORI un ps;Est-ce la grande voix du Liban ?
+Jimmy Cliff;1944-2025;h LAT rg ps;Voulait-il « Reggae Night » ?
+Compay Segundo;1907-2003;h LAT cp mu;Était-ce le vieux Cubain au chapeau du Buena Vista Social Club ?
+Gloria Estefan;1957;f LAT pop;Faisait-elle la « Conga » avec sa Miami Sound Machine ?
+Avicii;1989-2018;h EUR el -ch ps un je trg;Est-ce le DJ suédois de « Wake Me Up » ?
+Calvin Harris;1984;h UK el -ch ps;Est-ce le DJ écossais de « Summer » ?
+Fatboy Slim;1963;h UK el -ch ps;Est-ce le DJ de « Right Here, Right Now » ?
+Tiësto;1969;h EUR el -ch ps un;Est-ce le DJ néerlandais qui a joué aux Jeux d'Athènes ?
+Moby;1965;h US el ps un cv lu;Est-ce un musicien électro chauve au nom de baleine ?
+Kraftwerk;1970;n DE el -ch grp gro;Est-ce un groupe électro allemand sur l'autoroute, façon robots ?
+Scorpions;1965;n DE rk grp gro;Sifflent-ils dans « Wind of Change » ?
+Rammstein;1994;n DE rk grp gro;Est-ce un groupe allemand avec des lance-flammes ?
+Nena;1960;f DE pop un ps;Avait-elle 99 ballons ?
+Lou Bega;1975;h DE pop ps cp;Comptait-il ses conquêtes dans « Mambo No. 5 » ?
+Modern Talking;1984;n DE pop grp gro;Est-ce le duo de « You're My Heart, You're My Soul » ?
+Aqua;1994;n EUR pop grp gro;Chantaient-ils une poupée dans un monde de plastique ?
+Ace of Base;1990;n EUR pop grp gro;Voyaient-ils un signe, « All That She Wants » ?
+Europe;1979;n EUR rk grp gro;Est-ce « The Final Countdown » ?
+Roxette;1986;n EUR pop grp gro;Est-ce le duo suédois de « The Look » ?
+Eurythmics;1980;n UK pop grp gro;Est-ce le duo de « Sweet Dreams » ?
+Las Ketchup;2002;n ES pop grp gro fam dan;Faisaient-elles « Aserejé », la danse de l'été 2002 ?
+Los del Río;1962;n ES grp gro dan;A-t-on dansé leur « Macarena » partout ?
+Gipsy Kings;1978;n grp gro mu FR;Chantent-ils « Djobi Djoba » ?
+O-Zone;1998;n EUR pop grp gro;Chantaient-ils « Ma-ia-hii » ?

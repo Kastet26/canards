@@ -1,0 +1,179 @@
+# F ct oFR hum
+*Le Petit Chaperon rouge;1697;f en rouge cap for her cp;Apporte-t-elle une galette et un petit pot de beurre ?
+*Le Grand Méchant Loup;1697;h ani -hum mn for;Se déguise-t-il en grand-mère ?
+La Mère-Grand;1697;f vi for lu;A-t-elle été mangée avant sa petite-fille ?
+*Le Petit Poucet;1697;h en pet for fam her;Sème-t-il des cailloux ?
+*L'Ogre;1697;h gea mn peur gros ba;A-t-il des bottes de sept lieues et de très bons couteaux ?
+*Barbe-Bleue;1697;h ba bleu mn mor ric;Interdit-il à sa femme d'ouvrir un cabinet ?
+Peau d'Âne;1694;f roy cap her;Porte-t-elle une robe couleur du temps, cachée sous une peau ?
+*Le Prince charmant;1697;h roy amo cap ep;Arrive-t-il toujours à la fin pour un baiser ?
+La Fée Marraine;1697;f fee ma vi;Change-t-elle une citrouille en carrosse ?
+La Fée Carabosse;1690;f fee ma mn vi;Est-ce la méchante fée bossue qu'on a oublié d'inviter ?
+*Hansel et Gretel;1812;n en gro duo fam for DE;Trouvent-ils une maison en pain d'épices ?
+*Boucle d'or;1837;f en bl for oUK;A-t-elle goûté la soupe de trois ours ?
+*Les Trois Petits Cochons;1853;n ani -hum coch gro fam oUK;Construisent-ils en paille, en bois et en briques ?
+Jack et le Haricot magique;1734;h en oUK;A-t-il grimpé sur une plante jusqu'au château d'un géant ?
+Le Joueur de flûte de Hamelin;1300;h mu DE ma;A-t-il entraîné des rats, puis des enfants ?
+La Petite Fille aux allumettes;1845;f en mor EUR;Meurt-elle de froid en se réchauffant avec une flamme ?
+La Petite Poucette;1835;f pet EUR;Est-elle née dans une fleur, pas plus grande qu'un pouce ?
+Le Vilain Petit Canard;1843;h ani -hum ois EUR;Est-ce en réalité un cygne ?
+Le Petit Soldat de plomb;1838;h obj toy -hum mil uni amo EUR;N'a-t-il qu'une jambe et aime-t-il une danseuse en papier ?
+La Princesse au petit pois;1835;f roy EUR;A-t-elle mal dormi sur vingt matelas ?
+*Ali Baba;1710;h ORI ric;Connaît-il la formule « Sésame, ouvre-toi » ?
+Sinbad le marin;1710;h ORI mer exp;A-t-il fait sept voyages en mer ?
+Shéhérazade;1000;f ORI roy;Raconte-t-elle une histoire par nuit pour rester en vie ?
+Baba Yaga;1755;f sor mn vi RUS;Vit-elle dans une cabane sur pattes de poulet ?
+La Chèvre de monsieur Seguin;1866;f ani -hum blanc mor for;S'est-elle battue toute la nuit contre un loup ?
+La Cigale;1668;f ani -hum ins ch;Chante-t-elle tout l'été sans rien mettre de côté ?
+La Fourmi;1668;f ani -hum ins;N'est-elle pas prêteuse ?
+Le Corbeau (de La Fontaine);1668;h ani -hum ois noir;Ouvre-t-il un large bec et perd-il son fromage ?
+Le Lièvre et la Tortue;1668;n ani -hum lap din duo gro;Font-ils la course la plus célèbre des fables ?
+# F
+*Le Père Noël;1823;h hum vi ba rouge gros cp noe ma vo voi her;Passe-t-il par la cheminée ?
+La Mère Noël;1849;f hum vi noe rouge;Est-ce la femme de l'homme aux rennes ?
+Rodolphe, le renne au nez rouge;1939;h ani noe vo rouge;Éclaire-t-il un traîneau avec son nez ?
+Le Père Fouettard;1552;h hum mn noir ba noe;Donne-t-il des coups de martinet aux enfants pas sages ?
+*La Petite Souris;1700;f ani sou pet ma np;Échange-t-elle des dents contre des pièces ?
+Le Lapin de Pâques;1682;h ani lap ma np;Cache-t-il des œufs dans le jardin ?
+Les Cloches de Pâques;1700;n obj vo gro;Reviennent-elles de Rome avec du chocolat ?
+*Le Marchand de sable;1700;h hum ma vo;Endort-il les enfants avec une poignée de sable ?
+Le Croque-mitaine;1500;h mon mn peur;Se cache-t-il sous le lit ou dans le placard ?
+*La Mort;1400;n fan noir cap peur;Porte-t-elle une faux ?
+*Le Diable;500;h mon rouge mn ma peur rel;A-t-il des cornes, une fourche et très chaud ?
+*Dieu;-1000;h vi ba rel ma vo hum;Aurait-il tout fait en six jours avant de se reposer ?
+Un Ange;-500;n vo blanc rel hum;A-t-il des ailes et une auréole ?
+*Cupidon;-500;h my vo arc en amo bl fr hum;Tire-t-il des flèches sur les amoureux ?
+*La Licorne;-400;f che blanc ma rose ani;Est-ce un cheval avec une corne ?
+*Nessie, le monstre du Loch Ness;1933;f din mer gea oUK np ani;Se cache-t-il dans un lac d'Écosse ?
+*Le Yéti;1921;h mon blanc gea np ASI;Laisse-t-il de grandes traces dans la neige ?
+Bigfoot;1958;h mon gea np for oUS;Est-ce le cousin américain et velu de l'homme des neiges ?
+Le Loup-garou;1500;h mon peur ani for;Se transforme-t-il à la pleine lune ?
+La Bête du Gévaudan;1764;f mon peur ani mn np for;A-t-elle terrorisé la Lozère sous Louis XV ?
+Le Dahu;1900;h ani np dro oFR;A-t-il deux pattes plus courtes pour marcher à flanc de montagne ?
+Une Momie;1903;n fan peur AFR np;Est-elle enveloppée de bandelettes ?
+Un Zombie;1968;n fan peur mn np;Marche-t-il lentement en cherchant des cerveaux ?
+Un Petit Homme vert;1950;h ext vert esf;Descend-il d'une soucoupe volante ?
+# F my hum
+*Zeus;-800;h roy ba ma mus vi grec;Lance-t-il la foudre du haut de l'Olympe ?
+Héra;-800;f roy ma grec;Est-ce la femme très jalouse du roi des dieux ?
+*Poséidon;-800;h mer ba roy ma grec;Règne-t-il sur la mer avec un trident ?
+*Athéna;-800;f gue ma cp grec;Est-elle née tout armée du crâne de son père ?
+*Aphrodite;-800;f amo ma mer grec;Est-elle née de l'écume, déesse de l'amour ?
+Apollon;-800;h ma mu be arc grec;Est-ce le dieu du soleil et de la musique ?
+Artémis;-800;f ma arc for grec;Est-ce la déesse de la chasse ?
+Arès;-800;h ma gue mn grec;Est-ce le dieu grec de la guerre ?
+Hermès;-800;h ma vo cp grec;Porte-t-il des sandales ailées ?
+Dionysos;-800;h ma dro grec;Est-ce le dieu du vin et de la fête ?
+Héphaïstos;-800;h ma ba grec;Est-ce le forgeron boiteux des dieux ?
+*Ulysse;-750;h mer gue roy arc her ba grec;A-t-il mis dix ans à rentrer chez lui ?
+Pénélope;-750;f roy amo grec;Défait-elle la nuit ce qu'elle tisse le jour ?
+*Achille;-750;h gue mor ep grec;A-t-il un point faible au talon ?
+Hélène de Troie;-750;f roy amo grec;Une guerre a-t-elle éclaté pour sa beauté ?
+Hector;-750;h gue mor ep roy grec;Est-ce le prince défenseur de Troie ?
+*Méduse;-700;f mon mn peur grec;A-t-elle des serpents à la place des cheveux ?
+Persée;-700;h gue ep vo her grec;A-t-il coupé la tête de la Gorgone ?
+*Icare;-500;h vo mor grec;S'est-il trop approché du soleil ?
+*Œdipe;-450;h roy mor grec;A-t-il épousé sa mère sans le savoir ?
+Le Sphinx;-700;n mon chat grec;Pose-t-il des énigmes, avec un corps de lion ?
+*Le Minotaure;-600;h mon peur mn grec;Vit-il au centre d'un labyrinthe ?
+Thésée;-600;h gue ep her grec;A-t-il suivi un fil pour sortir d'un labyrinthe ?
+Ariane;-600;f amo roy grec;A-t-elle prêté son fil ?
+Le Cyclope;-750;h mon gea mn grec;N'a-t-il qu'un œil, crevé par « Personne » ?
+*Cerbère;-700;h mon chi mn np grec;Est-ce un chien à trois têtes ?
+Pégase;-700;h che vo blanc np grec;Est-ce un cheval ailé ?
+Prométhée;-700;h ma grec;Un aigle lui mange-t-il le foie chaque jour ?
+*Pandore;-700;f grec;A-t-elle ouvert une boîte qu'il ne fallait pas ouvrir ?
+*Narcisse;-300;h be mor grec;Est-il tombé amoureux de son reflet ?
+Atlas;-700;h ft gea mus grec;Porte-t-il le ciel sur ses épaules ?
+Sisyphe;-700;h grec;Pousse-t-il un rocher pour l'éternité ?
+Midas;-500;h roy ric grec;Change-t-il en or tout ce qu'il touche ?
+Orphée;-500;h mu amo grec;S'est-il retourné trop tôt en sortant des Enfers ?
+Jason (et les Argonautes);-500;h mer gue her grec;Cherchait-il la Toison d'or ?
+Une Sirène;-750;f mer ch poi lg grec;Est-elle à moitié poisson et chante-t-elle pour les marins ?
+Bacchus;-300;h ma dro gros grec;Est-ce le dieu romain du vin ?
+Romulus et Rémus;-300;n en gro fam duo IT;Ont-ils été allaités par une louve ?
+*Odin;800;h ba vi ma roy cp;Est-ce le dieu borgne des Vikings ?
+Osiris;-2400;h AFR vert roy ma mor;A-t-il été découpé en morceaux, en dieu égyptien ?
+*Anubis;-3000;h AFR ani noir ma;A-t-il une tête de chacal ?
+Horus;-3000;h AFR ani ois ma;A-t-il une tête de faucon ?
+Isis;-2400;f AFR ma;Est-ce la déesse égyptienne qui a recollé son mari ?
+Ganesh;400;h ASI ele gros ma;Est-ce un dieu à tête d'éléphant ?
+*Adam;-900;h rel;A-t-il croqué la pomme, sans nombril ?
+*Ève;-900;f rel lg;Un serpent lui a-t-il conseillé un fruit ?
+*Noé;-900;h rel ba vi mer;A-t-il embarqué un couple de chaque espèce ?
+Goliath;-900;h rel gea gue mor mn;Est-ce un géant vaincu par une fronde ?
+David (contre Goliath);-900;h rel roy pet;A-t-il battu un géant avec un caillou ?
+Samson;-900;h rel ft lg mus mor;Sa force était-elle dans ses cheveux ?
+Dalila;-900;f rel mn;A-t-elle coupé les cheveux d'un homme trop fort ?
+Le roi Salomon;-900;h rel roy;A-t-il proposé de couper un bébé en deux ?
+Jonas;-700;h rel mer;A-t-il passé trois jours dans une baleine ?
+Judas;30;h rel mn;A-t-il trahi son ami pour trente pièces d'argent ?
+# F pub
+*Ronald McDonald;1963;h hum rx jaune rouge dro oUS enf;Est-ce un clown qui vend des hamburgers ?
+*Monsieur Propre;1957;h hum cv mus blanc oUS;A-t-il une boucle d'oreille et un sol qui brille ?
+*Bibendum;1898;h obj blanc gros oFR;Est-il fait de pneus ?
+*La Vache qui rit;1921;f ani rouge oFR;Porte-t-elle des boîtes de fromage en boucles d'oreilles ?
+*Marianne;1792;f hum cp oFR po;A-t-elle un bonnet phrygien et son buste dans les mairies ?
+*La Joconde;1503;f hum IT pe -pub np;A-t-elle un sourire mystérieux au Louvre ?
+La statue de la Liberté;1886;f obj gea ny vert oFR -pub cp;Tient-elle une torche à l'entrée d'un port ?
+Le Penseur (de Rodin);1904;h obj np -pub mus oFR;Est-il assis nu, le poing sous le menton, en bronze ?
+Le Manneken-Pis;1619;h obj en pet oBE -pub np;Fait-il pipi dans une rue de Bruxelles ?
+Le Coq gaulois;1200;h ani ois oFR -pub sp;Chante-t-il les pieds dans… la boue, sur le maillot des Bleus ?
+Footix;1998;h ani ois bleu oFR sp dro;Est-ce la mascotte de la Coupe du monde 98 ?
+Les Phryges;2022;n obj rouge gro oFR sp;Sont-elles les mascottes en bonnet des Jeux de Paris ?
+Quicky, le lapin de Nesquik;1973;h ani lap brun enf oUS;Est-ce un lapin qui boit du chocolat ?
+Tony le tigre;1952;h ani chat orange oUS bleu;Rugit-il « Ils sont grrrands ! » pour des céréales ?
+Le Géant vert;1928;h hum vert gea oUS;Vend-il du maïs, « ho ho ho » ?
+Captain Igloo;1967;h hum mer uni ba cp oUK;Vend-il du poisson pané ?
+Uncle Ben's;1946;h hum vi oUS;Était-il sur des paquets de riz ?
+Les M&M's;1954;n obj gro dro rouge jaune oUS;Sont-ils des bonbons qui fondent dans la bouche, pas dans la main ?
+Cetelem (le bonhomme vert);2004;h vert dro oFR mon;Est-ce un petit bonhomme vert qui prête de l'argent ?
+Géraldine de Groupama (Cerise);2003;f hum vert oFR;Est-ce la conseillère en vert d'une assurance ?
+L'Oncle Sam;1812;h hum vi ba cp bleu oUS po;Pointe-t-il le doigt : « I want you » ?
+Malabar;1969;h hum mus bl jaune oFR;Est-ce un blond musclé sur un chewing-gum ?
+Mère Denis;1893;f hum vi R -F oFR FR;Disait-elle « C'est ben vrai, ça ! » devant une machine à laver ?
+# F toy obj
+Action Man;1966;h hum mil arm oUK;Est-ce un soldat articulé pour garçons ?
+Un Playmobil;1974;n hum pet DE;A-t-il les jambes qui ne se plient pas et « en avant les histoires » ?
+Un Furby;1998;n ani dro oUS;Est-ce une peluche électronique à grands yeux qui baragouine ?
+Un Tamagotchi;1996;n oJP pet;Meurt-il si on oublie de le nourrir ?
+Polly Pocket;1989;f hum pet bl oUK;Tient-elle dans une petite boîte ronde ?
+Un Troll (la poupée aux cheveux dressés);1959;n EUR rose dro;A-t-il les cheveux fluo dressés tout droit ?
+Guignol;1808;h hum th dro cp oFR;Frappe-t-il le gendarme avec un bâton ?
+Gnafron;1808;h hum th dro cp oFR rouge;Est-ce le copain amateur de beaujolais d'une marionnette lyonnaise ?
+Polichinelle;1600;h hum th dro IT;Est-il bossu, avec un secret que tout le monde connaît ?
+Arlequin;1580;h hum th dro IT mq;Son costume est-il fait de losanges ?
+Pierrot;1680;h hum th blanc noir;A-t-il une plume, au clair de la lune ?
+Labubu;2015;n mon toy ASI pet dro;Est-ce une peluche à dents pointues accrochée aux sacs ?
+# F chs hum oFR
+Frère Jacques;1780;h rel;Dort-il quand sonnent les matines ?
+La Mère Michel;1820;f vi;A-t-elle perdu son chat ?
+Le Père Lustucru;1820;h;A-t-il rendu un chat contre un baiser, ou pas ?
+Cadet Rousselle;1792;h dro;A-t-il trois maisons ?
+Malbrough;1709;h mil mor;S'en va-t-il en guerre, mironton mironton mirontaine ?
+La Bergère (Il pleut);1780;f;Doit-elle presser ses blancs moutons ?
+La Madelon;1914;f cui;Sert-elle à boire aux soldats ?
+Jean Petit;1800;h dan;Danse-t-il de son doigt, de sa main, de son bras ?
+Une Souris verte;1700;f ani sou vert -hum;La trempe-t-on dans l'huile, puis dans l'eau ?
+Baby Shark;2015;n ani poi mer jaune enf -hum fam;Fait-il « doo doo doo » avec toute sa famille ?
+Crazy Frog;2003;h ani din vert bleu moto dro -oFR -hum;Fait-il « ding ding » sur une moto invisible ?
+Pigloo;2006;h ani ois bleu enf -hum ch;Est-ce un petit pingouin qui chantait « Le Papa Pingouin » ?
+René la Taupe;2009;h ani -hum dro ch lu;Est-ce une taupe grossière des sonneries de portable ?
+Bébé Lilly;2006;f en ch enf;Est-ce un bébé de synthèse qui chantait « Allô Papy » ?
+# F
+*Siri;2011;f obj net oUS;Vit-elle dans un téléphone à la pomme ?
+Alexa;2014;f obj net oUS;Habite-t-elle une enceinte d'Amazon ?
+ChatGPT;2022;n obj net oUS;Est-ce une intelligence artificielle à qui on demande tout ?
+Claude;2023;n obj net oUS;Est-ce l'intelligence artificielle qui a écrit ce jeu ?
+Doge;2013;h ani chi net np orange;Est-ce un Shiba Inu devenu blague, puis monnaie ?
+Grumpy Cat;2012;f ani chat net R -F np US;Est-ce une chatte à l'air très, très fâché ?
+Nyan Cat;2011;n ani chat net np vo gris rose;Laisse-t-il un arc-en-ciel derrière lui ?
+Pepe la grenouille;2005;h ani din vert net;Est-ce une grenouille triste d'internet ?
+Où est Charlie ?;1987;h hum lu rouge blanc cp li oUK np;Le cherche-t-on dans la foule, en rayures rouges ?
+Choupette;2011;f ani chat blanc ric R -F np FR;Est-ce la chatte très gâtée d'un couturier ?
+Laïka;1954;f ani chi esf R -F np RUS;Est-ce une chienne partie dans l'espace ?
+Dolly;1996;f ani mout sci R -F np oUK UK;Est-ce une brebis clonée ?
+Paul le poulpe;2008;h ani mer sp R -F np DE;Devinait-il les résultats de la Coupe du monde 2010 ?
+Lucy (l'australopithèque);-3200000;f hum R -F AFR sci mor;Est-elle notre très lointaine cousine d'Éthiopie ?
+Ötzi;-3300;h hum R -F IT mor ta;L'a-t-on retrouvé congelé dans un glacier ?
+Le Masque de fer;1658;h hum R -F oFR mq FR;N'a-t-on jamais su qui se cachait en prison sous Louis XIV ?

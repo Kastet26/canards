@@ -1,0 +1,314 @@
+# R FR ac
+*Louis de Funès;1914-1983;h co pet cv;Faisait-il d'énormes grimaces en gendarme de Saint-Tropez ?
+*Jean-Paul Belmondo;1933-2021;h casc;Le surnommait-on « Bébel » et faisait-il ses cascades lui-même ?
+*Alain Delon;1935-2024;h be cou;Parlait-on de lui comme du plus beau, dans « Le Guépard » et « La Piscine » ?
+*Gérard Depardieu;1948;h co gea gros;A-t-il joué Cyrano, Obélix et le comte de Monte-Cristo ?
+*Omar Sy;1978;h co hum sr;Pousse-t-il un fauteuil roulant dans « Intouchables », avant de jouer Lupin ?
+*Jean Dujardin;1972;h co osc sr;A-t-il gagné un Oscar dans un film muet ?
+*Dany Boon;1966;h co hum re ps;A-t-il fait pleurer les Ch'tis de rire ?
+*Kad Merad;1964;h co hum cv tv;Est-ce le facteur en chef muté à Bergues ?
+*Gad Elmaleh;1971;h co hum AFR cou;A-t-il joué « Chouchou » et raconté « la petite blonde » ?
+*Jamel Debbouze;1975;h co hum pet;Est-ce lui, « le Marrakech du rire » et Numérobis ?
+*Christian Clavier;1952;h co;Était-il Jacquouille la Fripouille ?
+*Jean Reno;1948;h ps gea ba lu;A-t-il joué Léon, le tueur avec une plante verte ?
+*Marion Cotillard;1975;f osc cou;A-t-elle eu l'Oscar pour avoir joué Édith Piaf ?
+*Catherine Deneuve;1943;f bl ps fam;Chantait-elle sous des parapluies à Cherbourg ?
+*Brigitte Bardot;1934-2025;f bl mo cou;Défendait-elle les bébés phoques à Saint-Tropez ?
+*Sophie Marceau;1966;f ps;Est-elle devenue célèbre dans « La Boum » ?
+*Audrey Tautou;1976;f;A-t-elle joué Amélie Poulain ?
+*Romy Schneider;1938-1982;f cou EUR;A-t-elle joué l'impératrice Sissi ?
+*Coluche;1944-1986;h un ps co hum gros trg;A-t-il créé les Restos du Cœur, en salopette rayée ?
+*Josiane Balasko;1950;f co re ps;Était-elle Nathalie Morin aux sports d'hiver des « Bronzés » ?
+*Michel Blanc;1952-2024;h co cv ms pet re;Jouait-il Jean-Claude Dusse, qui a toujours une ouverture ?
+*Gérard Jugnot;1951;h co cv ms re;Dirigeait-il une chorale d'enfants dans « Les Choristes » ?
+*Thierry Lhermitte;1952;h co;Invitait-il un « con » à dîner ?
+Marie-Anne Chazel;1951;f co;Était-elle Ginette la clocharde, « c'est okaaay ! » ?
+Anémone;1950-2019;f co un ps;Jouait-elle Thérèse dans « Le Père Noël est une ordure » ?
+*Jacques Villeret;1951-2005;h co gros cv;Jouait-il François Pignon et ses maquettes en allumettes ?
+*Pierre Richard;1934;h co fr bl re;Est-ce « le grand blond avec une chaussure noire » ?
+*Jean Gabin;1904-1976;h ps;A-t-on dit à quelqu'un, avec lui : « T'as d'beaux yeux, tu sais » ?
+*Lino Ventura;1919-1987;h IT;Était-il Fernand, le « tonton flingueur » ?
+Bernard Blier;1916-1989;h cv ms co fam;Voulait-il « éparpiller façon puzzle » ?
+Michel Serrault;1928-2007;h co;Était-il Zaza dans « La Cage aux folles » ?
+Philippe Noiret;1930-2006;h;Était-il le projectionniste de « Cinema Paradiso » ?
+Jean Rochefort;1930-2017;h ms co;Avait-il une superbe moustache et une passion pour les chevaux ?
+Jean-Pierre Marielle;1932-2019;h co ba;A-t-il joué dans « Les Galettes de Pont-Aven » ?
+Jean Marais;1913-1998;h be;A-t-il joué la Bête de Cocteau et Fantômas ?
+Gérard Philipe;1922-1959;h be;Était-il Fanfan la Tulipe, mort à 36 ans ?
+Patrick Dewaere;1947-1982;h ms trg;Jouait-il avec Depardieu dans « Les Valseuses » ?
+Simone Signoret;1921-1985;f osc cou ps;A-t-elle eu l'Oscar et partagé la vie d'Yves Montand ?
+Jeanne Moreau;1928-2017;f ch;Chantait-elle « Le Tourbillon de la vie » dans « Jules et Jim » ?
+Isabelle Adjani;1955;f ch;A-t-elle joué la reine Margot et chanté un « Pull marine » ?
+Isabelle Huppert;1953;f rx;A-t-elle joué dans « La Pianiste » et « Elle » ?
+Juliette Binoche;1964;f osc;A-t-elle eu l'Oscar pour « Le Patient anglais » ?
+Fanny Ardant;1949;f;A-t-elle une voix très reconnaissable et joué dans « 8 Femmes » ?
+Emmanuelle Béart;1963;f fam;Était-elle Manon des sources ?
+Carole Bouquet;1957;f mo cou;A-t-elle été James Bond girl et égérie d'un parfum N°5 ?
+Isabelle Carré;1971;f bl;A-t-elle joué dans « Se souvenir des belles choses » ?
+Virginie Ledoyen;1976;f;Était-elle sur « La Plage » avec DiCaprio ?
+Ludivine Sagnier;1979;f bl;Était-elle au bord de la « Swimming Pool » d'Ozon ?
+Mélanie Laurent;1983;f bl re;Met-elle le feu à un cinéma dans « Inglourious Basterds » ?
+*Léa Seydoux;1985;f bl fam;A-t-elle été la compagne de James Bond dans deux films ?
+*Eva Green;1980;f;Était-elle Vesper Lynd, dans « Casino Royale » ?
+*Virginie Efira;1977;f bl BE tv;Est-elle passée de la météo belge aux César ?
+*Adèle Exarchopoulos;1993;f;A-t-elle eu la Palme d'or avec « La Vie d'Adèle » ?
+Adèle Haenel;1989;f;Était-elle « la jeune fille en feu » du portrait ?
+*Camille Cottin;1978;f co sr;Est-elle devenue connue en « Connasse » puis dans « Dix pour cent » ?
+*Vincent Cassel;1966;h cou fam;Est-il l'un des trois de « La Haine » ?
+*Mathieu Kassovitz;1967;h re sr;A-t-il réalisé « La Haine » et joué dans « Le Bureau des légendes » ?
+*Guillaume Canet;1973;h re cou;A-t-il réalisé « Les Petits Mouchoirs » ?
+*Gilles Lellouche;1972;h re co;A-t-il réalisé « Le Grand Bain » et « L'Amour ouf » ?
+*François Cluzet;1955;h;Est-il en fauteuil roulant dans « Intouchables » ?
+*Romain Duris;1974;h fr;Partageait-il une « Auberge espagnole » ?
+*Pierre Niney;1989;h;A-t-il joué Yves Saint Laurent et le comte de Monte-Cristo ?
+*François Civil;1990;h be;A-t-il joué d'Artagnan en 2023 ?
+*Benoît Magimel;1974;h ba;A-t-il gagné deux César d'affilée après « La Vie est un long fleuve tranquille » ?
+Vincent Lindon;1959;h;A-t-il eu le prix à Cannes en vigile de supermarché ?
+Daniel Auteuil;1950;h re;Était-il Ugolin dans « Jean de Florette » ?
+André Dussollier;1946;h;Sa voix raconte-t-elle le destin d'Amélie Poulain ?
+Fabrice Luchini;1951;h co;Récite-t-il La Fontaine avec un enthousiasme débordant ?
+*Benoît Poelvoorde;1964;h co BE -FR;A-t-il joué un tueur en série dans un faux documentaire belge ?
+François Damiens;1973;h co BE -FR hum tv;Piégeait-il les gens sous le nom de « François l'Embrouille » ?
+Cécile de France;1975;f BE bl;Porte-t-elle le nom de notre pays alors qu'elle est belge ?
+Yolande Moreau;1953;f BE co;Était-elle dans « Les Deschiens » et « Séraphine » ?
+Michaël Youn;1973;h co hum ch tv;Réveillait-il la France au « Morning Live » avant « Fatal Bazooka » ?
+Franck Dubosc;1963;h co hum re;Se vante-t-il au camping, en slip moulant ?
+*Alexandra Lamy;1971;f co sr bl cou;Était-elle Chouchou, la femme de Loulou ?
+Élie Semoun;1963;h co hum cv pet;Faisait-il des « Petites Annonces » ?
+Éric Judor;1969;h co hum sr re;Est-ce Éric, de « Éric et Ramzy », à la tour Montparnasse ?
+Ramzy Bedia;1972;h co hum gea;Est-ce le grand du duo de « La Tour Montparnasse infernale » ?
+*Alain Chabat;1958;h co hum re tv ba;Était-il l'un des Nuls, puis le César de « Mission Cléopâtre » ?
+Chantal Lauby;1948;f co hum;Est-elle la seule femme des Nuls ?
+Dominique Farrugia;1962;h co hum re;Est-ce le Nul du « Prenez un chewing-gum, Émile » ?
+Édouard Baer;1966;h co fr;Récite-t-il la tirade du scribe Otis ?
+Gérard Darmon;1948;h co ch;Était-il l'architecte Amonbofis ?
+Claude Rich;1929-2017;h;Était-il le druide de « Mission Cléopâtre » ?
+Valérie Lemercier;1964;f co hum re;Joue-t-elle dame Béatrice des « Visiteurs » et « Aline » ?
+Karin Viard;1966;f co bl;Était-elle la mère sourde de « La Famille Bélier » ?
+Mathilde Seigner;1968;f fam co;Est-elle la sœur d'Emmanuelle et de Marie-Amélie, dans « Camping » ?
+Marina Foïs;1970;f co hum;Faisait-elle partie des Robins des Bois ?
+Nathalie Baye;1948-2026;f bl cou fam;Était-elle la mère de Laura Smet ?
+Miou-Miou;1950;f bl ps un;Porte-t-elle un surnom qui miaule ?
+Annie Girardot;1931-2011;f;Était-elle « Docteur Françoise Gailland » ?
+Mireille Darc;1938-2017;f bl ps cou;Sa robe noire avait-elle un dos vertigineux ?
+Arletty;1898-1992;f un ps;Criait-elle « Atmosphère ! Atmosphère ! » ?
+Michèle Morgan;1920-2016;f bl ps;Avait-elle « d'beaux yeux, tu sais » ?
+Danielle Darrieux;1917-2017;f ch;A-t-elle joué jusqu'à cent ans, ou presque ?
+Micheline Presle;1922-2024;f;A-t-elle vécu plus de cent ans après « Le Diable au corps » ?
+Michel Galabru;1922-2016;h co gros cv;Était-il l'adjudant Gerber, chef des gendarmes ?
+Francis Blanche;1921-1974;h co hum gros ms;Faisait-il des canulars au téléphone ?
+Jean Carmet;1920-1994;h co;Parlait-il aux extraterrestres dans « La Soupe aux choux » ?
+Darry Cowl;1925-2006;h co ps lu;Bégayait-il exprès dans ses films ?
+Paul Préboist;1927-1997;h co;Est-ce l'éternel second rôle au visage de lune des comédies ?
+Marie Trintignant;1962-2003;f fam trg;Était-elle la fille de Jean-Louis ?
+Jean-Louis Trintignant;1930-2022;h;A-t-il joué dans « Un homme et une femme » et « Amour » ?
+Anouk Aimée;1932-2024;f ps;A-t-elle joué « Un homme et une femme », chabadabada ?
+Anna Karina;1940-2019;f EUR ps;Demandait-elle « Qu'est-ce que je peux faire ? » dans « Pierrot le Fou » ?
+Lambert Wilson;1958;h ch;Était-il le Mérovingien de « Matrix » et l'abbé Pierre ?
+Christophe Lambert;1957;h lu;Est-ce « Highlander » et Tarzan ?
+Samuel Le Bihan;1965;h sr;A-t-il joué dans « Le Pacte des loups » et « Alex Hugo » ?
+Richard Berry;1950;h fam;A-t-il joué dans « L'Union sacrée » ?
+Patrick Bouchitey;1946;h co;Chantait-il « Jésus revient » à la guitare ?
+Bruno Solo;1964;h co sr ps;Buvait-il un café avec Yvan Le Bolloc'h dans « Caméra Café » ?
+Yvan Le Bolloc'h;1961;h co sr;Était-il Jean-Claude Convenant devant la machine à café ?
+Bruno Salomone;1970-2026;h co hum sr;Était-il Denis Bouley dans « Fais pas ci, fais pas ça » ?
+Isabelle Gélinas;1963;f sr co;Était-elle Valérie Bouley dans « Fais pas ci, fais pas ça » ?
+Guillaume de Tonquédec;1966;h sr co;Était-il Renaud Lepic, l'homme de la robinetterie ?
+Valérie Bonneton;1970;f sr co bl;Était-elle Fabienne Lepic ?
+Corinne Masiero;1964;f sr;Est-elle capitaine Marleau, avec une chapka ?
+Mimie Mathy;1957;f sr co pet bl hum;Claquait-elle des doigts en ange gardien ?
+Roger Hanin;1925-2015;h sr;Était-il le commissaire Navarro ?
+Véronique Genest;1956;f sr rx;Était-elle Julie Lescaut ?
+Ingrid Chauvin;1973;f sr bl;Est-elle l'héroïne de « Demain nous appartient » ?
+Bernard Le Coq;1950;h sr;Était-il le père dans « Une famille formidable » ?
+Anny Duperey;1947;f sr;Était-elle la mère d'« Une famille formidable » ?
+Pascale Arbillot;1970;f sr;Joue-t-elle dans « Les Petits Mouchoirs » et « Guyane » ?
+Audrey Fleurot;1977;f sr rx;Est-elle l'héroïne rousse de « HPI » ?
+Alexandre Astier;1974;h sr co re mu;A-t-il créé Kaamelott et joué le roi Arthur ?
+Lionnel Astier;1953;h sr fam;Est-ce Léodagan, et le père d'Alexandre ?
+Simon Astier;1981;h sr fam;Est-ce Yvain, et « Hero Corp » ?
+Fred Testot;1972;h hum co tv;Est-ce le « Fred » du « Service après-vente des émissions » ?
+Les Inconnus;1984;n gro hum co tv;Demandaient-ils « C'est ton destin ! » ?
+Didier Bourdon;1959;h hum co re;Est-ce l'Inconnu qui faisait le « bon chasseur » ?
+Pascal Légitimus;1959;h hum co fam;Est-ce l'Inconnu aux origines antillaises ?
+Bernard Campan;1958;h hum co re;Est-ce l'Inconnu qui a réalisé « Se souvenir des belles choses » ?
+Les Nuls;1987;n gro hum co tv;Ont-ils fait « La Cité de la peur » ?
+Le Splendid;1974;n gro hum co;Étaient-ils la troupe des « Bronzés » ?
+Laurent Lafitte;1973;h co;Était-il Bernard Tapie dans une série ?
+Reda Kateb;1977;h ba;A-t-il joué « Django » Reinhardt au cinéma ?
+Tahar Rahim;1981;h;Était-il « Un prophète » puis « Monsieur Aznavour » ?
+Roschdy Zem;1965;h re;A-t-il joué dans « Roubaix, une lumière » ?
+Sami Bouajila;1966;h;A-t-il eu un César pour « Un fils » ?
+Samy Naceri;1961;h;Conduisait-il un « Taxi » blanc à Marseille ?
+Frédéric Diefenthal;1968;h;Était-il le policier qui ne savait pas conduire dans « Taxi » ?
+Bernard Farcy;1949;h co;Criait-il « Ninja ! » en commissaire Gibert ?
+Louis Garrel;1983;h fr re fam cou;A-t-il joué Louis XIII dans « Les Trois Mousquetaires » ?
+Swann Arlaud;1981;h;Était-il l'avocat aux cheveux gris d'« Anatomie d'une chute » ?
+Timothée Chalamet;1995;h US be;Est-il à la fois Paul Atréides, Willy Wonka et Bob Dylan ?
+Emma Mackey;1996;f UK sr;Était-elle Maeve dans « Sex Education » ?
+Lyna Khoudri;1992;f AFR;A-t-elle joué Constance dans « Les Trois Mousquetaires » ?
+Laura Smet;1983;f fam;Est-elle la fille de Johnny et de Nathalie Baye ?
+Lou Doillon;1982;f fam ch mo;Est-elle la fille cadette de Jane Birkin ?
+Laetitia Casta;1978;f mo bl;A-t-elle été top model, Marianne et Falbala ?
+Clovis Cornillac;1968;h fam re;Était-il l'Astérix des Jeux olympiques ?
+Clémentine Célarié;1957;f;Était-elle dans « 37°2 le matin » ?
+Béatrice Dalle;1964;f ps;Était-elle Betty dans « 37°2 le matin » ?
+Jean-Hugues Anglade;1955;h sr;Était-il l'amoureux de Betty, puis dans « Braquo » ?
+Tchéky Karyo;1953-2025;h ps;Était-il « The Missing » et le flic de « Nikita » ?
+Zabou Breitman;1959;f re;A-t-elle réalisé « Se souvenir des belles choses » ?
+Claude Brasseur;1936-2020;h co fam;Était-il le père de Vic dans « La Boum », et Jacky Pic dans « Camping » ?
+Guy Marchand;1937-2023;h ch sr;Était-il Nestor Burma ?
+Bruno Cremer;1929-2010;h sr;Était-il Maigret à la télévision ?
+Jean Richard;1921-2001;h sr;Fut-il Maigret, et patron de cirque ?
+# R FR hum
+*Florence Foresti;1973;f co ac;A-t-elle joué « Mother Fucker » et imité Isabelle Adjani ?
+*Raymond Devos;1922-2006;h BE gros;Jonglait-il avec les mots et l'absurde ?
+*Pierre Desproges;1939-1988;h;Faisait-il « La Minute nécessaire de monsieur Cyclopède » ?
+*Fernand Raynaud;1926-1973;h trg;Voulait-il le « 22 à Asnières » ?
+*Muriel Robin;1955;f ac;Calculait-elle « L'Addition » ?
+*Anne Roumanoff;1965;f rouge;Porte-t-elle toujours du rouge pour dire « On ne nous dit pas tout » ?
+*Jean-Marie Bigard;1954;h ac;A-t-il rempli le Stade de France avec une chauve-souris ?
+*Laurent Gerra;1967;h im;Imite-t-il Céline Dion et Jack Lang à la radio ?
+Nicolas Canteloup;1963;h im tv;Imitait-il tout le monde le matin sur Europe 1 ?
+Thierry Le Luron;1952-1986;h im;Fit-il de « L'emmerdant, c'est la rose » un scandale ?
+Yves Lecoq;1946;h im tv;Était-il la voix des « Guignols de l'info » ?
+Guy Bedos;1934-2020;h ac fam;Est-ce le père de Nicolas, et de « Marrakech » ?
+Smaïn;1958;h un ac;Est-ce un humoriste né à Constantine, passé par « T'as vu les Beurs » ?
+Michel Boujenah;1952;h ac AFR;A-t-il joué dans « Trois hommes et un couffin » ?
+Élie Kakou;1960-1999;h ac;Était-il « l'attachée de presse » et Madame Sarfati ?
+Michel Leeb;1947;h ac im;Est-ce un humoriste qui joue du jazz et prend tous les accents ?
+Laurent Baffie;1958;h tv ba;Faisait-il des caméras cachées et des vannes chez Ardisson ?
+Popeck;1936;h ps cp;Est-ce un râleur à chapeau melon, « on n'est pas des sauvages » ?
+Sylvie Joly;1934-2015;f;Jouait-elle la « Catherine » bourgeoise de tous les sketchs ?
+Chevallier et Laspalès;1981;n gro ac;Y a-t-il ceux qui prennent le train, et qui ont eu des problèmes ?
+Les Chevaliers du fiel;1984;n gro;Font-ils rire avec l'accent de Toulouse ?
+Shirley et Dino;1987;n gro cou;Est-ce un couple ringard et tendre qui fait du cabaret ?
+Gaspard Proust;1976;h SUI EUR;Est-ce un humoriste slovène très grinçant ?
+Mathieu Madénian;1976;h tv;Est-ce un humoriste de Perpignan passé chez Drucker ?
+Arnaud Tsamere;1974;h ac tv;Sortait-il de « On ne demande qu'à en rire » ?
+Jérémy Ferrari;1985;h;A-t-il fait des spectacles sur la guerre et l'hôpital ?
+Baptiste Lecaplain;1985;h ac;Est-ce un copain normand de Jérémy Ferrari et Guillaume Bats ?
+Olivier de Benoist;1972;h tv;Est-ce « ODB », l'homme qui se plaint des femmes ?
+Kev Adams;1991;h ac sr co ps;Était-il Sam dans « Soda », puis Aladin ?
+Norman;1987;h net ac un;Était-ce un pionnier de YouTube avec « des vidéos » et un chat ?
+Cyprien;1989;h net ac;Est-ce un youtubeur niçois aux grands yeux, copain de Squeezie ?
+*Squeezie;1996;h net un ps tv;A-t-il organisé un grand prix de Formule 4 au Mans ?
+*Michou;2001;h net un ps bl;Est-ce un youtubeur blond d'Amiens passé par « Danse avec les stars » ?
+*Inoxtag;2002;h net un ps;A-t-il gravi l'Everest après un an d'entraînement ?
+*Léna Situations;1997;f net mode ps;A-t-elle écrit « Toujours plus » ?
+*Mister V;1993;h net ac rap ps;A-t-il lancé une pizza en supermarché ?
+*McFly et Carlito;2016;n net gro ps;Ont-ils fait un concours d'anecdotes avec le président ?
+*Tibo InShape;1992;h net bl mus ps;Dit-il « énorme et sec » en montrant ses muscles ?
+Natoo;1987;f net ps un;A-t-elle publié un faux magazine, « Icônne » ?
+Amixem;1991;h net ps un;Est-ce un youtubeur lyonnais qui teste des choses absurdes ?
+Joueur du Grenier;1982;h net jv ps ba;Teste-t-il de vieux jeux vidéo pourris en chemise hawaïenne ?
+Antoine Daniel;1989;h net fr;Avait-il une coiffure dressée dans « What the Cut » ?
+EnjoyPhoenix;1995;f net ps;Est-ce une ancienne reine du tuto beauté, Marie Lopez ?
+Nabilla;1992;f net ra mo lg un;S'étonnait-elle qu'on n'ait pas de shampooing ?
+*Paul Mirabel;1995;h net;Parle-t-il lentement, d'un air fatigué, dans « Zèbre » ?
+*Artus;1987;h ac co re un ps ba;A-t-il réalisé « Un p'tit truc en plus » ?
+*Inès Reg;1992;f ac;Voulait-elle qu'on mette « des paillettes dans sa vie » ?
+*Blanche Gardin;1977;f ac;A-t-elle refusé la Légion des arts et raconté « Je parle toute seule » ?
+*Fary;1991;h un;Est-ce un humoriste au chignon très élégant ?
+Haroun;1984;h un;Est-ce un humoriste sobre, tabouret et veste, de « Pasquinade » ?
+Alban Ivanov;1984;h ac co;Est-ce un humoriste un peu loubard, du « Sens de la fête » ?
+Bun Hay Mean;1981-2025;h ASI;Se surnommait-il « le Chinois marrant » ?
+Ahmed Sylla;1990;h ac AFR;A-t-il joué dans « L'Ascension » ?
+Claudia Tagbo;1973;f ac AFR;Vient-elle du « Jamel Comedy Club », avec un énorme rire ?
+Thomas Ngijol;1978;h ac AFR re;A-t-il fait « Case départ » ?
+Fabrice Éboué;1977;h ac re;A-t-il fait « Barbaque » et « Case départ » ?
+Bérengère Krief;1983;f ac bl;Était-elle Marla dans « Bref » ?
+*Kyan Khojandi;1982;h ac sr re ORI;Racontait-il sa vie en disant « Bref » ?
+Navo;1983;h net un ps;Est-ce le coauteur de « Bref » ?
+Jonathan Cohen;1980;h ac co sr re;Est-ce Serge le Mytho, et « La Flamme » ?
+Jonathan Lambert;1973;h ac tv im;Débarquait-il déguisé chez Ruquier ?
+Manu Payet;1975;h ac co re;Est-ce un humoriste de la Réunion, passé par la radio NRJ ?
+Redouane Bougheraba;1976;h ac;Est-ce un humoriste marseillais qui a rempli le Vélodrome ?
+Panayotis Pascot;1998;h tv;A-t-il écrit « La prochaine fois que tu mordras la poussière » ?
+Jean-Luc Lemoine;1970;h tv;Montre-t-il des photos truquées chez Hanouna ?
+# R FR tv
+*Cyril Hanouna;1974;h;A-t-il crié « Touche pas à mon poste » ?
+*Nagui;1961;h un AFR;Fait-il chanter les paroles qu'on ne doit pas oublier ?
+*Arthur;1966;h un ps rad;Présente-t-il « Vendredi tout est permis » et son décor penché ?
+*Michel Drucker;1942;h fam rad;Fait-il asseoir ses invités sur un canapé rouge le dimanche ?
+*Jean-Pierre Foucault;1947;h rad;Demandait-il « C'est votre dernier mot ? » ?
+*Laurent Ruquier;1963;h rad;Anime-t-il « Les Grosses Têtes » ?
+*Thierry Ardisson;1949-2025;h noir;S'habillait-il toujours en noir dans « Tout le monde en parle » ?
+*Denis Brogniart;1967;h bl jou;Dit-il « La sentence est irrévocable » ?
+*Karine Le Marchand;1968;f;Présente-t-elle « L'amour est dans le pré » ?
+*Stéphane Bern;1963;h ec;Aime-t-il les rois, les châteaux et le loto du patrimoine ?
+*Philippe Etchebest;1966;h cui gea;Crie-t-il en cuisine dans « Cauchemar en cuisine » ?
+*Cyril Lignac;1977;h cui;Fait-il des recettes « gourmand croquant » ?
+*Norbert Tarayre;1980;h cui ta;Est-ce un cuisinier rigolo révélé par « Top Chef » ?
+*Hélène Darroze;1967;f cui bl;Est-elle jurée et seule femme à trois étoiles de « Top Chef » ?
+*Paul Bocuse;1926-2018;h cui cp;Le surnommait-on « le pape de la gastronomie », près de Lyon ?
+*Maïté;1938-2024;f cui un;Assommait-elle une anguille dans sa cuisine ?
+Joël Robuchon;1945-2018;h cui;Doit-on sa gloire à une simple purée ?
+Alain Ducasse;1956;h cui ric lu;Est-ce le chef français aux étoiles partout dans le monde, jusqu'à Monaco ?
+Thierry Marx;1959;h cui cv ju;Est-ce un chef au crâne rasé, fan d'arts martiaux ?
+Pierre Hermé;1961;h cui;Le surnomme-t-on « le Picasso de la pâtisserie », pour ses macarons ?
+Cédric Grolet;1985;h cui net;Fait-il des fruits en trompe-l'œil ?
+Mercotte;1942;f cui un ps;Juge-t-elle « Le Meilleur Pâtissier » ?
+Julie Andrieu;1974;f cui;Roule-t-elle dans une 4L rouge pour des recettes de terroir ?
+Jean-Luc Reichmann;1960;h ac;Présente-t-il « Les Douze Coups de midi » ?
+*Alexia Laroche-Joubert;1970;f;Dirigeait-elle la première Star Academy ?
+*Nikos Aliagas;1969;h EUR;Présente-t-il « The Voice » et la Star Ac ?
+*Christophe Dechavanne;1958;h;Présentait-il « Ciel mon mardi ! » et « Coucou c'est nous ! » ?
+Jacques Martin;1933-2007;h ch;Animait-il « L'École des fans » ?
+Guy Lux;1919-2003;h ps;Animait-il « Intervilles » ?
+Léon Zitrone;1914-1995;h jou gros;Commentait-il tout, du tiercé aux mariages royaux ?
+Simone Garnier;1931;f;Criait-elle dans « Intervilles » avec Guy Lux ?
+Bernard Pivot;1935-2024;h jou lu ec;Faisait-il des dictées et « Apostrophes » ?
+Pascal Sevran;1945-2008;h ps ch;Animait-il « La Chance aux chansons » ?
+Philippe Bouvard;1929-2026;h jou rad;A-t-il animé « Les Grosses Têtes » pendant des décennies ?
+Pierre Bellemare;1929-2018;h rad ms ec;Racontait-il des histoires criminelles et vendait-il par le téléachat ?
+Julien Lepers;1949;h;Agitait-il ses fiches dans « Questions pour un champion » ?
+Maître Capello;1922-2011;h ps lu;Corrigeait-il la grammaire dans « Les Jeux de 20 heures » ?
+Patrice Laffont;1939-2024;h;Présentait-il « Des chiffres et des lettres » et « Fort Boyard » ?
+Olivier Minne;1967;h BE;Présente-t-il « Fort Boyard » ?
+Sophie Davant;1963;f;Présentait-elle « Affaire conclue » ?
+Évelyne Dhéliat;1948;f;Présente-t-elle la météo de TF1 depuis des décennies ?
+Alain Gillot-Pétré;1950-1999;h jou;Présentait-il la météo avec humour ?
+Louis Bodin;1957;h;Présente-t-il la météo sur RTL et TF1 ?
+*Patrick Poivre d'Arvor;1947;h jou ec;Présentait-il le 20 heures sous les initiales PPDA ?
+*Claire Chazal;1956;f jou bl;Présentait-elle le 20 heures du week-end de TF1 ?
+*Jean-Pierre Pernaut;1950-2022;h jou;Présentait-il le journal de 13 heures et ses terroirs ?
+*Laurence Ferrari;1966;f jou bl;A-t-elle pris la suite de PPDA au 20 heures ?
+Anne-Claire Coudray;1977;f jou;Présente-t-elle les journaux du week-end de TF1 ?
+Gilles Bouleau;1962;h jou;Présente-t-il le 20 heures de TF1 depuis 2012 ?
+Harry Roselmack;1973;h jou;Fut-il le joker noir du 20 heures en 2006 ?
+Anne Sinclair;1948;f jou cou;Recevait-elle les politiques en pull mohair dans « 7 sur 7 » ?
+Christine Ockrent;1944;f jou BE cou;L'appelait-on « la reine Christine » du journal d'Antenne 2 ?
+Élise Lucet;1963;f jou;Enquête-t-elle dans « Cash Investigation » ?
+Jean-Jacques Bourdin;1949;h jou rad;Interrogeait-il les politiques le matin sur RMC ?
+Yann Barthès;1974;h jou;Présente-t-il « Quotidien » ?
+Augustin Trapenard;1979;h;Présente-t-il « La Grande Librairie » ?
+Yann Arthus-Bertrand;1946;h ms pho re;Montre-t-il la Terre vue du ciel ?
+Nicolas Hulot;1955;h po;Survolait-il le monde dans « Ushuaïa » avant d'être ministre ?
+*Jacques-Yves Cousteau;1910-1997;h exp cp mer re;Portait-il un bonnet rouge sur la « Calypso » ?
+*Bixente Lizarazu;1969;h fo cm98 pet;Est-ce un Basque champion du monde devenu surfeur et consultant ?
+*Frédéric Lopez;1967;h;Emmène-t-il des célébrités « en terre inconnue » ?
+*Jamy Gourmaud;1964;h jou enf;Expliquait-il dans un camion que « ce n'est pas sorcier » ?
+*Fred Courant;1960;h enf jou;Était-il le reporter bouclé de « C'est pas sorcier » ?
+*Mac Lesggy;1962;h ps;Présente-t-il « E=M6 » avec des lunettes colorées, et une pub de brosse à dents ?
+Valérie Damidot;1964;f;Refaisait-elle la déco avec de la peinture mauve ?
+Stéphane Plaza;1970;h;Cherchait-il des « maisons ou appartements » ?
+Cristina Cordula;1964;f LAT mode mo;Dit-elle « Magnifaïk, ma chérie » ?
+Loana;1977-2026;f ra bl un;A-t-elle gagné « Loft Story » et sa piscine ?
+Steevy Boulay;1980;h ra bl;Avait-il une peluche nommée Bourriquet au Loft ?
+Jean-Marc Généreux;1962;h CA dan;Crie-t-il « J'achèèète ! » en jugeant la danse ?
+Chris Marques;1978;h dan;Est-ce le juge danseur de « Danse avec les stars » ?
+Kamel Ouali;1971;h dan;Était-il le chorégraphe de la Star Academy ?
+Raphaëlle Ricci;1967;f;Était-elle la prof terrible de la Star Academy ?
+Difool;1969;h rad ps un;Anime-t-il la Radio Libre sur Skyrock ?
+Macha Béranger;1941-2009;f rad ps;Parlait-elle la nuit aux « sans-sommeil » sur France Inter ?
+Ménie Grégoire;1919-2014;f rad;Écoutait-elle les confidences des femmes à la radio ?
+Geneviève de Fontenay;1932-2023;f cp ps;Portait-elle toujours un grand chapeau noir et blanc avec des Miss ?
+Sylvie Tellier;1978;f mo bl;A-t-elle été Miss France puis patronne des Miss ?
+*Iris Mittenaere;1993;f mo;A-t-elle été élue Miss Univers en 2017 ?
+*Ève Gilles;2003;f mo;Est-ce une Miss France aux cheveux courts ?
+*Camille Cerf;1994;f mo bl;Est-ce une Miss France 2015 du Nord, qui a une sœur jumelle ?
+Alexandra Rosenfeld;1986;f mo bl;Est-ce Miss France 2006, ancienne compagne d'un rugbyman ?
+Élodie Gossuin;1980;f mo bl rad;Est-ce Miss France 2001, devenue animatrice radio et mère de deux paires de jumeaux ?
+Adriana Karembeu;1971;f mo bl EUR gea;Est-ce un mannequin slovaque aux jambes interminables ?
+Inès de la Fressange;1957;f mo mode;Fut-elle l'égérie de Chanel et le modèle d'une Marianne ?

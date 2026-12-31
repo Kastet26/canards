@@ -1,0 +1,255 @@
+# R FR po
+*Emmanuel Macron;1977;h pr;A-t-il épousé sa professeure de théâtre ?
+*Nicolas Sarkozy;1955;h pr pet dr cou;Voulait-il « travailler plus pour gagner plus » ?
+*François Hollande;1954;h pr ga lu;Répétait-il « Moi président… » ?
+*Jacques Chirac;1932-2019;h pr dr gea;Aimait-il les pommes et la tête de veau ?
+*François Mitterrand;1916-1996;h pr ga cp;L'appelait-on « Tonton », avec une rose et une écharpe rouge ?
+*Valéry Giscard d'Estaing;1926-2020;h pr dr cv gea;Conclut-il un discours par « Au revoir » en quittant sa chaise ?
+*Georges Pompidou;1911-1974;h pr dr;Un centre d'art plein de tuyaux porte-t-il son nom ?
+*Charles de Gaulle;1890-1970;h pr mil gea ms cp uni;A-t-il lancé un appel depuis Londres un 18 juin ?
+*Brigitte Macron;1953;f bl cou;A-t-elle été professeure avant d'emménager à l'Élysée ?
+Bernadette Chirac;1933-2026;f cou;Collectait-elle des pièces jaunes ?
+Danielle Mitterrand;1924-2011;f cou;Fut-elle la femme de « Tonton » ?
+*Marine Le Pen;1968;f xd bl fam;Est-ce la fille du fondateur du Front national, trois fois candidate ?
+Jean-Marie Le Pen;1928-2025;h xd fam;A-t-il fondé le Front national ?
+*Jordan Bardella;1995;h xd;Est-ce le jeune président du Rassemblement national ?
+*Éric Zemmour;1958;h xd ec jou;Est-il passé de chroniqueur à candidat en 2022 ?
+*Jean-Luc Mélenchon;1951;h ga;A-t-il fait un meeting en hologramme ?
+*Édouard Philippe;1970;h pm ba dr gea;Est-ce un ancien Premier ministre à la barbe devenue blanche par endroits ?
+*Gabriel Attal;1989;h pm;Fut-il le plus jeune Premier ministre, à 34 ans ?
+François Bayrou;1951;h pm;Est-ce un Béarnais centriste, éleveur de chevaux ?
+Michel Barnier;1951;h pm dr;A-t-il négocié le Brexit pour l'Europe ?
+Sébastien Lecornu;1986;h pm;A-t-il démissionné puis été renommé Premier ministre en quelques jours ?
+Élisabeth Borne;1961;f pm;Fut-elle Première ministre et reine du 49.3 ?
+Jean Castex;1965;h pm lu;Est-ce un ancien Premier ministre à l'accent du Gers, passé à la RATP puis à la SNCF ?
+Manuel Valls;1962;h pm ga ES;Fut-il Premier ministre, et candidat à Barcelone ?
+Dominique de Villepin;1953;h pm dr gea;A-t-il fait un grand discours à l'ONU contre la guerre en Irak ?
+Alain Juppé;1945;h pm dr cv;Fut-il Premier ministre et maire de Bordeaux, « droit dans ses bottes » ?
+Lionel Jospin;1937-2026;h pm ga fr;S'est-il retiré de la vie politique un soir d'avril 2002 ?
+Jean-Pierre Raffarin;1948;h pm dr;A-t-il inventé des phrases comme « la pente est forte, mais la route est droite » ?
+Édouard Balladur;1929-2026;h pm dr;Fut-il le rival de Chirac en 1995 ?
+Michel Rocard;1930-2016;h pm ga;A-t-il créé le RMI ?
+Édith Cresson;1934;f pm ga;Fut-elle la première femme Première ministre en France ?
+*Ségolène Royal;1953;f ga;Parlait-elle de « bravitude » sur la muraille de Chine ?
+*Rachida Dati;1965;f dr;Est-ce une ancienne garde des Sceaux, puis ministre de la Culture ?
+*Simone Veil;1927-2017;f;A-t-elle défendu la loi de 1975 sur l'avortement, après avoir survécu aux camps ?
+*Robert Badinter;1928-2024;h ga;A-t-il fait abolir la peine de mort en France ?
+Christiane Taubira;1952;f ga;Est-ce la ministre guyanaise du mariage pour tous ?
+Jack Lang;1939;h ga;A-t-il lancé la Fête de la musique ?
+*Anne Hidalgo;1959;f ga ES;A-t-elle nagé dans la Seine en tant que maire de Paris ?
+Bertrand Delanoë;1950;h ga;Est-ce le maire de Paris qui a lancé Vélib' et Paris Plages ?
+Jean Lassalle;1955;h gea;Est-ce un berger béarnais candidat, qui a chanté à l'Assemblée ?
+José Bové;1953;h ms ga;Est-ce un moustachu à la pipe qui a démonté un McDo ?
+Arlette Laguiller;1940;f ga;Disait-elle « Travailleuses, travailleurs » ?
+Olivier Besancenot;1974;h ga;Fut-il le facteur candidat ?
+Philippe Poutou;1967;h ga;Fut-il l'ouvrier de chez Ford candidat ?
+Georges Marchais;1920-1997;h ga;Disait-il « Taisez-vous, Elkabbach ! » ?
+Gérald Darmanin;1982;h dr;Est-ce un ancien ministre de l'Intérieur venu de Tourcoing ?
+Bruno Le Maire;1969;h dr ec;Fut-il le ministre de l'Économie qui écrivait des romans ?
+Bruno Retailleau;1960;h dr;Est-ce un ministre de l'Intérieur vendéen ?
+Jean-Louis Borloo;1951;h fr;Est-ce un ministre échevelé des quartiers et de l'écologie ?
+Roselyne Bachelot;1946;f dr lu rad;Portait-elle des Crocs roses au ministère ?
+Christine Lagarde;1956;f biz;Dirige-t-elle la Banque centrale européenne, cheveux blancs ?
+Dominique Strauss-Kahn;1949;h ga;Dirigeait-il le FMI avant 2011 ?
+Sandrine Rousseau;1972;f ga;Est-ce une élue écologiste qui a parlé du barbecue ?
+Marine Tondelier;1986;f ga;Est-ce une écologiste à la veste verte ?
+François Ruffin;1975;h ga re jou;A-t-il réalisé « Merci patron ! » ?
+Raphaël Glucksmann;1979;h ga cou;Est-ce un eurodéputé, compagnon de Léa Salamé ?
+Fabien Roussel;1969;h ga;Est-ce le communiste qui aime la viande, le vin et le fromage ?
+Nicolas Dupont-Aignan;1961;h dr;Se présente-t-il à chaque fois avec « Debout la France » ?
+Philippe de Villiers;1949;h dr;A-t-il créé le Puy du Fou ?
+Charles Pasqua;1927-2015;h dr;Est-ce un ministre de l'Intérieur à l'accent corse, imité par tous ?
+Jean Jaurès;1859-1914;h ga ba trg;A-t-il été assassiné dans un café juste avant la guerre ?
+Léon Blum;1872-1950;h ga lu ms;A-t-il offert les congés payés ?
+Georges Clemenceau;1841-1929;h ms cv;Le surnommait-on « le Tigre » ?
+Jules Ferry;1832-1893;h ba;A-t-il rendu l'école gratuite et obligatoire ?
+Léon Gambetta;1838-1882;h ba;S'est-il enfui de Paris en ballon ?
+Philippe Pétain;1856-1951;h mil ms cp uni;Est-il passé de Verdun à Vichy ?
+*Jean Moulin;1899-1943;h trg mil cp;Cachait-il son cou sous une écharpe, chef de la Résistance ?
+*Napoléon Ier;1769-1821;h mil roy cp uni pet cou;Glissait-il la main dans son gilet ?
+Napoléon III;1808-1873;h roy ms;A-t-il confié Paris au baron Haussmann ?
+Joséphine de Beauharnais;1763-1814;f roy cou -po;Fut-elle la première femme de Napoléon ?
+*Louis XIV;1638-1715;h roy -po pq cou;A-t-il fait construire Versailles, en « Roi-Soleil » ?
+*Louis XVI;1754-1793;h roy -po trg pq;A-t-il perdu la tête pendant la Révolution ?
+*Marie-Antoinette;1755-1793;f roy -po trg cou EUR pq;Lui prête-t-on : « Qu'ils mangent de la brioche » ?
+Louis XV;1710-1774;h roy -po pq;Le surnommait-on « le Bien-Aimé » ?
+Louis XIII;1601-1643;h roy -po ms;Était-il roi au temps des mousquetaires ?
+Louis XI;1423-1483;h roy -po cp;Le surnommait-on « l'universelle araigne » ?
+Saint Louis;1214-1270;h roy -po rel;Rendait-il la justice sous un chêne ?
+*Henri IV;1553-1610;h roy -po ba trg;Voulait-il une poule au pot chaque dimanche ?
+*François Ier;1494-1547;h roy -po ba cp gea;A-t-il gagné à Marignan en 1515 ?
+*Charlemagne;742-814;h roy -po ba emp;Dit-on qu'il a inventé l'école ?
+*Clovis;466-511;h roy -po un;A-t-il fait payer un vase cassé à Soissons ?
+Dagobert Ier;602-639;h roy -po;A-t-il mis sa culotte à l'envers dans une chanson ?
+*Vercingétorix;-82--46;h mil -po ms un trg;A-t-il jeté ses armes aux pieds de César ?
+*Jeanne d'Arc;1412-1431;f mil -po trg rel ep je;Entendait-elle des voix avant de libérer Orléans ?
+Catherine de Médicis;1519-1589;f roy -po IT;Est-ce une reine italienne, mère de trois rois de France ?
+Aliénor d'Aquitaine;1122-1204;f roy -po;Fut-elle reine de France puis reine d'Angleterre ?
+Anne d'Autriche;1601-1666;f roy -po ES;Un mousquetaire a-t-il sauvé ses ferrets ?
+Madame de Pompadour;1721-1764;f -po pq cou;Fut-elle la favorite de Louis XV ?
+*Robespierre;1758-1794;h trg pq un;L'appelait-on « l'Incorruptible » sous la Terreur ?
+Danton;1759-1794;h trg pq un;Voulait-il « de l'audace, encore de l'audace » ?
+Marat;1743-1793;h trg un cp;Est-il mort assassiné dans sa baignoire ?
+La Fayette;1757-1834;h mil un pq;Est-ce un marquis héros de l'indépendance américaine ?
+*Richelieu;1585-1642;h rel ms un;Est-ce un cardinal qui surveillait les mousquetaires ?
+Mazarin;1602-1661;h rel IT un ms;Est-ce le cardinal qui a succédé à Richelieu ?
+Colbert;1619-1683;h un pq;Fut-il le grand ministre de Louis XIV ?
+Talleyrand;1754-1838;h un rel pq;Est-ce le « diable boiteux » de la diplomatie ?
+Vauban;1633-1707;h mil un -po;A-t-il construit des citadelles en étoile ?
+Baron Haussmann;1809-1891;h;A-t-il percé les grands boulevards de Paris ?
+Olympe de Gouges;1748-1793;f ec trg ps -po;A-t-elle écrit les droits de la femme et de la citoyenne ?
+Louise Michel;1830-1905;f -po ec;L'appelait-on « la Vierge rouge » de la Commune ?
+Lucie Aubrac;1912-2007;f -po mil;A-t-elle organisé l'évasion de son mari à Lyon ?
+Stéphane Hessel;1917-2013;h -po ec;Demandait-il de s'indigner ?
+Dreyfus;1859-1935;h mil un lu ms -po uni;Un écrivain a-t-il écrit « J'accuse » pour lui ?
+Bayard;1475-1524;h mil un -po ep;Est-ce le chevalier « sans peur et sans reproche » ?
+Surcouf;1773-1827;h -po pir un mer;Est-ce un corsaire de Saint-Malo ?
+Jean Bart;1650-1702;h -po pir mer;Est-ce un corsaire de Dunkerque ?
+Vidocq;1775-1857;h -po un pol cr;Est-il passé du bagne à la police ?
+Cartouche;1693-1721;h -po cr un ps trg;Fut-ce un bandit parisien du temps du Régent ?
+Mandrin;1725-1755;h -po cr un trg;Fut-ce un contrebandier dauphinois, avec sa complainte ?
+Landru;1869-1922;h -po cr un ba cv;Séduisait-il des veuves près d'une cuisinière ?
+Jacques Mesrine;1936-1979;h -po cr trg bio;Fut-il « l'ennemi public numéro un » ?
+Albert Spaggiari;1932-1989;h -po cr;A-t-il creusé un tunnel, « sans arme, ni haine, ni violence » ?
+# R po -FR
+*Barack Obama;1961;h US pr nob cou;Disait-il « Yes We Can » ?
+*Donald Trump;1946;h US pr bl ric dr tv;Disait-il « You're fired » avant la Maison-Blanche ?
+*Joe Biden;1942;h US pr;Est-ce le président américain aux lunettes d'aviateur et aux glaces ?
+*Bill Clinton;1946;h US pr mu;Est-ce un président américain qui jouait du saxophone ?
+Hillary Clinton;1947;f US bl cou;A-t-elle perdu contre Trump en 2016 ?
+Kamala Harris;1964;f US;A-t-elle perdu contre Trump en 2024 ?
+Michelle Obama;1964;f US cou ec -po;A-t-elle écrit « Devenir » ?
+Melania Trump;1970;f US EUR mo cou -po;Est-ce une First Lady née en Slovénie ?
+George W. Bush;1946;h US pr dr fam;Était-il président le 11 septembre 2001 ?
+*John F. Kennedy;1917-1963;h US pr trg cou;Se disait-il « ein Berliner » avant Dallas ?
+Jackie Kennedy;1929-1994;f US cou mode -po;Portait-elle un tailleur rose à Dallas ?
+Richard Nixon;1913-1994;h US pr;A-t-il démissionné après le Watergate ?
+Ronald Reagan;1911-2004;h US pr ac cow;Fut-il acteur de westerns avant d'être président ?
+*Abraham Lincoln;1809-1865;h US pr ba cp gea trg;A-t-il aboli l'esclavage, coiffé d'un haut-de-forme ?
+*George Washington;1732-1799;h US pr mil pq;Est-ce le premier président des États-Unis ?
+Franklin D. Roosevelt;1882-1945;h US pr lu;A-t-il lancé le New Deal, en fauteuil roulant ?
+Thomas Jefferson;1743-1826;h US pr;A-t-il rédigé la Déclaration d'indépendance américaine ?
+Benjamin Franklin;1706-1790;h US inv lu;Faisait-il voler un cerf-volant sous l'orage ?
+*Vladimir Poutine;1952;h RUS pr kar bl;Pose-t-il torse nu à cheval ?
+Joseph Staline;1878-1953;h RUS dic ms ps uni mil;Est-ce le « petit père des peuples » ?
+Lénine;1870-1924;h RUS dic ps un ba cv cp;Repose-t-il embaumé sur la place Rouge ?
+Mikhaïl Gorbatchev;1931-2022;h RUS pr cv nob;Avait-il une tache sur le crâne et la perestroïka ?
+Boris Eltsine;1931-2007;h RUS pr;Est-il monté sur un char à Moscou ?
+Volodymyr Zelensky;1978;h EUR pr mil ac hum ba;Est-il passé d'humoriste à chef de guerre ?
+*Adolf Hitler;1889-1945;h DE EUR dic ms uni mil;A-t-il déclenché la Seconde Guerre mondiale ?
+Benito Mussolini;1883-1945;h IT dic cv uni;L'appelait-on « le Duce » ?
+Francisco Franco;1892-1975;h ES dic ms uni mil;A-t-il dirigé l'Espagne pendant près de quarante ans ?
+*Winston Churchill;1874-1965;h UK gros cv cp nob;Faisait-il le V de la victoire avec un cigare ?
+*Margaret Thatcher;1925-2013;f UK dr bio;L'appelait-on « la Dame de fer » ?
+Tony Blair;1953;h UK;Fut-il le Premier ministre du « New Labour » ?
+Boris Johnson;1964;h UK bl dr;Est-ce un ex-Premier ministre complètement décoiffé ?
+*Elizabeth II;1926-2022;f UK roy cp;Aimait-elle les corgis et les chapeaux de couleur ?
+*Charles III;1948;h UK roy;A-t-il attendu sa couronne plus de soixante-dix ans ?
+*Diana Spencer;1961-1997;f UK roy bl trg cou je;L'appelait-on « la princesse des cœurs » ?
+*Prince William;1982;h UK roy cv fam;Est-ce le prochain roi d'Angleterre ?
+*Kate Middleton;1982;f UK roy cou;Est-ce la future reine d'Angleterre ?
+*Prince Harry;1984;h UK roy rx ba cou fam;A-t-il quitté la famille royale pour la Californie ?
+*Meghan Markle;1981;f US roy sr cou ac;Est-elle passée de la série « Suits » à Buckingham ?
+Prince Philip;1921-2021;h UK roy gea;Marchait-il deux pas derrière la reine ?
+*Victoria;1819-1901;f UK roy un;Une époque très corsetée porte-t-elle son nom ?
+*Henri VIII;1491-1547;h UK roy gros ba cp;A-t-il eu six femmes ?
+Elizabeth Ire;1533-1603;f UK roy rx;L'appelait-on « la Reine vierge » ?
+Marie Stuart;1542-1587;f UK roy trg;Fut-elle reine d'Écosse et décapitée par sa cousine ?
+Albert II de Monaco;1958;h roy cv fam sp EUR;Est-ce un prince de Monaco qui a fait du bobsleigh ?
+Stéphanie de Monaco;1965;f roy fam ch EUR;Chantait-elle « Ouragan » et aime-t-elle le cirque ?
+Caroline de Monaco;1957;f roy fam EUR;Est-ce l'aînée des enfants de Grace Kelly ?
+Philippe de Belgique;1960;h BE roy;Est-ce le roi des Belges ?
+Juan Carlos;1938;h ES roy;A-t-il rétabli la démocratie en Espagne avant d'abdiquer ?
+Sissi;1837-1898;f DE EUR roy un lg trg;Est-ce une impératrice d'Autriche à la chevelure immense ?
+Catherine II de Russie;1729-1796;f RUS DE roy;Est-ce la « Grande » impératrice de Russie ?
+Pierre le Grand;1672-1725;h RUS roy gea ms;A-t-il fondé Saint-Pétersbourg ?
+Ivan le Terrible;1530-1584;h RUS roy ba;Son surnom fait-il très peur ?
+Nicolas II;1868-1918;h RUS roy ba trg uni;Fut-il le dernier tsar ?
+Raspoutine;1869-1916;h RUS rel ba lg un trg -po;Est-ce un guérisseur barbu qui refusait de mourir ?
+Anastasia Romanov;1901-1918;f RUS roy trg je -po fam;Croyait-on qu'elle avait survécu à sa famille ?
+Angela Merkel;1954;f DE bl;Formait-elle un losange avec ses mains ?
+Willy Brandt;1913-1992;h DE nob;S'est-il agenouillé à Varsovie ?
+Silvio Berlusconi;1936-2023;h IT ric biz;Possédait-il des télévisions, un club de foot et une villa très commentée ?
+Giorgia Meloni;1977;f IT xd bl;Est-ce la première femme à diriger le gouvernement italien ?
+*Nelson Mandela;1918-2013;h AFR pr nob bio;A-t-il passé vingt-sept ans en prison ?
+*Gandhi;1869-1948;h ASI un cv lu ms trg bio;Filait-il son coton et prônait-il la non-violence ?
+*Martin Luther King;1929-1968;h US rel nob trg ms;Faisait-il un rêve ?
+Malcolm X;1925-1965;h US lu trg bio;Une lettre remplace-t-elle son nom de famille ?
+Rosa Parks;1913-2005;f US -po lu;A-t-elle refusé de céder sa place dans un bus ?
+*Che Guevara;1928-1967;h LAT ba cp mil trg je;Son visage à béret est-il sur des millions de T-shirts ?
+Fidel Castro;1926-2016;h LAT dic ba cp uni;Fumait-il le cigare à Cuba ?
+Hugo Chávez;1954-2013;h LAT pr;Appelait-il sa révolution « bolivarienne » ?
+Simón Bolívar;1783-1830;h LAT mil;A-t-il libéré l'Amérique du Sud, au point qu'un pays porte son nom ?
+Evita Perón;1919-1952;f LAT cou bl je bio;Demandait-elle à l'Argentine de ne pas pleurer ?
+Lula;1945;h LAT pr un ps ba;Est-ce un ouvrier devenu président du Brésil ?
+Mao Zedong;1893-1976;h ASI dic;Écrivait-il un petit livre rouge ?
+Xi Jinping;1953;h ASI pr;Le compare-t-on à un ourson jaune ?
+Kim Jong-un;1984;h ASI dic gros fam;Dirige-t-il la Corée du Nord avec une drôle de coupe ?
+Dalaï-lama;1935;h ASI rel nob lu cv un -po;Est-ce un moine tibétain en exil, toujours souriant ?
+Saddam Hussein;1937-2006;h ORI dic ms uni;A-t-on retrouvé ce dictateur irakien dans un trou ?
+Mouammar Kadhafi;1942-2011;h AFR dic uni;A-t-il planté sa tente à Paris ?
+Yasser Arafat;1929-2004;h ORI nob ba;Portait-il toujours un keffieh à damier ?
+Golda Meir;1898-1978;f ORI;Fut-elle Première ministre d'Israël ?
+Recep Tayyip Erdoğan;1954;h ORI pr ms;Dirige-t-il la Turquie ?
+Atatürk;1881-1938;h ORI mil un ps;A-t-il fondé la Turquie moderne ?
+Mohammed VI;1963;h AFR roy;Est-ce le roi du Maroc ?
+Hassan II;1929-1999;h AFR roy;Fut-il le roi du Maroc pendant trente-huit ans ?
+Thomas Sankara;1949-1987;h AFR pr mil trg je;A-t-il renommé son pays Burkina Faso ?
+Félix Houphouët-Boigny;1905-1993;h AFR pr;A-t-il fait bâtir une basilique géante à Yamoussoukro ?
+Léopold Sédar Senghor;1906-2001;h AFR pr ec lu;Est-ce un poète devenu président du Sénégal ?
+Greta Thunberg;2003;f EUR lg -po;Faisait-elle grève de l'école le vendredi ?
+Malala Yousafzai;1997;f ASI nob -po;A-t-elle eu le prix Nobel à 17 ans ?
+*Jules César;-100--44;h IT mil trg emp;A-t-il dit « Veni, vidi, vici » ?
+*Cléopâtre;-69--30;f AFR roy un trg cou;Est-elle arrivée devant César enroulée dans un tapis ?
+Néron;37-68;h IT roy un emp mu je trg;Aurait-il chanté pendant que Rome brûlait ?
+Auguste;-63-14;h IT roy un emp;Un mois de l'été porte-t-il son nom ?
+Caligula;12-41;h IT roy un emp trg je;Aurait-il voulu nommer son cheval consul ?
+Spartacus;-103--71;h IT mil un trg;A-t-il mené une révolte d'esclaves gladiateurs ?
+Hannibal;-247--183;h AFR mil un;A-t-il traversé les Alpes avec des éléphants ?
+Alexandre le Grand;-356--323;h EUR roy mil je;A-t-il tranché un nœud et conquis le monde à 30 ans ?
+Attila;395-453;h ASI roy mil un;L'herbe ne repoussait-elle pas derrière lui ?
+Gengis Khan;1162-1227;h ASI roy mil ms;A-t-il créé l'Empire mongol ?
+Toutânkhamon;-1341--1323;h AFR roy un je;A-t-on retrouvé son masque d'or ?
+Ramsès II;-1303--1213;h AFR roy;Sa momie est-elle venue se faire soigner à Paris ?
+Néfertiti;-1370--1330;f AFR roy un cp;Son buste au long cou est-il à Berlin ?
+Khéops;-2620--2566;h AFR roy un;A-t-il la plus grande des pyramides ?
+*Christophe Colomb;1451-1506;h IT exp mer -po;Cherchait-il les Indes en 1492 ?
+Marco Polo;1254-1324;h IT exp -po;A-t-il raconté la Chine depuis Venise ?
+Magellan;1480-1521;h EUR exp un ba mer trg -po;Un détroit très au sud porte-t-il son nom ?
+Vasco de Gama;1469-1524;h EUR exp ba mer -po;A-t-il ouvert la route des Indes par l'Afrique ?
+Jacques Cartier;1491-1557;h FR exp ba mer -po;Est-ce un Malouin arrivé au Canada ?
+James Cook;1728-1779;h UK exp mer trg -po;Est-ce un capitaine tué à Hawaï ?
+Hernán Cortés;1485-1547;h ES exp mil ba -po;A-t-il conquis les Aztèques ?
+Montezuma;1466-1520;h LAT roy un;Sa « vengeance » donne-t-elle mal au ventre ?
+Barbe Noire;1680-1718;h UK pir ba ps trg -po;Mettait-il des mèches allumées dans sa barbe ?
+Pocahontas (la vraie);1596-1617;f US -po je;Est-ce une Amérindienne qui a fini sa vie en Angleterre ?
+Sitting Bull;1831-1890;h US mil ps trg -po;Est-ce le chef sioux vainqueur à Little Bighorn ?
+Geronimo;1829-1909;h US mil un ps -po;Crie-t-on son nom en sautant en parachute ?
+Buffalo Bill;1846-1917;h US cow ps cp ms ba -po;A-t-il promené un spectacle du Far West jusqu'en France ?
+Billy the Kid;1859-1881;h US cow cr ps je trg -po;Est-ce un hors-la-loi mort à 21 ans ?
+Calamity Jane;1852-1903;f US cow ps -po;Est-ce la femme la plus célèbre du Far West ?
+Al Capone;1899-1947;h US cr cp -po;Est-il tombé pour ses impôts ?
+Pablo Escobar;1949-1993;h LAT cr ms ric trg -po;Avait-il des hippopotames dans son zoo privé ?
+Bonnie et Clyde;1930-1934;n US cr cou gro duo trg -po;Est-ce un couple de braqueurs criblé de balles ?
+Jack l'Éventreur;1888;h UK cr ps -V -po;N'a-t-on jamais su qui se cachait derrière ce tueur de Londres ?
+Mata Hari;1876-1917;f EUR esp dan ps trg -po;Est-ce une danseuse fusillée pour espionnage ?
+Anne Frank;1929-1945;f EUR ec je trg -po;Écrivait-elle son journal dans une cachette d'Amsterdam ?
+Oskar Schindler;1908-1974;h DE biz -po bio;Avait-il une liste ?
+Guillaume le Conquérant;1028-1087;h FR UK roy mil;Une très longue broderie raconte-t-elle sa victoire ?
+Richard Cœur de Lion;1157-1199;h UK roy mil;Était-il en croisade pendant que Robin des Bois volait les riches ?
+Guillaume Tell;1307;h SUI -V arc -po;A-t-il visé une pomme sur la tête de son fils ?
+Lawrence d'Arabie;1888-1935;h UK mil ec ps trg -po;Est-ce un officier anglais dans le désert ?
+Harvey Milk;1930-1978;h US trg bio;Fut-il un élu de San Francisco assassiné, joué par Sean Penn ?
+Sainte Bernadette;1844-1879;f FR rel -po je;A-t-elle vu une dame dans une grotte à Lourdes ?
+Abbé Pierre;1912-2007;h FR rel ba cp ps -po;A-t-il fondé Emmaüs ?
+Sœur Emmanuelle;1908-2008;f FR BE rel lu ps -po;Vivait-elle avec les chiffonniers du Caire en baskets ?
+*Mère Teresa;1910-1997;f EUR ASI rel nob ps -po;Soignait-elle les pauvres de Calcutta en voile blanc et bleu ?
+*Pape François;1936-2025;h LAT rel ps -po;Est-ce un pape argentin fan de football ?
+*Jean-Paul II;1920-2005;h EUR rel ps -po;Est-ce un pape polonais à la papamobile ?
+Benoît XVI;1927-2022;h DE rel ps -po;Est-ce un pape allemand qui a démissionné ?
+Léon XIV;1955;h US rel ps -po;Est-ce le premier pape américain ?
+*Jésus;-4-30;h ORI rel ba lg un trg -po;A-t-il marché sur l'eau ?
+Moïse;-1300--1200;h ORI rel ba un -po;A-t-il ouvert la mer en deux ?
+Saint Nicolas;270-343;h rel ba cp ORI -po;Fête-t-on ce saint le 6 décembre avec du pain d'épices ?
+Bouddha;-563--483;h ASI rel un -po;A-t-il trouvé l'éveil assis sous un arbre ?
+Confucius;-551--479;h ASI ph ba un -po;Est-ce le sage chinois à qui on prête toutes les citations ?
