@@ -20,15 +20,17 @@
    l'écran du salon sonne (ses enceintes sont celles de la musique) et répond « vu » au téléphone. La liste des assoiffés part dans l'état de l'écran.
    Pour ajouter une appli : son dossier dans DOSSIERS, son onglet dans lib/applis.js. Un dossier absent du site est laissé de côté. */
 (()=>{
-const DOSSIERS=['jukebox/','photos/','missions/','bar/','oscars/','bestiole/'],NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole'},
+const DOSSIERS=['jukebox/','photos/','missions/','bar/','oscars/','bestiole/','boissons/'],NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole','boissons/':'Boissons'},
   SUIT={'jukebox/':'jb_suit','missions/':'mi_suit','oscars/':'os_suit','bestiole/':'be_suit','bar/':'bar_suit'},
-  ROLES={salon:{n:'Écran du salon',zones:['photos/','missions/','jukebox/'],pleins:[],plus:['oscars/','bestiole/']},tele:{n:'Télé',zones:[],pleins:['bestiole/','oscars/'],plus:['photos/','missions/','jukebox/']},
+  ROLES={salon:{n:'Écran du salon',zones:['photos/','missions/','jukebox/'],pleins:[],plus:['oscars/','bestiole/','boissons/']},tele:{n:'Télé',zones:[],pleins:['bestiole/','oscars/'],plus:['photos/','missions/','jukebox/','boissons/']},
     sol:{n:'Vidéoprojecteur au sol',zones:[],pleins:[],plus:[]},mur:{n:'Tablette du mur',zones:[],pleins:[],plus:[]},
     /* le bar ne fait plus partie de la soirée (les invités sonnent avec « J'ai soif ! ») : il ne revient qu'avec ?bar dans l'adresse */
-    tout:{n:'Écran en plus',zones:[],pleins:DOSSIERS.filter(d=>d!=='bar/'||new URLSearchParams(location.search).has('bar')),plus:[]}};
+    tout:{n:'Écran en plus',zones:[],pleins:DOSSIERS.filter(d=>d!=='boissons/'&&(d!=='bar/'||new URLSearchParams(location.search).has('bar'))),plus:['boissons/']}};
 const TOURS=[0,20,40,60,120,300],REG={repos:20,ecart:25,maxi:120}; // secondes : écran laissé tranquille après un geste, écart entre deux demandes ordinaires, durée la plus longue d'une demande
 const SOIFS=[['Alerte sécheresse !','Le verre %d est vide.'],['%n a soif !','Qui se dévoue ?'],['Urgence au salon','%n est à sec.'],['Ding ding !','Le verre %d sonne creux.'],['S.O.S.','%n n’a plus rien à boire.'],
   ['Avis de recherche','Une boisson pour %n, vite !'],['Verre vide en vue','%n agite le sien. Barman !'],['Panne sèche','Le verre %d réclame le plein.']];
+/* une commande dans la liste des boissons (lib/boissons.js) : %n le prénom, %b la boisson */
+const COMMANDES=[['Une commande !','%b pour %n.'],['Ding ding !','%n a choisi : %b.'],['Au comptoir','%b, c’est pour %n.'],['%n a soif !','Ce sera : %b.'],['Service !','%b pour %n.']];
 const $=s=>document.querySelector(s),LS=localStorage,now=()=>performance.now()/1000,lis=(k,d)=>{try{const v=LS.getItem(k);return v===null?d:v}catch(e){return d}},garde=(k,v)=>{try{LS.setItem(k,v)}catch(e){}};
 const PARAM=new URLSearchParams(location.search),ESSAI=REGIE.ESSAI,SOIREE=APPLIS.soiree,SUJ='jeuxausol-soiree-v1/'+SOIREE,sid=REGIE.hasard(6),choix=$('#choix'),avance=$('#avance');
 const ALLOW='autoplay; encrypted-media; fullscreen; screen-wake-lock; camera; microphone; clipboard-write; gyroscope; accelerometer';
@@ -126,15 +128,17 @@ function cloche(){const a=AC;if(!a||a.state!=='running')return false;const t0=a.
 const sonneIci=()=>role==='salon'||role==='tout'||![...autres.values()].some(e=>Date.now()-e.vu<9e3&&(e.r==='salon'||e.r==='tout'));
 const propre=n=>String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12);
 async function buzz(t,m){if(typeof m.x!=='string'||m.x.length>600)return;const C=await APPLIS.coffre('soif'),o=C&&await C.lit(m.x);if(!o||typeof o.id!=='string'||t!==SUJ+'/s/'+o.id||!(o.k>0))return;
-  const a=vusSoif.get(o.id),T=Date.now();if(a&&o.k<=a.k)return;if(vusSoif.size>80&&!a)return;
+  const a=vusSoif.get(o.id),T=Date.now();if(a&&o.k<=a.k){/* une commande redite : le téléphone n'a pas reçu notre réponse */if(o.k===a.k&&(o.b||o.x)&&sonneIci()&&R)R.dit(SUJ+'/a/soif',{j:'soif/',x:await C.ecrit({vu:o.id,k:o.k})});return}if(vusSoif.size>80&&!a)return;
   /* le même invité ne fait pas sonner deux fois en 20 secondes */
-  if(a&&T-a.t<20e3){vusSoif.set(o.id,{k:o.k,t:a.t});return}vusSoif.set(o.id,{k:o.k,t:T});
-  const n=propre(o.n);soifs.delete(o.id);soifs.set(o.id,{id:o.id,n:n||'Quelqu’un',t:T});if(soifs.size>30)soifs.delete(soifs.keys().next().value);
-  if(file.length<6)file.push(n);bandeau();publie();
-  if(sonneIci()&&R)R.dit(SUJ+'/a/soif',{j:'soif/',x:await C.ecrit({vu:o.id,k:o.k})})}
+  const n=propre(o.n),proche=a&&T-a.t<20e3,vu=async()=>{if(sonneIci()&&R)R.dit(SUJ+'/a/soif',{j:'soif/',x:await C.ecrit({vu:o.id,k:o.k})})};
+  /* une boisson choisie dans la liste : elle part dans « Qui veut quoi » (deux commandes de suite sont permises, la seconde ne sonne pas) */
+  const b=window.BOISSONS?BOISSONS.appel(o,n):null;if(b){vusSoif.set(o.id,{k:o.k,t:b.b&&!proche?T:a?a.t:0});if(b.b&&file.length<6){file.push({n:n||'Quelqu’un',b:b.b,muet:proche});bandeau()}return vu()}
+  if(proche){vusSoif.set(o.id,{k:o.k,t:a.t});return}vusSoif.set(o.id,{k:o.k,t:T});
+  soifs.delete(o.id);soifs.set(o.id,{id:o.id,n:n||'Quelqu’un',t:T});if(soifs.size>30)soifs.delete(soifs.keys().next().value);
+  if(file.length<6)file.push({n});bandeau();publie();vu()}
 let enCours=0,nSoif=Math.random()*SOIFS.length|0;
-function bandeau(){if(enCours||!file.length)return;const n=file.shift(),e=$('#soif'),P=n?SOIFS[nSoif++%SOIFS.length]:['Ding ding !','Un verre est vide quelque part…'],de=/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?'d’'+n:'de '+n,
-    met=s=>s.replace('%d',de).replace('%n',n);e.querySelector('b').textContent=met(P[0]);e.querySelector('span').textContent=met(P[1]);e.classList.add('la');enCours=1;if(sonneIci())cloche();
+function bandeau(){if(enCours||!file.length)return;const{n,b,muet}=file.shift(),e=$('#soif'),P=b?COMMANDES[nSoif++%COMMANDES.length]:n?SOIFS[nSoif++%SOIFS.length]:['Ding ding !','Un verre est vide quelque part…'],de=/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n)?'d’'+n:'de '+n,
+    met=s=>s.replace('%d',()=>de).replace('%n',()=>n).replace('%b',()=>b);e.querySelector('b').textContent=met(P[0]);e.querySelector('span').textContent=met(P[1]);e.classList.add('la');enCours=1;if(!muet&&sonneIci())cloche();
   setTimeout(()=>{e.classList.remove('la');setTimeout(()=>{enCours=0;bandeau()},700)},6500)}
 async function servi(p){if(!soifs.delete(p))return;publie();const C=await APPLIS.coffre('soif');if(C&&R&&sonneIci())R.dit(SUJ+'/a/soif',{j:'soif/',x:await C.ecrit({servi:p})})}
 setInterval(()=>{const T=Date.now();for(const[k,s]of soifs)if(T-s.t>30*60e3)soifs.delete(k);if(R&&pret&&APPLIS.cle)R.dit(SUJ+'/a/soif',{j:'soif/'})},3000);
@@ -203,7 +207,7 @@ function changeRole(r){if(!ROLES[r]||r===role)return;const u=new URL(location.hr
 /* un autre écran (« Nouvelle soirée ») ou la télécommande (« ajouter cet écran à ma soirée ») nous donne la soirée à rejoindre */
 function rejoint(o){if(!REGIE.CODE.test(o.code||'')||!REGIE.CLE.test(o.k||'')||!REGIE.CLE.test(o.g||''))return;garde('geogame_soiree',JSON.stringify({code:o.code,k:o.k,g:o.g,vu:Date.now(),kt:Date.now()}));setTimeout(()=>location.reload(),300)}
 function teleVue(){if(lis('ens_tele','')!==SOIREE)garde('ens_tele',SOIREE);if(reglAuto&&$('#regl').open){reglAuto=false;$('#regl').close()}}
-function autre(t,m,url){if(t.startsWith(SUJ+'/f/'))return greffe('autre',{t,m});if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
+function autre(t,m,url){if(t.startsWith(SUJ+'/f/'))return greffe('autre',{t,m});if(t.startsWith(SUJ+'/s/'))return role?buzz(t,m):0;if(t.startsWith(SUJ+'/v/'))return window.PILOTE&&PILOTE.vote(t,m);if(!t.startsWith(SUJ+'/a/'))return;if(t===SUJ+'/a/boissons')return window.BOISSONS&&BOISSONS.recoit(m);const d=t.slice(SUJ.length+3)+'/';if(m.j!==d||!NOMS[d])return;
   if(m.fin)tenues.delete(d);else if(REGIE.CODE.test(m.c||'')&&(!miens.has(d)||copies.has(d)))tenues.set(d,{c:m.c,t:Date.now()})}
 
 /* ---------- les réglages de l'écran ---------- */

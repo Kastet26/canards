@@ -55,7 +55,8 @@ const PAGES=[
   ['tableau/','Le tableau vivant','Un portrait ancien accroché au mur, qui suit les invités du regard et leur joue des tours.','page'],
   ['magicien/','Le magicien de poche','Des tours de cartes sur la tablette : on ne touche qu’à la cloche.','page'],
   /* 'relie' : cette page-là gagne à rejoindre la maison (elle parle aux autres écrans et aux lampes) */
-  ['bouton/','Le bouton interdit','Un gros bouton rouge que personne ne doit toucher. Il éteint les lampes et dénonce le coupable sur les autres écrans.','page','relie']];
+  ['bouton/','Le bouton interdit','Un gros bouton rouge que personne ne doit toucher. Il éteint les lampes et dénonce le coupable sur les autres écrans.','page','relie'],
+  ['boissons/','La liste des boissons','Ce qu’il y a à boire, les cocktails possibles et les commandes des invités.','page','relie']];
 const aRelier=p=>p.r!=='page'||(PAGES.find(x=>x[0]===p.h)||[])[4]==='relie';
 const tactile=matchMedia('(pointer:coarse)').matches,GENRE=tactile&&Math.min(screen.width,screen.height)<600?'tel':tactile?'tab':'pc';
 

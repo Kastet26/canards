@@ -8,7 +8,9 @@
 window.SURPRISES=(()=>{
 /* le scanner ne passe plus tout seul (le devin a pris sa place le 31/12), il reste au choix sur la télécommande */
 const L={devin:{h:'devin/',n:'Le devin dans sa boule',inv:1},scanner:{h:'scanner/',n:'Le scanner corporel',inv:0},bestiole:{h:'bestiole/',n:'La bestiole',inv:1},distributeur:{h:'distributeur/',n:'Le distributeur automatique',inv:1},
-  bouton:{h:'bouton/',n:'Le bouton interdit',inv:1},ascenseur:{h:'ascenseur/',n:'L’ascenseur',inv:0}};
+  bouton:{h:'bouton/',n:'Le bouton interdit',inv:1},ascenseur:{h:'ascenseur/',n:'L’ascenseur',inv:0},
+  /* la liste des boissons ne passe pas toute seule : au choix sur la télécommande (« Garder celle-ci » pour qu'elle reste) */
+  boissons:{h:'boissons/',n:'Les boissons',inv:0}};
 /* s : ce qui passe. Plusieurs surprises : elles se relaient toutes les TOUR minutes */
 const MOMENTS=[{k:'arrivee',n:'L’arrivée',h:420,s:['devin']},{k:'repas',n:'Le repas',h:510,s:['bestiole']},{k:'fete',n:'La fête',h:630,s:['distributeur','bouton']},{k:'nuit',n:'La fin de nuit',h:840,s:['ascenseur']}];
 /* minutes : relais entre les surprises d'un même moment, entre deux apparitions, durée d'une apparition, durée minimale d'un moment choisi à la main ; TRANQUILLE : secondes sans y toucher */

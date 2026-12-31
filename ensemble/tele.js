@@ -9,7 +9,7 @@
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const lit=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},ecrit=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const ESSAI=REGIE.ESSAI,SOIREE=APPLIS.soiree,H14=14*3600e3,SUJ='jeuxausol-soiree-v1/'+SOIREE,
-  NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole'},
+  NOMS={'jukebox/':'Juke-box','photos/':'Photos','missions/':'Missions','bar/':'Bar','oscars/':'Oscars','bestiole/':'Bestiole','boissons/':'Boissons'},
   ROLES={salon:'Écran du salon',tele:'Télé',sol:'Vidéoprojecteur au sol',mur:'Tablette du mur',tout:'Écran en plus'},ORDRE=['salon','tele','sol','mur','tout'];
 const ici=c=>'m.html?p='+c+(ESSAI?'&relais='+encodeURIComponent(ESSAI):''),norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let tDit=0;const dit=(t,d=3.5)=>{$('dit').textContent=t;$('dit').hidden=false;clearTimeout(tDit);tDit=setTimeout(()=>$('dit').hidden=true,d*1000)};
@@ -47,7 +47,7 @@ if(!R){etat('La liaison ne s’ouvre pas sur ce téléphone');return}
 const vif=x=>Date.now()-x.vu<10e3,ordre=(id,o)=>{const x=ecrans.get(id);if(x)R.ordre({...o,a:id,j:x.e.jt})},tous=o=>{for(const[id,x]of ecrans)if(vif(x))ordre(id,o)};
 const nomDe=x=>{const L=[...ecrans.values()].filter(y=>y.e.r===x.e.r).sort((a,b)=>a.e.id<b.e.id?-1:1),i=L.indexOf(x);return(ROLES[x.e.r]||'Nouvel écran')+(i>0?' '+(i+1):'')};
 /* pour ce qui s'ajoute à la télécommande sans alourdir ce fichier (les alertes surprises, alertes-tele.js) : peints, ce qu'il faut redessiner à chaque état reçu */
-window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE};document.dispatchEvent(new Event('tele-prete'));
+window.TELE={ecrans,peints,vif,ordre,tous,dit,nomDe,bouton,el,ORDRE,SUJ,get R(){return R}};document.dispatchEvent(new Event('tele-prete'));
 /* un décor projeté se règle avec son propre téléphone (nappe/m.html, hotte/m.html, espace/m.html) : on y va d'ici, et un bouton en ramène */
 function commande(e){return bouton('Commander ce décor',()=>{let u;try{u=new URL(e.v.l);if(!u.href.startsWith(String(REGIE.RACINE))||!/\/(nappe|hotte|espace)\/m\.html$/.test(u.pathname))throw 0}catch(x){return dit('Le décor se charge encore. Réessaie dans un instant.')}
   u.searchParams.set('retour',SOIREE);location.href=u.href},'vif')}
