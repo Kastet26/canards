@@ -3,18 +3,18 @@
    OÙ. Seule (sur une tablette, un PC, le téléphone de l'hôte), ou dans un cadre : la télécommande (?integre=1, &vue=commande) et les écrans de la soirée.
    Seule et sans écran de la soirée en route, elle répond elle-même aux téléphones des invités (relie, plus bas). */
 (()=>{
-const B=window.BOISSONS,K=window.COCKTAILS,P=new URLSearchParams(location.search),$=i=>document.getElementById(i),INTEGRE=P.has('integre'),
+const B=window.BOISSONS,K=window.COCKTAILS,A=window.ARDOISE,P=new URLSearchParams(location.search),$=i=>document.getElementById(i),INTEGRE=P.has('integre'),
   ECRAN_SOIREE=(()=>{try{return!!(window.CHEZ&&CHEZ.ENSEMBLE)}catch(e){return false}})(),RACINE=new URL('../',location.href).href;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},bt=(x,f,c='bt')=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b},s=(n,m)=>n+' '+m+(n>1?'s':'');
 document.body.classList.toggle('integre',INTEGRE);
 /* sur un écran de la soirée, la barre de ensemble/ paraît au milieu en haut : nos boutons se font plus courts, à droite */
 if(ECRAN_SOIREE){document.body.classList.add('chez');$('bAjout').textContent='Ajouter';$('bCom').textContent='Commander'}
-let vue='l',touche=0,serre=false,montres=null;const vuC=new Set(B.commandes().map(c=>c.id));
+let vue='l',touche=0,serre=false,poche=false,vise=null,montres=null;const vuC=new Set(B.commandes().map(c=>c.id));
 
 /* ---------- la place : large (tout ensemble), debout (l'un sous l'autre), serré (une chose à la fois) ---------- */
-function place(){const w=innerWidth,h=innerHeight;serre=w<760||h<430;document.body.classList.toggle('serre',serre);document.body.classList.toggle('debout',!serre&&h>w*1.05);document.body.classList.toggle('regarde',ECRAN_SOIREE&&serre);ajuste();cadre()}
+function place(){const w=innerWidth,h=innerHeight;serre=w<760||h<430;document.body.classList.toggle('serre',serre);document.body.classList.toggle('debout',!serre&&h>w*1.05);document.body.classList.toggle('regarde',ECRAN_SOIREE&&serre);poche=serre&&!ECRAN_SOIREE;document.body.classList.toggle('poche',poche);ajuste();cadre()}
 /* les plus grandes lettres possibles, tant que toute la liste tient : on essaie d'une à six colonnes */
-function ajuste(){const c=$('cols');c.classList.remove('defile');c.style.columnCount='';if(serre&&!document.body.classList.contains('regarde')){c.style.removeProperty('--t');return}const W=c.clientWidth;if(!W||!c.children.length)return;
+function ajuste(){const c=$('cols');c.classList.remove('defile');c.style.columnCount='';if(poche)return;const W=c.clientWidth;if(!W||!c.children.length)return;
   const u=parseFloat(getComputedStyle(document.body).fontSize),bas=Math.max(19,u*.85),tient=t=>{c.style.setProperty('--t',t+'px');return c.scrollWidth<=c.clientWidth+2&&c.scrollHeight<=c.clientHeight+2};let mieux=0,nb=1;
   for(let k=1;k<7;k++){let a=bas,b=Math.min(u*2.4,W/k/6.7);if(b<=Math.max(a,mieux))break;c.style.columnCount=k;if(tient(b))a=b;else{if(!tient(Math.max(a,mieux)))continue;a=Math.max(a,mieux);for(let i=0;i<6;i++){const m=(a+b)/2;if(tient(m))a=m;else b=m}}if(a>mieux){mieux=a;nb=k}}
   if(!mieux){c.style.columnCount='';c.style.setProperty('--n',Math.max(1,Math.floor(W/bas/7.5)));c.style.setProperty('--t',Math.max(20,bas)+'px');c.classList.add('defile');return}c.style.columnCount=nb;tient(mieux)}
@@ -33,26 +33,33 @@ setInterval(()=>{if(!document.body.classList.contains('regarde'))return;const V=
 for(const e of['pointerdown','wheel','keydown'])addEventListener(e,()=>{touche=Date.now()},{passive:true});
 
 /* ---------- l'ardoise ---------- */
-const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722},lisible=c=>lum(c)>.2?'#1b1813':'#fffdf6';
-const avec=r=>{const V=[...new Set(r.i.filter(x=>x[2]&&!x[3]&&!['sucre','sel','glacons'].includes(x[2])).map(x=>K.ING[x[2]][0].replace(/ ou .*$/,'')))];return V.map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x).join(', ')};
+const lisible=A.lisible;
 /* avec et sans alcool mêlés, à proportion : la première page montre des deux */
 const possibles=()=>{const F=K.faisables(B.noms()),S=F.filter(f=>f.r.s),A=F.filter(f=>!f.r.s),place=L=>L.map((f,i)=>[(i+.5)/L.length,f]);return[...place(S),...place(A)].sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
 let sig={};const change=(q,v)=>{v=JSON.stringify(v);if(sig[q]===v)return false;sig[q]=v;return true};
-function peint(force){const L=B.liste(),F=possibles(),C=B.commandes(),N=Date.now();
+/* sur un téléphone, rien ne défile : lib/ardoise.js fait tenir les noms, puis les verres, dans la place qu'il y a */
+const rubs=L=>K.ORDRE.map(g=>({k:g,nom:K.GROUPES[g],c:A.COUL[g],L:L.filter(x=>x.g===g).map(x=>({id:x.id,n:x.n,fini:x.e}))})).filter(f=>f.L.length);
+const pL=el('div','pocheL'),pC=el('div','pocheC'),pV=el('div','pocheV');$('liste').append(pL);$('cock').append(pC,pV);
+const actions=el('div','agit');actions.append(bt('La recette',()=>vise&&cocktail(vise)),bt('C’est pour qui ?',()=>vise&&ouvre(vise.n,[el('h3','','C’est pour qui ?'),pourQui(n=>passe(vise.n,n))]),'bt vif'));
+function pochette(L,F){$('cols').classList.toggle('seul',!L.length);if(!poche)return;pL.hidden=!L.length;A.mots(pL,{F:rubs(L),choisi:()=>false,touche:boisson});pC.hidden=!F.length;if(F.length)A.comptoir(pC,{F:K.familles(F),choix:vise&&vise.k,vise:r=>{vise=r}});actions.hidden=!F.length;
+  const Q=F.length<5&&L.length?K.presque(B.noms(),4):[];if(!change('v',[F.length>0,L.length>0,Q.map(q=>q.c)]))return;pV.replaceChildren(actions);
+  if(!F.length)pV.prepend(el('p','vide',L.length?'Avec cette liste, aucun mélange connu pour l’instant.':'Ils s’affichent ici tout seuls, dès que la liste contient de quoi les faire.'));
+  if(Q.length){const m=el('div','manque');m.append(el('p','','Une seule chose de plus et c’est possible :'),...Q.map(q=>plus(q)));pV.prepend(m)}}
+function peint(force){const L=B.aBoire(),F=possibles(),C=B.commandes(),N=Date.now();
   if(change('l',[L.map(x=>[x.id,x.n,x.g,x.e])])){const neufs=montres?L.filter(x=>!montres.has(x.id)).map(x=>x.id):[];montres=new Set(L.map(x=>x.id));const c=$('cols');
     c.replaceChildren(...K.ORDRE.flatMap(g=>{const D=L.filter(x=>x.g===g);if(!D.length)return[];const r=el('div','rub');r.append(el('h2','',K.GROUPES[g]),...D.map(x=>{const b=bt(x.n,()=>boisson(x.id),(x.e?'fini ':'')+(neufs.includes(x.id)?'neuf':''));if(x.e)b.setAttribute('aria-label',x.n+', il n’y en a plus');return b}));return[r]}));
     if(!L.length)c.append(el('p','vide','Rien d’écrit pour l’instant. Touche « Ajouter une boisson ».'));ajuste()}
   if(change('c',[F.map(f=>f.r.k),L.length>0])||force){const c=$('cartes'),y=c.scrollTop;$('cockT').textContent=F.length?s(F.length,'cocktail')+(F.length>1?' possibles':' possible'):'Les cocktails';$('cockT').append(...['‹','›'].map((x,i)=>{const b=bt(x,()=>tourne(i?1:-1),'pg');b.setAttribute('aria-label',i?'Cocktails suivants':'Cocktails précédents');return b}));
     const Q=F.length<5&&L.length?K.presque(B.noms(),6):[];
-    c.replaceChildren(...F.map(({r})=>{const f=K.teinte(r),b=bt('',()=>cocktail(r),'carte'),i=el('span','im'),t=el('span','tx'),d=el('small','',avec(r));b.style.setProperty('--f',f);b.style.setProperty('--x',lisible(f));i.style.backgroundImage='url('+RACINE+K.photo(r)+')';if(r.s)d.prepend(el('i','','Sans alcool. '));t.append(el('b','',r.n),d);b.append(i,t);return b}));
+    c.replaceChildren(...F.map(({r})=>{const f=K.teinte(r),b=bt('',()=>cocktail(r),'carte'),i=el('span','im'),t=el('span','tx'),d=el('small','',K.avec(r));b.style.setProperty('--f',f);b.style.setProperty('--x',lisible(f));i.style.backgroundImage='url('+RACINE+K.photo(r)+')';if(r.s)d.prepend(el('i','','Sans alcool. '));t.append(el('b','',r.n),d);b.append(i,t);return b}));
     if(!F.length)c.append(el('p','vide',L.length?'Avec cette liste, aucun mélange connu pour l’instant.':'Ils s’affichent ici tout seuls, dès que la liste contient de quoi les faire.'));
     if(Q.length){const m=el('div','manque');m.append(el('p','','Une seule chose de plus et c’est possible :'),...Q.map(q=>plus(q)));c.append(m)}cadre();if(!force)c.scrollTop=y}
   if(change('q',C.map(c=>[c.id,c.p,c.b,Math.floor((N-c.t)/6e4)]))){const avant=$('com').hidden;$('com').hidden=!C.length&&!serre;$('tickets').replaceChildren(...C.map(c=>{const d=el('div','ticket'+(vuC.has(c.id)?'':' neuf')),x=el('div'),m=Math.floor((N-c.t)/6e4),p=el('span','','pour '+c.p),r=K.R.find(r=>r.n===c.b);p.append(el('small','',m<1?', à l’instant':', '+m+' min'));x.append(el('b','',c.b||'Verre vide'),p);if(r){x.style.cursor='pointer';x.onclick=()=>cocktail(r)}
         d.append(x,bt('Servi',()=>{B.sert(c.id);dit((c.b||'Un verre')+' pour '+c.p+' : servi.','Annuler',()=>B.attend(c.id))},''));return d}));
     if(!C.length)$('tickets').append(el('p','vide','Personne n’attend de verre.'));for(const c of C)vuC.add(c.id);if(avant!==$('com').hidden&&!serre)place()}
-  const V=[['l','À boire'],['c','Cocktails'+(F.length?' ('+F.length+')':'')],['q','Commandes'+(C.length?' ('+C.length+')':'')]];
+  const V=[['l','À\u00a0boire'],['c','Cocktails'+(F.length?' ('+F.length+')':'')],['q','Commandes'+(C.length?' ('+C.length+')':'')]];
   if(change('o',[V,vue,serre]))$('onglets').replaceChildren(...V.map(([v,n])=>{const b=bt(n,()=>{vue=v;peint()},'');b.setAttribute('aria-pressed',String(v===vue));return b}));
-  if(document.body.dataset.vue!==vue){document.body.dataset.vue=vue;if(serre){ajuste();cadre()}}$('com').hidden=!C.length&&!serre;$('bCom').hidden=!L.length;if(dedans)dedans()}
+  if(document.body.dataset.vue!==vue){document.body.dataset.vue=vue;if(serre){ajuste();cadre()}}$('com').hidden=!C.length&&!serre;$('bCom').hidden=!L.length;pochette(L,F);if(dedans)dedans()}
 const plus=(q,apres)=>{const b=bt('+ '+q.n,()=>{B.ajoute(q.n);dit(q.n+' est dans la liste.');if(apres)apres()});b.title=q.L.map(r=>r.n).join(', ');return b};
 
 /* ---------- la feuille ---------- */
@@ -69,7 +76,7 @@ function pourQui(valide){const d=el('div','grp'),f=el('form','champ'),i=el('inpu
 const passe=(b,n)=>{B.commande({p:n[0].toUpperCase()+n.slice(1),b});if(serre)vue='q';ferme();peint();dit('C’est noté : '+b+' pour '+n+'.')};
 
 function boisson(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const C=[];
-  if(!x.e&&x.g!=='m')C.push(el('h3','','C’est pour qui ?'),pourQui(n=>passe(x.n,n)),el('div','filet'));
+  if(!x.e)C.push(el('h3','','C’est pour qui ?'),pourQui(n=>passe(x.n,n)),el('div','filet'));
   const ou=possibles().filter(({r})=>K.lit(x.n).c.some(c=>r.i.some(i=>i[2]===c)));if(ou.length&&!x.e){const p=el('div','puces');p.append(...ou.slice(0,10).map(({r})=>bt(r.n,()=>cocktail(r),'')));C.push(el('h3','','Dans quels cocktails ?'),p,el('div','filet'))}
   const r=el('div','rang');r.append(bt(x.e?'Il y en a de nouveau':'Il n’y en a plus',()=>{B.change(id,{e:!x.e});ferme();dit(x.e?x.n+' : il y en a de nouveau.':x.n+' : il n’y en a plus.','Annuler',()=>B.change(id,{e:x.e}))}),bt('Corriger',()=>corrige(id)),bt('Retirer de la liste',()=>{B.retire(id);ferme();dit(x.n+' n’est plus dans la liste.','Annuler',()=>B.remet(id))}));C.push(r);ouvre(x.n,C)}
 function corrige(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const f=el('form','corps'),i=el('input'),g=el('select');f.style.padding='0';i.value=x.n;i.maxLength=40;i.setAttribute('aria-label','Nom');g.setAttribute('aria-label','Rubrique');for(const k of K.ORDRE){const o=el('option','',K.GROUPES[k]);o.value=k;o.selected=k===x.g;g.append(o)}
@@ -77,26 +84,31 @@ function corrige(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const f=e
 function cocktail(r){const f=K.recette(r,B.noms()),d=el('div','recette'),im=el('div','im'),t=el('div','grp'),ul=el('ul'),ol=el('ol');im.style.backgroundImage='url('+RACINE+K.photo(r)+')';
   ul.append(...f.i.map(x=>{const li=el('li');if(x[0])li.append(el('b','',x[0]+' '));li.append((x[0]?x[1]:x[1][0].toUpperCase()+x[1].slice(1))+(x[3]&&(!x[2]||['sucre','sel','glacons'].includes(x[2]))?' (si tu en as)':''));return li}));ol.append(...f.p.map(p=>el('li','',p)));
   t.append(el('p','',f.d),el('h3','','Pour '+(/^(Tasse|Flûte|Coupe)/.test(r.v)?'une ':'un ')+r.v[0].toLowerCase()+r.v.slice(1)),ul,el('h3','','La recette'),ol);if(r.s)t.prepend(el('p','ok','Sans alcool'));d.append(im,t);
-  ouvre(r.n,[d,el('div','filet'),el('h3','','C’est pour qui ?'),pourQui(n=>passe(r.n,n)),...(r.s?[]:[el('p','petit','L’abus d’alcool est dangereux pour la santé, à consommer avec modération.')])],null,1)}
+  ouvre(r.n,[d,...(poche?[]:[el('div','filet'),el('h3','','C’est pour qui ?'),pourQui(n=>passe(r.n,n))]),...(r.s?[]:[el('p','petit','L’abus d’alcool est dangereux pour la santé, à consommer avec modération.')])],null,1)}
 
 /* noter une commande : la boisson, puis le prénom */
-function note(){let b='';const pied=el('div','grp'),c=ouvre('Noter une commande',[],[pied],1);pied.style.flex='1';const dessine=()=>{const L=B.liste().filter(x=>!x.e&&x.g!=='m'),D=possibles(),bouton=n=>{const x=bt(n,()=>{b=b===n?'':n;dessine()},'');x.setAttribute('aria-pressed',String(b===n));return x},p=el('div','puces'),q=el('div','puces');p.append(...L.map(x=>bouton(x.n)));q.append(...D.map(({r})=>bouton(r.n)));
-    const y=c.scrollTop;c.replaceChildren(...(L.length?[p]:[el('p','','La liste est vide : ajoute d’abord ce qu’il y a à boire.'),bt('Ajouter une boisson',ajout,'bt vif')]),...(D.length?[el('h3','','Les cocktails'),q]:[]));c.scrollTop=y;pied.parentNode.hidden=!L.length;pied.replaceChildren(...(b?[el('h3','',b+', c’est pour qui ?'),pourQui(n=>passe(b,n))]:[el('p','','Touche ce qu’on te demande, puis dis pour qui.')]))};dessine()}
+function note(){let b='';const pied=el('div','grp'),c=ouvre('Noter une commande',[],[pied],1);pied.style.flex='1';const M=el('div','choix');
+  const dessine=()=>{const L=B.aBoire().filter(x=>!x.e),D=possibles(),bouton=n=>{const x=bt(n,()=>{b=b===n?'':n;dessine()},'');x.setAttribute('aria-pressed',String(b===n));return x},p=el('div','puces'),q=el('div','puces');p.append(...L.map(x=>bouton(x.n)));q.append(...D.map(({r})=>bouton(r.n)));
+    if(poche&&L.length){if(!M.isConnected)c.replaceChildren(M);A.mots(M,{F:[...rubs(L),...(D.length?[{k:'k',nom:'Cocktails',c:'#ffd66b',L:D.map(({r})=>({id:r.n,n:r.n}))}]:[])].map(f=>({...f,L:f.L.map(x=>({id:x.n,n:x.n}))})),choisi:n=>n===b,touche:n=>{b=b===n?'':n;dessine()}})}
+    else{const y=c.scrollTop;c.replaceChildren(...(L.length?[p]:[el('p','','La liste est vide : ajoute d’abord ce qu’il y a à boire.'),bt('Ajouter une boisson',ajout,'bt vif')]),...(D.length?[el('h3','','Les cocktails'),q]:[]));c.scrollTop=y}pied.parentNode.hidden=!L.length;pied.replaceChildren(...(b?[el('h3','',b+', c’est pour qui ?'),pourQui(n=>passe(b,n))]:[el('p','','Touche ce qu’on te demande, puis dis pour qui.')]))};dessine()}
 
 /* ajouter : ce qu'on tape, ce qu'on touche, et la bouteille qui ouvrirait des cocktails */
-const IDEES={s:['Eau','Eau gazeuse','Coca','Orangina','Limonade','Thé glacé','Tonic','Ginger beer','Jus d’orange','Jus de pomme','Jus d’ananas','Jus de pamplemousse','Jus de cranberry','Jus de tomate','Jus multifruit','Champomy','Bière sans alcool','Lait'],b:['Bière blonde','Bière brune','Bière blanche','Cidre'],v:['Champagne','Crémant','Prosecco','Vin blanc','Vin rouge','Vin rosé'],
+const IDEES={s:['Eau','Eau gazeuse','Coca','Orangina','Limonade','Thé glacé','Tonic','Ginger beer','Jus d’orange','Jus de pomme','Jus d’ananas','Jus de pamplemousse','Jus de cranberry','Jus de tomate','Jus multifruit','Champomy','Bière sans alcool','Lait','Sirop de grenadine','Sirop de menthe','Sirop d’orgeat'],b:['Bière blonde','Bière brune','Bière blanche','Cidre'],v:['Champagne','Crémant','Prosecco','Vin blanc','Vin rouge','Vin rosé'],
   a:['Rhum','Vodka','Gin','Whisky','Tequila','Cachaça','Cognac','Pastis','Porto','Martini rouge','Martini blanc','Aperol','Campari','Crème de cassis','Crème de pêche','Triple sec','Curaçao bleu','Get 27','Baileys','Malibu','Amaretto','Limoncello','Liqueur de café','Liqueur de sureau','Punch'],c:['Café','Thé','Tisane','Chocolat chaud','Vin chaud'],
-  m:['Citrons verts','Citrons','Menthe fraîche','Oranges','Glaçons','Sirop de grenadine','Sirop de menthe','Sirop d’orgeat','Lait de coco']};
+  m:['Citrons verts','Citrons','Menthe fraîche','Oranges','Concombre','Lait de coco','Cannelle','Miel']};
+/* le frais ne se commande pas : il n'est pas sur l'ardoise, on dit seulement ici qu'on en a. Ce qu'on a tapé d'autre dans ce genre y paraît aussi */
+const idees=()=>[...K.ORDRE,'m'].filter(g=>IDEES[g]).map(g=>({k:g,nom:g==='m'?'En cuisine':K.GROUPES[g],c:A.COUL[g],L:[...IDEES[g],...(g==='m'?B.liste().filter(x=>x.g==='m'&&!IDEES.m.some(m=>B.plat(m)===B.plat(x.n))).map(x=>x.n):[])].map(n=>({id:n,n}))}));
 function ajout(){const f=el('form','champ'),i=el('input'),go=el('button','bt vif','Ajouter'),res=el('p','ok'),Q=el('div','grp'),I=el('div','grp'),bilan=el('p');I.style.gap='1em';go.type='submit';i.placeholder='Rhum, jus de mangue, IPA de Théo…';i.setAttribute('aria-label','Boissons à ajouter, séparées par des virgules');i.autocomplete='off';i.enterKeyHint='done';i.maxLength=400;f.append(i,go);res.setAttribute('role','status');res.hidden=true;
   f.onsubmit=e=>{e.preventDefault();const R=B.ajoute(i.value);if(!R.length){i.focus();return}const N=B.liste().filter(x=>R.includes(x.id)).map(x=>x.n);res.hidden=false;res.textContent='Dans la liste : '+N.join(', ')+'.';i.value='';i.focus()};
-  ouvre('Qu’est-ce qu’il y a à boire ?',[f,res,Q,el('h3','','Ou touche ce que tu as :'),I],[bilan,bt('C’est fini',ferme,'bt vif')],1);let sg='';
-  dedans=()=>{const L=B.liste(),n=B.noms(),D=K.faisables(n).length,x=JSON.stringify([L.map(x=>[x.id,x.n,x.e]),D]);if(x===sg)return;sg=x;bilan.textContent=L.length?s(L.length,'boisson')+' dans la liste, '+(D?s(D,'cocktail')+(D>1?' possibles.':' possible.'):'pas encore de cocktail.'):'La liste est vide.';
-    const P=L.length?K.presque(n,4):[];Q.replaceChildren();if(P.length){const p=el('div','puces');p.append(...P.map(q=>{const b=bt('+ '+q.n,()=>B.ajoute(q.n),'');b.append(el('small','',q.L.slice(0,3).map(r=>r.n).join(', ')+(q.L.length>3?'…':'')));return b}));Q.append(el('h3','','Avec une seule chose de plus :'),p)}
-    I.replaceChildren(...K.ORDRE.filter(g=>IDEES[g]).map(g=>{const d=el('div','grp'),p=el('div','puces');p.append(...IDEES[g].map(m=>{const la=B.a(m),b=bt(m,()=>{const y=B.a(m);if(y)B.retire(y.id);else B.ajoute(m)},'');b.setAttribute('aria-pressed',String(!!la));return b}));d.append(el('h3','',K.GROUPES[g]),p);return d}))};dedans();if(matchMedia('(hover:hover)').matches)i.focus()}
+  ouvre(poche?'Ajouter une boisson':'Qu’est-ce qu’il y a à boire ?',[f,res,Q,...(poche?[]:[el('h3','','Ou touche ce que tu as :')]),I],[bilan,bt('C’est fini',ferme,'bt vif')],1);let sg='';
+  dedans=()=>{const L=B.aBoire(),n=B.noms(),D=K.faisables(n).length,x=JSON.stringify([B.liste().map(x=>[x.id,x.n,x.e]),D]);if(x===sg)return;sg=x;bilan.textContent=L.length?s(L.length,'boisson')+' dans la liste, '+(D?s(D,'cocktail')+(D>1?' possibles.':' possible.'):'pas encore de cocktail.'):'La liste est vide.';
+    const P=L.length?K.presque(n,poche?1:4):[];Q.replaceChildren();if(P.length){const p=el('div','puces');p.append(...P.map(q=>{const b=bt('+ '+q.n,()=>B.ajoute(q.n),'');b.append(el('small','',poche?' : '+s(q.L.length,'cocktail')+' de plus':q.L.slice(0,3).map(r=>r.n).join(', ')+(q.L.length>3?'…':'')));return b}));Q.append(...(poche?[]:[el('h3','','Avec une seule chose de plus :')]),p)}
+    const bascule=m=>{const y=B.a(m);if(y)B.retire(y.id);else B.ajoute(m)};I.classList.toggle('choix',poche);if(poche)return A.mots(I,{sansNombre:true,F:idees(),choisi:m=>!!B.a(m),touche:bascule});
+    I.replaceChildren(...idees().map(f=>{const d=el('div','grp'),p=el('div','puces');p.append(...f.L.map(({n})=>{const b=bt(n,()=>bascule(n),'');b.setAttribute('aria-pressed',String(!!B.a(n)));return b}));d.append(el('h3','',f.nom+(f.k==='m'?', pour les cocktails':'')),p);return d}))};dedans();if(matchMedia('(hover:hover)').matches)i.focus()}
 
 function menu(){const C=[],l=!window.CHEZ&&window.APPLIS&&APPLIS.cle&&window.REGIE;if(l&&P.get('qr')!=='0'){const q=el('div');q.id='qr';C.push(el('p','','Les invités scannent ce code une fois : « J’ai soif ! » leur montre la liste et les cocktails, et leur commande arrive ici.'),q);REGIE.qr(q,APPLIS.lienSoiree(R?R.relais:0))}
   const r=el('div','rang');if(!INTEGRE&&!ECRAN_SOIREE){if(document.documentElement.requestFullscreen)r.append(bt(document.fullscreenElement?'Quitter le plein écran':'Plein écran',()=>{ferme();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}))}
-  if(B.liste().length)r.append(bt('Tout effacer',()=>{const L=B.liste(),Q=B.commandes().map(c=>c.id);ouvre('Tout effacer ?',[el('p','','La liste ('+s(L.length,'boisson')+') et les commandes en attente seront vidées sur tous les écrans.'),(()=>{const d=el('div','rang');d.append(bt('Tout effacer',()=>{B.vide();ferme();dit('L’ardoise est effacée.','Annuler',()=>{for(const x of L){B.remet(x.id);if(x.e)B.change(x.id,{e:1})}for(const q of Q)B.attend(q)})},'bt vif'),bt('Garder la liste',ferme));return d})()])}));
+  if(B.liste().length)r.append(bt('Tout effacer',()=>{const L=B.liste(),Q=B.commandes().map(c=>c.id);ouvre('Tout effacer ?',[el('p','','La liste ('+s(B.aBoire().length,'boisson')+') et les commandes en attente seront vidées sur tous les écrans.'),(()=>{const d=el('div','rang');d.append(bt('Tout effacer',()=>{B.vide();ferme();dit('L’ardoise est effacée.','Annuler',()=>{for(const x of L){B.remet(x.id);if(x.e)B.change(x.id,{e:1})}for(const q of Q)B.attend(q)})},'bt vif'),bt('Garder la liste',ferme));return d})()])}));
   if(!INTEGRE&&!ECRAN_SOIREE)r.append(bt('Retour à Geogame',()=>{location.href='../menu.html'}));C.push(r);ouvre('Réglages',C)}
 $('bAjout').onclick=ajout;$('bCom').onclick=note;$('bMenu').onclick=menu;
 
