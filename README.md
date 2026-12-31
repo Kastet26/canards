@@ -1235,6 +1235,8 @@ Fichiers : `lumieres/index.html`, `page.js`, `page.css` (la page) ; `lumieres/pr
 
 **Les ambiances de la soirée** : la page en propose une trentaine, rangées par énergie. Lancée là, une ambiance est tenue par le programme lui-même (question `ambiance`, rang 4, devant les jeux) jusqu'à « Revenir à l'automatique », même page fermée.
 
+**Trouver les lampes Tuya** : le programme écoute d'abord leurs annonces (UDP). Si le pare-feu de Windows les retient, il frappe lui-même aux portes de la maison (TCP 6668, `cherche_par_porte`) et reconnaît chaque lampe à sa clé ; il recommence tout seul quand une lampe choisie ne répond plus (adresse changée). Le pilotage simple (mode couleur) est le réglage de base ; le fondu du mode « musique », que beaucoup de rubans ignorent, se demande lampe par lampe.
+
 **En cas de panne** : le programme tient un journal (`geolum/journal.py` : relais, ambiances reçues, prise des lampes, réponses du pont et des ampoules, sans aucune clé), affiché dans sa fenêtre et rendu par le bouton « Diagnostic » en bas de la page, avec ce que l'écran sait de sa liaison (`LUM.diagnostic()`). La page annonce une version plus récente du programme quand celle qui tourne est plus ancienne que `VERSION_PROGRAMME` (`page.js`, à avancer avec `VERSION` dans `geolum/__init__.py`).
 
 Bancs (`lumieres/outils/`, sans vraies lampes) : `thue.py` (faux pont Hue), `ttuya.py` (fausses ampoules), `tmoteur.py` (garde-fou), `tson.py` (rythme), `tbout.py` (programme entier). Dans un navigateur, avec le relais local (8899), le site (8800) et la salle d'essai `salle.py` : `tpage.mjs` (la page, salle neuve) et `tjeux.mjs` (les jeux, `salle.py --relie`).

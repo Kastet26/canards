@@ -39,7 +39,7 @@ class Ampoule:
         threading.Thread(target=self._accueil, daemon=True).start()
 
     def conf(self, nom='Ampoule', genre='dj'):
-        return {'id': self.id, 'nom': nom, 'cle': self.cle.decode(), 'genre': genre, 'ip': '127.0.0.1', 'port': self.port, 'version': '3.3'}
+        return {'id': self.id, 'nom': nom, 'cle': self.cle.decode(), 'genre': genre, 'ip': '127.0.0.1', 'port': self.port, 'version': '3.3', 'direct': False}
 
     def _accueil(self):
         while True:

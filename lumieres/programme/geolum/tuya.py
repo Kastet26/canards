@@ -25,14 +25,22 @@ def demande_cles(region, identifiant, secret):
     err = getattr(c, 'error', None)
     if err:
         raise OSError(_clair(err))
-    L = c.getdevices(verbose=False)
+    try:
+        L = c.getdevices(verbose=False, include_map=True)       # avec la liste de ce que chaque appareil sait faire
+    except Exception:
+        L = c.getdevices(verbose=False)
     if isinstance(L, dict):
         raise OSError(_clair(L))
     res = []
     for d in L or []:
+        genre = str(d.get('category') or '')
+        if genre not in LAMPES and 'switch_led' in str(d.get('mapping') or ''):
+            genre = 'dj'                                        # rangé ailleurs par son fabricant, mais il s'allume comme une lampe
+        journal.note('compte Tuya : « %s » (%s, genre %s), %s' % (d.get('name'), d.get('product_name') or '?', d.get('category') or '?',
+                     'sans clé' if not d.get('key') else 'lampe' if genre in LAMPES else 'pas une lampe'))
         if d.get('id') and d.get('key'):
             res.append({'id': d['id'], 'nom': str(d.get('name') or 'Appareil')[:40], 'cle': d['key'],
-                        'genre': str(d.get('category') or ''), 'produit': str(d.get('product_name') or '')[:40]})
+                        'genre': genre, 'produit': str(d.get('product_name') or '')[:40]})
     return res
 
 
@@ -53,13 +61,92 @@ def cherche_reseau(duree=8):
     try:
         r = scanner.devices(verbose=False, scantime=duree, color=False, poll=False, byID=True, show_timer=False,
                             discover=True, assume_yes=True, tuyadevices=[])
-    except Exception:
+    except Exception as e:
+        journal.note('Tuya : écoute des annonces impossible (%s : %s)' % (type(e).__name__, e))
         return {}
     res = {}
     for i, d in (r or {}).items():
         if d.get('ip'):
             res[i] = {'ip': d['ip'], 'version': str(d.get('version') or d.get('ver') or '3.3')}
+    journal.note('Tuya : %d appareil(s) entendu(s) sur le réseau' % len(res))
     return res
+
+
+VERSIONS = ('3.3', '3.4', '3.5', '3.1')
+PORT = 6668
+
+
+def _appareil(ip, ident, cle, version, port=PORT, delai=3):
+    import tinytuya
+    d = tinytuya.BulbDevice(ident, address=ip, local_key=cle, version=float(version), port=int(port),
+                            connection_timeout=delai, connection_retry_limit=1, connection_retry_delay=1)
+    d.set_socketPersistent(True)
+    return d
+
+
+def _ferme(d):
+    try:
+        d.close()
+    except Exception:
+        pass
+
+
+def _voisins():
+    """Les adresses de la maison : les 254 voisines de chaque carte réseau du PC."""
+    import ipaddress
+    import ifaddr
+    res = []
+    for carte in ifaddr.get_adapters():
+        for a in carte.ips:
+            if not a.is_IPv4:
+                continue
+            ip = ipaddress.ip_address(a.ip)
+            if ip.is_private and not ip.is_loopback and not ip.is_link_local:
+                res += [str(h) for h in ipaddress.ip_network(a.ip + '/24', strict=False).hosts() if h != ip]
+    return list(dict.fromkeys(res))[:254 * 4]
+
+
+def cherche_par_porte(L, connus=(), cibles=None):
+    """Quand le pare-feu de Windows retient les annonces : on frappe nous-mêmes à la porte des lampes (TCP 6668) sur toutes les
+    adresses de la maison, puis on essaie les clés. L : les lampes à trouver ; connus : les adresses déjà attribuées.
+    Rend {id: {ip, version}}."""
+    import socket
+    from concurrent.futures import ThreadPoolExecutor
+
+    def ouverte(c):
+        try:
+            socket.create_connection(c, timeout=1.0).close()
+            return c
+        except OSError:
+            return None
+    if cibles is None:
+        cibles = [(ip, PORT) for ip in _voisins() if ip not in connus]
+    with ThreadPoolExecutor(100) as x:
+        portes = [c for c in x.map(ouverte, cibles) if c]
+    journal.note('Tuya : %d adresse(s) essayée(s), %d appareil(s) Tuya sans nom' % (len(cibles), len(portes)))
+    trouves = {}
+    time.sleep(0.5)
+
+    def identifie(c):
+        for v in VERSIONS:
+            for l in L:
+                if l['id'] in trouves:
+                    continue
+                d = _appareil(c[0], l['id'], l['cle'], v, c[1], 2)
+                try:
+                    st = d.status()
+                except Exception:
+                    st = None
+                finally:
+                    _ferme(d)
+                if isinstance(st, dict) and isinstance(st.get('dps'), dict):
+                    trouves[l['id']] = {'ip': c[0], 'version': v}
+                    journal.note('Tuya : « %s » trouvée (protocole %s)' % (l.get('nom', ''), v))
+                    return
+    if portes and L:
+        with ThreadPoolExecutor(12) as x:
+            list(x.map(identifie, portes))
+    return trouves
 
 
 class Ampoule:
@@ -75,6 +162,7 @@ class Ampoule:
         self.attente = None
         self.reveil = threading.Event()
         self.ok, self.erreur = 0.0, ''
+        self.t_versions = 0.0         # la dernière fois qu'on a essayé tous les protocoles, en vain
         self.couleur = True
         self.fondu = False            # mode « musique » de l'ampoule : elle fond d'une couleur à l'autre
         self.mode, self.allume = None, None          # ce qu'on lui a dit en dernier
@@ -84,25 +172,35 @@ class Ampoule:
         threading.Thread(target=self._boucle, daemon=True).start()
 
     def _ouvre(self):
-        import tinytuya
         c = self.conf
-        d = tinytuya.BulbDevice(c['id'], address=c['ip'], local_key=c['cle'], version=float(c.get('version') or 3.3),
-                                port=int(c.get('port') or 6668), connection_timeout=3, connection_retry_limit=1, connection_retry_delay=1)
-        d.set_socketPersistent(True)
-        st = d.status()
-        if not isinstance(st, dict) or not isinstance(st.get('dps'), dict):
+        V = [str(c.get('version') or '3.3')]
+        if time.time() - self.t_versions > 60:               # elle est là mais ne comprend pas : peut-être un autre protocole
+            V += [v for v in VERSIONS if v != V[0]]
+        souci = ''
+        for v in V:
+            d = _appareil(c['ip'], c['id'], c['cle'], v, c.get('port') or PORT)
             try:
-                d.close()
-            except Exception:
-                pass
-            raise OSError(str((st or {}).get('Error') or 'pas de réponse'))
+                st = d.status()
+            except Exception as e:
+                st = {'Error': str(e) or type(e).__name__}
+            if isinstance(st, dict) and isinstance(st.get('dps'), dict):
+                c['version'] = v
+                break
+            _ferme(d)
+            souci = souci or str((st or {}).get('Error') or 'pas de réponse')
+            if str((st or {}).get('Err')) in ('901', '905'):      # personne à cette adresse : inutile d'insister
+                raise OSError(souci)
+        else:
+            if len(V) > 1:
+                self.t_versions = time.time()
+            raise OSError(souci)
         d.detect_bulb(st)
         if not d.dpset.get('switch'):
             d.close()
             raise OSError('ce n\'est pas une lampe')
         self.d = d
         self.couleur = bool(d.dpset.get('colour'))
-        self.fondu = self.couleur and d.bulb_type == 'B' and bool(d.dpset.get('music')) and not c.get('direct')
+        self.fondu = self.couleur and d.bulb_type == 'B' and bool(d.dpset.get('music')) and not c.get('direct', True)     # le fondu se demande : beaucoup de rubans l'ignorent
         self.mode, self.allume = None, None
         journal.note('Tuya « %s » : reliée (protocole %s, type %s, %s, %s)' % (
             c.get('nom', ''), c.get('version') or 3.3, d.bulb_type, 'couleurs' if self.couleur else 'blancs',

@@ -94,7 +94,9 @@ function tuya(force){const t=E.tuya,T=E.lampes.filter(l=>l.marque==='tuya'),Z=$(
   if(!t.n)X.push(el('p','','Aucune lampe Tuya reliée. Il faut, une seule fois, deux codes de la plateforme Tuya.'));
   else{const perdues=T.filter(l=>l.souci).length;X.push(el('p','','✓ '+pl(T.length,'lampe')+' Tuya '+(T.length>1?'reliées':'reliée')+(t.n>T.length?' (les autres appareils du compte ne sont pas des lampes)':'')+'.'));
     if(perdues)X.push(el('p','souci',pl(perdues,'lampe')+' ne '+(perdues>1?'répondent':'répond')+' pas : allumée au mur ? Appli Smart Life fermée sur les téléphones ?'));
-    const l=el('div','ligne');l.style.marginTop='14px';l.append(bouton('bouton autre','Rechercher à nouveau',async e=>{e.target.disabled=true;e.target.textContent='Recherche, 10 secondes…';const r=await demande('tuya-cherche',{},40e3);if(r&&r.ok)note('Recherche terminée.');tuya(true)}),
+    if(t.cherche)X.push(el('p','petit','Recherche des lampes dans toute la maison, jusqu’à deux minutes…'));
+    const muettes=T.filter(l=>!l.actif).length;if(muettes===T.length&&muettes)X.push(el('p','souci','Aucune n’est choisie pour la fête : coche-les dans « Les lampes de la fête », plus haut.'));
+    const l=el('div','ligne');l.style.marginTop='14px';l.append(bouton('bouton autre','Rechercher à nouveau',async e=>{e.target.disabled=true;e.target.textContent='Recherche, 10 secondes…';const r=await demande('tuya-cherche',{},40e3);if(r&&r.ok)note(r.cherche?'Certaines manquent encore : la recherche continue toute seule.':'Recherche terminée.');tuya(true)}),
       bouton('lien','Oublier les lampes Tuya',e=>{if(e.target.dataset.sur)demande('tuya-oublie');else{e.target.dataset.sur=1;e.target.textContent='Clique encore pour confirmer'}}));X.push(l);
     X.push(el('p','petit','Pendant la soirée, ferme l’appli Smart Life sur les téléphones : une lampe n’écoute qu’un appareil à la fois.'))}
   if(tuya.mot)X.push(el('p','mot souci',tuya.mot));Z.replaceChildren(...X);
@@ -114,7 +116,7 @@ for(const k of['actif','calme','musique','noir','vif'])$(k).onchange=async e=>{c
 const VIF=$('vifMot').textContent,versions=new Map();
 function version(){const vieux=parseFloat(E.v)<VERSION_PROGRAMME,t=Date.now();versions.set(E.v,t);for(const[v,d]of versions)if(t-d>15e3)versions.delete(v);const deux=versions.size>1;
   $('maj').hidden=!vieux&&!deux;$('majTitre').textContent=deux?'Deux versions du programme tournent en même temps':'Le programme du PC fixe est à mettre à jour';
-  $('majMot').textContent=deux?'Elles se contredisent, et les réglages sautent. Ferme toutes les fenêtres noires « Geogame, les lumières », puis relance seulement la nouvelle. Si tu ne l’as pas encore :':'Il tourne encore dans une ancienne version ('+E.v+') : le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.';
+  $('majMot').textContent=deux?'Elles se contredisent, et les réglages sautent. Ferme toutes les fenêtres noires « Geogame, les lumières », puis relance seulement la nouvelle. Si tu ne l’as pas encore :':'Il tourne encore dans une ancienne version ('+E.v+') : '+('vif'in E.confort?'la nouvelle retrouve et pilote mieux les lampes Smart Life.':'le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.');
   const sait='vif'in E.confort;$('vif').disabled=!sait;$('vifMot').textContent=sait?VIF:'Demande la nouvelle version du programme : marche à suivre en haut de cette page.'}
 $('intensite').oninput=e=>{touche=Date.now();$('intVal').textContent=e.target.value+' %';clearTimeout(confort.t);confort.t=setTimeout(()=>demande('confort',{intensite:e.target.value/100}),250)};
 
@@ -152,7 +154,7 @@ $('fCode').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(
   else{m.className='mot souci';m.textContent='Code inconnu ou expiré. Vérifie-le sur le PC fixe (dix caractères).'}};
 
 /* ---------- le diagnostic : ce que voit cet écran, puis ce qu'a vu passer le programme ---------- */
-const VERSION_PROGRAMME=1.1;
+const VERSION_PROGRAMME=1.2;
 async function diagnostic(){const T=$('diagTexte'),L=['GEOGAME, LES LUMIÈRES : DIAGNOSTIC du '+new Date().toLocaleString('fr-FR'),'','CET ÉCRAN',...LUM.diagnostic(),'navigateur : '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,110),'','LE PROGRAMME'];
   T.value=L.join('\n')+'\n(question posée au programme…)';const r=await LUM.demande('diagnostic',{},9000);
   if(!r)L.push('Le programme n’a pas répondu.');else if(!r.resume)L.push('Ce programme est trop ancien pour répondre : télécharge la nouvelle version.');else L.push(...r.resume,'','SON JOURNAL (les plus récentes en bas)',...r.journal);

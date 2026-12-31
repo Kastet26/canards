@@ -69,6 +69,17 @@ if __name__ == '__main__':
     verifie('elle revient : l\'ordre suivant passe', F.montre()[:3] == (True, 'music', 300) and not a.erreur, (F.montre(), a.erreur))
     a.ferme()
 
+    print('Retrouver une ampoule sans ses annonces, et avec un mauvais protocole')
+    G = fausse_ampoule.Ampoule('bf9999999999zzzzzzzzzz', 'fedcba9876543210', 'couleur')
+    t0 = time.time()
+    T = tuya.cherche_par_porte([dict(F.conf(), nom='A'), dict(G.conf(), nom='B')], cibles=[('127.0.0.1', G.port), ('127.0.0.1', F.port), ('127.0.0.1', 9)])
+    verifie('les deux lampes sont reconnues à leur clé', T == {x.id: {'ip': '127.0.0.1', 'version': '3.3'} for x in (F, G)}, '%s en %.0f s' % (T, time.time() - t0))
+    k = {x: y for x, y in G.conf().items() if x != 'direct'}
+    b = tuya.Ampoule(dict(k, version='3.4'))
+    b.etat()
+    verifie('protocole annoncé faux : le bon est trouvé, en pilotage simple', b.conf['version'] == '3.3' and not b.fondu and not b.erreur, (b.conf['version'], b.erreur))
+    b.ferme()
+
     print('Sans le mode musique (réglage « direct »)')
     time.sleep(0.3)
     a = tuya.Ampoule(dict(F.conf(), direct=True))

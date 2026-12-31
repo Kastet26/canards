@@ -34,6 +34,7 @@ class Service:
         self.vivant = True
         self.ecoute = None
         self.t_lampes = 0.0
+        self.cherche_tuya = False
         self.relais = Relais(self.r['cle'], self._recu, urls)
         self.discret = discret
         self.fini = False
@@ -50,6 +51,7 @@ class Service:
         self._ouvre_tuya()
         self._ouvre_son()
         self._relit_lampes()
+        threading.Thread(target=self._veille_tuya, daemon=True).start()
         journal.note('%d lampe(s) connue(s), %d choisie(s) pour la fête' % (len(self.liste), len(self.moteur.voies)))
         try:
             while self.vivant:
@@ -83,15 +85,21 @@ class Service:
 
     def _ouvre_tuya(self):
         anciennes = self.ampoules
-        for a in anciennes.values():
-            a.ferme()
-        self.ampoules = {}
+        nouvelles = {}
         for c in self.r['tuya']:
             if c.get('ip') and c.get('cle') and c.get('genre') in tuya.LAMPES:
+                a = anciennes.get('tuya:' + c['id'])
+                if a and all(a.conf.get(k) == c.get(k) for k in ('ip', 'cle', 'version', 'direct')):
+                    nouvelles[a.id] = a                  # rien de neuf pour elle : on ne la coupe pas en pleine fête
+                    continue
                 a = tuya.Ampoule(c)
                 if a.id in anciennes:                    # en pleine fête : on garde de quoi lui rendre son état d'avant
                     a.sauve, a.couleur = anciennes[a.id].sauve, anciennes[a.id].couleur
-                self.ampoules[a.id] = a
+                nouvelles[a.id] = a
+        self.ampoules = nouvelles
+        for i, a in anciennes.items():
+            if nouvelles.get(i) is not a:
+                a.ferme()
 
     def _ouvre_son(self):
         if self.ecoute:
@@ -115,7 +123,7 @@ class Service:
         for c in self.r['tuya']:
             if c.get('genre') in tuya.LAMPES:
                 L.append({'id': 'tuya:' + c['id'], 'nom': c['nom'], 'piece': 'Tuya / Smart Life', 'sorte': tuya.LAMPES[c['genre']],
-                          'genre': 'couleur', 'marque': 'tuya', 'sans_ip': not c.get('ip'), 'direct': bool(c.get('direct'))})
+                          'genre': 'couleur', 'marque': 'tuya', 'sans_ip': not c.get('ip'), 'direct': bool(c.get('direct', True))})
         with self.verrou:
             self.liste = L
             self.t_lampes = time.time()
@@ -149,12 +157,14 @@ class Service:
                     self.sauves = s
                 except Exception as ex:
                     self.pont.erreur = str(ex) or type(ex).__name__
-            for i in ids:
-                a = self.ampoules.get(i)
-                if a:
-                    e, _ = a.etat()
-                    if e:
-                        etats[i] = e
+            T = [a for a in (self.ampoules.get(i) for i in ids) if a]
+            fils = [threading.Thread(target=lambda a=a: etats.__setitem__(a.id, a.etat()[0]), daemon=True) for a in T]
+            for f in fils:                     # toutes ensemble, et pas plus de 4 secondes : une ampoule éteinte ne retarde pas les autres
+                f.start()
+            fin = time.monotonic() + 4
+            for f in fils:
+                f.join(max(0.0, fin - time.monotonic()))
+            etats = {i: e for i, e in list(etats.items()) if e}
             with self.verrou:
                 self._pose_lampes()            # une ampoule Tuya vient peut-être de dire qu'elle n'a pas de couleurs
                 self.moteur.pris(etats)
@@ -247,7 +257,7 @@ class Service:
             etat = {'k': 'e', 'v': VERSION, 'lampes': L, 'm': m, 'main': str((self.main or {}).get('n') or '')[:24], 'confort': dict(self.moteur.reglages),
                     'hue': {'etat': 'absent'} if not self.pont else
                            {'etat': 'souci' if self.pont.erreur else 'ok', 'nom': h.get('nom', ''), 'modele': h.get('modele', ''), 'souci': self.pont.erreur},
-                    'tuya': {'n': len(self.r['tuya']), 'lampes': len(self.ampoules)}, 'decale': time.time() - self.relais.decale < 60,
+                    'tuya': {'n': len(self.r['tuya']), 'lampes': len(self.ampoules), 'cherche': self.cherche_tuya}, 'decale': time.time() - self.relais.decale < 60,
                     'relais': self.relais.branches(),
                     'son': {'source': self.r['son'].get('source', 'pc'), 'etat': e.etat if e else 'arret', 'detail': e.detail if e else '',
                             'force': round(e.force, 2) if e else 0, 'bpm': round(e.bpm) if e else 0}}
@@ -448,6 +458,9 @@ class Service:
                 self.r['hue'].get('nom', ''), self.r['hue'].get('modele', ''), p.envois, p.acceptes, p.refus,
                 ('il y a %.0f s' % (time.time() - p.ok)) if p.ok else 'jamais', (' ; souci : ' + p.erreur) if p.erreur else '')))
             R.append('Tuya : %d appareil(s) dans les réglages, %d pilotable(s)' % (len(self.r['tuya']), len(self.ampoules)))
+            for c in self.r['tuya'][:40]:
+                if not c.get('ip') and c.get('genre') in tuya.LAMPES:
+                    R.append('  %s : INTROUVABLE sur le réseau' % c['nom'])
             for a in list(self.ampoules.values())[:40]:
                 R.append('  %s : %s, %s%s' % (self._nom(a.id), 'couleurs' if a.couleur else 'blancs', 'fondu' if a.fondu else 'pilotage simple',
                                              (' ; souci : ' + a.erreur) if a.erreur else ''))
@@ -474,16 +487,71 @@ class Service:
         return self._tuya_pose([dict(c) for c in self.r['tuya']])
 
     def _tuya_pose(self, L):
-        vus = tuya.cherche_reseau()
+        self.cherche_tuya = True
+        self.change = True
+        try:
+            vus = tuya.cherche_reseau()
+        finally:
+            self.cherche_tuya = False
         anciens = {c['id']: c for c in self.r['tuya']}
         for d in L:
-            v = vus.get(d['id']) or {}
-            d['ip'] = v.get('ip') or anciens.get(d['id'], {}).get('ip', '')
-            d['version'] = v.get('version') or anciens.get(d['id'], {}).get('version', '3.3')
+            v, a = vus.get(d['id']) or {}, anciens.get(d['id'], {})
+            d['ip'] = v.get('ip') or a.get('ip', '')
+            d['version'] = v.get('version') or a.get('version', '3.3')
+            if 'direct' in a:
+                d['direct'] = a['direct']
+        self._tuya_garde(L)
+        perdues = [d for d in L if d['genre'] in tuya.LAMPES and d['id'] not in vus and not self._repond_bien(d['id'])]
+        if perdues:                            # les annonces ne passent pas : on frappe aux portes, sans faire attendre la page
+            threading.Thread(target=self._tuya_porte, args=([dict(d) for d in perdues],), daemon=True).start()
+        return {'cherche': bool(perdues), 'appareils': [{'nom': d['nom'], 'genre': tuya.LAMPES.get(d['genre'], ''), 'produit': d.get('produit', ''), 'ip': bool(d['ip'])} for d in L]}
+
+    def _tuya_garde(self, L):
         self.r['tuya'] = L
         self._ouvre_tuya()
         self._relit_lampes()
-        return {'appareils': [{'nom': d['nom'], 'genre': tuya.LAMPES.get(d['genre'], ''), 'produit': d.get('produit', ''), 'ip': bool(d['ip'])} for d in L]}
+
+    def _repond_bien(self, i):
+        a = self.ampoules.get('tuya:' + i)
+        return bool(a and a.d and not a.erreur)
+
+    def _tuya_porte(self, perdues):
+        if self.cherche_tuya:
+            return
+        self.cherche_tuya = True
+        self.change = True
+        try:
+            pris = {c['ip'] for c in self.r['tuya'] if c.get('ip') and self._repond_bien(c['id'])}
+            T = tuya.cherche_par_porte(perdues, pris)
+            if T:
+                self._tuya_garde([dict(c, **T.get(c['id'], {})) for c in self.r['tuya']])
+        except Exception as e:
+            journal.note('Tuya : recherche impossible (%s : %s)' % (type(e).__name__, e))
+        finally:
+            self.cherche_tuya = False
+            self.change = True
+
+    def _veille_tuya(self):
+        """Une lampe choisie introuvable, ou muette (la box lui a donné une autre adresse) : on la recherche sans qu'on le demande."""
+        attente = 180
+        time.sleep(15)
+        while self.vivant:
+            choix = self.r['choix']
+            P = [c for c in self.r['tuya'] if c.get('genre') in tuya.LAMPES and choix.get('tuya:' + c['id']) and
+                 (not c.get('ip') or getattr(self.ampoules.get('tuya:' + c['id']), 'erreur', ''))]
+            if P and not self.cherche_tuya:
+                journal.note('Tuya : %d lampe(s) choisie(s) sans réponse, nouvelle recherche' % len(P))
+                try:
+                    self._tuya_pose([dict(c) for c in self.r['tuya']])
+                except Exception as e:
+                    journal.note('Tuya : recherche impossible (%s : %s)' % (type(e).__name__, e))
+                attente = min(900, attente * 1.5)
+            else:
+                attente = 180
+            for _ in range(int(attente if P else 20)):
+                if not self.vivant:
+                    return
+                time.sleep(1)
 
     def q_tuya_direct(self, m):
         """Pilotage simple d'une lampe qui ne connaît pas le fondu du mode « musique »."""
