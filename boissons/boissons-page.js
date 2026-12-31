@@ -76,7 +76,7 @@ function corrige(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const f=e
   const v=el('button','bt vif','Enregistrer');v.type='submit';f.append(el('h3','','Le nom'),i,el('h3','','La rubrique'),g,v);let mien=false;g.onchange=()=>{mien=true};i.oninput=()=>{if(!mien){const c=K.lit(i.value).g;if(c!=='x')g.value=c}};f.onsubmit=e=>{e.preventDefault();B.change(id,{n:i.value,g:g.value});ferme()};ouvre('Corriger',[f]);i.focus()}
 function cocktail(r){const f=K.recette(r,B.noms()),d=el('div','recette'),im=el('div','im'),t=el('div','grp'),ul=el('ul'),ol=el('ol');im.style.backgroundImage='url('+RACINE+K.photo(r)+')';
   ul.append(...f.i.map(x=>{const li=el('li');if(x[0])li.append(el('b','',x[0]+' '));li.append((x[0]?x[1]:x[1][0].toUpperCase()+x[1].slice(1))+(x[3]&&(!x[2]||['sucre','sel','glacons'].includes(x[2]))?' (si tu en as)':''));return li}));ol.append(...f.p.map(p=>el('li','',p)));
-  t.append(el('p','',f.d),el('h3','','Pour '+(/^(Tasse|Flûte|Coupe)/.test(r.v)?'une ':'un ')+r.v[0].toLowerCase()+r.v.slice(1)),ul,el('h3','','La recette'),ol);if(r.s)t.prepend(el('p','ok','Sans alcool'));if(f.sans.length)t.append(el('p','petit','Se fait aussi sans : '+f.sans.join(', ')+'.'));d.append(im,t);
+  t.append(el('p','',f.d),el('h3','','Pour '+(/^(Tasse|Flûte|Coupe)/.test(r.v)?'une ':'un ')+r.v[0].toLowerCase()+r.v.slice(1)),ul,el('h3','','La recette'),ol);if(r.s)t.prepend(el('p','ok','Sans alcool'));d.append(im,t);
   ouvre(r.n,[d,el('div','filet'),el('h3','','C’est pour qui ?'),pourQui(n=>passe(r.n,n)),...(r.s?[]:[el('p','petit','L’abus d’alcool est dangereux pour la santé, à consommer avec modération.')])],null,1)}
 
 /* noter une commande : la boisson, puis le prénom */
