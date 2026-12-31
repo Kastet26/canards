@@ -9,19 +9,19 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 document.body.classList.toggle('integre',INTEGRE);
 /* sur un écran de la soirée, la barre de ensemble/ paraît au milieu en haut : nos boutons se font plus courts, à droite */
 if(ECRAN_SOIREE){document.body.classList.add('chez');$('bAjout').textContent='Ajouter';$('bCom').textContent='Commander'}
-let vue='l',touche=0,serre=false,poche=false,vise=null,montres=null;const vuC=new Set(B.commandes().map(c=>c.id));
+let vue='l',touche=0,serre=false,poche=false,montres=null;const vuC=new Set(B.commandes().map(c=>c.id));
 
 /* ---------- la place : large (tout ensemble), debout (l'un sous l'autre), serré (une chose à la fois) ---------- */
 function place(){const w=innerWidth,h=innerHeight;serre=w<760||h<430;document.body.classList.toggle('serre',serre);document.body.classList.toggle('debout',!serre&&h>w*1.05);document.body.classList.toggle('regarde',ECRAN_SOIREE&&serre);poche=serre&&!ECRAN_SOIREE;document.body.classList.toggle('poche',poche);ajuste();cadre()}
 /* les plus grandes lettres possibles, tant que toute la liste tient : on essaie d'une à six colonnes */
-function ajuste(){const c=$('cols');c.classList.remove('defile');c.style.columnCount='';if(poche)return;const W=c.clientWidth;if(!W||!c.children.length)return;
-  const u=parseFloat(getComputedStyle(document.body).fontSize),bas=Math.max(19,u*.85),tient=t=>{c.style.setProperty('--t',t+'px');return c.scrollWidth<=c.clientWidth+2&&c.scrollHeight<=c.clientHeight+2};let mieux=0,nb=1;
-  for(let k=1;k<7;k++){let a=bas,b=Math.min(u*2.4,W/k/6.7);if(b<=Math.max(a,mieux))break;c.style.columnCount=k;if(tient(b))a=b;else{if(!tient(Math.max(a,mieux)))continue;a=Math.max(a,mieux);for(let i=0;i<6;i++){const m=(a+b)/2;if(tient(m))a=m;else b=m}}if(a>mieux){mieux=a;nb=k}}
-  if(!mieux){c.style.columnCount='';c.style.setProperty('--n',Math.max(1,Math.floor(W/bas/7.5)));c.style.setProperty('--t',Math.max(20,bas)+'px');c.classList.add('defile');return}c.style.columnCount=nb;tient(mieux)}
+function ajuste(){const c=$('cols');c.classList.remove('defile');c.style.columnCount='';if(poche)return;const lg=B.aBoire().length>30;if(lg!==document.body.classList.contains('longue')){document.body.classList.toggle('longue',lg);cadre()}const W=c.clientWidth;if(!W||!c.children.length)return;
+  const u=parseFloat(getComputedStyle(document.body).fontSize),bas=Math.max(17,u*.8),tient=t=>{c.style.setProperty('--t',t+'px');return c.scrollWidth<=c.clientWidth+t*.4&&/* les boutons débordent un peu de leur colonne */c.scrollHeight<=c.clientHeight+2};let mieux=0,nb=1;
+  for(let k=1;k<7;k++){let a=bas,b=Math.min(u*2.4,W/k/8.35);const mini=Math.max(a,mieux*1.05);if(b<=mini)break;c.style.columnCount=k;if(tient(b))a=b;else{if(!tient(mini))continue;a=mini;for(let i=0;i<6;i++){const m=(a+b)/2;if(tient(m))a=m;else b=m}}if(a>mieux){mieux=a;nb=k}}
+  if(!mieux){c.style.columnCount='';c.style.setProperty('--n',Math.max(1,Math.floor(W/bas/7.5)));c.style.setProperty('--t',Math.max(19,bas)+'px');c.classList.add('defile');return}c.style.columnCount=nb;tient(mieux)}
 /* les cartes : toutes à la fois si elles restent assez grandes, sinon des pages entières */
 let pas=0;
 function cadre(){const c=$('cartes'),n=c.querySelectorAll('.carte').length;if(!n||serre){c.style.cssText='';$('cock').classList.remove('pages');pas=0;pages();return}
-  const u=parseFloat(getComputedStyle(document.body).fontSize),g=u*.7,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const cmax=Math.max(2,Math.floor((W+g)/(u*9.4+g)));let C=0,h=0;
+  const u=parseFloat(getComputedStyle(document.body).fontSize),g=u*.7,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const cmax=Math.max(2,Math.floor((W+g)/(u*8.2+g)));let C=0,h=0;
   for(let k=Math.min(2,n);k<=cmax;k++){const w=(W-(k-1)*g)/k,l=Math.ceil(n/k),y=Math.min((H-(l-1)*g)/l,w*1.12);if(y>=w*.86){C=k;h=y;break}}
   if(!C){C=cmax;const w=(W-(C-1)*g)/C,l=Math.max(1,Math.round((H+g)/(w*.98+g)));h=(H-(l-1)*g)/l;pas=l*(h+g)}else pas=0;
   c.style.setProperty('--c',C);c.style.setProperty('--h',h+'px');c.style.setProperty('--k',Math.min(1.5,Math.max(.82,Math.min((W-(C-1)*g)/C/(u*12.4),h/(u*12)))));const i=c.querySelector('.im'),q=i.clientWidth/Math.max(1,i.clientHeight);c.style.setProperty('--b',q>1.12?'auto '+Math.min(q*100,122)+'%':'cover');pages()}
@@ -37,17 +37,16 @@ const lisible=A.lisible;
 /* avec et sans alcool mêlés, à proportion : la première page montre des deux */
 const possibles=()=>{const F=K.faisables(B.noms()),S=F.filter(f=>f.r.s),A=F.filter(f=>!f.r.s),place=L=>L.map((f,i)=>[(i+.5)/L.length,f]);return[...place(S),...place(A)].sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
 let sig={};const change=(q,v)=>{v=JSON.stringify(v);if(sig[q]===v)return false;sig[q]=v;return true};
-/* sur un téléphone, rien ne défile : lib/ardoise.js fait tenir les noms, puis les verres, dans la place qu'il y a */
-const rubs=L=>K.ORDRE.map(g=>({k:g,nom:K.GROUPES[g],c:A.COUL[g],L:L.filter(x=>x.g===g).map(x=>({id:x.id,n:x.n,fini:x.e}))})).filter(f=>f.L.length);
+/* sur un téléphone, la liste et les cocktails se rangent en pages qu'on tourne du doigt (lib/ardoise.js) */
+const rubs=L=>K.ORDRE.map(g=>({k:g,nom:K.GROUPES[g],court:A.COURT[g],c:A.COUL[g],L:L.filter(x=>x.g===g).map(x=>({id:x.id,n:x.n,fini:x.e}))})).filter(f=>f.L.length);
 const pL=el('div','pocheL'),pC=el('div','pocheC'),pV=el('div','pocheV');$('liste').append(pL);$('cock').append(pC,pV);
-const actions=el('div','agit');actions.append(bt('La recette',()=>vise&&cocktail(vise)),bt('C’est pour qui ?',()=>vise&&ouvre(vise.n,[el('h3','','C’est pour qui ?'),pourQui(n=>passe(vise.n,n))]),'bt vif'));
-function pochette(L,F){$('cols').classList.toggle('seul',!L.length);if(!poche)return;pL.hidden=!L.length;A.mots(pL,{F:rubs(L),choisi:()=>false,touche:boisson});pC.hidden=!F.length;if(F.length)A.comptoir(pC,{F:K.familles(F),choix:vise&&vise.k,vise:r=>{vise=r}});actions.hidden=!F.length;
-  const Q=F.length<5&&L.length?K.presque(B.noms(),4):[];if(!change('v',[F.length>0,L.length>0,Q.map(q=>q.c)]))return;pV.replaceChildren(actions);
-  if(!F.length)pV.prepend(el('p','vide',L.length?'Avec cette liste, aucun mélange connu pour l’instant.':'Ils s’affichent ici tout seuls, dès que la liste contient de quoi les faire.'));
-  if(Q.length){const m=el('div','manque');m.append(el('p','','Une seule chose de plus et c’est possible :'),...Q.map(q=>plus(q)));pV.prepend(m)}}
+function pochette(L,F){$('cols').classList.toggle('seul',!L.length);if(!poche)return;pL.hidden=!L.length;A.carte(pL,{genre:'mots',F:rubs(L),choisi:()=>false,touche:boisson});pC.hidden=!F.length;A.carte(pC,{genre:'verres',F:K.familles(F),choisi:()=>false,touche:(k,r)=>cocktail(r)});
+  const Q=F.length<5&&L.length?K.presque(B.noms(),4):[];if(!change('v',[F.length>0,L.length>0,Q.map(q=>q.c)]))return;pV.hidden=!!F.length&&!Q.length;pV.replaceChildren();
+  if(!F.length)pV.append(el('p','vide',L.length?'Avec cette liste, aucun mélange connu pour l’instant.':'Ils s’affichent ici tout seuls, dès que la liste contient de quoi les faire.'));
+  if(Q.length){const m=el('div','manque');m.append(el('p','','Une seule chose de plus et c’est possible :'),...Q.map(q=>plus(q)));pV.append(m)}}
 function peint(force){const L=B.aBoire(),F=possibles(),C=B.commandes(),N=Date.now();
   if(change('l',[L.map(x=>[x.id,x.n,x.g,x.e])])){const neufs=montres?L.filter(x=>!montres.has(x.id)).map(x=>x.id):[];montres=new Set(L.map(x=>x.id));const c=$('cols');
-    c.replaceChildren(...K.ORDRE.flatMap(g=>{const D=L.filter(x=>x.g===g);if(!D.length)return[];const r=el('div','rub');r.append(el('h2','',K.GROUPES[g]),...D.map(x=>{const b=bt(x.n,()=>boisson(x.id),(x.e?'fini ':'')+(neufs.includes(x.id)?'neuf':''));if(x.e)b.setAttribute('aria-label',x.n+', il n’y en a plus');return b}));return[r]}));
+    c.replaceChildren(...K.ORDRE.flatMap(g=>{const D=L.filter(x=>x.g===g);if(!D.length)return[];const r=el('div','rub');r.style.setProperty('--c',A.COUL[g]);r.append(el('h2','',K.GROUPES[g]),...D.map(x=>{const b=bt(x.n,()=>boisson(x.id),(x.e?'fini ':'')+(neufs.includes(x.id)?'neuf':''));if(x.e)b.setAttribute('aria-label',x.n+', il n’y en a plus');return b}));return[r]}));
     if(!L.length)c.append(el('p','vide','Rien d’écrit pour l’instant. Touche « Ajouter une boisson ».'));ajuste()}
   if(change('c',[F.map(f=>f.r.k),L.length>0])||force){const c=$('cartes'),y=c.scrollTop;$('cockT').textContent=F.length?s(F.length,'cocktail')+(F.length>1?' possibles':' possible'):'Les cocktails';$('cockT').append(...['‹','›'].map((x,i)=>{const b=bt(x,()=>tourne(i?1:-1),'pg');b.setAttribute('aria-label',i?'Cocktails suivants':'Cocktails précédents');return b}));
     const Q=F.length<5&&L.length?K.presque(B.noms(),6):[];
@@ -81,15 +80,15 @@ function boisson(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const C=[
   const r=el('div','rang');r.append(bt(x.e?'Il y en a de nouveau':'Il n’y en a plus',()=>{B.change(id,{e:!x.e});ferme();dit(x.e?x.n+' : il y en a de nouveau.':x.n+' : il n’y en a plus.','Annuler',()=>B.change(id,{e:x.e}))}),bt('Corriger',()=>corrige(id)),bt('Retirer de la liste',()=>{B.retire(id);ferme();dit(x.n+' n’est plus dans la liste.','Annuler',()=>B.remet(id))}));C.push(r);ouvre(x.n,C)}
 function corrige(id){const x=B.liste().find(x=>x.id===id);if(!x)return;const f=el('form','corps'),i=el('input'),g=el('select');f.style.padding='0';i.value=x.n;i.maxLength=40;i.setAttribute('aria-label','Nom');g.setAttribute('aria-label','Rubrique');for(const k of K.ORDRE){const o=el('option','',K.GROUPES[k]);o.value=k;o.selected=k===x.g;g.append(o)}
   const v=el('button','bt vif','Enregistrer');v.type='submit';f.append(el('h3','','Le nom'),i,el('h3','','La rubrique'),g,v);let mien=false;g.onchange=()=>{mien=true};i.oninput=()=>{if(!mien){const c=K.lit(i.value).g;if(c!=='x')g.value=c}};f.onsubmit=e=>{e.preventDefault();B.change(id,{n:i.value,g:g.value});ferme()};ouvre('Corriger',[f]);i.focus()}
-function cocktail(r){const f=K.recette(r,B.noms()),d=el('div','recette'),im=el('div','im'),t=el('div','grp'),ul=el('ul'),ol=el('ol');im.style.backgroundImage='url('+RACINE+K.photo(r)+')';
+function cocktail(r){const qui=()=>{const q=el('div','grp qui');q.append(el('h3','','C’est pour qui ?'),pourQui(n=>passe(r.n,n)));return q},f=K.recette(r,B.noms()),d=el('div','recette'),im=el('div','im'),t=el('div','grp'),ul=el('ul'),ol=el('ol');im.style.backgroundImage='url('+RACINE+K.photo(r)+')';
   ul.append(...f.i.map(x=>{const li=el('li');if(x[0])li.append(el('b','',x[0]+' '));li.append((x[0]?x[1]:x[1][0].toUpperCase()+x[1].slice(1))+(x[3]&&(!x[2]||['sucre','sel','glacons'].includes(x[2]))?' (si tu en as)':''));return li}));ol.append(...f.p.map(p=>el('li','',p)));
   t.append(el('p','',f.d),el('h3','','Pour '+(/^(Tasse|Flûte|Coupe)/.test(r.v)?'une ':'un ')+r.v[0].toLowerCase()+r.v.slice(1)),ul,el('h3','','La recette'),ol);if(r.s)t.prepend(el('p','ok','Sans alcool'));d.append(im,t);
-  ouvre(r.n,[d,...(poche?[]:[el('div','filet'),el('h3','','C’est pour qui ?'),pourQui(n=>passe(r.n,n))]),...(r.s?[]:[el('p','petit','L’abus d’alcool est dangereux pour la santé, à consommer avec modération.')])],null,1)}
+  ouvre(r.n,[d,...(poche?[]:[el('div','filet'),qui()]),...(r.s?[]:[el('p','petit','L’abus d’alcool est dangereux pour la santé, à consommer avec modération.')])],poche?[qui()]:null,1)}
 
 /* noter une commande : la boisson, puis le prénom */
 function note(){let b='';const pied=el('div','grp'),c=ouvre('Noter une commande',[],[pied],1);pied.style.flex='1';const M=el('div','choix');
   const dessine=()=>{const L=B.aBoire().filter(x=>!x.e),D=possibles(),bouton=n=>{const x=bt(n,()=>{b=b===n?'':n;dessine()},'');x.setAttribute('aria-pressed',String(b===n));return x},p=el('div','puces'),q=el('div','puces');p.append(...L.map(x=>bouton(x.n)));q.append(...D.map(({r})=>bouton(r.n)));
-    if(poche&&L.length){if(!M.isConnected)c.replaceChildren(M);A.mots(M,{F:[...rubs(L),...(D.length?[{k:'k',nom:'Cocktails',c:'#ffd66b',L:D.map(({r})=>({id:r.n,n:r.n}))}]:[])].map(f=>({...f,L:f.L.map(x=>({id:x.n,n:x.n}))})),choisi:n=>n===b,touche:n=>{b=b===n?'':n;dessine()}})}
+    if(poche&&L.length){if(!M.isConnected)c.replaceChildren(M);A.carte(M,{genre:'mots',F:[...rubs(L),...(D.length?[{k:'k',nom:'Cocktails',c:'#ffd66b',L:D.map(({r})=>({id:r.n,n:r.n}))}]:[])].map(f=>({...f,L:f.L.map(x=>({id:x.n,n:x.n}))})),choisi:n=>n===b,touche:n=>{b=b===n?'':n;dessine()}})}
     else{const y=c.scrollTop;c.replaceChildren(...(L.length?[p]:[el('p','','La liste est vide : ajoute d’abord ce qu’il y a à boire.'),bt('Ajouter une boisson',ajout,'bt vif')]),...(D.length?[el('h3','','Les cocktails'),q]:[]));c.scrollTop=y}pied.parentNode.hidden=!L.length;pied.replaceChildren(...(b?[el('h3','',b+', c’est pour qui ?'),pourQui(n=>passe(b,n))]:[el('p','','Touche ce qu’on te demande, puis dis pour qui.')]))};dessine()}
 
 /* ajouter : ce qu'on tape, ce qu'on touche, et la bouteille qui ouvrirait des cocktails */
@@ -97,13 +96,13 @@ const IDEES={s:['Eau','Eau gazeuse','Coca','Orangina','Limonade','Thé glacé','
   a:['Rhum','Vodka','Gin','Whisky','Tequila','Cachaça','Cognac','Pastis','Porto','Martini rouge','Martini blanc','Aperol','Campari','Crème de cassis','Crème de pêche','Triple sec','Curaçao bleu','Get 27','Baileys','Malibu','Amaretto','Limoncello','Liqueur de café','Liqueur de sureau','Punch'],c:['Café','Thé','Tisane','Chocolat chaud','Vin chaud'],
   m:['Citrons verts','Citrons','Menthe fraîche','Oranges','Concombre','Lait de coco','Cannelle','Miel']};
 /* le frais ne se commande pas : il n'est pas sur l'ardoise, on dit seulement ici qu'on en a. Ce qu'on a tapé d'autre dans ce genre y paraît aussi */
-const idees=()=>[...K.ORDRE,'m'].filter(g=>IDEES[g]).map(g=>({k:g,nom:g==='m'?'En cuisine':K.GROUPES[g],c:A.COUL[g],L:[...IDEES[g],...(g==='m'?B.liste().filter(x=>x.g==='m'&&!IDEES.m.some(m=>B.plat(m)===B.plat(x.n))).map(x=>x.n):[])].map(n=>({id:n,n}))}));
-function ajout(){const f=el('form','champ'),i=el('input'),go=el('button','bt vif','Ajouter'),res=el('p','ok'),Q=el('div','grp'),I=el('div','grp'),bilan=el('p');I.style.gap='1em';go.type='submit';i.placeholder='Rhum, jus de mangue, IPA de Théo…';i.setAttribute('aria-label','Boissons à ajouter, séparées par des virgules');i.autocomplete='off';i.enterKeyHint='done';i.maxLength=400;f.append(i,go);res.setAttribute('role','status');res.hidden=true;
+const idees=()=>[...K.ORDRE,'m'].filter(g=>IDEES[g]).map(g=>({k:g,nom:g==='m'?'En cuisine':K.GROUPES[g],court:A.COURT[g],c:A.COUL[g],L:[...IDEES[g],...(g==='m'?B.liste().filter(x=>x.g==='m'&&!IDEES.m.some(m=>B.plat(m)===B.plat(x.n))).map(x=>x.n):[])].map(n=>({id:n,n}))}));
+function ajout(){const f=el('form','champ'),i=el('input'),go=el('button','bt vif','Ajouter'),res=el('p','ok'),Q=el('div','grp'),I=el('div','grp'),bilan=el('p');if(!poche)I.style.gap='1em';go.type='submit';i.placeholder='Rhum, jus de mangue, IPA de Théo…';i.setAttribute('aria-label','Boissons à ajouter, séparées par des virgules');i.autocomplete='off';i.enterKeyHint='done';i.maxLength=400;f.append(i,go);res.setAttribute('role','status');res.hidden=true;
   f.onsubmit=e=>{e.preventDefault();const R=B.ajoute(i.value);if(!R.length){i.focus();return}const N=B.liste().filter(x=>R.includes(x.id)).map(x=>x.n);res.hidden=false;res.textContent='Dans la liste : '+N.join(', ')+'.';i.value='';i.focus()};
   ouvre(poche?'Ajouter une boisson':'Qu’est-ce qu’il y a à boire ?',[f,res,Q,...(poche?[]:[el('h3','','Ou touche ce que tu as :')]),I],[bilan,bt('C’est fini',ferme,'bt vif')],1);let sg='';
   dedans=()=>{const L=B.aBoire(),n=B.noms(),D=K.faisables(n).length,x=JSON.stringify([B.liste().map(x=>[x.id,x.n,x.e]),D]);if(x===sg)return;sg=x;bilan.textContent=L.length?s(L.length,'boisson')+' dans la liste, '+(D?s(D,'cocktail')+(D>1?' possibles.':' possible.'):'pas encore de cocktail.'):'La liste est vide.';
     const P=L.length?K.presque(n,poche?1:4):[];Q.replaceChildren();if(P.length){const p=el('div','puces');p.append(...P.map(q=>{const b=bt('+ '+q.n,()=>B.ajoute(q.n),'');b.append(el('small','',poche?' : '+s(q.L.length,'cocktail')+' de plus':q.L.slice(0,3).map(r=>r.n).join(', ')+(q.L.length>3?'…':'')));return b}));Q.append(...(poche?[]:[el('h3','','Avec une seule chose de plus :')]),p)}
-    const bascule=m=>{const y=B.a(m);if(y)B.retire(y.id);else B.ajoute(m)};I.classList.toggle('choix',poche);if(poche)return A.mots(I,{sansNombre:true,F:idees(),choisi:m=>!!B.a(m),touche:bascule});
+    const bascule=m=>{const y=B.a(m);if(y)B.retire(y.id);else B.ajoute(m)};I.classList.toggle('choix',poche);if(poche)return A.carte(I,{genre:'mots',coche:true,F:idees(),choisi:m=>!!B.a(m),touche:bascule});
     I.replaceChildren(...idees().map(f=>{const d=el('div','grp'),p=el('div','puces');p.append(...f.L.map(({n})=>{const b=bt(n,()=>bascule(n),'');b.setAttribute('aria-pressed',String(!!B.a(n)));return b}));d.append(el('h3','',f.nom+(f.k==='m'?', pour les cocktails':'')),p);return d}))};dedans();if(matchMedia('(hover:hover)').matches)i.focus()}
 
 function menu(){const C=[],l=!window.CHEZ&&window.APPLIS&&APPLIS.cle&&window.REGIE;if(l&&P.get('qr')!=='0'){const q=el('div');q.id='qr';C.push(el('p','','Les invités scannent ce code une fois : « J’ai soif ! » leur montre la liste et les cocktails, et leur commande arrive ici.'),q);REGIE.qr(q,APPLIS.lienSoiree(R?R.relais:0))}
