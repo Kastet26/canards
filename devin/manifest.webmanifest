@@ -1,0 +1,18 @@
+{
+  "id": "/canards/devin/",
+  "name": "Le devin dans sa boule",
+  "short_name": "Le devin",
+  "description": "Pense à quelqu'un : une célébrité, un héros de film ou de dessin animé, ou quelqu'un qui est là ce soir. Le vieux devin enfermé dans sa boule de cristal pose quelques questions, et il trouve.",
+  "lang": "fr",
+  "start_url": "./?appli=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0d24",
+  "theme_color": "#0b0d24",
+  "icons": [
+    { "src": "icones/devin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/devin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/devin-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,241 @@
+# R US ac
+*Leonardo DiCaprio;1974;h osc be;Est-il mort de froid à côté d'une porte assez large pour deux ?
+*Brad Pitt;1963;h osc be cou;Ne fallait-il pas parler de son « Fight Club » ?
+*Angelina Jolie;1975;f osc cou fam;Jouait-elle Lara Croft et Maléfique ?
+*Tom Cruise;1962;h pet cou;Accepte-t-il les missions impossibles, accroché à un avion ?
+*Johnny Depp;1963;h cou mu ta;Jouait-il un pirate un peu ivre nommé Jack ?
+*George Clooney;1961;h osc be pub sr;Boit-il du café, « what else ? » ?
+*Julia Roberts;1967;f osc;Était-elle « Pretty Woman » au grand sourire ?
+*Marilyn Monroe;1926-1962;f bl ps ch trg bio;Sa robe blanche s'est-elle envolée sur une bouche de métro ?
+*Audrey Hepburn;1929-1993;f UK osc mode;Prenait-elle son petit déjeuner devant une bijouterie ?
+Grace Kelly;1929-1982;f osc bl roy trg cou;Est-elle passée d'Hollywood au palais de Monaco ?
+*Sylvester Stallone;1946;h mus re;Est-il monté en courant des marches à Philadelphie ?
+*Arnold Schwarzenegger;1947;h EUR mus po;Dit-il « I'll be back » et fut-il gouverneur ?
+*Bruce Willis;1955;h cv;Marchait-il pieds nus sur du verre dans « Piège de cristal » ?
+*Harrison Ford;1942;h;Porte-t-il un fouet et un chapeau, et pilote-t-il le Faucon Millenium ?
+*Clint Eastwood;1930-2026;h re cow osc;Était-ce « le bon », avec un poncho et un cigarillo ?
+*Robert De Niro;1943;h osc;Demandait-il à son miroir « You talkin' to me ? » ?
+*Al Pacino;1940;h osc pet;Présentait-il « son petit ami », une mitraillette à la main ?
+*Marlon Brando;1924-2004;h osc;Faisait-il une offre qu'on ne peut pas refuser ?
+*Morgan Freeman;1937;h osc;A-t-il joué Dieu, avec une voix de narrateur ?
+*Denzel Washington;1954;h osc;A-t-il joué Malcolm X et dans « Training Day » ?
+*Samuel L. Jackson;1948;h lu;Récite-t-il la Bible avant de tirer dans « Pulp Fiction » ?
+*Jim Carrey;1962;h co CA;A-t-il porté « The Mask » et déplié son visage dans tous les sens ?
+*Robin Williams;1951-2014;h co osc trg;Se déguisait-il en Mme Doubtfire ?
+*Eddie Murphy;1961;h co;Est-ce le flic de Beverly Hills, et la voix américaine de l'Âne ?
+*Whoopi Goldberg;1955;f co osc ps;Se cachait-elle dans un couvent pour « Sister Act » ?
+*Tom Hanks;1956;h osc;Raconte-t-il sa vie sur un banc avec des chocolats ?
+*Keanu Reeves;1964;h CA lg;A-t-il choisi la pilule rouge ?
+*Nicolas Cage;1964;h osc ps fam;Joue-t-il dans tout, de « Volte-face » à « Benjamin Gates » ?
+*John Travolta;1954;h dan;Danse-t-il en blanc le samedi soir, puis dans « Grease » ?
+*Robert Downey Jr.;1965;h osc;Est-il milliardaire en armure à l'écran ?
+*Scarlett Johansson;1984;f bl;A-t-elle joué Black Widow ?
+*Margot Robbie;1990;f AUS bl;A-t-elle joué Barbie et Harley Quinn ?
+*Ryan Gosling;1980;h CA bl be;A-t-il joué Ken et dansé dans « La La Land » ?
+*Emma Stone;1988;f osc rx ps;A-t-elle gagné un Oscar pour « Pauvres créatures » ?
+*Jennifer Lawrence;1990;f osc bl;A-t-elle trébuché en allant chercher son Oscar ?
+*Natalie Portman;1981;f osc ORI;Était-elle Mathilda, à 12 ans, dans « Léon » ?
+*Zendaya;1996;f sr un;A-t-elle joué dans « Euphoria » et « Dune » ?
+*Tom Holland;1996;h UK cou;Est-ce l'Anglais qui joue le plus jeune des Spider-Man ?
+*Chris Hemsworth;1983;h AUS bl mus;Joue-t-il avec un gros marteau ?
+*Hugh Jackman;1968;h AUS mus;A-t-il des griffes et chante-t-il « The Greatest Showman » ?
+*Ryan Reynolds;1976;h CA co;Se cache-t-il sous le masque de Deadpool ?
+*Dwayne Johnson;1972;h cv mus ps wr;Le surnomme-t-on « The Rock » ?
+*Vin Diesel;1967;h cv mus ps;Répète-t-il « la famille » au volant ?
+*Jason Statham;1967;h UK cv;Est-ce « Le Transporteur » ?
+*Jason Momoa;1979;h lg ba mus;Joue-t-il Aquaman et un chef dothraki ?
+*Leonard Nimoy;1931-2015;h sr;Avait-il des oreilles pointues à la télévision ?
+*Matt Damon;1970;h osc;Plantait-il des pommes de terre sur Mars ?
+*Ben Affleck;1972;h osc re cou;Fut-il Batman et le mari de J.Lo ?
+*Adam Sandler;1966;h co;Fait-il des comédies avec ses copains, comme « Copains pour toujours » ?
+*Ben Stiller;1965;h co re;Passe-t-il « La Nuit au musée » ?
+*Jack Black;1969;h co gros ba;Est-ce la voix du panda et le Steve de « Minecraft » ?
+Steve Carell;1962;h co;Était-il le patron gênant de « The Office » ?
+*Jennifer Aniston;1969;f sr bl cou;Était-elle Rachel dans « Friends » ?
+Matthew Perry;1969-2023;h sr trg;Jouait-il Chandler ?
+*Sharon Stone;1958;f bl;Croisait-elle les jambes dans « Basic Instinct » ?
+*Demi Moore;1962;f;Faisait-elle de la poterie avec un fantôme ?
+*Meryl Streep;1949;f osc bl;Portait-elle du Prada en diable ?
+*Jodie Foster;1962;f osc bl;Interrogeait-elle Hannibal Lecter ?
+*Sigourney Weaver;1949;f gea ps;Combat-elle un alien dans l'espace ?
+*Nicole Kidman;1967;f AUS osc rx cou;Chantait-elle au « Moulin Rouge » ?
+*Cate Blanchett;1969;f AUS osc bl;A-t-elle joué une reine elfe et une cheffe d'orchestre ?
+*Charlize Theron;1975;f AFR osc bl;Conduit-elle un camion dans « Mad Max: Fury Road » ?
+*Sandra Bullock;1964;f osc;Conduisait-elle un bus qui ne devait pas ralentir ?
+*Cameron Diaz;1972;f bl;A-t-elle joué « Mary à tout prix » ?
+*Uma Thurman;1970;f bl gea;Portait-elle une combinaison jaune et un sabre ?
+*Anne Hathaway;1982;f osc;Était-elle l'assistante débordée du « Diable s'habille en Prada » ?
+*Kate Winslet;1975;f UK osc;S'est-elle fait dessiner sur un paquebot ?
+*Keira Knightley;1985;f UK;Était-elle Elizabeth Swann ?
+*Emma Watson;1990;f UK;Était-elle la première de la classe à Poudlard ?
+*Daniel Radcliffe;1989;h UK pet;A-t-il porté des lunettes rondes et une cicatrice toute sa jeunesse ?
+*Rupert Grint;1988;h UK rx;Avait-il le rat et la voiture volante, en rouquin ?
+*Robert Pattinson;1986;h UK;Brillait-il au soleil, avant d'être Batman ?
+*Kristen Stewart;1990;f;Hésitait-elle entre un vampire et un loup-garou ?
+Orlando Bloom;1977;h UK be;A-t-il été elfe, puis forgeron chez les pirates ?
+Viggo Mortensen;1958;h;A-t-il joué Aragorn ?
+Ian McKellen;1939;h UK;Est-il à la fois Gandalf et Magneto ?
+Patrick Stewart;1940-2026;h UK cv sr;Était-il le professeur X et le capitaine Picard ?
+Christopher Lee;1922-2015;h UK gea;A-t-il joué Dracula, Saroumane et le comte Dooku ?
+Sean Connery;1930-2020;h UK osc be;Fut-il le premier James Bond au cinéma ?
+Roger Moore;1927-2017;h UK sr;Fut-il à la fois « le Saint » et James Bond ?
+Pierce Brosnan;1953;h EUR sr;Est-ce l'Irlandais devenu James Bond dans « GoldenEye » ?
+Daniel Craig;1968;h UK bl;Est-ce le James Bond blond ?
+Anthony Hopkins;1937;h UK osc;Mange-t-il un foie avec des fèves et un excellent chianti ?
+Michael Caine;1933-2026;h UK osc ps;Était-il Alfred, le majordome de Batman ?
+Heath Ledger;1979-2008;h AUS osc je trg;Demandait-il « Why so serious ? » ?
+Joaquin Phoenix;1974;h osc fam;Dansait-il dans un escalier en « Joker » ?
+Christian Bale;1974;h UK osc;Change-t-il de poids à chaque rôle, dont Batman ?
+Russell Crowe;1964;h AUS osc;Était-il un général devenu gladiateur ?
+Mel Gibson;1956;h AUS re osc;Se peignait-il le visage en bleu dans « Braveheart » ?
+Kevin Costner;1955;h re osc cow;Dansait-il avec les loups ?
+Bill Murray;1950;h co;Revivait-il sans fin le même jour ?
+Dustin Hoffman;1937;h osc pet;A-t-il joué « Rain Man » et « Tootsie » ?
+Jack Nicholson;1937;h osc;Passait-il la tête à travers une porte à la hache ?
+Danny DeVito;1944;h co pet cv;Était-il le jumeau de Schwarzenegger ?
+Woody Allen;1935;h re co lu pet osc;Est-ce un réalisateur new-yorkais, à lunettes et à clarinette ?
+Kirk Douglas;1916-2020;h fam ps;Était-il Spartacus, avec une fossette au menton ?
+Michael Douglas;1944;h fam osc;Est-ce le fils de Spartacus et l'homme d'« À la poursuite du diamant vert » ?
+John Wayne;1907-1979;h cow ps gea osc;Est-ce le cow-boy le plus célèbre d'Hollywood ?
+James Dean;1931-1955;h trg je be;Était-il rebelle sans cause, mort dans sa Porsche ?
+Humphrey Bogart;1899-1957;h osc cp cou;Aura-t-il toujours Paris, à Casablanca ?
+Ingrid Bergman;1915-1982;f EUR osc;Demandait-elle à Sam de rejouer un air à Casablanca ?
+Greta Garbo;1905-1990;f EUR ps;Surnommait-on cette Suédoise « la Divine » ?
+Marlene Dietrich;1901-1992;f DE ch ps bl;Était-elle « l'Ange bleu » ?
+Elizabeth Taylor;1932-2011;f UK osc cou;Était-elle Cléopâtre aux yeux violets, mariée huit fois ?
+Cary Grant;1904-1986;h UK ps be;Un avion le poursuit-il dans un champ de maïs ?
+James Stewart;1908-1997;h osc;Observait-il ses voisins depuis sa « Fenêtre sur cour » ?
+Fred Astaire;1899-1987;h dan ps cp;Dansait-il en haut-de-forme avec Ginger Rogers ?
+Gene Kelly;1912-1996;h dan;Chantait-il sous la pluie ?
+Shirley Temple;1928-2014;f fr bl;Était-elle une enfant star aux bouclettes ?
+Judy Garland;1922-1969;f ch ps trg;Chantait-elle « Over the Rainbow » ?
+*Charlie Chaplin;1889-1977;h UK co ms cp re muet;Avait-il une canne, un melon et une petite moustache ?
+Buster Keaton;1895-1966;h co muet cp re;Ne souriait-il jamais dans ses films muets ?
+Laurel et Hardy;1927-1955;n co gro cp duo;Est-ce un duo, un gros et un maigre, en chapeau melon ?
+Les Marx Brothers;1905-1949;n co gro ms fam;Est-ce une bande de frères, dont un muet avec un klaxon ?
+Paul Newman;1925-2008;h osc be;Est-ce l'homme aux yeux bleus qui vendait aussi de la vinaigrette ?
+Robert Redford;1936-2025;h bl re osc be;Murmurait-il à l'oreille des chevaux ?
+Steve McQueen;1930-1980;h be;S'évadait-il à moto dans « La Grande Évasion » ?
+Gene Hackman;1930-2025;h osc;Était-il « French Connection » et Lex Luthor ?
+Robert Duvall;1931-2026;h osc cv;Aimait-il l'odeur du napalm au petit matin ?
+Chuck Norris;1940-2026;h ba kar sr net;Les blagues disent-elles qu'il a compté jusqu'à l'infini, deux fois ?
+Bruce Lee;1940-1973;h ASI kar je trg mus;Est-ce le « Petit Dragon » en survêtement jaune ?
+Jackie Chan;1954;h ASI kar co ps;Fait-il des cascades de kung-fu en rigolant ?
+Jet Li;1963;h ASI kar ps;Est-ce un acteur chinois de kung-fu, dans « Le Baiser mortel du dragon » ?
+*Jean-Claude Van Damme;1960;h BE kar mus ps;Est-il « aware », avec le grand écart ?
+Steven Seagal;1952;h kar;Cuisinait-il dans « Piège en haute mer » avec une queue-de-cheval ?
+Bud Spencer;1929-2016;h IT gros ba ps cow;Donnait-il de grosses baffes avec Terence Hill ?
+Terence Hill;1939;h IT bl ps cow;On l'appelait Trinita ?
+Sophia Loren;1934;f IT osc ps;Est-ce une grande actrice italienne, née près de Naples ?
+Monica Bellucci;1964;f IT mo cou;Prenait-elle des bains de lait en Cléopâtre ?
+Claudia Cardinale;1938-2025;f IT;Dansait-elle avec Burt Lancaster dans « Le Guépard » ?
+Marcello Mastroianni;1924-1996;h IT be;Le bain dans la fontaine de Trevi, était-ce avec lui ?
+Roberto Benigni;1952;h IT co re osc;Trouvait-il que « la vie est belle » ?
+*Penélope Cruz;1974;f ES osc cou;Est-ce la muse espagnole d'Almodóvar ?
+Antonio Banderas;1960;h ES be;A-t-il porté le masque de Zorro et prêté sa voix à un chat botté ?
+Javier Bardem;1969;h ES osc cou;Avait-il une coupe de cheveux affreuse et une bouteille de gaz ?
+Pedro Pascal;1975;h LAT sr ms;Protège-t-il un petit être vert sous un casque ?
+Salma Hayek;1966;f LAT;A-t-elle joué Frida Kahlo ?
+Sacha Baron Cohen;1971;h UK co ms;Était-il Borat, en maillot vert ?
+*Rowan Atkinson;1955;h UK co sr;Est-ce lui qui joue Mr Bean ?
+Hugh Grant;1960;h UK;Dansait-il en Premier ministre dans « Love Actually » ?
+Colin Firth;1960;h UK osc;Bégayait-il en roi d'Angleterre ?
+Hugh Laurie;1959;h UK sr mu;Boitait-il en docteur grincheux ?
+Benedict Cumberbatch;1976;h UK sr;Est-ce Sherlock et Doctor Strange ?
+Cillian Murphy;1976;h EUR sr osc;A-t-il inventé la bombe atomique au cinéma et porté une casquette à rasoirs ?
+Peter Sellers;1925-1980;h UK co;Jouait-il l'inspecteur Clouseau ?
+David Hasselhoff;1952;h sr ch;Parlait-il à sa voiture avant de courir sur la plage ?
+Pamela Anderson;1967;f CA sr bl mo;Courait-elle au ralenti en maillot rouge ?
+Mr. T;1952;h sr ps mus or;Portait-il des kilos de chaînes en or dans « L'Agence tous risques » ?
+Richard Dean Anderson;1950;h sr;Jouait-il MacGyver ?
+Tom Selleck;1945;h sr ms gea;Roulait-il en Ferrari à Hawaï, moustache au vent ?
+Peter Falk;1927-2011;h sr;Son œil et son imper sont-ils ceux de Columbo ?
+Larry Hagman;1931-2012;h sr cp;Était-il J.R. dans « Dallas » ?
+Michael J. Fox;1961;h CA sr pet;Voyageait-il dans le temps en DeLorean ?
+Christopher Lloyd;1938;h;Était-ce le « Doc » échevelé ?
+Macaulay Culkin;1980;h bl;A-t-il été oublié à la maison à Noël ?
+Drew Barrymore;1975;f fam bl;Était-elle la petite fille d'« E.T. » ?
+Winona Ryder;1971;f ps sr;Est-elle passée de « Beetlejuice » à la mère de Will ?
+Millie Bobby Brown;2004;f UK sr;Avait-elle le crâne rasé et le nez qui saigne ?
+Jenna Ortega;2002;f sr;A-t-elle dansé sans cligner des yeux en Mercredi ?
+Sydney Sweeney;1997;f bl sr;A-t-elle joué dans « Euphoria » et « Tout sauf toi » ?
+Anya Taylor-Joy;1996;f sr LAT UK bl;Joue-t-elle aux échecs dans « Le Jeu de la dame » ?
+Pedro Alonso;1971;h ES sr;Est-ce Berlin dans « La Casa de papel » ?
+Bryan Cranston;1956;h sr;Est-il passé de père de Malcolm à fabricant de drogue ?
+Kit Harington;1986;h UK sr ba fr;Ne sait-il rien, lui qui jouait Jon Snow ?
+Emilia Clarke;1986;f UK sr;Jouait-elle la mère des dragons ?
+Peter Dinklage;1969;h pet sr;Buvait-il et savait-il des choses, chez les Lannister ?
+Sarah Jessica Parker;1965;f sr mode bl;Marchait-elle en Manolo à New York ?
+Sarah Michelle Gellar;1977;f sr bl;Plantait-elle des pieux dans des vampires ?
+James Van Der Beek;1977-2026;h sr bl;Pleurait-il au bord d'une crique, dans une série d'ados ?
+Hayden Panettiere;1989-2026;f sr bl;Fallait-il « sauver la cheerleader » ?
+Sam Neill;1947-2026;h AUS;Enlevait-il ses lunettes devant un brachiosaure ?
+Tim Curry;1946-2026;h UK ch;Était-il le docteur Frank-N-Furter et le clown de « Ça » en 1990 ?
+Adam Driver;1983;h gea sr;Est-ce le fils de Han Solo au masque noir ?
+Carrie Fisher;1956-2016;f fam;Avait-elle des macarons sur les oreilles ?
+Mark Hamill;1951;h bl;A-t-il perdu une main contre son père ?
+Rami Malek;1981;h osc sr;A-t-il eu l'Oscar en jouant Freddie Mercury ?
+Austin Butler;1991;h bl;A-t-il joué Elvis ?
+Willem Dafoe;1955;h;Était-il le Bouffon vert ?
+Tobey Maguire;1975;h;Fut-il le premier Spider-Man de Sam Raimi ?
+Andrew Garfield;1983;h UK;Fut-il le deuxième Spider-Man au cinéma ?
+Chris Evans;1981;h bl mus;Portait-il un bouclier étoilé ?
+Chris Pratt;1979;h;Dresse-t-il des vélociraptors et écoute-t-il un walkman dans l'espace ?
+Mark Ruffalo;1967;h;Devient-il tout vert quand il est en colère ?
+Gal Gadot;1985;f ORI mo;Porte-t-elle un lasso de vérité ?
+Megan Fox;1986;f mo;Réparait-elle une voiture dans « Transformers » ?
+Jessica Alba;1981;f sr biz;Était-elle la Femme invisible et « Dark Angel » ?
+Eva Longoria;1975;f sr pub;Est-ce la plus petite des « Desperate Housewives » ?
+Shah Rukh Khan;1965;h ASI;Est-ce le roi de Bollywood ?
+Oprah Winfrey;1954;f tv ric;Offrait-elle une voiture à tout son public ?
+Ellen DeGeneres;1958;f tv bl co;A-t-elle pris un selfie géant aux Oscars ?
+Paris Hilton;1981;f ra bl ric fam;Est-ce l'héritière d'une chaîne d'hôtels ?
+Kim Kardashian;1980;f ra ric cou lg fam net;S'est-elle fait voler ses bijoux à Paris ?
+Kylie Jenner;1997;f ra ric net fam;Vend-elle du rouge à lèvres et est-ce la petite dernière du clan ?
+Gordon Ramsay;1966;h UK cui tv bl;Est-ce le chef britannique qui hurle dans « Hell's Kitchen » ?
+MrBeast;1998;h net ps ric un ba;Offre-t-il des fortunes dans ses vidéos YouTube ?
+PewDiePie;1989;h EUR net ps un ba;Est-ce un Suédois longtemps premier sur YouTube ?
+Bear Grylls;1974;h UK tv;Boit-il n'importe quoi pour survivre dans la nature ?
+# R re -ac
+*Steven Spielberg;1946;h US osc lu ba cp;A-t-il réalisé « E.T. » et « Jurassic Park » ?
+*Quentin Tarantino;1963;h US osc;Filme-t-il des pieds, du sang et des dialogues interminables ?
+*George Lucas;1944;h US ba ric;A-t-il inventé les Jedi ?
+*James Cameron;1954;h CA osc;A-t-il réalisé « Titanic » et « Avatar » ?
+*Christopher Nolan;1970;h UK osc;A-t-il réalisé « Inception » ?
+*Tim Burton;1958;h US fr;Dessine-t-il des squelettes amoureux et des mains en ciseaux ?
+*Alfred Hitchcock;1899-1980;h UK cv gros;Apparaissait-il quelques secondes dans chacun de ses films à suspense ?
+*Stanley Kubrick;1928-1999;h US ba;A-t-il réalisé « Shining » et « 2001 » ?
+Martin Scorsese;1942;h US osc lu pet;A-t-il réalisé « Les Affranchis » et « Taxi Driver » ?
+Francis Ford Coppola;1939;h US osc ba lu;A-t-il réalisé « Le Parrain » ?
+*Walt Disney;1901-1966;h US ms osc biz ric;A-t-il fondé un royaume avec une souris ?
+*Hayao Miyazaki;1941;h ASI osc ba lu;A-t-il créé Totoro ?
+*Luc Besson;1959;h FR;A-t-il réalisé « Le Grand Bleu » ?
+Jean-Luc Godard;1930-2022;h FR SUI lu;A-t-il réalisé « À bout de souffle » ?
+François Truffaut;1932-1984;h FR;A-t-il réalisé « Les Quatre Cents Coups » ?
+Claude Chabrol;1930-2010;h FR lu;Filmait-il des bourgeois et des crimes, en gourmet ?
+Claude Lelouch;1937;h FR osc;A-t-il fait « Un homme et une femme » ?
+Agnès Varda;1928-2019;f FR BE;Avait-elle une coupe au bol bicolore ?
+Jacques Tati;1907-1982;h FR osc ac ps;Partait-il en vacances en monsieur Hulot ?
+Marcel Pagnol;1895-1974;h FR ec;A-t-il écrit « La Gloire de mon père » ?
+Jean Cocteau;1889-1963;h FR ec pe;A-t-il filmé « La Belle et la Bête » et dessiné des profils ?
+Georges Méliès;1861-1938;h FR mag ba cv;A-t-il envoyé une fusée dans l'œil de la Lune ?
+Les frères Lumière;1862-1954;n FR inv gro ms fam;Ont-ils filmé un train entrant en gare ?
+Gérard Oury;1919-2006;h FR ps;A-t-il réalisé « La Grande Vadrouille » ?
+Jean-Pierre Jeunet;1953;h FR;A-t-il réalisé « Le Fabuleux Destin d'Amélie Poulain » ?
+Michel Audiard;1920-1985;h FR lu cp;Écrivait-il des dialogues savoureux sur les cons qui osent tout ?
+Jacques Audiard;1952;h FR fam lu cp;A-t-il réalisé « Un prophète » et « Emilia Pérez » ?
+Pedro Almodóvar;1949;h ES osc;Est-ce le réalisateur espagnol de « Volver » ?
+Federico Fellini;1920-1993;h IT osc cp;A-t-il réalisé « La Dolce Vita » ?
+Sergio Leone;1929-1989;h IT cow gros ba lu;Est-ce le roi du western spaghetti ?
+Ennio Morricone;1928-2020;h IT osc mu lu;A-t-il composé la musique du « Bon, la Brute et le Truand » ?
+Hans Zimmer;1957;h DE osc mu;A-t-il composé les musiques d'« Interstellar » et du « Roi Lion » ?
+John Williams;1932;h US osc mu cv ba;A-t-il composé la musique de « Star Wars » et des « Dents de la mer » ?
+Peter Jackson;1961;h AUS osc ba;A-t-il filmé des hobbits en Nouvelle-Zélande ?
+Ridley Scott;1937;h UK;A-t-il réalisé « Alien » et « Gladiator » ?
+David Lynch;1946-2025;h US;A-t-il réalisé « Twin Peaks » et « Mulholland Drive » ?
+Greta Gerwig;1983;f US;A-t-elle réalisé « Barbie » ?
+Xavier Dolan;1989;h CA ac;Est-ce le Québécois surdoué de « Mommy » ?
+Denis Villeneuve;1967;h CA;Est-ce le Québécois qui a réalisé « Dune » ?
+Justine Triet;1978;f FR osc;A-t-elle eu la Palme d'or pour « Anatomie d'une chute » ?
+Marjane Satrapi;1969-2026;f ORI FR ec;A-t-elle dessiné son enfance iranienne dans « Persepolis » ?
+Michel Gondry;1963;h FR fr;Fait-il des films et des clips bricolés, comme « Eternal Sunshine » ?

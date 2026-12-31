@@ -460,6 +460,17 @@
       </div>
     </a>
     <!-- /appli:distributeur -->
+    <!-- appli:devin -->
+    <a class="jeu" href="devin/" data-projete data-rayon="soiree" data-besoin="rien">
+      <img src="apercus/devin.jpg" alt="Une boule de cristal posée sur des griffes de bronze, entre des bougies : dedans, un vieux visage de fumée bleue aux yeux orange regarde droit devant lui, sous un ciel plein d'étoiles" loading="lazy">
+      <div class="corps">
+        <h2>Le devin dans sa boule</h2>
+        <p>Pense à quelqu'un : une célébrité, un héros de film ou de dessin animé, ou même quelqu'un qui est là ce soir. Un vieux devin de fumée te regarde du fond de sa boule de cristal et pose ses questions. À chaque réponse, des étoiles s'éteignent dans le ciel, jusqu'à la dernière. Il connaît plus de 3 000 personnages, il repère tes mauvaises réponses et te dit laquelle était fausse. S'il perd, il retient. Pour qu'il devine les invités, chacun se présente une fois : dix questions rapides.</p>
+        <div class="infos"><span>Seul ou en groupe</span><span>2 minutes</span><span>Sur une tablette</span></div>
+        <span class="lancer">Réveiller le devin</span>
+      </div>
+    </a>
+    <!-- /appli:devin -->
     <!-- appli:scanner -->
     <a class="jeu" href="scanner/" data-projete data-rayon="soiree" data-besoin="rien">
       <img src="apercus/scanner.jpg" alt="Une console de laboratoire blanche et orange, le « Véritomètre 3000 » : sur le moniteur, un corps en fils de lumière bleue et ses trouvailles, « Oreilles : décoratives » ; à droite, une main vue aux rayons sous un faisceau" loading="lazy">
@@ -1521,7 +1532,7 @@
 const $=s=>document.querySelector(s);let cartes=[...document.querySelectorAll('a.jeu')];
 /* où est l'image : au sol (joueurs tout autour) ou au mur / sur une télé (tout le monde en face). Le lieu est choisi au lancement, selon l'onglet (lib/image-sol.js, ECRAN.choisit).
    L'onglet « Sur la télé » ne montre que les jeux adaptés : les autres se jouent debout sur l'image. Pour en ajouter un : l'adapter (ECRAN.mur), puis l'inscrire ici. */
-const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','scanner/','ascenseur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
+const AU_MUR=['./','ballons/','dragon/','voitures/','dj/','ensemble/','jukebox/','photos/','missions/','bar/','oscars/','baguette/','bestiole/','tableau/','magicien/','bouton/','distributeur/','devin/','scanner/','ascenseur/','nappe/','nappe/?ambiance=train','nappe/?ambiance=craque','hotte/','espace/','karaoke/','serveur/','soleil/','tombeau/','bombe/','imposteur/','manoir/','bille/','vaisseau/','braquage/','fantome/','balle/','chateaux/','urgences/','tueur/','lac/','crime/','bac/','plateau/','sondage/','cachee/','mensonge/','ouinon/','journal/','bruitages/','repondeur/','traducteur/','rythmes/','bazar/','blindtest/','hypno/','preferes/',
   'soiree/?jeu=statues','soiree/?jeu=cercle','soiree/?jeu=minuit','soiree/?jeu=piste','soiree/?jeu=patate','soiree/?jeu=tableaux','soiree/?jeu=defile','soiree/?jeu=fleches','soiree/?jeu=radeau'];
 /* Au sol, on ne propose que les jeux où l'on joue debout sur l'image ou tout autour. Ceux qu'on suit sur un écran, téléphone en main (toute la rubrique
    « Jeux avec les téléphones » : karaoké, DJ fou, quiz, enquêtes…), ne sont proposés qu'au mur ou sur une télé. Un jeu à téléphones qui se joue vraiment

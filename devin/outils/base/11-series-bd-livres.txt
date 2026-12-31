@@ -1,0 +1,332 @@
+# F se hum oUS
+*Rachel Green;1994;f ny dro fri amo bl mode;S'est-elle enfuie de son mariage en robe blanche jusqu'au Central Perk ?
+*Ross Geller;1994;h ny dro fri amo sci;Est-ce un paléontologue trois fois divorcé, « on faisait une pause » ?
+*Joey Tribbiani;1994;h ny dro fri;Ne partage-t-il jamais sa nourriture ?
+*Chandler Bing;1994;h ny dro fri amo;Fait-il des blagues pour cacher sa gêne, avec un métier que personne ne connaît ?
+*Monica Geller;1994;f ny dro fri cui amo;Est-ce la cuisinière maniaque du ménage de « Friends » ?
+*Phoebe Buffay;1994;f ny dro fri bl mu;Chante-t-elle « Tu pues le chat » ?
+*Walter White;2008;h cr sci cv ba cp lu her;Est-ce un prof de chimie devenu baron de la drogue ?
+Jesse Pinkman;2008;h cr;Finit-il toutes ses phrases par « bitch » ?
+Saul Goodman;2009;h dro;Est-ce un avocat véreux à qui « il vaut mieux téléphoner » ?
+*Dr House;2004;h med ba her;Boite-t-il en répétant que tout le monde ment ?
+*Sherlock Holmes;1887;h li pol cp oUK her mu;Est-ce élémentaire, mon cher ?
+Dr Watson;1887;h li pol med oUK ami ms;Est-ce le fidèle ami médecin d'un détective ?
+Professeur Moriarty;1893;h li mn oUK sci;Est-ce l'ennemi juré du détective de Baker Street ?
+*Columbo;1968;h pol her;A-t-il « une dernière question », en imperméable ?
+*MacGyver;1985;h bl her;Fabrique-t-il une bombe avec un trombone et du chewing-gum ?
+*Magnum;1980;h pol ms cp voi her;Conduit-il la Ferrari d'un patron invisible à Hawaï ?
+Michael Knight;1982;h voi her noir;Parle-t-il à sa voiture noire ?
+K 2000 (KITT);1982;h voi -hum obj noir;Est-ce une voiture qui parle ?
+Barracuda;1983;h or mus voi;A-t-il une crête, des bijoux en or et peur de l'avion ?
+Hannibal Smith;1983;h blanc;Adore-t-il « qu'un plan se déroule sans accroc » ?
+Walker, Texas Ranger;1993;h pol kar ba cp cow her;Fait-il régner la loi au Texas à coups de pied retournés ?
+Mitch Buchannon;1989;h mer rouge mus;Est-ce le sauveteur en chef d'une plage de Californie ?
+*Buffy;1992;f bl ado eco her;Tue-t-elle des vampires après les cours ?
+*Fox Mulder;1993;h pol;Croit-il que « la vérité est ailleurs » ?
+Dana Scully;1993;f pol med rx;Est-ce la rousse sceptique du FBI ?
+*Xena;1995;f gue ep pas her;Pousse-t-elle un cri de guerrière en lançant un disque ?
+*Dexter Morgan;2004;h pol li cr her;Est-ce un expert en sang qui tue les tueurs ?
+*Jack Bauer;2001;h pol esp arm her;Ses journées durent-elles exactement vingt-quatre épisodes ?
+*Michael Scofield;2005;h ta cr fam her;Le plan de la prison est-il tatoué sur son corps ?
+Lincoln Burrows;2005;h cr fam mus cv;Attend-il que son petit frère le sorte de prison ?
+*Patrick Jane;2008;h bl pol dro;Est-ce un faux médium qui boit du thé chez les enquêteurs ?
+*Barney Stinson;2005;h bl ny dro cos;Est-il « légendaire », en costume ?
+*Ted Mosby;2005;h ny dro amo;Raconte-t-il pendant neuf saisons comment il a rencontré votre mère ?
+*Sheldon Cooper;2007;h sci dro her;A-t-il une place attitrée sur le canapé, « Bazinga ! » ?
+Penny (The Big Bang Theory);2007;f bl dro;Est-ce la voisine d'en face de deux physiciens ?
+Leonard Hofstadter;2007;h sci lu dro pet;Est-ce le colocataire à lunettes de Sheldon ?
+*Gabrielle Solis;2004;f mode dro;Est-ce l'ancien mannequin de Wisteria Lane ?
+Bree Van de Kamp;2004;f rx cui dro;Est-ce la rousse parfaite de Wisteria Lane ?
+Susan Mayer;2004;f amo dro;Est-ce la gaffeuse de Wisteria Lane ?
+*Carrie Bradshaw;1996;f ny mode bl amo her jou;Écrit-elle sur l'amour et collectionne-t-elle les chaussures ?
+Samantha Jones;1997;f ny bl dro;Est-ce la plus libérée des quatre copines de New York ?
+*Malcolm;2000;h en ado dro fam her eco;Est-ce un petit génie qui nous parle, dans une famille de fous ?
+*Hal;2000;h dro fam;Est-ce le papa gaffeur de Malcolm, qui fait du patin ?
+Lois;2000;f dro fam;Est-ce la mère qui hurle sur Malcolm et ses frères ?
+Dewey;2000;h en dro fam mu;Est-ce le petit frère bizarre de Malcolm ?
+Reese;2000;h ado dro fam;Est-ce la brute qui cuisine, frère de Malcolm ?
+*Steve Urkel;1989;h ado lu dro;Demande-t-il « C'est moi qui ai fait ça ? » avec des bretelles ?
+Alf;1986;h ext -hum dro brun;Veut-il manger le chat de la famille Tanner ?
+*Arnold (Arnold et Willy);1978;h en dro pet;Demande-t-il « Qu'est-ce que tu me racontes, Willy ? » ?
+Will (Le Prince de Bel-Air);1990;h dro cp;Vient-il de Philadelphie vivre chez son riche oncle ?
+Carlton Banks;1990;h dro dan pet;A-t-il une danse ridicule sur Tom Jones ?
+Nounou d'enfer (Fran Fine);1993;f dro ny mode;A-t-elle une voix nasillarde et garde-t-elle trois enfants ?
+Samantha (Ma sorcière bien-aimée);1964;f sor bl ma fam;Remue-t-elle le nez pour faire de la magie ?
+Jeannie;1965;f ma bl rose;Est-ce un génie blond qui vit dans une bouteille ?
+Laura Ingalls;1932;f en li pas fam her;Dévale-t-elle une prairie en courant ?
+Charles Ingalls;1932;h pas fam li fr;Est-ce le père courageux d'une petite maison dans la prairie ?
+Fonzie;1974;h dro noir;Est-ce le plus cool du drugstore, en blouson de cuir ?
+J.R. Ewing;1978;h cp ric mn;Est-ce l'homme au chapeau de cow-boy qu'on adorait détester ?
+*Mr Spock;1966;h ext esf sci;A-t-il les oreilles pointues et un salut à quatre doigts ?
+*Capitaine Kirk;1966;h esf jaune voi her;Commande-t-il le vaisseau Enterprise ?
+Jean-Luc Picard;1987;h esf cv FR;Est-ce un capitaine de vaisseau français qui boit du thé Earl Grey ?
+*Mercredi Addams;1938;f ado noir bd eco her;Est-ce une fille à nattes qui ne sourit jamais ?
+Morticia Addams;1938;f noir lg bd fam;Coupe-t-elle les roses pour ne garder que les tiges ?
+Gomez Addams;1938;h ms bd fam noir;Est-il fou de sa femme dès qu'elle parle français ?
+La Chose (famille Addams);1964;n -hum np pet mon;Est-ce une main coupée vivante ?
+Oncle Fétide;1938;h cv bd fam noir;Allume-t-il une ampoule dans sa bouche ?
+*Jon Snow;1996;h got li gue ep noir fr ba her cap;Ne sait-il rien ?
+*Daenerys Targaryen;1996;f got li bl lg roy mor;A-t-elle trois dragons ?
+*Tyrion Lannister;1996;h got li pet;Est-ce le plus malin et le plus petit des Lannister ?
+Cersei Lannister;1996;f got li roy mn bl;Fait-elle une marche de la honte ?
+Arya Stark;1996;f got li ep ado;A-t-elle une liste de noms et une fine épée ?
+Sansa Stark;1996;f got li rx roy;Est-ce la rousse devenue reine du Nord ?
+Joffrey;1996;h got li roy bl mn ado mor;Est-ce le jeune roi cruel qui s'étouffe à son mariage ?
+Ned Stark;1996;h got li ep mor fam;Répétait-il que « l'hiver vient » avant de perdre la tête ?
+Hodor;1996;h got li gea mor;Ne dit-il qu'un seul mot, en tenant une porte ?
+Le Roi de la nuit;2015;h got -hum fan mn bleu np;Est-ce le chef des marcheurs blancs ?
+*Eleven (Onze);2016;f st en ma her;Aime-t-elle les gaufres et saigne-t-elle du nez ?
+Dustin;2016;h st en cp fr dro;Est-ce le garçon sans dents de devant, à casquette, de Hawkins ?
+Mike Wheeler;2016;h st en;Cache-t-il une fille dans sa cave à Hawkins ?
+Steve Harrington;2016;h st ado dro;Est-il passé de beau gosse à baby-sitter avec une batte cloutée ?
+Vecna;2022;h st -hum mn peur mon;Est-ce le monstre qui fait léviter ses victimes au son de Kate Bush ?
+Le Démogorgon;2016;n st mon -hum np peur;Sa tête s'ouvre-t-elle comme une fleur ?
+Jim Hopper;2016;h st pol ba ms;Est-ce le shérif bourru de Hawkins ?
+*Rick Grimes;2003;h zom cmc arm pol ba her;Se réveille-t-il à l'hôpital après l'apocalypse des zombies ?
+Daryl Dixon;2010;h zom arc lg moto;Est-ce un motard à l'arbalète parmi les zombies ?
+Negan;2012;h zom cmc mn;A-t-il une batte nommée Lucille ?
+*Thomas Shelby;2013;h oUK cp cr pas her;Cache-t-il des lames de rasoir dans sa casquette ?
+*Le Professeur (La Casa de papel);2017;h ES lu cr sci;A-t-il préparé le braquage de la Monnaie ?
+Tokyo (La Casa de papel);2017;f ES cr rouge mor;Raconte-t-elle le braquage, coupe au carré ?
+Berlin (La Casa de papel);2017;h ES cr rouge mor;Est-ce le frère arrogant du cerveau du braquage ?
+*La poupée de Squid Game;2021;f ASI -hum obj rob mn peur orange;Joue-t-elle à « 1, 2, 3, soleil » avec des armes ?
+Seong Gi-hun (456);2021;h ASI vert;Porte-t-il le dernier numéro dans un jeu mortel ?
+Otis Milburn;2019;h oUK ado eco;Donne-t-il des conseils de sexologue au lycée ?
+*Don Draper;2007;h ny cos;Est-ce un publicitaire à la cigarette des années 60 ?
+*Tony Soprano;1999;h cr gros;Est-ce un mafieux qui va chez la psy ?
+*Meredith Grey;2005;f med amo her;Est-ce la chirurgienne qui raconte tout à Seattle ?
+*Derek Shepherd;2005;h med amo mor;Le surnomme-t-on « Docteur Mamour » ?
+Mark Sloan;2006;h med mor;Le surnomme-t-on « Docteur Glamour » ?
+*Doug Ross;1994;h med;Est-ce le pédiatre séducteur d'« Urgences » ?
+Dr John Carter;1994;h med;Est-ce l'étudiant devenu médecin dans « Urgences » ?
+John Dorian (J.D.);2001;h med dro;Rêvasse-t-il à l'hôpital du Sacré-Cœur ?
+*Jack Shephard;2004;h med mer;Est-ce le médecin d'une île après un crash d'avion ?
+John Locke (Lost);2004;h cv mer;Remarche-t-il après s'être écrasé sur une île ?
+Hurley;2004;h gros fr lg dro mer;Est-ce le gagnant du loto maudit sur l'île ?
+Blair Waldorf;2002;f ny ado ric mode li;Est-ce la reine des marches du Met, en serre-tête ?
+Serena van der Woodsen;2002;f ny ado ric bl li;Est-ce la blonde dont tout l'Upper East Side parle ?
+Chuck Bass;2002;h ny ado ric li;Se présente-t-il toujours par son nom complet ?
+*Brandon Walsh;1990;h ado eco be;Est-ce le jumeau venu du Minnesota à Beverly Hills ?
+Dylan McKay;1990;h ado eco be moto;Est-ce le rebelle aux rouflaquettes de Beverly Hills ?
+Brenda Walsh;1990;f ado eco;Est-ce la jumelle de Beverly Hills au caractère bien trempé ?
+Damon Salvatore;1991;h vam li noir amo fam;Est-ce le mauvais frère vampire de Mystic Falls ?
+Lucifer Morningstar;1989;h cmc ma pol cos;Est-ce le diable qui tient une boîte de nuit à Los Angeles ?
+Les sœurs Halliwell;1998;n gro sor ma fam;Ont-elles « le pouvoir des trois » ?
+Hercule Poirot;1920;h li pol ms cv cp oUK BE her;Est-ce un détective belge fier de sa moustache ?
+Miss Marple;1927;f li pol vi oUK her;Est-ce une vieille dame qui tricote et résout des crimes ?
+Jessica Fletcher;1984;f pol vi her;Y a-t-il toujours un meurtre quand cette romancière arrive ?
+*Doctor Who;1963;n ext oUK voi her;Voyage-t-il dans une cabine bleue de police ?
+*Mr Bean;1990;h oUK dro np her;Est-ce un maladroit avec un ours en peluche et une Mini verte ?
+Emily Cooper (Emily in Paris);2020;f paris mode net;Est-ce une Américaine à béret rouge qui découvre Paris ?
+Joe Goldberg;2014;h li cp mn amo;Est-ce un libraire qui surveille d'un peu trop près ses amoureuses ?
+Beth Harmon;1983;f li rx ech orp;Est-ce une orpheline rousse génie des échecs ?
+Ragnar Lothbrok;2013;h vik gue ba cv;Est-ce un chef viking aux yeux bleus ?
+Homelander;2006;h cmc bl cap vo mn;Est-ce un super-héros blond, en réalité monstrueux ?
+Hannah Montana;2006;f bl ch ado;Mène-t-elle une double vie avec une perruque blonde ?
+Kermit la grenouille;1955;h obj -hum vert din dro;Est-ce une grenouille en feutrine ?
+Miss Piggy;1976;f obj coch -hum bl rose dro;Est-elle amoureuse d'une grenouille ?
+Elmo;1980;h obj mon -hum rouge enf;Est-ce un petit monstre rouge qui parle de lui à la troisième personne ?
+Macaron le Glouton;1969;h obj mon -hum bleu enf dro;Est-ce un monstre bleu qui engloutit des cookies ?
+Le Power Ranger rouge;1993;h mq rouge ado ep;Se transforme-t-il en criant le nom d'un dinosaure ?
+Lassie;1938;f ani -hum chi np li;Est-ce un colley héroïque ?
+Flipper le dauphin;1963;h ani -hum poi mer np;Est-ce un dauphin de la télévision ?
+Skippy le kangourou;1968;f ani -hum np AUS;Est-ce un kangourou qui fait « tk tk tk » ?
+Rintintin;1954;h ani -hum chi np cow;Est-ce un berger allemand dans un fort de cavalerie ?
+# F se hum oFR
+*Arsène Lupin;1905;h li cr cp paris her cos;Laisse-t-il sa carte après chaque vol ?
+Assane Diop;2021;h cr cp paris her;Est-ce un voleur d'aujourd'hui inspiré par un livre de son père ?
+*Le commissaire Maigret;1931;h li pol paris cp oBE her;Fume-t-il la pipe quai des Orfèvres ?
+Julie Lescaut;1992;f pol rx fam her;Est-ce une commissaire du début du jeudi soir ?
+Navarro;1989;h pol fam her;A-t-il des « mulets » et une fille nommée Yolande ?
+Joséphine, ange gardien;1997;f pet ma dro her;Claque-t-elle des doigts pour disparaître sa mission finie ?
+Capitaine Marleau;2015;f pol cp dro her;Est-ce une gendarme à chapka qui parle sans arrêt ?
+Morgane Alvaro (HPI);2021;f pol rx mode dro fam her;Est-ce une femme de ménage à 160 de QI en minijupe ?
+*Jean-Claude Convenant;2001;h dro cos;Est-ce le commercial ringard de la machine à café ?
+Hervé Dumont;2001;h dro;Est-ce le responsable des achats et complice de Jean-Claude ?
+*Le roi Arthur (Kaamelott);2004;h roy pas dro ep her;Est-ce un roi entouré d'incapables ?
+*Perceval;1180;h pas dro gue li;« C'est pas faux », est-ce lui ?
+*Karadoc;1180;h pas dro gros gue;Pense-t-il que « le gras, c'est la vie » ?
+Léodagan;2005;h pas dro roy ba;Est-ce le beau-père sanguin du roi Arthur, fan de catapultes ?
+*Merlin;1136;h sor ma pas li ba vi ct da dis bleu cp cap lg;Est-ce l'enchanteur de la Table ronde ?
+*Le roi Arthur;1136;h roy pas gue ep li ct oUK;A-t-il retiré une épée d'un rocher ?
+Lancelot;1177;h gue pas ep amo li ct;Est-ce le chevalier amoureux de la reine Guenièvre ?
+Guenièvre;1136;f roy pas amo li;Est-ce la femme du roi à la Table ronde ?
+La fée Morgane;1150;f ma mn pas fee li;Est-ce la demi-sœur magicienne du roi Arthur ?
+*Chouchou et Loulou;1999;n duo gro cou dro;Est-ce un couple de sketchs chaque soir, « Un gars, une fille » ?
+Fabienne Lepic;2007;f dro fam bl;Est-ce la mère coincée de « Fais pas ci, fais pas ça » ?
+Renaud Lepic;2007;h dro fam;Travaille-t-il dans la robinetterie ?
+Hélène (et les garçons);1992;f lg bl amo eco mu;Boit-on des cafés à la cafèt' avec elle ?
+Malotru;2015;h esp;Est-ce le nom de code d'un agent de la DGSE au Bureau des légendes ?
+Belphégor;1927;n fan mq noir paris li;Est-ce le fantôme du Louvre ?
+Thierry la Fronde;1963;h pas gue for;A-t-il une fronde et des collants pendant la guerre de Cent Ans ?
+Belle (Belle et Sébastien);1965;f ani -hum chi blanc gros np li;Est-ce un énorme chien blanc des montagnes, ami d'un petit garçon ?
+Sébastien (Belle et Sébastien);1965;h en orp li;Est-ce un garçon des Alpes ami d'un grand chien blanc ?
+Les Deschiens;1993;n gro dro;Vantent-ils le gibolin ?
+La marionnette de PPD;1988;h obj dro -hum;Finissait-elle les « Guignols » par « Vous pouvez éteindre la télévision » ?
+Groland (Jules-Édouard Moustic);1993;h dro ms;Présente-t-il les nouvelles d'un pays imaginaire d'ivrognes ?
+Serge le Mytho;2011;h dro moto;Est-ce un motard qui ment tout le temps ?
+Marc (La Flamme);2020;h dro amo;Est-ce un pilote de ligne très bête qui cherche l'amour ?
+Fort Boyard : le Père Fouras;1990;h vi ba mer;Pose-t-il des énigmes en haut d'une tour en pleine mer ?
+Passe-Partout;1990;h pet mer;Court-il avec des clés dans un fort ?
+Félindra;1991;f mer;Dit-elle « Tête de tigre » pour faire tourner des fauves ?
+# F bd oFR hum
+*Astérix;1959;h ast gue pet bl ms cp ep pas ft her da;Boit-il de la potion magique ?
+*Obélix;1959;h ast gue gros rx ms ft pas ami bleu da;Est-il tombé dans la marmite quand il était petit ?
+*Idéfix;1963;h ast ani -hum chi pet blanc np pas;Pleure-t-il quand on abat un arbre ?
+*Panoramix;1959;h ast vi ba sor blanc cap pas ma;Est-ce le druide du village ?
+Assurancetourix;1959;h ast bl mu pas dro;L'attache-t-on pour qu'il ne chante pas ?
+Abraracourcix;1959;h ast rx ms gros pas;Est-il porté sur un bouclier et craint-il que le ciel lui tombe sur la tête ?
+Bonemine;1959;f ast pas;Est-ce la femme du chef du village gaulois ?
+Falbala;1966;f ast bl lg pas be;Un livreur de menhirs rougit-il devant elle ?
+Agecanonix;1968;h ast vi pet ba pas;Est-ce le doyen irascible du village gaulois ?
+Ordralfabétix;1965;h ast pas dro;Vend-il du poisson pas frais ?
+Numérobis;1963;h ast pas AFR dro arc2;Est-ce un architecte égyptien dont rien ne tient droit ?
+*Lucky Luke;1946;h oBE cow cp jaune arm che her da;Tire-t-il plus vite que son ombre ?
+*Les Dalton;1954;n oBE cow gro fam cr dro jaune ms;Sont-ils quatre frères rangés par taille ?
+Joe Dalton;1957;h oBE cow pet mn cr jaune ms;Est-ce le plus petit et le plus méchant des quatre ?
+Averell Dalton;1957;h oBE cow gea dro cr jaune ms;Demande-t-il « Quand est-ce qu'on mange ? » ?
+Jolly Jumper;1946;h oBE cow ani -hum che blanc dro;Est-ce un cheval qui joue aux échecs ?
+Rantanplan;1960;h oBE cow ani -hum chi dro;Est-ce le chien le plus bête de l'Ouest ?
+*Tintin;1929;h oBE tin jou her bl exp;A-t-il une houppette ?
+*Milou;1929;h oBE tin ani -hum chi blanc;Est-ce un fox-terrier blanc qui suit un reporter ?
+*Capitaine Haddock;1941;h oBE tin mer ba noir cp bleu;Crie-t-il « Mille milliards de mille sabords ! » ?
+*Professeur Tournesol;1943;h oBE tin sci vert ba lu pet cp dro;Est-ce un savant sourd comme un pot, avec un pendule ?
+*Dupond et Dupont;1932;n oBE tin pol duo gro ms cp noir dro;Dit-il « Je dirais même plus » avec son presque jumeau ?
+La Castafiore;1939;f oBE tin ch bl gros;Se rit-elle de se voir si belle en ce miroir ?
+Rastapopoulos;1932;h oBE tin mn lu cv;Est-ce le grand ennemi au monocle d'un reporter ?
+Général Alcazar;1937;h oBE tin mil uni;Est-ce un général sud-américain toujours en guerre avec Tapioca ?
+*Gaston Lagaffe;1957;h oBE dro vert her;Dit-il « M'enfin ? » au bureau ?
+Mademoiselle Jeanne;1962;f oBE rx lu amo dro;Est-elle amoureuse du roi des gaffeurs ?
+Prunelle;1968;h oBE lu ba dro;Crie-t-il « Rogntudjuu ! » au bureau ?
+*Spirou;1938;h oBE rouge uni cp rx jou her;Est-ce un groom devenu aventurier ?
+Fantasio;1944;h oBE bl jou dro ami;Est-ce l'ami blond d'un groom rouge ?
+*Le Marsupilami;1952;h oBE ani -hum jaune np for ft LAT;Dit-il « Houba houba », avec une queue de huit mètres ?
+*Boule et Bill;1959;n oBE en duo gro chi rx dro;Est-ce un garçon roux et son cocker ?
+*Le Petit Spirou;1987;h oBE en rouge uni eco dro;Est-ce un petit groom qui s'intéresse beaucoup à sa maîtresse ?
+*Cédric;1986;h oBE en eco amo bl dro;Est-il amoureux de Chen ?
+*Ducobu;1992;h oBE en eco jaune noir dro;Est-ce un cancre rayé jaune et noir ?
+Kid Paddle;1993;h oBE en cp dro;Rêve-t-il de blorks et d'arcades sous sa casquette verte ?
+Largo Winch;1973;h oBE ric orp exp her;Est-ce un héritier milliardaire en jean ?
+Thorgal;1977;h oBE vik arc gue her;Est-ce un Viking venu des étoiles ?
+XIII;1984;h oBE esp her ta;A-t-il perdu la mémoire, avec un chiffre romain tatoué ?
+Blake et Mortimer;1946;n oBE duo gro sci mil ms ba oUK;Poursuivent-ils la « Marque jaune » ?
+Blueberry;1963;h cow mil her;Est-ce un lieutenant au nez cassé du Far West ?
+*Rahan;1969;h bl pas mus lg her;Est-ce le fils des âges farouches, au coutelas d'ivoire ?
+Corto Maltese;1967;h mer cp IT her;Est-ce un marin romantique à boucle d'oreille ?
+Achille Talon;1963;h gros cv dro;A-t-il un gros nez et des phrases interminables ?
+Iznogoud;1962;h pet mn dro ORI cp ba;Veut-il être calife à la place du calife ?
+Le Concombre masqué;1965;h -hum obj vert mq dro;Est-ce un légume bien caché ?
+*Le Petit Nicolas;1959;h en eco li dro her;A-t-il des copains nommés Alceste, Clotaire et Agnan ?
+Agnan;1959;h en eco li lu;Est-ce le chouchou qu'on ne peut pas frapper à cause de ses lunettes ?
+*Le Chat (de Geluck);1983;h oBE ani -hum chat gros cos dro;Est-ce un gros matou en cravate qui philosophe ?
+*Garfield;1978;h oUS ani -hum chat orange gros dro;Aime-t-il les lasagnes et déteste-t-il les lundis ?
+*Snoopy;1950;h oUS ani -hum chi blanc np dro;Dort-il sur le toit de sa niche ?
+Charlie Brown;1950;h oUS en jaune cv dro;Est-ce un petit garçon malchanceux à polo zigzag ?
+Mafalda;1964;f en noir LAT dro;Est-ce une fillette argentine qui déteste la soupe ?
+Calvin et Hobbes;1985;n oUS en chat duo gro dro;Est-ce un garçon et son tigre en peluche ?
+Bécassine;1905;f vert cp dro her;Est-ce une nourrice bretonne sans bouche ?
+Les Pieds Nickelés;1908;n gro cr dro;Sont-ils trois filous, Croquignol, Ribouldingue et Filochard ?
+Bibi Fricotin;1924;h ado dro;Est-ce un gamin débrouillard des vieux illustrés ?
+Pif le chien;1948;h ani -hum chi jaune dro;Avait-il un journal plein de gadgets ?
+Hercule (le chat de Pif);1950;h ani -hum chat noir dro;Est-ce le chat bagarreur ami d'un chien jaune ?
+Placid et Muzo;1946;n ani -hum our ren duo gro dro;Est-ce un ours et un renard des vieux journaux d'enfants ?
+Sylvain et Sylvette;1941;n en gro for fam;Sont-ils frère et sœur dans une chaumière, embêtés par quatre « compères » ?
+Barbarella;1962;f esf bl;Est-ce une héroïne de l'espace jouée par Jane Fonda ?
+Adèle Blanc-Sec;1976;f paris cp vert li her pas;Est-ce une enquêtrice de 1910 qui croise un ptérodactyle ?
+Lanfeust;1994;h rx ma ep her;Est-ce un forgeron magicien de Troy ?
+Hébus;1994;h mon -hum gros ft dro;Est-ce le troll ami de Lanfeust ?
+Tom-Tom et Nana;1977;n en gro fam rx dro duo;Leurs parents tiennent-ils le restaurant « À la bonne fourchette » ?
+*Mortelle Adèle;2012;f en rx dro mn eco her;Est-ce une petite rousse à couettes qui martyrise son chat ?
+Lou !;2004;f ado bl fam her;Est-ce une fille blonde qui vit seule avec sa mère, dessinée par Neel ?
+Ariol;1999;h ani en eco lu bleu;Est-ce un petit âne bleu à lunettes qui va à l'école ?
+Léonard (le génie);1974;h vi ba sci oBE dro;Réveille-t-il son disciple à grands coups ?
+Les Bidochon;1980;n cou gro duo dro gros;Est-ce un couple de Français très moyens ?
+Agrippine;1988;f ado dro;Est-ce une ado pénible dessinée par Bretécher ?
+Superdupont;1972;h sh cp ms gros cap dro;Est-ce un super-héros en béret et charentaises ?
+Natacha;1965;f oBE bl uni avi;Est-ce une hôtesse de l'air de bande dessinée ?
+Yoko Tsuno;1970;f oBE ASI sci esf her;Est-ce une électronicienne japonaise de bande dessinée belge ?
+Buck Danny;1947;h oBE avi mil bl;Est-ce un pilote de chasse américain de bande dessinée ?
+Michel Vaillant;1957;h voi her fam;Est-ce un pilote automobile français de bande dessinée ?
+Benoît Brisefer;1960;h oBE en ft bl cp her;Est-ce un petit garçon très fort, sauf quand il est enrhumé ?
+Johan et Pirlouit;1952;n oBE pas duo gro;Ont-ils rencontré les lutins bleus en cherchant une flûte ?
+Quick et Flupke;1930;n oBE en duo gro dro;Sont-ils deux gamins de Bruxelles dessinés par Hergé ?
+Bob et Bobette;1945;n oBE en duo gro bl rouge;Est-ce un duo belge avec Lambique ?
+Gai-Luron;1964;h ani -hum chi dro;Est-ce un chien dessiné par Gotlib, qui ne rit jamais ?
+# F li oFR hum
+*D'Artagnan;1700;h gue ep ms pas cp her;Est-ce le quatrième des trois ?
+Athos;1844;h gue ep pas cp;Est-ce le plus noble des mousquetaires, ancien mari de Milady ?
+Porthos;1844;h gue ep pas gros ft cp;Est-ce le mousquetaire costaud et gourmand ?
+Aramis;1844;h gue ep pas rel cp;Est-ce le mousquetaire qui veut devenir prêtre ?
+Milady de Winter;1844;f mn pas esp bl;A-t-elle une fleur de lys marquée sur l'épaule ?
+*Le comte de Monte-Cristo;1844;h ric pas her cap;S'est-il évadé du château d'If ?
+*Le Petit Prince;1943;h en bl esf her jaune;Demande-t-il qu'on lui dessine un mouton ?
+Le Renard (du Petit Prince);1943;h ani -hum ren orange ami;Veut-il qu'on l'apprivoise ?
+*Jean Valjean;1862;h ft pas her;A-t-il volé un pain ?
+*Cosette;1862;f en orp pas;Porte-t-elle un seau trop lourd chez les Thénardier ?
+*Gavroche;1862;h en cp pas mor paris;Tombe-t-il « par terre, la faute à Voltaire » ?
+Javert;1862;h pol uni pas mn;Poursuit-il un ancien forçat toute sa vie ?
+Fantine;1862;f mor pas;Vend-elle ses cheveux et ses dents pour sa fille ?
+Les Thénardier;1862;n cou gro mn pas dro;Tiennent-ils une auberge et exploitent-ils une petite fille ?
+*Cyrano de Bergerac;1897;h ep pas amo th mor cp her;A-t-il un nez comme un cap, une péninsule ?
+Roxane;1897;f amo pas th;Des lettres écrites par un autre la font-elles pleurer ?
+*Capitaine Nemo;1870;h mer ba;Commande-t-il le Nautilus ?
+*Phileas Fogg;1872;h exp cp ms ric;A-t-il quatre-vingts jours pour gagner son pari ?
+Passepartout;1872;h exp dro;Est-ce le valet d'un gentleman pressé de faire le tour du monde ?
+Michel Strogoff;1876;h exp RUS;Est-ce un courrier du tsar qu'on croit aveugle ?
+Emma Bovary;1856;f amo mor;S'ennuie-t-elle tant dans son mariage qu'elle finit par l'arsenic ?
+Julien Sorel;1830;h amo mor;Est-ce un fils de charpentier ambitieux qui finit guillotiné ?
+Bel-Ami;1885;h ms amo jou;Est-ce un beau moustachu qui réussit grâce aux femmes ?
+Étienne Lantier;1885;h pas;Mène-t-il une grève dans la mine du Voreux ?
+Meursault;1942;h AFR;Tue-t-il un homme sur une plage à cause du soleil ?
+Vernon Subutex;2015;h paris;Est-ce un ancien disquaire à la rue ?
+Oui-Oui;1949;h obj toy enf voi cp bleu oUK pet;Conduit-il un taxi jaune, avec un grelot sur la tête ?
+Le Club des Cinq;1942;n en gro oUK chi pol;Est-ce un groupe d'enfants avec un chien nommé Dagobert ?
+Martine;1954;f en enf oBE her;Va-t-elle à la ferme, à la plage, à la montagne… ?
+Sophie (Les Malheurs de Sophie);1858;f en pas her;Coupe-t-elle un poisson en morceaux et fait-elle fondre sa poupée ?
+Poil de Carotte;1894;h en rx fam her;Est-ce un petit rouquin mal aimé de sa mère ?
+Gargantua;1534;h gea gros pas dro;Est-ce un géant qui mange énormément ?
+Scapin;1671;h th dro pas;Met-il son maître dans un sac pour le battre ?
+Harpagon;1668;h th ric dro vi pas;Hurle-t-il qu'on lui a volé sa cassette ?
+Tartuffe;1664;h th mn rel dro pas;Demande-t-il de cacher un sein qu'il ne saurait voir ?
+Argan (Le Malade imaginaire);1673;h th vi dro pas;Compte-t-il ses lavements et craint-il de mourir ?
+Monsieur Jourdain;1670;h th ric dro pas cp;Fait-il de la prose sans le savoir ?
+Dom Juan;1665;h th amo mor pas ES;Est-ce un séducteur entraîné par une statue ?
+Figaro;1775;h th dro pas ES;Est-ce un barbier de Séville ?
+Le Horla;1886;n fan peur np;Est-ce un être invisible qui rend fou ?
+Le Fantôme de l'Opéra;1910;h mq noir cap paris amo mu mn;Vit-il sous un lac dans les caves d'un théâtre ?
+Ubu;1896;h th roy gros mn dro;Dit-il « Merdre ! » avec une spirale sur le ventre ?
+Knock;1923;h th med dro;Fait-il croire à tout un village qu'il est malade ?
+Topaze;1928;h th eco dro ba;Est-ce un petit professeur honnête devenu riche filou ?
+# F li hum
+*Dracula;1897;h vam mn cap noir peur oUK her;Est-ce un comte de Transylvanie ?
+*La créature de Frankenstein;1818;h mon -hum gea vert peur oUK np;Est-ce un être cousu de morceaux de cadavres ?
+*Dr Jekyll et Mr Hyde;1886;h med sci mn peur oUK;Change-t-il de personnalité en buvant une potion ?
+*Roméo;1597;h amo mor th oUK pas ado;Grimpe-t-il à un balcon à Vérone ?
+*Juliette;1597;f amo mor th oUK pas ado;Est-elle au balcon, à Vérone ?
+Hamlet;1601;h th mor roy oUK pas;Parle-t-il à un crâne au Danemark ?
+Macbeth;1606;h th mor roy mn oUK pas;Trois sorcières lui ont-elles promis le trône d'Écosse ?
+Othello;1604;h th mor mil oUK pas;Est-il jaloux à cause d'un mouchoir ?
+*Don Quichotte;1605;h vi gue che ES pas ba her;Attaque-t-il des moulins à vent ?
+Sancho Panza;1605;h gros ES pas dro ami;Suit-il sur un âne un chevalier un peu fou ?
+Carmen;1845;f amo mor ES rouge dan;Chante-t-elle que l'amour est enfant de bohème ?
+*Robinson Crusoé;1719;h mer ba oUK her;Est-il seul sur une île jusqu'à un certain vendredi ?
+Vendredi;1719;h mer oUK;Porte-t-il le nom d'un jour ?
+*Gulliver;1726;h mer exp oUK gea her;Est-il géant chez les uns et minuscule chez les autres ?
+Oliver Twist;1838;h en orp oUK pas her;Demande-t-il encore un peu de gruau ?
+*Ebenezer Scrooge;1843;h vi ric noe oUK;Trois esprits de Noël lui rendent-ils visite ?
+Dorian Gray;1890;h oUK be mn;Son portrait vieillit-il à sa place ?
+Elizabeth Bennet;1813;f oUK amo pas;Est-ce l'héroïne d'« Orgueil et Préjugés » ?
+M. Darcy;1813;h oUK amo pas ric;Est-ce le ténébreux riche d'« Orgueil et Préjugés » ?
+Capitaine Achab;1851;h oUS mer mor ba;Poursuit-il une baleine blanche avec une jambe de bois ?
+Moby Dick;1851;n ani -hum poi mer blanc gea np oUS;Est-ce une baleine blanche ?
+Long John Silver;1883;h pir mer oUK ois;A-t-il une jambe de bois et un perroquet, dans « L'Île au trésor » ?
+Tom Sawyer;1876;h en oUS dro her;Fait-il peindre une clôture par ses copains, au bord du Mississippi ?
+Huckleberry Finn;1884;h en oUS;Descend-il le Mississippi sur un radeau ?
+L'Homme invisible;1897;h sci oUK peur;Ne voit-on que ses bandelettes ?
+Fifi Brindacier;1945;f en rx ft EUR her dro;A-t-elle des nattes rousses à l'horizontale et un cheval sur la véranda ?
+Nils Holgersson;1906;h en EUR vo pet ois;Voyage-t-il sur le dos d'une oie ?
+Big Brother;1949;h mn oUK ms;Te regarde-t-il ?
+Lisbeth Salander;2005;f EUR ta net noir;Est-ce une pirate informatique suédoise tatouée ?
+Percy Jackson;2005;h ado oUS my mer ep her;Est-ce le fils américain de Poséidon ?
+Fifty Shades : Christian Grey;2011;h oUS ric amo cos;Est-ce un milliardaire aux nuances nombreuses ?
+Zorba le Grec;1946;h EUR dan;Danse-t-il le sirtaki sur une plage ?

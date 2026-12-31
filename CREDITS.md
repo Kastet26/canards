@@ -47,8 +47,8 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/` |
-| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `fantome/` (repris par `espace/`), `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
-| Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `voyante/` |
+| Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `devin/`, `fantome/` (repris par `espace/`), `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
+| Cinzel Decorative | Copyright © 2012 Natanael Gama, with Reserved Font Name 'Cinzel' | SIL OFL 1.1 | `devin/`, `voyante/` |
 | DSEG7 Classic | Copyright (c) 2018, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG" | SIL OFL 1.1 | `ascenseur/`, `bombe/`, `bouton/`, `rythmes/` |
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
 | Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL OFL 1.1 | `magicien/` |
@@ -58,7 +58,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
 | Lilita One | Copyright (c) 2011 Juan Montoreano, with Reserved Font Names "Lilita One" | SIL OFL 1.1 | `aventure/`, `distributeur/`, `soiree/` |
 | Limelight | Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight. | SIL OFL 1.1 | `bruitages/`, `hypno/`, `manoir/`, `sondage/` |
-| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `magicien/`, `nappe/` (repris par `hotte/`), `tableau/`, `voyante/` |
+| Lora | Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". | SIL OFL 1.1 | `devin/`, `magicien/`, `nappe/` (repris par `hotte/`), `tableau/`, `voyante/` |
 | Ma Shan Zheng | Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng) | SIL OFL 1.1 | `ombres/` (trois caractères seulement, pour le sceau) |
 | Mrs Saint Delafield | Copyright (c) 2004 Alejandro Paul, with Reserved Font Name "Mrs Saint Delafield" | SIL OFL 1.1 | `urgences/` |
 | Noto Sans Egyptian Hieroglyphs | Copyright 2022 The Noto Project Authors (https://github.com/notofonts/egyptian-hieroglyphs) | SIL OFL 1.1 | `tombeau/` |
@@ -97,6 +97,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 - **Photos des étages de L'ascenseur** (`ascenseur/img/etages/`, 15 photos, aussi visibles dans `apercus/ascenseur.jpg`) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images. Elles ont été recadrées, réduites, retouchées, et la page les déforme en direct pour les faire bouger. Les noms des auteurs s'affichent dans les coulisses de l'ascenseur ; la liste complète (titre d'origine, auteur, adresse, retouches) est dans [ascenseur/img/AUTEURS.md](ascenseur/img/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0.** Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'étage de l'espace (`espace.webp`) vient des ciels de La hotte qui n'existe plus, plus bas.
 - **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
 
+- **Le visage du devin** (`devin/img/visage.webp`, aussi visible dans ses icônes et dans `apercus/devin.jpg`) : calculé pour le projet d'après le visage de base et les expressions de MakeHuman (The MakeHuman team, http://www.makehumancommunity.org), publiés sous CC0 1.0 (domaine public).
 - **Le corps et la main du scanner corporel** (`scanner/img/corps.webp`, `scanner/img/main.webp`, aussi visibles dans ses icônes et dans `apercus/scanner.jpg`) : calculés pour le projet d'après le corps humain de base de MakeHuman (`base.obj`, The MakeHuman team, http://www.makehumancommunity.org), publié sous CC0 1.0 (domaine public).
 - **Les cartes à jouer du magicien de poche** (`magicien/img/cartes.webp`, `magicien/img/g/`) : « Vector Playing Cards » de Byron Knoll, versées au domaine public par leur auteur (https://code.google.com/archive/p/vector-playing-cards/ , copie : https://github.com/notpeter/Vector-Playing-Cards). Les index K, Q, J ont été remplacés par R, D, V ; le dos des cartes est dessiné pour le projet.
 

@@ -1,0 +1,276 @@
+# R FR sp
+*Zinedine Zidane;1972;h fo cm98 bo ent cv mad juv AFR;A-t-il donné un coup de tête en finale ?
+*Kylian Mbappé;1998;h fo cm18 psg mad att;A-t-il marqué trois buts dans une finale perdue ?
+*Antoine Griezmann;1991;h fo cm18 att barca bl;Célébrait-il ses buts en danse de jeu vidéo ?
+*Karim Benzema;1987;h fo bo mad att ly ba;Est-ce un Ballon d'or lyonnais parti en Arabie saoudite ?
+*Olivier Giroud;1986;h fo cm18 att be;Est-ce le beau gosse longtemps meilleur buteur des Bleus ?
+*Paul Pogba;1993;h fo cm18 juv fam;Est-ce « la Pioche », roi du dab ?
+*N'Golo Kanté;1991;h fo cm18 pet;Est-il « petit, gentil » et a-t-il « stoppé Leo Messi » ?
+*Hugo Lloris;1986;h fo cm18 gar;Était-il gardien et capitaine en 2018 ?
+*Didier Deschamps;1968;h fo cm98 ent om juv pet;Est-il champion du monde comme joueur et comme sélectionneur ?
+*Thierry Henry;1977;h fo cm98 att barca;Faisait-il « va-va-voum » à Arsenal ?
+*Fabien Barthez;1971;h fo cm98 gar cv om;Embrassait-on son crâne avant chaque match ?
+*Laurent Blanc;1965;h fo cm98 ent om;L'appelait-on « le Président » ?
+*Lilian Thuram;1972;h fo cm98 fam lu juv;A-t-il marqué ses deux seuls buts en bleu dans la même demi-finale ?
+*Marcel Desailly;1968;h fo cm98 om AFR;Le surnommait-on « le Roc » ?
+*Emmanuel Petit;1970;h fo cm98 bl lg;A-t-il marqué le troisième but de 98, avec un catogan ?
+*Youri Djorkaeff;1968;h fo cm98 fam;Le surnommait-on « le Snake » ?
+*Christophe Dugarry;1972;h fo cm98 om;Tirait-il la langue après son but en 98 ?
+Robert Pirès;1973;h fo cm98 om;Est-ce un Invincible d'Arsenal, avec un bouc ?
+David Trezeguet;1977;h fo cm98 att juv;A-t-il marqué le but en or de l'Euro 2000 ?
+Patrick Vieira;1976;h fo cm98 gea juv;Fut-il capitaine d'Arsenal, tout en jambes ?
+Aimé Jacquet;1941;h fo cm98 ent;Fallait-il « muscler son jeu », selon lui ?
+*Michel Platini;1955;h fo bo juv;A-t-il eu trois Ballons d'or de suite ?
+*Franck Ribéry;1983;h fo om bay;Est-ce un ailier boulonnais devenu roi à Munich ?
+*Éric Cantona;1966;h fo om ac ba;Parlait-il de mouettes et de chalutiers, col relevé ?
+*Jean-Pierre Papin;1963;h fo bo om att;A-t-il donné son nom à une reprise de volée ?
+Just Fontaine;1933-2023;h fo att AFR;A-t-il marqué treize buts dans une seule Coupe du monde ?
+Raymond Kopa;1931-2017;h fo bo mad ps pet;Est-ce le premier Français Ballon d'or ?
+Dominique Rocheteau;1955;h fo ste lg fr;Le surnommait-on « l'Ange vert » ?
+Bernard Tapie;1943-2021;h biz po om ch ac;Est-ce un patron qui a gagné la Ligue des champions avec Marseille ?
+Raymond Domenech;1952;h fo ent;A-t-il demandé sa femme en mariage après une élimination ?
+Arsène Wenger;1949;h fo ent;A-t-il entraîné Arsenal pendant 22 ans ?
+Guy Roux;1938;h fo ent cp pub;A-t-il entraîné Auxerre pendant une éternité, sans jeter l'argent ?
+Claude Makélélé;1973;h fo mad pet;A-t-il donné son nom à un poste, devant la défense ?
+Samir Nasri;1987;h fo om;A-t-il lancé un « ferme ta… » à un journaliste à l'Euro 2012 ?
+Dimitri Payet;1987;h fo om;A-t-il marqué une merveille en ouverture de l'Euro 2016 ?
+Mathieu Valbuena;1984;h fo om pet;Le surnommait-on « Petit Vélo » ?
+Blaise Matuidi;1987;h fo cm18 psg juv;Avait-il un « Charo » en chanson ?
+Raphaël Varane;1993;h fo cm18 mad;A-t-il tout gagné au Real en défense centrale ?
+Samuel Umtiti;1993;h fo cm18 barca ly;Marchait-il bizarrement après avoir envoyé les Bleus en finale ?
+Benjamin Pavard;1996;h fo cm18 bay fr;« Une frappe de bâtard », c'était pour lui ?
+Presnel Kimpembe;1995;h fo cm18 psg;Mettait-il l'ambiance avec un mégaphone et l'enceinte ?
+Adil Rami;1985;h fo cm18 om ms;Touchait-on sa moustache pour gagner en 2018, sans jouer ?
+*Ousmane Dembélé;1997;h fo cm18 bo psg barca att;Est-ce un ailier du PSG, Ballon d'or 2025 ?
+*Mike Maignan;1995;h fo gar;Est-ce le gardien des Bleus après Lloris ?
+*Aurélien Tchouaméni;2000;h fo mad;Est-ce un milieu des Bleus passé de Monaco au Real ?
+*Michael Olise;2001;h fo bay UK;Est-ce un ailier très discret du Bayern ?
+Bradley Barcola;2002;h fo psg ly att;Est-ce un ailier filiforme du PSG formé à Lyon ?
+Désiré Doué;2005;h fo psg att;A-t-il marqué deux buts en finale de Ligue des champions 2025 ?
+Eduardo Camavinga;2002;h fo mad;Est-ce un milieu passé de Rennes au Real à 18 ans ?
+Theo Hernandez;1997;h fo;Est-ce l'arrière gauche des Bleus, frère de Lucas ?
+Wendie Renard;1990;f fo ly gea;Est-ce la très grande capitaine des Bleues ?
+Eugénie Le Sommer;1989;f fo ly;Est-ce la meilleure buteuse de l'histoire des Bleues ?
+Kadidiatou Diani;1995;f fo psg ly;Est-ce l'attaquante rapide des Bleues ?
+*Antoine Dupont;1996;h ru JO;Est-ce le demi de mêlée le plus célèbre du monde, champion olympique à 7 ?
+*Sébastien Chabal;1977;h ru ba lg mus;L'appelait-on « l'homme des cavernes » ?
+Romain Ntamack;1999;h ru fam;Est-ce l'ouvreur toulousain, fils d'Émile ?
+Thomas Ramos;1995;h ru;Est-ce l'arrière buteur de Toulouse et des Bleus ?
+Thomas Castaignède;1975;h ru pet bl;Est-ce un ancien ouvreur blond et petit du XV de France ?
+Serge Blanco;1958;h ru biz mode;A-t-il donné son nom à une marque de vêtements après le rugby ?
+Fabien Galthié;1969;h ru ent lu;Est-ce le sélectionneur aux grosses lunettes noires ?
+Frédéric Michalak;1982;h ru;Est-ce un demi d'ouverture vedette des années 2000 ?
+Bernard Laporte;1964;h ru ent lu po;Est-il passé de la mêlée au ministère, et au jambon ?
+Christophe Dominici;1972-2020;h ru pet trg;A-t-il fait tomber les All Blacks en 1999 avec son essai ?
+Louis Bielle-Biarrey;2003;h ru;Est-ce l'ailier ultra-rapide au casque rouge ?
+*Tony Parker;1982;h bk biz cou;Est-ce un meneur quatre fois champion NBA avec San Antonio ?
+*Victor Wembanyama;2004;h bk gea;Mesure-t-il plus de deux mètres vingt ?
+Boris Diaw;1982;h bk;Fut-il capitaine des Bleus du basket et amoureux de voile ?
+Rudy Gobert;1992;h bk gea;Est-ce un géant quatre fois meilleur défenseur de la NBA ?
+Nicolas Batum;1988;h bk gea;A-t-il fait un contre légendaire contre la Slovénie à Tokyo ?
+*Teddy Riner;1989;h ju JO gea mus;Est-ce le géant du judo ?
+*Clarisse Agbégnénou;1992;f ju JO;Est-ce la judokate deux fois en or à Tokyo ?
+David Douillet;1969;h ju JO gea po;Est-ce un judoka des Pièces jaunes, devenu ministre ?
+*Léon Marchand;2002;h na JO;A-t-il gagné quatre médailles d'or en nageant à Paris ?
+*Laure Manaudou;1986;f na JO bl fam;Fut-elle la reine du 400 mètres à Athènes ?
+Florent Manaudou;1990;h na JO fam mus;Est-ce le frère, champion du 50 mètres ?
+Alain Bernard;1983;h na JO gea mus;A-t-il gagné le 100 mètres nage libre à Pékin ?
+Camille Lacourt;1985;h na bl be;Est-ce un dossiste blond passé par « Danse avec les stars » ?
+Camille Muffat;1989-2015;f na JO trg je;Est-ce une nageuse disparue dans un accident d'hélicoptère ?
+Philippe Croizon;1968;h na;A-t-il traversé la Manche à la nage sans bras ni jambes ?
+*Marie-José Pérec;1968;f at JO gea;L'appelait-on « la Gazelle » ?
+*Renaud Lavillenie;1986;h at JO bl;Saute-t-il très haut avec une perche ?
+Kevin Mayer;1992;h at;Est-ce le décathlonien malheureux aux Jeux ?
+Christophe Lemaitre;1990;h at bl gea;Est-ce un sprinteur savoyard, médaillé à Rio ?
+Ladji Doucouré;1983;h at;Est-ce un champion du monde du 110 mètres haies ?
+Stéphane Diagana;1969;h at;Est-ce un champion du 400 mètres haies ?
+Colette Besson;1946-2005;f at JO;A-t-elle gagné le 400 mètres à Mexico, en larmes ?
+Alain Mimoun;1921-2013;h at JO ms AFR pet;A-t-il gagné le marathon de Melbourne ?
+*Tony Estanguet;1978;h can JO;Dirigeait-il les Jeux de Paris après ses titres en canoë ?
+*Martin Fourcade;1988;h sk JO;Skie-t-il avec une carabine sur le dos ?
+*Jean-Claude Killy;1943;h sk JO;A-t-il tout gagné à ski à Grenoble en 1968 ?
+Luc Alphand;1965;h sk aut;Est-il passé du ski au Paris-Dakar ?
+Edgar Grospiron;1969;h sk JO;Sautait-il sur des bosses à Albertville ?
+Alexis Pinturault;1991;h sk;Est-ce un skieur de Courchevel, vainqueur du gros globe ?
+Tessa Worley;1989;f sk pet;Est-ce une petite géante du slalom ?
+Kevin Rolland;1989;h sk;Est-ce un skieur acrobatique qui voulait un saut record ?
+Surya Bonaly;1973;f pat;Faisait-elle un salto arrière sur la glace, sur une jambe ?
+Philippe Candeloro;1972;h pat tv;Patinait-il en d'Artagnan ?
+Brian Joubert;1984;h pat bl;Patinait-il sur James Bond ?
+Gwendal Peizerat;1972;h pat JO lg;Dansait-il sur la glace avec Marina Anissina ?
+Guillaume Cizeron;1994;h pat JO be;Danse-t-il sur la glace, champion olympique à Pékin ?
+*Bernard Hinault;1954;h cy;Le surnommait-on « le Blaireau » ?
+*Raymond Poulidor;1936-2019;h cy fam;Est-ce « l'éternel second » du Tour de France ?
+*Jacques Anquetil;1934-1987;h cy;A-t-il gagné cinq Tours devant « Poupou » ?
+Laurent Fignon;1960-2010;h cy lu bl lg;A-t-il perdu le Tour pour huit secondes, avec un catogan ?
+Richard Virenque;1969;h cy;Portait-il le maillot à pois, « à l'insu de son plein gré » ?
+Thomas Voeckler;1979;h cy;Tirait-il la langue en maillot jaune ?
+Thibaut Pinot;1990;h cy;Est-ce un grimpeur qui aime les chèvres ?
+Julian Alaphilippe;1992;h cy ba;Est-ce un double champion du monde à petit bouc, « Loulou » ?
+Pauline Ferrand-Prévot;1992;f cy JO pet;A-t-elle gagné le VTT à Paris puis le Tour de France femmes ?
+Jeannie Longo;1958;f cy JO;A-t-elle pédalé et gagné jusqu'à plus de cinquante ans ?
+*Amélie Mauresmo;1979;f te ent;Dirige-t-elle Roland-Garros après Wimbledon 2006 ?
+Henri Leconte;1963;h te;Est-ce un tennisman gaucher et blagueur, vainqueur de la Coupe Davis 91 ?
+Guy Forget;1965;h te gea;A-t-il gagné la Coupe Davis 91 en finale contre Sampras ?
+Jo-Wilfried Tsonga;1985;h te gea;Faisait-il une danse des pouces après ses victoires ?
+Gaël Monfils;1986;h te gea;Est-ce le showman des courts qui glisse partout ?
+Richard Gasquet;1986;h te;A-t-il le plus beau revers à une main du tennis français ?
+Gilles Simon;1984;h te;Est-ce un tennisman niçois au jeu de contre ?
+Marion Bartoli;1984;f te;A-t-elle gagné Wimbledon 2013 avec une balle au front, façon double revers ?
+Mary Pierce;1975;f te bl;Est-ce une blonde franco-américaine titrée à Roland-Garros en 2000 ?
+Suzanne Lenglen;1899-1938;f te;Un court de Roland-Garros porte-t-il son nom ?
+René Lacoste;1904-1996;h te mode biz;Le surnommait-on « le Crocodile » ?
+Roland Garros;1888-1918;h avi mil ms trg je;A-t-il traversé la Méditerranée en avion, sans être tennisman ?
+*Alain Prost;1955;h aut pet fr;Le surnommait-on « le Professeur » en Formule 1 ?
+*Pierre Gasly;1996;h aut;A-t-il gagné à Monza en Formule 1 ?
+*Sébastien Loeb;1974;h aut;A-t-il neuf titres de champion du monde des rallyes ?
+Sébastien Ogier;1983;h aut;Est-ce l'autre Sébastien des rallyes ?
+Esteban Ocon;1996;h aut gea;A-t-il gagné en Hongrie, en Formule 1 ?
+Isack Hadjar;2004;h aut;A-t-il pleuré dans son premier Grand Prix, tour de formation ?
+Fabio Quartararo;1999;h aut moto;Le surnomme-t-on « El Diablo » à moto ?
+Johann Zarco;1990;h aut moto;Fait-il un salto arrière à côté de sa moto ?
+*Nikola Karabatic;1984;h hb JO EUR mus;Est-ce le plus grand handballeur français ?
+Daniel Narcisse;1979;h hb JO;Le surnommait-on « Air France » au handball ?
+Jackson Richardson;1969;h hb lg;Est-ce un handballeur réunionnais à dreadlocks ?
+Thierry Omeyer;1976;h hb JO gar;Est-ce un gardien alsacien de handball ?
+Estelle Nze Minko;1991;f hb JO;Est-ce la capitaine des handballeuses françaises ?
+Earvin Ngapeth;1991;h vo2 JO;Est-ce la star du volley français ?
+*Brahim Asloum;1979;h bx JO pet;Est-ce un boxeur en or à Sydney ?
+*Tony Yoka;1992;h bx JO gea cou;Est-ce un boxeur en or à Rio, comme Estelle Mossely ?
+Estelle Mossely;1992;f bx JO;Est-ce une boxeuse en or à Rio ?
+Marcel Cerdan;1916-1949;h bx trg cou AFR;Est-ce le boxeur aimé d'Édith Piaf ?
+Jean-Marc Mormeck;1972;h bx;Est-ce un boxeur champion du monde des lourds-légers, venu de Guadeloupe ?
+*Cédric Doumbé;1992;h bx net;Est-ce une star du MMA, battue par une écharde ?
+*Ciryl Gane;1990;h bx mus;Est-ce un poids lourd français de l'UFC, « Bon Gamin » ?
+Benoît Saint Denis;1995;h bx mil;Est-ce un combattant MMA, ancien des forces spéciales ?
+*Florence Arthaud;1957-2015;f vl trg;Fut-elle la première femme à gagner la Route du Rhum ?
+*Éric Tabarly;1931-1998;h vl trg mil;Naviguait-il sur des « Pen Duick » ?
+*Olivier de Kersauson;1944;h vl ec rad;Est-ce un marin breton à la grosse voix, passé par « Les Grosses Têtes » ?
+*Ellen MacArthur;1976;f UK -FR vl pet;Est-ce la petite Anglaise du Vendée Globe ?
+Armel Le Cléac'h;1977;h vl;Le surnomme-t-on « le Chacal » sur les mers ?
+François Gabart;1983;h vl;A-t-il gagné le Vendée Globe avec « Macif » et un record autour du monde ?
+Charlie Dalin;1984-2026;h vl;A-t-il gagné le dernier Vendée Globe en un temps record ?
+Jean Le Cam;1959;h vl;L'appelle-t-on « le roi Jean » des mers ?
+Antoine Albeau;1972;h vl;Est-ce le recordman de vitesse en planche à voile ?
+Kauli Vaast;2002;h surf JO;A-t-il gagné l'or olympique sur la vague de Teahupo'o ?
+*Félix Lebrun;2006;h tt lu fam pet;Est-ce un jeune pongiste à lunettes et prise porte-plume ?
+Alexis Lebrun;2003;h tt fam;Est-ce le frère aîné, pongiste aussi ?
+Laura Flessel;1971;f esc JO po;L'appelait-on « la Guêpe » en escrime ?
+Jean-François Lamour;1956;h esc JO po;Est-ce un sabreur devenu ministre des Sports ?
+Émilie Le Pennec;1987;f gy JO pet;A-t-elle gagné l'or aux barres asymétriques à Athènes ?
+Alain Robert;1962;h cli pet;L'appelle-t-on le « Spider-Man français », sur les gratte-ciel ?
+Patrick Edlinger;1960-2012;h cli bl lg;Escaladait-il à mains nues, cheveux blonds au vent ?
+Mike Horn;1966;h AFR SUI -FR exp tv;Est-ce l'aventurier qui survit avec des célébrités ?
+Jacques Mayol;1927-2001;h apn;Son histoire a-t-elle inspiré « Le Grand Bleu » ?
+Guillaume Néry;1982;h apn;Est-ce un apnéiste niçois qui « tombe » dans un gouffre ?
+Michel Desjoyeaux;1965;h vl;A-t-il gagné deux fois le Vendée Globe, « le Professeur » ?
+# R sp -FR
+*Lionel Messi;1987;h LAT fo bo barca psg att pet cmx;Est-ce « la Pulga », enfin champion du monde au Qatar ?
+*Cristiano Ronaldo;1985;h EUR fo bo mad juv att mus ric;Crie-t-il « Siuuu » en sautant ?
+*Neymar;1992;h LAT fo psg barca att ps ta;Roulait-il longtemps par terre après une faute ?
+*Pelé;1940-2022;h LAT fo att cmx ps un bio;Est-ce « le Roi », trois fois champion du monde ?
+*Diego Maradona;1960-2020;h LAT fo pet att cmx fr barca;A-t-il marqué avec « la main de Dieu » ?
+Ronaldinho;1980;h LAT fo bo psg barca lg cmx ps un;Jouait-il en souriant, cheveux longs et bandeau ?
+Ronaldo;1976;h LAT fo bo att cmx mad barca un cv;Avait-il une coupe ridicule en demi-lune en 2002 ?
+*Zlatan Ibrahimović;1981;h EUR fo psg att gea lg barca;Est-il venu comme un roi et parti comme une légende ?
+*Erling Haaland;2000;h EUR fo att bl gea lg;Est-ce un géant norvégien blond qui marque à Manchester City ?
+*David Beckham;1975;h UK fo cou mode be bl mad psg ta;Est-ce un tireur de coups francs marié à une Spice Girl ?
+*Lamine Yamal;2007;h ES fo barca att cmx;Est-ce un prodige de Barcelone champion d'Europe à 17 ans ?
+*Luka Modrić;1985;h EUR fo bo mad pet bl;Est-ce un petit Croate au bandeau, Ballon d'or 2018 ?
+Johan Cruyff;1947-2016;h EUR fo bo barca ent;Portait-il le numéro 14 d'un football total ?
+Franz Beckenbauer;1945-2024;h DE fo bo bay cmx ent;Le surnommait-on « le Kaiser » ?
+Gianluigi Buffon;1978;h IT fo gar juv psg cmx;Est-ce un immense gardien italien ?
+Manuel Neuer;1986;h DE fo gar bay cmx bl;Est-ce un gardien allemand qui sort comme un libéro ?
+Andrés Iniesta;1984;h ES fo barca cmx pet;A-t-il marqué le but du titre mondial en 2010 ?
+Didier Drogba;1978;h AFR fo om att;Est-ce un attaquant ivoirien, idole de Chelsea ?
+Samuel Eto'o;1981;h AFR fo barca att;Est-ce un buteur camerounais devenu président de fédération ?
+Mohamed Salah;1992;h AFR fo att fr ba;Est-ce « le Pharaon » de Liverpool ?
+Sadio Mané;1992;h AFR fo att;Est-ce l'attaquant sénégalais vainqueur de la CAN 2021 ?
+Achraf Hakimi;1998;h AFR fo psg;Est-ce le latéral marocain du PSG ?
+George Weah;1966;h AFR fo bo psg pr att;Est-il passé du Ballon d'or à la présidence de son pays ?
+José Mourinho;1963;h EUR fo ent;Se surnomme-t-il « the Special One » ?
+Pep Guardiola;1971;h ES fo ent cv ba barca;Est-ce l'entraîneur chauve du beau jeu ?
+Carlo Ancelotti;1959;h IT fo ent mad;Hausse-t-il un sourcil sur le banc ?
+Jürgen Klopp;1967;h DE fo ent lu ba gea;Est-ce l'entraîneur « normal one » au grand sourire de Liverpool ?
+Luis Enrique;1970;h ES fo ent psg;Entraîne-t-il le PSG pieds nus dans l'herbe ?
+Robert Lewandowski;1988;h EUR fo bay barca att;Est-ce un buteur polonais ?
+Thibaut Courtois;1992;h BE fo gar mad gea;Est-ce le grand gardien des Diables rouges ?
+Eden Hazard;1991;h BE fo mad;Est-ce un dribbleur belge venu de Lille ?
+Kevin De Bruyne;1991;h BE fo rx bl;Est-ce un meneur de jeu belge aux joues rouges ?
+Romelu Lukaku;1993;h BE fo att gea mus;Est-ce le meilleur buteur des Diables rouges ?
+Jude Bellingham;2003;h UK fo mad;Fête-t-il ses buts bras écartés à Madrid ?
+Harry Kane;1993;h UK fo att bay;Est-ce un buteur anglais longtemps sans trophée ?
+Rodri;1996;h ES fo bo un ps cmx;Est-ce un milieu espagnol, Ballon d'or 2024 ?
+Vinícius Júnior;2000;h LAT fo mad att;Est-ce un ailier brésilien très chambreur du Real ?
+Carlos Valderrama;1961;h LAT fo fr bl;Avait-il une énorme touffe blonde bouclée ?
+René Higuita;1966;h LAT fo gar fr;Faisait-il le « coup du scorpion » ?
+Alexia Putellas;1994;f ES fo bo barca;Est-ce une Catalane deux fois Ballon d'or ?
+*Roger Federer;1981;h SUI te;Est-ce le Suisse le plus élégant du tennis ?
+*Rafael Nadal;1986;h ES te mus lg JO;A-t-il gagné quatorze fois Roland-Garros ?
+*Novak Djokovic;1987;h EUR te JO;Est-ce un Serbe qui imitait les autres joueurs ?
+*Serena Williams;1981;f US te JO fam mus;Est-ce la cadette de deux sœurs reines du tennis ?
+Venus Williams;1980;f US te JO fam gea;Est-ce l'aînée des deux sœurs du tennis ?
+*Carlos Alcaraz;2003;h ES te mus;Est-ce un jeune prodige de Murcie au grand sourire ?
+Jannik Sinner;2001;h IT te rx;Est-ce un rouquin italien fan de carottes ?
+Björn Borg;1956;h EUR te lg bl;Est-ce un Suédois au bandeau, froid comme la glace ?
+John McEnroe;1959;h US te fr;Criait-il « You cannot be serious ! » à l'arbitre ?
+Andre Agassi;1970;h US te cv cou;Portait-il un short en jean et une perruque ?
+Maria Sharapova;1987;f RUS te bl gea mo;Criait-elle très fort sur les courts ?
+Steffi Graf;1969;f DE te bl cou JO;A-t-elle fait un Grand Chelem doré en 1988 ?
+Martina Navratilova;1956;f EUR US te lu;Est-ce une Tchèque neuf fois reine de Wimbledon ?
+*Usain Bolt;1986;h LAT at JO gea;Mimait-il un éclair après chaque sprint ?
+Carl Lewis;1961;h US at JO;A-t-il gagné quatre titres à Los Angeles, dont la longueur ?
+Jesse Owens;1913-1980;h US at JO bio;A-t-il brillé aux Jeux de Berlin en 1936 ?
+Armand Duplantis;1999;h EUR at JO bl;Bat-il le record du monde de perche centimètre par centimètre ?
+Haile Gebrselassie;1973;h AFR at JO pet;Est-ce un petit Éthiopien au sourire infatigable ?
+*Michael Phelps;1985;h US na JO gea;A-t-il vingt-trois médailles d'or, un record ?
+*Simone Biles;1997;f US gy JO pet;Est-ce la gymnaste la plus titrée du monde ?
+Nadia Comaneci;1961;f EUR gy JO pet;A-t-elle obtenu le premier dix sur dix ?
+*Michael Jordan;1963;h US bk JO cv gea ric ac;Jouait-il au basket avec Bugs Bunny ?
+*LeBron James;1984;h US bk JO ba gea ac;Le surnomme-t-on « the King » en NBA ?
+Kobe Bryant;1978-2020;h US bk JO trg gea osc;Le surnommait-on « Black Mamba » ?
+Stephen Curry;1988;h US bk JO;Est-ce le roi du tir à trois points ?
+Shaquille O'Neal;1972;h US bk JO gea cv;Est-ce un géant de 2,16 m, « Shaq » ?
+Magic Johnson;1959;h US bk JO ps gea;Son surnom dit-il qu'il fait de la magie avec un ballon ?
+Dennis Rodman;1961;h US bk ta gea;Changeait-il de couleur de cheveux à chaque match ?
+*Mohamed Ali;1942-2016;h US bx JO ps bio;Volait-il comme un papillon et piquait-il comme une abeille ?
+*Mike Tyson;1966;h US bx ta;A-t-il mordu une oreille sur le ring ?
+Floyd Mayweather;1977;h US bx ric;Est-ce un boxeur jamais battu qui adore l'argent ?
+Conor McGregor;1988;h EUR bx ta ba rx;Est-ce un combattant irlandais très bavard ?
+Khabib Nurmagomedov;1988;h RUS bx ba cp;Portait-il une grande coiffe de laine blanche ?
+*Hulk Hogan;1953-2025;h US wr ms bl mus ps cp ac;Déchirait-il son T-shirt, avec une moustache blonde ?
+John Cena;1977;h US wr ac mus;Dit-il « You can't see me » ?
+The Undertaker;1965;h US wr ps cp lg gea;Jouait-il un croque-mort sur le ring ?
+André le Géant;1946-1993;h FR wr gea ps ac fr;Est-ce un catcheur français de plus de deux mètres ?
+*Ayrton Senna;1960-1994;h LAT aut trg je;Est-ce le rival brésilien d'Alain Prost ?
+*Michael Schumacher;1969;h DE aut fam;Est-ce le Baron rouge, sept fois champion en Formule 1 ?
+*Lewis Hamilton;1985;h UK aut ta;Est-il passé de Mercedes à Ferrari ?
+*Max Verstappen;1997;h EUR aut fam;Est-ce un Néerlandais fonceur chez Red Bull ?
+Charles Leclerc;1997;h EUR aut be mu;Est-ce un pilote monégasque chez Ferrari ?
+Fernando Alonso;1981;h ES aut;Est-ce un pilote espagnol qui ne veut pas s'arrêter ?
+Niki Lauda;1949-2019;h EUR aut cp bio;Est-il revenu en course après un terrible incendie, casquette rouge ?
+Juan Manuel Fangio;1911-1995;h LAT aut cv;Est-ce un Argentin cinq fois champion dans les années cinquante ?
+Valentino Rossi;1979;h IT aut moto;Est-ce une légende de la moto au numéro 46 ?
+Marc Márquez;1993;h ES aut moto;Est-ce un pilote de moto espagnol au numéro 93 ?
+*Eddy Merckx;1945;h BE cy;Le surnommait-on « le Cannibale » ?
+*Lance Armstrong;1971;h US cy cou;A-t-on effacé ses sept Tours de France ?
+*Tadej Pogačar;1998;h EUR cy;Est-ce un Slovène qui gagne tout à vélo, mèche au vent ?
+Jonas Vingegaard;1996;h EUR cy bl;Est-ce un Danois double vainqueur du Tour ?
+Chris Froome;1985;h UK AFR cy;A-t-il couru à pied dans le Ventoux ?
+Fausto Coppi;1919-1960;h IT cy;L'appelait-on « Il Campionissimo » ?
+Marco Pantani;1970-2004;h IT cy cv trg je;Était-ce « le Pirate » au bandana ?
+Mathieu van der Poel;1995;h EUR cy fam;Est-ce le petit-fils de Raymond Poulidor ?
+Remco Evenepoel;2000;h BE cy JO pet;A-t-il fêté sa victoire aux Jeux devant la tour Eiffel ?
+Jonah Lomu;1975-2015;h AUS ru mus;Est-ce un ailier géant des All Blacks ?
+Dan Carter;1982;h AUS ru;Est-ce l'ouvreur des All Blacks passé par Paris ?
+Jonny Wilkinson;1979;h UK ru bl;Joignait-il les mains avant de botter ?
+Siya Kolisi;1991;h AFR ru;Est-ce le capitaine sud-africain deux fois champion du monde ?
+*Tiger Woods;1975;h US go cp;Porte-t-il un nom de fauve sur les greens ?
+Kelly Slater;1972;h US surf cv;Est-ce onze fois le roi du surf ?
+Tony Hawk;1968;h US skt;A-t-il réussi le premier 900 en skateboard ?
+Shaun White;1986;h US sk JO rx lg;Le surnommait-on « la Tomate volante » en snowboard ?
+Lindsey Vonn;1984;f US sk JO bl;Est-ce l'Américaine reine de la descente ?
+Mikaela Shiffrin;1995;f US sk JO bl;Est-ce la skieuse aux cent victoires en Coupe du monde ?
+Bode Miller;1977;h US sk JO;Skiait-il sur une seule jambe après avoir perdu un ski ?
+Garry Kasparov;1963;h RUS ech;A-t-il perdu contre l'ordinateur Deep Blue ?
+Magnus Carlsen;1990;h EUR ech;Est-ce un Norvégien champion d'échecs, en jean ?

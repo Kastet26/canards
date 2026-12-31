@@ -50,7 +50,7 @@ const CARTES=[
   ['tab','Tablette','Au mur ou sur un support : les surprises de la soirée, l’une après l’autre, ou une seule.'],
   ['tel','Mon téléphone','La télécommande : il pilote tous les écrans, et il sert à les relier.']];
 const PAGES=[
-  ['mur','Les surprises de la soirée','Le scanner corporel, la bestiole, le distributeur, le bouton interdit, l’ascenseur… Elles se relaient toute la soirée, et ton téléphone les commande.','mur'],
+  ['mur','Les surprises de la soirée','Le devin dans sa boule, la bestiole, le distributeur, le bouton interdit, l’ascenseur… Elles se relaient toute la soirée, et ton téléphone les commande.','mur'],
   ['tout','Les applis de la soirée','Photos, missions, juke-box, Oscars, bestiole : une à la fois, pilotées depuis ton téléphone.','tout'],
   ['tableau/','Le tableau vivant','Un portrait ancien accroché au mur, qui suit les invités du regard et leur joue des tours.','page'],
   ['magicien/','Le magicien de poche','Des tours de cartes sur la tablette : on ne touche qu’à la cloche.','page'],

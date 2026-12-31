@@ -1,0 +1,325 @@
+# R sc
+*Albert Einstein;1879-1955;h DE US nob ms fr;A-t-il tiré la langue et écrit E = mc² ?
+*Marie Curie;1867-1934;f FR EUR nob cou bio;A-t-elle eu deux prix Nobel pour le radium et la radioactivité ?
+Pierre Curie;1859-1906;h FR nob cou ba trg;Est-il mort renversé par une voiture à cheval ?
+*Isaac Newton;1643-1727;h UK lg;Une pomme lui serait-elle tombée sur la tête ?
+*Galilée;1564-1642;h IT ba un;Disait-il de la Terre : « Et pourtant, elle tourne » ?
+Nicolas Copernic;1473-1543;h EUR;A-t-il mis le Soleil au centre de tout ?
+*Louis Pasteur;1822-1895;h FR ba med;A-t-il vaincu la rage ?
+*Charles Darwin;1809-1882;h UK ba cv;A-t-il observé des pinsons aux Galápagos ?
+*Stephen Hawking;1942-2018;h UK lu bio;Parlait-il des trous noirs avec une voix d'ordinateur ?
+*Archimède;-287--212;h EUR un inv;A-t-il crié « Eurêka » dans son bain ?
+*Pythagore;-580--495;h EUR un ph;Son théorème parle-t-il d'hypoténuse ?
+Thalès;-625--547;h EUR un ph;A-t-il mesuré une pyramide avec son ombre ?
+Euclide;-300--270;h EUR un;Est-ce le père de la géométrie ?
+*Léonard de Vinci;1452-1519;h IT inv pe ba;A-t-il peint « La Joconde » ?
+*Thomas Edison;1847-1931;h US inv biz;A-t-il breveté l'ampoule électrique et le phonographe ?
+*Nikola Tesla;1856-1943;h US EUR inv ms;Une marque de voitures électriques porte-t-elle son nom ?
+Alexander Graham Bell;1847-1922;h UK US inv ba;A-t-il breveté le téléphone ?
+Samuel Morse;1791-1872;h US inv ba pe;Parle-t-on en points et en traits grâce à lui ?
+Alfred Nobel;1833-1896;h EUR inv ric ba;A-t-il inventé la dynamite avant de fonder des prix ?
+Gutenberg;1400-1468;h DE inv ba un;A-t-il inventé l'imprimerie à caractères mobiles en Europe ?
+Alexander Fleming;1881-1955;h UK nob med;A-t-il découvert la pénicilline grâce à une moisissure ?
+Robert Oppenheimer;1904-1967;h US cp bio;L'appelle-t-on « le père de la bombe atomique » ?
+Alan Turing;1912-1954;h UK trg bio inv;A-t-il décodé la machine Enigma ?
+Ada Lovelace;1815-1852;f UK fam;Fut-elle la première programmeuse, fille d'un poète ?
+Hedy Lamarr;1914-2000;f US EUR ac inv ps;Était-elle à la fois star d'Hollywood et inventrice ?
+Blaise Pascal;1623-1662;h FR ph inv;A-t-il fait un pari et inventé une machine à calculer ?
+René Descartes;1596-1650;h FR ph ms;« Je pense, donc je suis », c'est de lui ?
+Lavoisier;1743-1794;h FR trg un pq;« Rien ne se perd, rien ne se crée », c'est de lui ?
+Ambroise Paré;1510-1590;h FR med ba;Est-ce le père de la chirurgie, au temps des rois de France ?
+Hippocrate;-460--377;h EUR med un ba;Les médecins prêtent-ils son serment ?
+*Sigmund Freud;1856-1939;h EUR med ba cv;Avait-il un divan ?
+Carl Jung;1875-1961;h SUI med lu;Parlait-il d'inconscient collectif ?
+Françoise Dolto;1908-1988;f FR med rad fam;Est-ce la psychanalyste des enfants à la radio, mère de Carlos ?
+Didier Raoult;1952;h FR med lg ba;Est-ce un professeur marseillais très médiatisé en 2020 ?
+Michel Cymes;1957;h FR med tv;Est-ce le médecin farceur du « Magazine de la santé » ?
+Boris Cyrulnik;1937;h FR med ec;A-t-il fait connaître la résilience ?
+*Hubert Reeves;1932-2023;h CA ba;Parlait-il des étoiles avec une barbe blanche et l'accent québécois ?
+*Les frères Bogdanov;1949-2022;n FR tv gro fam;Étaient-ils des jumeaux au menton étonnant ?
+Cédric Villani;1973;h FR lg po;Porte-t-il une lavallière et une broche araignée ?
+Jane Goodall;1934-2025;f UK bl;Vivait-elle parmi les chimpanzés ?
+Dian Fossey;1932-1985;f US trg bio;Vivait-elle parmi les gorilles dans la brume ?
+Champollion;1790-1832;h FR un;A-t-il déchiffré les hiéroglyphes ?
+Howard Carter;1874-1939;h UK ms;A-t-il ouvert la tombe de Toutânkhamon ?
+Claude Lévi-Strauss;1908-2009;h FR ec ph;Haïssait-il les voyages en racontant « Tristes Tropiques » ?
+Gustave Eiffel;1832-1923;h FR inv ba biz;A-t-il laissé 330 mètres de fer à Paris ?
+Le Corbusier;1887-1965;h SUI FR lu ps arc2;Construisait-il des « machines à habiter » en béton ?
+Antoni Gaudí;1852-1926;h ES ba arc2 trg;Sa basilique est-elle en travaux depuis 1882 ?
+*Thomas Pesquet;1978;h FR ast;Jouait-il du saxophone dans la Station spatiale ?
+*Neil Armstrong;1930-2012;h US ast;A-t-il fait « un petit pas pour l'homme » ?
+Buzz Aldrin;1930;h US ast;Fut-il le deuxième sur la Lune, et le prénom d'un jouet ?
+*Youri Gagarine;1934-1968;h RUS ast mil trg je;Fut-il le premier homme dans l'espace ?
+Valentina Terechkova;1937;f RUS ast;Fut-elle la première femme dans l'espace ?
+Claudie Haigneré;1957;f FR ast med po;Fut-elle la première Française dans l'espace ?
+Sophie Adenot;1982;f FR ast mil;Est-ce la Française partie dans l'espace en 2026 ?
+Jean-Loup Chrétien;1938;h FR ast mil;Fut-il le premier Français dans l'espace ?
+Clément Ader;1841-1925;h FR inv ms avi;Son avion ressemblait-il à une chauve-souris ?
+Louis Blériot;1872-1936;h FR avi ms;A-t-il traversé la Manche en avion le premier ?
+Charles Lindbergh;1902-1974;h US avi;A-t-il traversé l'Atlantique seul en avion ?
+Amelia Earhart;1897-1937;f US avi trg;A-t-elle disparu en avion au-dessus du Pacifique ?
+Jean Mermoz;1901-1936;h FR avi trg je;Est-ce un pilote de l'Aéropostale disparu en mer ?
+Les frères Wright;1867-1948;n US inv avi gro fam;Ont-ils fait voler le premier avion à moteur ?
+Les frères Montgolfier;1740-1810;n FR inv gro fam pq;Ont-ils envoyé un mouton en l'air ?
+Louis Braille;1809-1852;h FR inv;Lit-on avec les doigts grâce à lui ?
+Nicéphore Niépce;1765-1833;h FR inv;A-t-il pris la première photographie ?
+Haroun Tazieff;1914-1998;h FR exp;Marchait-il au bord des volcans ?
+Katia et Maurice Krafft;1942-1991;n FR exp cou gro trg;Est-ce un couple alsacien mort au pied d'un volcan ?
+Paul-Émile Victor;1907-1995;h FR exp;Explorait-il les pôles ?
+Jean-Baptiste Charcot;1867-1936;h FR exp mer med ba trg;Est-il mort sur le « Pourquoi-Pas ? » ?
+Alexandra David-Néel;1868-1969;f FR BE exp ec;Est-elle entrée à Lhassa déguisée en mendiante ?
+Jean-Louis Étienne;1946;h FR exp med ba;A-t-il atteint le pôle Nord à pied en solitaire ?
+Ératosthène;-276--194;h EUR un;A-t-il mesuré la Terre avec une ombre et un puits ?
+Roland Moreno;1945-2012;h FR inv;A-t-il inventé la carte à puce ?
+# R biz ric -sc
+*Elon Musk;1971;h US AFR inv;Envoie-t-il des fusées et a-t-il racheté Twitter ?
+*Bill Gates;1955;h US lu inv;A-t-il ouvert beaucoup de fenêtres… informatiques ?
+*Steve Jobs;1955-2011;h US lu ba inv bio cv;Portait-il un col roulé noir et présentait-il une pomme ?
+*Mark Zuckerberg;1984;h US net bio;A-t-il créé Facebook dans sa chambre d'étudiant ?
+*Jeff Bezos;1964;h US cv;Livre-t-il des cartons dans le monde entier ?
+*Bernard Arnault;1949;h FR gea;Est-ce le roi du luxe, patron de LVMH ?
+*Xavier Niel;1967;h FR lg;A-t-il tout compris à la box internet, et l'a-t-il baptisée Free ?
+Vincent Bolloré;1952;h FR;Est-ce un industriel breton derrière Canal+ ?
+Michel-Édouard Leclerc;1952;h FR fam;Est-ce le patron des supermarchés qui parle des prix ?
+Liliane Bettencourt;1922-2017;f FR fam;Fut-elle la femme la plus riche du monde grâce au shampooing ?
+Marcel Dassault;1892-1986;h FR avi ps;Construisait-il des Mirage ?
+Richard Branson;1950;h UK bl ba;A-t-il baptisé toutes ses entreprises « Virgin » ?
+Warren Buffett;1930-2026;h US lu;L'appelait-on « l'Oracle d'Omaha » ?
+Henry Ford;1863-1947;h US inv;Sa voiture était-elle de n'importe quelle couleur, pourvu qu'elle soit noire ?
+Enzo Ferrari;1898-1988;h IT aut lu;Son cheval cabré est-il rouge de colère ?
+André Citroën;1878-1935;h FR inv ms lu;Son logo est-il un double chevron ?
+Louis Renault;1877-1944;h FR inv ms;Son logo est-il un losange ?
+Ferdinand Porsche;1875-1951;h DE inv ms;A-t-il dessiné la Coccinelle ?
+John D. Rockefeller;1839-1937;h US;Fut-il l'homme le plus riche grâce au pétrole ?
+Sam Altman;1985;h US net;Dirige-t-il l'entreprise qui a lancé ChatGPT ?
+Alain Afflelou;1948;h FR AFR lu pub;Est-ce un opticien « fou » qui passait à la télé ?
+# R mode -sc
+*Coco Chanel;1883-1971;f FR ps cp bio biz;A-t-elle inventé la petite robe noire et le N° 5 ?
+*Karl Lagerfeld;1933-2019;h DE FR lu gant biz;Portait-il un catogan blanc, des mitaines et un chat nommé Choupette ?
+*Yves Saint Laurent;1936-2008;h FR lu bio AFR biz;A-t-il créé le smoking pour femme ?
+*Jean-Paul Gaultier;1952;h FR bl;Aime-t-il la marinière et les seins coniques ?
+Christian Dior;1905-1957;h FR cv;A-t-il lancé le « New Look » ?
+Hubert de Givenchy;1927-2018;h FR gea;Habillait-il Audrey Hepburn ?
+Giorgio Armani;1934-2025;h IT ric biz;Était-ce le roi du costume italien décontracté ?
+Gianni Versace;1946-1997;h IT trg ba;Sa griffe a-t-elle une tête de Méduse ?
+Valentino;1932-2026;h IT un;Un rouge porte-t-il son nom dans la mode ?
+Christian Louboutin;1963;h FR cv;Ses chaussures ont-elles une semelle rouge ?
+Agnès b.;1941;f FR ps bl;Une petite lettre lui sert-elle de nom de famille ?
+Sonia Rykiel;1930-2016;f FR rx fr;Est-ce la rousse de la rue du pull rayé ?
+Kate Moss;1974;f UK mo bl;Est-ce la « brindille » anglaise des podiums ?
+Naomi Campbell;1970;f UK mo;Est-ce une top model anglaise réputée pour son caractère ?
+Claudia Schiffer;1970;f DE mo bl;Est-ce une top model allemande des années 90 ?
+Cindy Crawford;1966;f US mo;A-t-elle un grain de beauté célèbre au-dessus de la lèvre ?
+Gisele Bündchen;1980;f LAT mo bl;Est-ce la Brésilienne longtemps la mieux payée des podiums ?
+Cara Delevingne;1992;f UK mo bl ac;Ses sourcils sont-ils célèbres ?
+Heidi Klum;1973;f DE mo bl tv;Se déguise-t-elle en ver de terre à Halloween ?
+# R pe -mode
+*Pablo Picasso;1881-1973;h ES cv;A-t-il peint « Guernica » et des visages de travers ?
+*Vincent van Gogh;1853-1890;h EUR rx ba cp trg bio je;S'est-il coupé l'oreille ?
+*Salvador Dalí;1904-1989;h ES ms pub;Avait-il des moustaches en pointe et des montres molles ?
+*Claude Monet;1840-1926;h FR ba cp;Peignait-il des nymphéas à Giverny ?
+*Michel-Ange;1475-1564;h IT ba un;A-t-il peint le plafond de la chapelle Sixtine ?
+*Frida Kahlo;1907-1954;f LAT cou bio;Ses sourcils se rejoignent-ils sous des fleurs ?
+*Andy Warhol;1928-1987;h US lu bl re;A-t-il peint des boîtes de soupe ?
+*Auguste Rodin;1840-1917;h FR ba;A-t-il sculpté « Le Penseur » ?
+Camille Claudel;1864-1943;f FR cou bio;Est-ce la sculptrice que Rodin a aimée ?
+Henri Matisse;1869-1954;h FR ba lu;Découpait-il des papiers de couleur pour danser et nager ?
+Paul Cézanne;1839-1906;h FR ba cp;Peignait-il des pommes et la Sainte-Victoire ?
+Paul Gauguin;1848-1903;h FR ms cp;Est-il parti peindre à Tahiti ?
+Auguste Renoir;1841-1919;h FR ba cp;A-t-il peint le bal du Moulin de la Galette ?
+Edgar Degas;1834-1917;h FR ba;Peignait-il des danseuses en tutu ?
+Édouard Manet;1832-1883;h FR ba;A-t-il choqué avec un « Déjeuner sur l'herbe » ?
+Henri de Toulouse-Lautrec;1864-1901;h FR pet ba lu cp;Dessinait-il des affiches du Moulin-Rouge ?
+Eugène Delacroix;1798-1863;h FR ms;A-t-il peint « La Liberté guidant le peuple » ?
+Jacques-Louis David;1748-1825;h FR;A-t-il peint le sacre de Napoléon ?
+Paul Klee;1879-1940;h SUI DE;Est-ce un peintre suisse de petites formes colorées ?
+Gustav Klimt;1862-1918;h EUR ba;A-t-il peint un baiser couvert d'or ?
+Edvard Munch;1863-1944;h EUR;A-t-il peint « Le Cri » ?
+Vassily Kandinsky;1866-1944;h RUS lu;Est-ce le père de la peinture abstraite, né à Moscou ?
+Joan Miró;1893-1983;h ES;Peignait-il des étoiles et des taches de couleur en Catalan ?
+René Magritte;1898-1967;h BE cp;A-t-il écrit « Ceci n'est pas une pipe » ?
+Marc Chagall;1887-1985;h RUS FR;Ses amoureux volent-ils au-dessus des toits, et au plafond de l'Opéra ?
+Piet Mondrian;1872-1944;h EUR lu;Peignait-il des carrés rouges, jaunes et bleus ?
+Johannes Vermeer;1632-1675;h EUR;A-t-il peint une jeune fille avec une perle ?
+Rembrandt;1606-1669;h EUR un cp;A-t-il peint « La Ronde de nuit » ?
+Jérôme Bosch;1450-1516;h EUR;Peignait-il des monstres dans « Le Jardin des délices » ?
+Raphaël;1483-1520;h IT un je;Est-ce un peintre italien et une Tortue Ninja en rouge ?
+Botticelli;1445-1510;h IT un ps;Sa Vénus sort-elle d'un coquillage ?
+Le Caravage;1571-1610;h IT ps trg;Est-ce un peintre italien du clair-obscur, bagarreur ?
+Arcimboldo;1527-1593;h IT un ba;Peignait-il des visages en légumes ?
+Diego Vélasquez;1599-1660;h ES ms;A-t-il peint « Les Ménines » ?
+Francisco de Goya;1746-1828;h ES;A-t-il peint le « Tres de mayo » ?
+Yves Klein;1928-1962;h FR je ju;A-t-il inventé un bleu ?
+Pierre Soulages;1919-2022;h FR gea;Ne peignait-il presque qu'en noir ?
+Niki de Saint Phalle;1930-2002;f FR US mo;Faisait-elle de grosses « Nanas » colorées ?
+Jean-Michel Basquiat;1960-1988;h US je trg;Taguait-il des couronnes à New York ?
+Keith Haring;1958-1990;h US lu je;Dessinait-il des bonshommes qui dansent ?
+Banksy;1974;n UK un ps mq;L'une de ses œuvres s'est-elle déchirée toute seule aux enchères ?
+JR;1983;h FR pho lu cp ps;Colle-t-il des photos géantes partout, toujours à lunettes noires ?
+Jeff Koons;1955;h US ric;Fait-il des chiens-ballons géants ?
+Christo;1935-2020;h EUR US un cou lu;Emballait-il des monuments ?
+Robert Doisneau;1912-1994;h FR pho;A-t-il photographié un baiser devant l'Hôtel de Ville ?
+Henri Cartier-Bresson;1908-2004;h FR pho;Est-ce le photographe de « l'instant décisif » ?
+Yayoi Kusama;1929-2026;f ASI rx;Mettait-elle des pois partout ?
+Plantu;1951;h FR un ps lu;Dessinait-il une souris dans « Le Monde » ?
+Cabu;1938-2015;h FR un ps lu trg;Dessinait-il le grand Duduche et le « beauf » ?
+Jean-Jacques Sempé;1932-2022;h FR;A-t-il dessiné le Petit Nicolas ?
+# R ec -pe
+*Victor Hugo;1802-1885;h FR ba po;A-t-il écrit « Les Misérables » ?
+*Molière;1622-1673;h FR ps un ac th ms co;Est-il mort après avoir joué « Le Malade imaginaire » ?
+*Jean de La Fontaine;1621-1695;h FR;Faisait-il parler des fourmis et des cigales ?
+*Jules Verne;1828-1905;h FR ba;A-t-il fait le tour du monde en quatre-vingts jours sur le papier ?
+*Antoine de Saint-Exupéry;1900-1944;h FR avi trg;A-t-il dessiné un mouton dans une boîte ?
+*Émile Zola;1840-1902;h FR ba lu;A-t-il écrit « Germinal » ?
+*Voltaire;1694-1778;h FR ph ps un pq;Fallait-il cultiver son jardin, avec « Candide » ?
+*Jean-Jacques Rousseau;1712-1778;h SUI FR ph;Trouvait-il l'homme bon à l'état naturel ?
+*Alexandre Dumas;1802-1870;h FR gros fr;A-t-il écrit « Les Trois Mousquetaires » ?
+*Charles Baudelaire;1821-1867;h FR;Cueillait-il des « Fleurs du mal » ?
+*Arthur Rimbaud;1854-1891;h FR je cou;N'est-on pas sérieux quand on a dix-sept ans, selon lui ?
+Paul Verlaine;1844-1896;h FR ba cv cou;Les sanglots longs de ses violons ont-ils annoncé le Débarquement ?
+Guillaume Apollinaire;1880-1918;h FR je;Voyait-il couler la Seine sous le pont Mirabeau ?
+Jacques Prévert;1900-1977;h FR cp;A-t-il fait l'inventaire, avec un raton laveur ?
+Paul Éluard;1895-1952;h FR ps;Écrivait-il ton nom, « Liberté » ?
+Honoré de Balzac;1799-1850;h FR gros ms;Buvait-il des litres de café pour « La Comédie humaine » ?
+Gustave Flaubert;1821-1880;h FR ms cv;Était-il, disait-il, « Madame Bovary » ?
+Guy de Maupassant;1850-1893;h FR ms;A-t-il écrit « Le Horla » et « Bel-Ami » ?
+Stendhal;1783-1842;h FR ps un;Était-il « Le Rouge et le Noir » ?
+Marcel Proust;1871-1922;h FR ms;Trempait-il une madeleine dans son thé ?
+*Albert Camus;1913-1960;h FR AFR nob ph trg;A-t-il écrit « L'Étranger » ?
+*Jean-Paul Sartre;1905-1980;h FR ph lu cou pet nob;A-t-il refusé le prix Nobel ?
+*Simone de Beauvoir;1908-1986;f FR ph cou;« On ne naît pas femme, on le devient », c'est d'elle ?
+Colette;1873-1954;f FR un fr;A-t-elle écrit la série des « Claudine » et aimé les chats ?
+George Sand;1804-1876;f FR ps cou;Fumait-elle le cigare sous un prénom d'homme ?
+Françoise Sagan;1935-2004;f FR ps bl;A-t-elle écrit « Bonjour tristesse » à 18 ans ?
+Marguerite Duras;1914-1996;f FR ps lu ASI re pet;A-t-elle écrit « L'Amant » ?
+Marguerite Yourcenar;1903-1987;f FR BE ps;Fut-elle la première femme à l'Académie française ?
+Annie Ernaux;1940;f FR nob;Est-ce la première Française prix Nobel de littérature ?
+La comtesse de Ségur;1799-1874;f FR RUS enf;A-t-elle écrit « Les Malheurs de Sophie » ?
+Madame de Sévigné;1626-1696;f FR;Écrivait-elle des lettres à sa fille ?
+Montaigne;1533-1592;h FR ph ms cv un;A-t-il écrit des « Essais » dans sa tour ?
+Rabelais;1494-1553;h FR med rel un cp;A-t-il inventé Gargantua ?
+Pierre de Ronsard;1524-1585;h FR;Invitait-il sa mignonne à voir une rose ?
+Jean Racine;1639-1699;h FR th pq;A-t-il écrit « Phèdre » ?
+Pierre Corneille;1606-1684;h FR th ms;A-t-il écrit « Le Cid » ?
+Beaumarchais;1732-1799;h FR th un ps pq;A-t-il inventé Figaro ?
+Diderot;1713-1784;h FR ph un;A-t-il dirigé « L'Encyclopédie » ?
+Montesquieu;1689-1755;h FR ph un ps pq;Voulait-il séparer les pouvoirs ?
+Charles Perrault;1628-1703;h FR enf pq ms;A-t-il écrit « Le Petit Chaperon rouge » en français ?
+Edmond Rostand;1868-1918;h FR th ms cv;A-t-il inventé Cyrano au grand nez ?
+Georges Simenon;1903-1989;h BE lu;A-t-il inventé le commissaire Maigret ?
+Maurice Leblanc;1864-1941;h FR ms;A-t-il inventé Arsène Lupin ?
+Frédéric Dard;1921-2000;h FR;A-t-il inventé San-Antonio ?
+*Amélie Nothomb;1966;f BE cp;Publie-t-elle un roman chaque automne sous un grand chapeau ?
+*Michel Houellebecq;1956;h FR ps;A-t-il écrit « Soumission » et « Les Particules élémentaires » ?
+*Marc Levy;1961;h FR;A-t-il écrit « Et si c'était vrai… » ?
+*Guillaume Musso;1974;h FR;Est-ce le romancier le plus vendu de France, venu d'Antibes ?
+*Bernard Werber;1961;h FR;A-t-il écrit « Les Fourmis » ?
+*Joël Dicker;1985;h SUI be;Est-ce le Suisse de « La Vérité sur l'affaire Harry Quebert » ?
+Virginie Grimaldi;1977;f FR ps;Écrit-elle des romans tendres comme « Et que ne durent que les moments doux » ?
+Mélissa Da Costa;1990;f FR;A-t-elle écrit « Tout le bleu du ciel » ?
+Franck Thilliez;1973;h FR;Fait-il peur avec les enquêtes de Sharko et Hennebelle ?
+Maxime Chattam;1976;h FR ps;Écrit-il des thrillers et « Autre-Monde » ?
+Fred Vargas;1957;f FR ps;A-t-elle inventé le commissaire Adamsberg ?
+Virginie Despentes;1969;f FR ps re;A-t-elle inventé Vernon Subutex ?
+Frédéric Beigbeder;1965;h FR lg ba tv;A-t-il écrit « 99 francs » ?
+Bernard-Henri Lévy;1948;h FR ph cou;Porte-t-il une chemise blanche très ouverte et trois initiales ?
+Jean d'Ormesson;1925-2017;h FR;Est-ce un académicien aux yeux bleus pétillants ?
+Daniel Pennac;1944;h FR AFR lu;A-t-il inventé la tribu Malaussène ?
+Éric-Emmanuel Schmitt;1960;h FR BE cv th;A-t-il écrit « Oscar et la Dame rose » ?
+Edgar Morin;1921-2026;h FR ph ps;Fut-ce un sociologue de la « pensée complexe », centenaire ?
+Michel Onfray;1959;h FR ph lu;Est-ce un philosophe normand fondateur d'une université populaire ?
+*René Goscinny;1926-1977;h FR hum;A-t-il écrit Astérix, Lucky Luke et le Petit Nicolas ?
+*Albert Uderzo;1927-2020;h FR pe;A-t-il dessiné Astérix ?
+*Hergé;1907-1983;h BE un ps pe;A-t-il dessiné Tintin ?
+*William Shakespeare;1564-1616;h UK th ba cv;Être ou ne pas être, est-ce sa question ?
+*Agatha Christie;1890-1976;f UK;A-t-elle inventé Hercule Poirot ?
+*J.K. Rowling;1965;f UK ric bl;A-t-elle inventé un sorcier dans un train ?
+*Stephen King;1947;h US lu;Est-ce le maître de l'horreur, avec un clown et un hôtel ?
+*J.R.R. Tolkien;1892-1973;h UK;A-t-il inventé des langues elfiques ?
+George R.R. Martin;1948;h US ba cp lu gros;Le fait-on attendre depuis des années pour la suite de sa saga ?
+George Orwell;1903-1950;h UK ps ms;A-t-il inventé Big Brother ?
+Arthur Conan Doyle;1859-1930;h UK ms med;A-t-il inventé Sherlock Holmes ?
+Charles Dickens;1812-1870;h UK ba;A-t-il inventé Oliver Twist et Scrooge ?
+Oscar Wilde;1854-1900;h EUR th;A-t-il écrit un portrait qui vieillit à la place de son modèle ?
+Jane Austen;1775-1817;f UK;A-t-elle écrit « Orgueil et Préjugés » ?
+Mary Shelley;1797-1851;f UK cou;A-t-elle inventé Frankenstein ?
+Roald Dahl;1916-1990;h UK enf cv gea;A-t-il inventé une chocolaterie très spéciale ?
+Lewis Carroll;1832-1898;h UK ps enf sc;A-t-il envoyé une petite fille dans un terrier ?
+Edgar Allan Poe;1809-1849;h US ms;Un corbeau lui disait-il « Jamais plus » ?
+Mark Twain;1835-1910;h US ps ms fr;A-t-il inventé Tom Sawyer ?
+Ernest Hemingway;1899-1961;h US nob ba;A-t-il écrit « Le Vieil Homme et la Mer » ?
+Dan Brown;1964;h US;A-t-il écrit « Da Vinci Code » ?
+Miguel de Cervantes;1547-1616;h ES ba mil;A-t-il envoyé un chevalier contre des moulins ?
+Dante;1265-1321;h IT un cp;A-t-il visité l'Enfer en neuf cercles ?
+Franz Kafka;1883-1924;h EUR;A-t-il transformé un homme en insecte ?
+Goethe;1749-1832;h DE un;A-t-il écrit « Faust » ?
+Karl Marx;1818-1883;h DE ph ba;A-t-il écrit « Le Capital » ?
+Friedrich Nietzsche;1844-1900;h DE ph ms;A-t-il écrit que Dieu est mort ?
+Emmanuel Kant;1724-1804;h DE ph;Sa promenade servait-elle à régler les horloges ?
+Léon Tolstoï;1828-1910;h RUS ba;A-t-il écrit « Guerre et Paix » ?
+Fiodor Dostoïevski;1821-1881;h RUS ba;A-t-il écrit « Crime et Châtiment » ?
+Paulo Coelho;1947;h LAT ba cv;A-t-il écrit « L'Alchimiste » ?
+Gabriel García Márquez;1927-2014;h LAT nob ms;A-t-il écrit « Cent ans de solitude » ?
+Hans Christian Andersen;1805-1875;h EUR enf;A-t-il écrit « La Petite Sirène » ?
+Les frères Grimm;1785-1863;n DE enf gro fam;Ont-ils raconté Blanche-Neige et Hansel et Gretel ?
+Astrid Lindgren;1907-2002;f EUR enf;A-t-elle inventé Fifi Brindacier ?
+Homère;-800--740;h EUR ba un;A-t-il raconté le voyage d'Ulysse ?
+Ésope;-620--564;h EUR un;A-t-il écrit des fables bien avant La Fontaine ?
+*Socrate;-470--399;h EUR ph ba un trg;Savait-il qu'il ne savait rien, avant de boire la ciguë ?
+*Platon;-428--348;h EUR ph ba un;Avait-il une caverne pleine d'ombres ?
+*Aristote;-384--322;h EUR ph ba un;Fut-il le professeur d'Alexandre le Grand ?
+Diogène;-413--323;h EUR ph ba un;Vivait-il dans un tonneau ?
+Nostradamus;1503-1566;h FR ba un ps med cp;Prédisait-il l'avenir en quatrains ?
+Marquis de Sade;1740-1814;h FR;Un mot qui veut dire « cruel » vient-il de son nom ?
+Casanova;1725-1798;h IT un;Est-ce un séducteur vénitien évadé des Plombs ?
+# R cla mu -ec
+*Mozart;1756-1791;h EUR un pq bio je;Est-ce un enfant prodige de Salzbourg ?
+*Ludwig van Beethoven;1770-1827;h DE fr;A-t-il composé alors qu'il était sourd ?
+*Johann Sebastian Bach;1685-1750;h DE pq;A-t-il eu vingt enfants et beaucoup de fugues ?
+*Frédéric Chopin;1810-1849;h EUR FR cou je;Est-ce un pianiste polonais aimé de George Sand ?
+Antonio Vivaldi;1678-1741;h IT rx pq rel;A-t-il composé « Les Quatre Saisons » ?
+Giuseppe Verdi;1813-1901;h IT ba;A-t-il composé « La Traviata » ?
+Richard Wagner;1813-1883;h DE;A-t-il composé « La Chevauchée des Walkyries » ?
+Piotr Tchaïkovski;1840-1893;h RUS ba dan;A-t-il composé « Le Lac des cygnes » ?
+Claude Debussy;1862-1918;h FR ba;A-t-il composé « Clair de lune » ?
+Maurice Ravel;1875-1937;h FR pet;Son « Boléro » répète-t-il le même air ?
+Georges Bizet;1838-1875;h FR ba lu je;A-t-il composé « Carmen » ?
+Erik Satie;1866-1925;h FR ba lu cp;A-t-il composé des « Gymnopédies » et mangé tout blanc ?
+Jacques Offenbach;1819-1880;h FR DE lu;Lui doit-on le french cancan ?
+Franz Schubert;1797-1828;h EUR lu fr je;A-t-il laissé une symphonie inachevée ?
+Johann Strauss;1825-1899;h EUR ms;Fait-il valser le « Beau Danube bleu » ?
+Niccolò Paganini;1782-1840;h IT;Disait-on que son violon était l'œuvre du diable ?
+André Rieu;1949;h EUR lg;Joue-t-il des valses au violon avec un grand orchestre et des robes à froufrous ?
+Vanessa-Mae;1978;f UK ASI;A-t-elle mêlé violon classique et techno ?
+Ludovico Einaudi;1955;h IT cv lu;Ses morceaux de piano sont-ils dans « Intouchables » ?
+Yann Tiersen;1970;h FR;A-t-il composé la valse d'« Amélie Poulain » ?
+Stéphane Grappelli;1908-1997;h FR;Jouait-il du violon jazz avec Django ?
+Django Reinhardt;1910-1953;h FR BE ms bio;Jouait-il de la guitare avec deux doigts valides ?
+Yvette Horner;1922-2018;f FR rx;Jouait-elle de l'accordéon sur le Tour de France ?
+André Verchuren;1920-2013;h FR;Est-ce le roi du bal à l'accordéon, « Les Fiancés d'Auvergne » ?
+Lang Lang;1982;h ASI;Est-ce un pianiste chinois superstar ?
+Miles Davis;1926-1991;h US;A-t-il soufflé « Kind of Blue » dans sa trompette ?
+Rudolf Noureev;1938-1993;h RUS FR dan;S'est-il enfui à l'aéroport du Bourget pour danser ?
+Maurice Béjart;1927-2007;h FR dan ba ps;A-t-il chorégraphié le « Boléro » ?
+Isadora Duncan;1877-1927;f US dan trg;Fut-elle étranglée par son écharpe en voiture ?
+Marie-Claude Pietragalla;1963;f FR dan;Est-ce une danseuse étoile aux cheveux noirs, passée par la télé ?
+# R mag -cla -mu
+Harry Houdini;1874-1926;h US ps bio;S'évadait-il d'une malle remplie d'eau ?
+David Copperfield;1956;h US ric ps;A-t-il fait disparaître la statue de la Liberté ?
+Robert-Houdin;1805-1871;h FR inv;Est-ce l'horloger de Blois, père de la magie moderne ?
+Dani Lary;1958;h FR ps cp tv;Fait-il de grandes illusions chez Patrick Sébastien ?
+Éric Antoine;1976;h FR gea lu fr tv hum;Est-ce un magicien immense et échevelé, juré télé ?
+Garcimore;1940-2000;h ES tv hum fr;Ratait-il ses tours avec des souris, « décontrasté » ?
+Gérard Majax;1943;h FR ps tv;Est-ce un magicien des années 80 qui démasquait les tricheurs ?
+Messmer;1971;h CA ps un tv;Endort-il des salles entières en « fascinant » ?
+Viktor Vincent;1980;h FR ps ms tv;Est-ce un mentaliste à fine moustache ?
+Fabien Olicard;1982;h FR net;Est-ce un mentaliste rochelais sur YouTube ?
+Élizabeth Teissier;1938;f SUI FR tv mo;Fait-elle les horoscopes à la télévision ?
+Achille Zavatta;1915-1993;h FR AFR co;Fut-ce le plus célèbre clown de France ?
+Le mime Marceau;1923-2007;h FR np ps th;S'enfermait-il dans une boîte invisible, en Bip ?
+# R -mag
+Philippe Petit;1949;h FR;A-t-il marché sur un fil entre les tours du World Trade Center ?
+Franz Reichelt;1878-1912;h EUR FR inv ms trg je;A-t-il sauté de la tour Eiffel avec un manteau-parachute ?
+Le facteur Cheval;1836-1924;h FR ms cp bio;A-t-il bâti un palais avec des cailloux ramassés en tournée ?
+Le Soldat inconnu;1916;h FR -V mil uni trg;Dort-il sous une flamme à Paris ?
+Jeanne Calment;1875-1997;f FR;A-t-elle vécu 122 ans ?

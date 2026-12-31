@@ -1,0 +1,308 @@
+# F da dis oUS
+*Mickey;1928;h ani sou her noir rouge gant;Est-ce une souris aux grandes oreilles rondes et au short rouge ?
+*Minnie;1928;f ani sou cou amo rouge gant;Porte-t-elle une robe à pois et un nœud, en souris ?
+*Donald;1934;h ani ois bleu cp dro uni;Est-ce un canard colérique en costume de marin, sans pantalon ?
+Daisy;1940;f ani ois cou;Est-ce l'amoureuse du canard en marin ?
+*Dingo;1932;h ani chi cp dro gea;Est-ce un chien maladroit au rire « ya-hou-hou-houy » ?
+*Pluto;1930;h ani chi np jaune orange;Est-ce le chien jaune d'une souris ?
+*Picsou;1947;h ani ois ric cp lu vi bd;Nage-t-il dans son coffre-fort rempli de pièces ?
+Riri, Fifi et Loulou;1937;n ani ois en gro cp fam;Sont-ils trois neveux canards ?
+Tic et Tac;1943;n ani gro duo pet dro;Est-ce un duo d'écureuils rayés, l'un avec un nez rouge ?
+*Blanche-Neige;1937;f hum roy ct her amo;Croque-t-elle une pomme empoisonnée ?
+*La Méchante Reine;1937;f hum roy mn ma ct cap;Parle-t-elle à son miroir ?
+*Simplet;1937;h hum pet np cv dro ct;Est-ce le nain sans barbe qui ne parle jamais ?
+*Grincheux;1937;h hum pet ba ct rouge;Est-ce le nain toujours de mauvaise humeur ?
+Prof;1937;h hum pet ba lu ct;Est-ce le nain à lunettes ?
+Atchoum;1937;h hum pet ba ct;Est-ce le nain qui éternue ?
+*Pinocchio;1940;h obj en li her cp ct;Son nez s'allonge-t-il quand il ment ?
+Jiminy Cricket;1940;h ani ins pet cp ami;Est-ce un grillon qui sert de conscience ?
+Geppetto;1883;h hum vi li ms fam;Fabrique-t-il un fils en bois ?
+*Dumbo;1941;h ani ele en vo np her gris;Vole-t-il avec ses oreilles ?
+*Bambi;1942;h ani en for her orp;Sa maman est-elle tuée par un chasseur ?
+Panpan;1942;h ani lap for pet gris ami;Est-ce un lapin qui tape du pied, ami d'un faon ?
+*Cendrillon;1950;f hum bl ct roy orp her amo bleu;A-t-elle perdu une chaussure à minuit ?
+Lucifer;1950;h ani chat mn noir gros np;Est-ce le chat noir qui chasse les souris de Cendrillon ?
+Gus et Jaq;1950;n ani sou gro duo pet;Sont-ils les souris amies de Cendrillon ?
+*Alice;1951;f hum bl en li her bleu oUK;A-t-elle suivi un lapin blanc dans un terrier ?
+*Le Lapin blanc;1951;h ani lap li blanc oUK;Est-il en retard, montre à la main ?
+*Le Chat du Cheshire;1951;h ani chat li ma violet rose oUK dro;Disparaît-il en ne laissant que son sourire ?
+*Le Chapelier fou;1951;h hum li cp dro oUK;Fête-t-il son non-anniversaire avec du thé ?
+La Reine de cœur;1951;f hum li mn roy gros rouge oUK;Crie-t-elle « Qu'on lui coupe la tête ! » ?
+*Peter Pan;1953;h hum en vo vert her li oUK cp;Refuse-t-il de grandir ?
+*La Fée Clochette;1953;f fee pet vo bl vert np ma li oUK;Est-ce une minuscule fée jalouse ?
+*Le Capitaine Crochet;1953;h hum pir mn mer li oUK ms cp lg rouge ep;Un crocodile lui a-t-il mangé la main ?
+Wendy;1953;f hum en vo li oUK bleu;Est-elle partie au Pays imaginaire en chemise de nuit ?
+Monsieur Mouche;1953;h hum pir gros vi lu cp li oUK;Est-ce le second maladroit de Crochet ?
+*La Belle et le Clochard;1955;n ani chi gro cou amo duo;Partagent-ils un spaghetti ?
+*Aurore, la Belle au bois dormant;1959;f hum bl roy ct amo rose;S'est-elle piquée le doigt sur un fuseau ?
+*Maléfique;1959;f hum mn ma ct noir vert cp;Porte-t-elle de grandes cornes noires et peut-elle devenir dragon ?
+*Cruella d'Enfer;1961;f hum mn li mode voi oUK noir blanc;Veut-elle un manteau en peau de chiots ?
+Pongo;1961;h ani chi fam oUK li noir blanc;Est-il le père de très, très nombreux chiots à taches ?
+Madame Mim;1963;f hum sor mn vi violet;Fait-elle un duel de métamorphoses contre Merlin ?
+*Mary Poppins;1964;f hum fi ma vo cp li oUK;Arrive-t-elle avec un parapluie volant ?
+*Mowgli;1967;h hum en for li oUK orp her brun;A-t-il été élevé par des loups ?
+*Baloo;1967;h ani our dro for li oUK gris gros ami;Lui en faut-il peu pour être heureux ?
+*Bagheera;1967;h ani chat noir for li oUK;Est-ce une panthère noire raisonnable ?
+*Kaa;1967;h ani din mn for li oUK ma;Est-ce un serpent qui dit « Aie confiance » ?
+Shere Khan;1967;h ani chat mn for li oUK orange;Est-ce un tigre élégant qui déteste les hommes ?
+Le Roi Louie;1967;h ani sin roy dro for orange;Veut-il « être un homme comme vous » ?
+*Duchesse;1970;f ani chat blanc paris fam;Est-ce la maman chatte des Aristochats ?
+Thomas O'Malley;1970;h ani chat orange paris dro;Est-ce le chat de gouttière des Aristochats ?
+Marie (Les Aristochats);1970;f ani chat blanc en pet paris rose;Est-ce une petite chatte blanche au nœud rose ?
+*Robin des Bois;1973;h ani hum cp arc vert for her pas ren oUK ct;Vole-t-il aux riches pour donner aux pauvres ?
+Petit Jean;1973;h ani our for arc pas oUK gros ami;Est-il le meilleur ami très costaud de Robin des Bois ?
+Prince Jean;1973;h ani lio mn roy pas oUK dro;Suce-t-il son pouce en réclamant des impôts ?
+Triste Sire;1973;h ani din mn pas oUK cp dro;Est-ce un serpent conseiller d'un prince pleurnichard ?
+*Bernard et Bianca;1977;n ani sou duo gro pol cou;Sont-ils deux souris qui secourent les enfants ?
+*Rox et Rouky;1981;n ani duo gro en for chi ren;Sont-ils un renard et un chien amis pour la vie ?
+Basil, détective privé;1986;h ani sou pol cp her;Est-ce la souris Sherlock Holmes ?
+*Ariel;1989;f hum rx mer roy lg her amo ct poi;A-t-elle échangé sa voix contre des jambes ?
+*Sébastien le crabe;1989;h ani mer rouge pet dro mu;Est-ce un crabe chef d'orchestre ?
+Polochon;1989;h ani poi mer jaune bleu en ami;Est-ce le petit poisson ami d'une sirène ?
+*Ursula;1989;f mn ma mer gros violet noir mon;Est-ce une sorcière pieuvre ?
+*Belle;1991;f hum ct amo her jaune;Aime-t-elle les livres et une créature poilue ?
+*La Bête;1991;h mon ct roy amo cap bleu;Est-ce un prince transformé en monstre, avec une rose sous cloche ?
+Lumière;1991;h obj dro ch cui;Est-ce un chandelier qui invite à dîner ?
+Big Ben (Cogsworth);1991;h obj dro;Est-ce un majordome transformé en pendule ?
+Gaston (La Belle et la Bête);1991;h hum mn mus noir rouge;Est-ce un chasseur vaniteux qui avale des œufs par douzaines ?
+*Aladdin;1992;h hum orp ct amo her vo ORI;A-t-il trouvé une lampe merveilleuse ?
+*Le Génie;1992;h ma bleu dro vo ct ORI fan;Peut-il exaucer trois vœux, tout bleu ?
+*Jasmine;1992;f hum roy ct lg bleu amo ORI;A-t-elle un tigre et un tapis pour voir « un rêve bleu » ?
+*Jafar;1992;h hum mn ma cp ba rouge noir ORI;Est-ce un grand vizir avec un perroquet ?
+Iago;1992;h ani ois rouge mn dro ORI;Est-ce un perroquet très énervé ?
+Abu;1992;h ani sin np pet cp ORI ami;Est-ce un petit singe voleur en gilet ?
+*Simba;1994;h ani lio roy orp her orange;A-t-il perdu son père dans un troupeau de gnous ?
+*Mufasa;1994;h ani lio roy mor fam;Est-il tombé d'une falaise, trahi par son frère ?
+*Scar;1994;h ani lio roy mn noir;A-t-il trahi son frère le roi, dans la savane ?
+*Timon;1994;h ani dro pet duo ami;Est-ce un suricate qui chante « Hakuna Matata » ?
+*Pumbaa;1994;h ani dro gros duo ami rouge;Est-ce un phacochère qui sent mauvais ?
+Nala;1994;f ani lio amo;Est-ce la lionne amoureuse de Simba ?
+Rafiki;1994;h ani sin vi ma;Est-ce un vieux singe sage avec un bâton ?
+Zazu;1994;h ani ois bleu;Est-ce un oiseau majordome du roi des animaux ?
+*Pocahontas;1995;f hum lg roy amo her for US;Parle-t-elle avec « l'air du vent » ?
+*Quasimodo;1831;h hum paris li her oFR rx orp pas amo mor;Est-il bossu et sonneur de cloches ?
+*Esmeralda;1831;f hum paris li oFR lg dan pas amo mor;Danse-t-elle avec une chèvre sur un parvis ?
+Frollo;1831;h hum paris li oFR mn pas rel noir;Est-ce l'homme sévère qui a élevé un bossu ?
+*Hercule;-600;h hum my ft mus her fam rx;A-t-il fait douze travaux ?
+Hadès;-700;h my mn ma bleu noir mon fan;Règne-t-il sur les Enfers ?
+Mégara;1997;f hum my lg violet amo;Est-ce l'amoureuse un peu cynique d'Hercule ?
+*Mulan;1998;f hum gue ep ASI her uni pas;S'est-elle déguisée en homme pour faire la guerre ?
+Mushu;1998;h din dro rouge pet ASI ami mon;Est-ce un dragon rouge tout petit et bavard ?
+*Tarzan;1912;h hum li for orp mus lg fi her;Crie-t-il en sautant de liane en liane ?
+Jane (Tarzan);1912;f hum li for amo jaune;Est-ce l'Anglaise tombée amoureuse d'un homme-singe ?
+*Kuzco;2000;h hum roy ani dro rouge LAT;Est-ce un empereur transformé en lama ?
+Kronk;2000;h hum dro mus cui LAT;Est-ce un gros bras qui cuisine et parle aux écureuils ?
+Yzma;2000;f hum mn vi violet LAT sci;Est-ce une vieille conseillère qui veut empoisonner l'empereur ?
+*Stitch;2002;h ext bleu dro mer pet ani;Est-ce l'expérience 626 ?
+Lilo;2002;f hum en orp rouge mer;A-t-elle adopté un extraterrestre en croyant prendre un chien ?
+Tiana;2009;f hum roy cui vert ct amo;A-t-elle embrassé une grenouille à La Nouvelle-Orléans ?
+*Raiponce;2010;f hum lg bl roy ct violet ma her;Descend-elle ses cheveux du haut d'une tour ?
+Flynn Rider;2010;h hum dro ba cr;Est-ce le voleur au sourire irrésistible, ami d'une fille aux cheveux magiques ?
+*Vanellope;2012;f hum en voi brun dro;Est-ce une petite pilote de course en sucre qui bugue ?
+*Ralph;2012;h hum gea ft gros her;Est-ce un méchant de jeu vidéo qui casse tout et veut une médaille ?
+*Elsa;2013;f hum bl roy ma ct bleu her orp;Se sent-elle « libérée, délivrée » ?
+*Anna;2013;f hum rx roy ct her orp;Voulait-elle « faire un bonhomme de neige » ?
+*Olaf;2013;h obj dro blanc ma ami;Est-ce un bonhomme de neige qui rêve de l'été ?
+Kristoff;2013;h hum bl mus amo;Vend-il de la glace avec un renne ?
+Sven;2013;h ani np;Est-ce un renne qui adore les carottes ?
+*Baymax;2014;h rob blanc gros sh med;Est-ce un robot infirmier gonflable ?
+Judy Hopps;2016;f ani lap pol uni gris her;Est-ce une lapine policière à Zootopie ?
+Nick Wilde;2016;h ani ren pol orange vert dro;Est-ce un renard arnaqueur devenu policier ?
+Flash (Zootopie);2016;h ani dro uni;Est-ce un paresseux très, très lent derrière un guichet ?
+*Vaiana;2016;f hum mer roy lg her;A-t-elle traversé l'océan avec un demi-dieu ?
+*Maui;2016;h hum mer mus ma ta lg dro gros;Est-ce un demi-dieu tatoué avec un hameçon géant ?
+Hei Hei;2016;h ani ois dro;Est-ce un poulet complètement idiot sur un bateau ?
+*Mirabel;2021;f hum lu fam her LAT;Est-elle la seule de sa famille sans pouvoir magique ?
+Bruno (Encanto);2021;h hum LAT ma vert fam;Ne faut-il pas parler de lui, non, non, non ?
+# F da px oUS
+*Woody;1995;h obj toy cow cp ami her;A-t-il un serpent dans sa botte ?
+*Buzz l'Éclair;1995;h obj toy esf blanc ami;Va-t-il « vers l'infini et au-delà » ?
+Jessie;1999;f obj toy cow cp rx;Est-ce la cow-girl en jouet ?
+Monsieur Patate;1952;h obj toy ms cp dro;Peut-on lui enlever les yeux et la bouche ?
+Rex;1995;h obj toy din vert dro;Est-ce un dinosaure en plastique très peureux ?
+*Bob Razowski;2001;h mon vert dro duo pet;Est-ce une boule verte avec un seul œil ?
+*Sulli;2001;h mon bleu gea ami duo;Est-ce un grand monstre bleu à taches violettes ?
+*Bouh;2001;f hum en np;Est-ce une petite fille qui appelle un monstre « Minou » ?
+*Nemo;2003;h ani poi mer orange en fam;Est-ce un petit poisson perdu avec une nageoire trop courte ?
+*Dory;2003;f ani poi mer bleu dro;Oublie-t-elle tout, toutes les cinq minutes ?
+Marin;2003;h ani poi mer orange fam;Traverse-t-il l'océan pour retrouver son fils ?
+*M. Indestructible;2004;h hum sh ft bl fam mq rouge gros;Est-ce un super-héros au chômage qui a pris du ventre ?
+Elastigirl;2004;f hum sh fam mq rouge;Est-ce une maman super-héroïne en caoutchouc ?
+Edna Mode;2004;f hum mode lu pet dro noir;Dit-elle « Pas de cape ! » ?
+*Flash McQueen;2006;h obj voi rouge her;Est-ce une voiture de course qui fait « Ka-chow » ?
+Martin (Cars);2006;h obj voi dro ami;Est-ce une dépanneuse rouillée ?
+*Rémy;2007;h ani sou cui paris her oUS;Est-ce un rat caché sous une toque ?
+Gusteau;2007;h hum cui gros paris cp blanc fan;Dit-il que « tout le monde peut cuisiner » ?
+Anton Ego;2007;h hum vi paris;Est-ce un critique ému par une ratatouille ?
+*Wall-E;2008;h rob esf np her amo pet jaune;Est-ce un petit robot qui compacte les déchets ?
+Ève (Wall-E);2008;f rob esf blanc np vo amo;Est-ce un robot blanc tout lisse dont tombe amoureux un éboueur ?
+*Carl Fredricksen;2009;h hum vi lu vo her;Fait-il voler sa maison avec des ballons ?
+Russell;2009;h hum en uni cp;Est-ce un scout embarqué dans une maison volante ?
+Rebelle (Mérida);2012;f hum rx arc roy fr pas her;Est-ce une princesse écossaise rousse qui tire à l'arc ?
+*Joie;2015;f jaune bleu dro mon;Est-ce une émotion toute jaune ?
+*Tristesse;2015;f bleu lu gros mon;Est-ce une émotion toute bleue qui pleure ?
+*Colère;2015;h rouge pet dro mon;Est-ce une émotion rouge dont la tête prend feu ?
+Anxiété;2024;f orange mon;Est-ce une émotion orange arrivée à l'adolescence ?
+Miguel (Coco);2017;h hum en mu LAT her;A-t-il chanté pour son arrière-grand-mère au pays des morts ?
+# F da oUS
+*Shrek;2001;h mon vert dw li cv gros her;Vit-il dans un marais et a-t-il des couches comme les oignons ?
+*L'Âne (Shrek);2001;h ani dro dw gris ami;Est-ce un âne qui n'arrête pas de parler ?
+*Fiona;2001;f roy vert dw amo rx mon;Devient-elle ogresse au coucher du soleil ?
+*Le Chat potté;1697;h ani chat ep cp ct dw orange dro;Fait-il des yeux attendrissants, avec bottes et chapeau ?
+Ti-Biscuit;2001;h obj pet dro dw;Est-ce un biscuit torturé avec du lait ?
+Lord Farquaad;2001;h hum pet mn roy dw rouge;Est-ce un seigneur minuscule dans un immense château ?
+*Po;2008;h ani our dro gros kar ASI dw her noir blanc;Est-ce un panda qui fait du kung-fu ?
+Maître Shifu;2008;h ani pet kar vi ASI dw;Est-ce le petit maître de kung-fu du panda ?
+*Alex le lion;2005;h ani lio dro dw ny her;Est-ce la star d'un zoo échouée à Madagascar ?
+*Le Roi Julian;2005;h ani dro roy dan dw;Est-ce un lémurien qui aime « bouger, bouger » ?
+*Les Pingouins de Madagascar;2005;n ani ois gro dro dw esp;Est-ce un commando de quatre oiseaux ?
+Melman;2005;h ani dro dw gea;Est-ce une girafe hypocondriaque ?
+Gloria (Madagascar);2005;f ani gros dw;Est-ce un hippopotame qui danse à Madagascar ?
+*Krokmou;2010;h din noir vo np dw ami mon;Est-ce un dragon noir apprivoisé par un jeune Viking ?
+Harold (Dragons);2010;h hum ado dw her;Est-ce un jeune Viking avec une jambe en moins et un dragon ?
+Megamind;2010;h ext bleu cv mn dw sci;Est-ce un méchant à énorme tête bleue ?
+Baby Boss;2017;h hum en dro dw noir;Est-ce un bébé en costume-cravate ?
+*Gru;2010;h hum cv mn her fam gea dro;A-t-il voulu voler la Lune avant d'adopter trois filles ?
+*Les Minions;2010;n jaune pet dro gro lu bleu mon;Aiment-ils les bananes et parlent-ils un drôle de charabia ?
+Agnès (Moi, moche et méchant);2010;f hum en orp fam dro;Trouve-t-elle une licorne « trop mignonne » ?
+Vector;2010;h hum lu mn orange dro;Est-ce un méchant en survêtement orange, avec un lance-pieuvre ?
+*Scrat;2002;h ani pet np dro pas;Court-il après un gland depuis l'âge de glace ?
+*Sid le paresseux;2002;h ani dro pas;Est-ce un paresseux qui zozote à l'âge de glace ?
+Manny;2002;h ani ele gros pas;Est-ce un mammouth bougon ?
+Diego;2002;h ani chat pas;Est-ce un tigre à dents de sabre devenu gentil ?
+*Bugs Bunny;1940;h ani lap gris dro her;Dit-il « Quoi de neuf, docteur ? » avec une carotte ?
+*Daffy Duck;1937;h ani ois noir dro;Est-ce un canard noir jaloux qui postillonne ?
+*Titi;1942;h ani ois jaune pet en;A-t-il « cru voir un gros minet » ?
+*Grosminet;1945;h ani chat noir blanc mn;Rêve-t-il de manger un canari ?
+*Bip Bip;1949;h ani ois np bleu;Court-il si vite que personne ne l'attrape dans le désert ?
+*Vil Coyote;1949;h ani chi mn dro np;Commande-t-il des gadgets ACME qui explosent ?
+Speedy Gonzales;1953;h ani sou cp pet jaune LAT;Est-ce la souris la plus rapide du Mexique ?
+Porky Pig;1935;h ani coch dro;Bégaie-t-il « C'est tout, les amis ! » ?
+Taz;1954;h ani np dro;Est-ce un diable de Tasmanie qui tourbillonne ?
+Pépé le putois;1945;h ani amo dro FR noir;Est-ce un séducteur qui sent très mauvais ?
+Elmer Fudd;1940;h hum cv arm cp;Est-ce un chasseur chauve qui poursuit un lapin ?
+Sam le pirate;1945;h hum pet rx ms cow arm cp;Est-ce un tout petit cow-boy à énorme moustache rousse ?
+*Tom;1940;h ani chat gris np dro duo;Est-ce un chat qui poursuit toujours la même souris ?
+*Jerry;1940;h ani sou np dro duo pet;Est-ce une souris qui rend un chat fou ?
+Droopy;1943;h ani chi pet dro;Dit-il « You know what? I'm happy » d'une voix triste ?
+*La Panthère rose;1963;h ani chat rose np dro her;A-t-elle une démarche élégante et une musique de saxophone ?
+*Popeye;1929;h hum mer ft cp bd uni dro;Mange-t-il des épinards ?
+Olive;1919;f hum bd amo;Est-ce la fiancée toute maigre d'un marin ?
+Brutus;1932;h hum mn ba gros bd;Est-ce un gros barbu qui enlève la fiancée d'un marin ?
+Betty Boop;1930;f hum ch;Chante-t-elle « Boop-Oop-a-Doop » ?
+Woody Woodpecker;1940;h ani ois rouge bleu dro;Est-ce un pic-vert au rire insupportable ?
+Casper;1945;h fan blanc en vo;Est-ce un gentil fantôme ?
+*Scooby-Doo;1969;h ani chi dro her;Est-ce un chien peureux qui aime les biscuits et les mystères ?
+*Sammy;1969;h hum dro vert ami;Est-ce le copain affamé d'un chien peureux ?
+Véra (Scooby-Doo);1969;f hum lu orange sci;Perd-elle toujours ses lunettes pendant une enquête ?
+Daphné (Scooby-Doo);1969;f hum rx violet;Est-ce la rousse en violet de Mystère et Cie ?
+Fred (Scooby-Doo);1969;h hum bl voi;Est-ce le blond au foulard orange qui dit « séparons-nous » ?
+Fred Pierrafeu;1960;h hum pas gros dro orange;Crie-t-il « Yabba Dabba Doo ! » à l'âge de pierre ?
+Yogi l'ours;1961;h ani our cp dro for;Vole-t-il des paniers de pique-nique dans un parc ?
+Satanas;1968;h hum mn ms voi dro;Triche-t-il dans les « Fous du volant » ?
+Diabolo;1968;h ani chi dro mn;Est-ce le chien qui ricane en douce ?
+Inspecteur Gadget;1983;h hum pol cp dro rob FR;Dit-il « Go go gadget au bras » ?
+Docteur Gang;1983;h hum mn FR;Ne voit-on jamais son visage, seulement son bras et son chat ?
+*Homer Simpson;1989;h hum jaune cv gros dro sim fam her;Dit-il « D'oh ! » en mangeant des donuts ?
+*Bart Simpson;1989;h hum jaune en dro sim fam eco;Fait-il du skate et des punitions au tableau noir ?
+*Marge Simpson;1989;f hum jaune dro sim fam bleu;A-t-elle une immense coiffure bleue ?
+*Lisa Simpson;1989;f hum jaune en sim fam mu rouge eco;Joue-t-elle du saxophone et est-elle première de la classe ?
+Maggie Simpson;1989;f hum jaune en sim fam np;Est-ce un bébé qui suce sa tétine ?
+Ned Flanders;1989;h hum jaune ms lu sim vert rel;Est-ce le voisin moustachu trop gentil ?
+M. Burns;1989;h hum jaune vi cv sim ric mn;Dit-il « Excellent » en joignant les doigts ?
+Krusty le clown;1989;h hum jaune sim dro vert;Est-ce un clown dépressif idole de Bart ?
+Moe;1989;h hum jaune sim;Tient-il un bar où il reçoit des blagues au téléphone ?
+Otto (Simpson);1990;h hum jaune sim voi lg;Conduit-il un car scolaire en écoutant du rock ?
+*Eric Cartman;1997;h hum en gros dro cp sp2;Est-ce un petit garçon odieux au bonnet bleu et jaune ?
+*Kenny;1997;h hum en orange sp2 np mor;Meurt-il à chaque épisode dans sa parka orange ?
+Kyle (South Park);1997;h hum en vert cp sp2;Porte-t-il une chapka verte ?
+Stan (South Park);1997;h hum en cp bleu sp2;Porte-t-il un bonnet bleu à pompon rouge ?
+Peter Griffin;1999;h hum gros lu fam dro;Est-ce un père de famille au menton en forme de fesses ?
+Stewie Griffin;1999;h hum en dro mn;Est-ce un bébé diabolique à tête de ballon de rugby ?
+Bender;1999;h rob dro mn gris;Est-ce un robot voleur et fumeur de cigares ?
+Fry;1999;h hum rx rouge esf dro;S'est-il réveillé mille ans plus tard ?
+Leela;1999;f esf violet voi ft mon;N'a-t-elle qu'un œil et pilote-t-elle un vaisseau ?
+*Rick Sanchez;2013;h hum vi sci bleu esf dro;Voyage-t-il entre les dimensions avec un pistolet à portails ?
+*Morty;2013;h hum ado jaune esf dro fam;Suit-il son grand-père complètement fou dans l'espace ?
+BoJack Horseman;2014;h ani che dro;Est-ce un cheval, ancienne star de la télé ?
+*Bob l'éponge;1999;h jaune mer dro her obj;Vit-il dans un ananas sous la mer ?
+*Patrick l'étoile de mer;1999;h rose mer dro ami ani gros;Est-ce le voisin un peu bête d'une éponge ?
+Carlo Tentacule;1999;h ani mer bleu mu;Joue-t-il mal de la clarinette au fond de l'océan ?
+M. Krabs;1999;h ani mer rouge ric cui;Est-ce un crabe radin patron de restaurant ?
+*Dora l'exploratrice;2000;f hum en enf LAT exp her;Demande-t-elle « Tu l'as vu ? » à une carte et un sac à dos ?
+Chipeur;2000;h ani ren enf mq mn;Doit-on lui dire d'arrêter de chiper, trois fois ?
+Babouche;2000;h ani sin enf ami;Est-ce un singe aux bottes rouges ?
+*Chase (Pat' Patrouille);2013;h ani chi enf pol uni bleu;Est-ce un chiot berger allemand policier ?
+Ryder;2013;h hum en enf;Appelle-t-il une équipe de chiots à la tour ?
+Stella (Pat' Patrouille);2013;f ani chi enf rose vo;Est-ce une chienne pilote d'hélicoptère, en rose ?
+Marcus;2013;h ani chi enf pomp rouge;Est-ce un dalmatien pompier très maladroit ?
+*Bluey;2018;f ani chi enf bleu fam AUS;Est-ce une petite chienne bleue australienne ?
+*Phinéas et Ferb;2007;n hum en gro duo sci dro;Inventent-ils quelque chose de fou chaque jour d'été ?
+Perry l'ornithorynque;2007;h ani esp cp vert np;Est-ce un animal de compagnie et agent secret ?
+Dr. Doofenshmirtz;2007;h hum mn sci dro blanc;Construit-il des « -inator » ?
+Kim Possible;2002;f hum ado rx esp her;Est-ce une pom-pom girl qui sauve le monde ?
+Les Super Nanas;1998;n en gro sh vo fam mon;Sont-elles trois sœurs nées du sucre, des épices et du produit X ?
+*Johnny Bravo;1997;h hum bl mus lu dro;Est-ce un blond gonflé qui drague sans succès ?
+Dexter;1996;h hum en lu rx sci blanc pet;A-t-il un laboratoire secret que sa sœur détruit ?
+Cortex;1995;h ani sou sci pet mn duo dro;Veut-il conquérir le monde chaque soir, avec Minus ?
+Minus;1995;h ani sou duo dro;Demande-t-il « On fait quoi, cette nuit ? » ?
+Courage, le chien froussard;1999;h ani chi rose peur dro;Est-ce un chien rose qui vit au milieu de nulle part ?
+Capitaine Caverne;1977;h hum pas ba dro ft vo pet;Est-ce une boule de poils préhistorique avec une massue ?
+Les Tortues Ninja;1984;n ani din vert gro kar mq ny ep bd dro;Mangent-elles des pizzas dans les égouts ?
+Les Bisounours;1983;n ani our gro enf toy;Lancent-ils des rayons d'amour avec leur ventre ?
+*Musclor;1982;h hum mus bl ep ft toy;A-t-il « la force toute-puissante » ?
+Skeletor;1982;h fan mn bleu toy ep;A-t-il une tête de mort jaune et une peau bleue ?
+Les Télétubbies;1997;n enf gro se oUK np dro mon;Ont-ils une télé sur le ventre et disent-ils « Encore ! » ?
+Casimir;1974;h enf din orange se oFR dro gros mon;Mange-t-il du gloubi-boulga ?
+*Peppa Pig;2004;f ani coch enf rose oUK fam;Saute-t-elle dans les flaques de boue ?
+George (Peppa Pig);2004;h ani coch enf bleu oUK fam;Est-ce un petit cochon qui ne lâche pas son dinosaure ?
+Thomas le petit train;1984;h obj voi enf bleu oUK;Est-ce une locomotive bleue ?
+Bob le bricoleur;1999;h hum enf oUK cp jaune;« Peut-on le réparer ? Oui, on peut ! », est-ce lui ?
+Sam le pompier;1987;h hum enf oUK pomp uni;Est-ce un pompier gallois des enfants ?
+Pingu;1986;h ani ois enf np noir SUI;Fait-il « Noot noot ! » ?
+*Wallace et Gromit;1989;n duo gro oUK chi hum dro sci;Aiment-ils le fromage et sont-ils en pâte à modeler ?
+*Shaun le mouton;1995;h ani mout enf np oUK dro blanc noir;Est-ce un animal de ferme en pâte à modeler ?
+Maya l'abeille;1912;f ani ins enf jaune vo DE;Est-ce une petite abeille aux cheveux bouclés ?
+Barbapapa;1970;h rose enf bd oFR fam mon;Change-t-il de forme, tout rose ?
+Barbalala;1970;f vert enf bd oFR fam mu mon;Est-ce la musicienne verte d'une famille qui change de forme ?
+*Les Schtroumpfs;1958;n bleu pet gro bd oBE blanc cp for mon;Vivent-ils dans des champignons ?
+*La Schtroumpfette;1966;f bleu pet bd oBE bl blanc cp for mon;Est-elle longtemps la seule fille du village ?
+*Le Grand Schtroumpf;1958;h bleu pet bd oBE ba rouge cp vi for ma mon;Est-ce le chef barbu en rouge d'un village de champignons ?
+*Gargamel;1959;h hum bd oBE mn sor noir cv for;Veut-il transformer des petits êtres bleus en or ?
+Azraël;1959;h ani chat bd oBE mn np for;Est-ce le chat à l'oreille coupée d'un sorcier raté ?
+Le Schtroumpf à lunettes;1959;h bleu pet bd oBE lu cp for mon;Finit-il toujours jeté hors du village ?
+*Kirikou;1998;h hum en pet oFR her AFR;N'est-il pas grand, mais est-il vaillant ?
+Karaba la sorcière;1998;f hum mn sor oFR AFR;A-t-elle une épine empoisonnée dans le dos ?
+*Oggy;1998;h ani chat bleu np oFR dro;Est-ce un chat bleu embêté par trois cafards ?
+Les cafards d'Oggy;1998;n ani ins gro np oFR dro mn pet;Vident-ils le frigo d'un chat bleu ?
+*Titeuf;1992;h hum en bd eco bl dro SUI;A-t-il une énorme mèche blonde et dit-il « Pô juste » ?
+Nadia (Titeuf);1992;f hum en bd eco SUI;Est-elle aimée d'un garçon à la mèche ridicule ?
+*Ladybug;2015;f hum ado sh mq rouge paris oFR ma eco;Protège-t-elle Paris avec un yo-yo, en rouge à pois noirs ?
+*Chat Noir;2015;h hum ado sh mq noir paris oFR ma bl eco;Est-il amoureux d'une coccinelle masquée ?
+Totally Spies;2001;n hum ado gro esp oFR;Sont-elles trois espionnes de Beverly Hills ?
+Les Zinzins de l'espace;1997;n ext gro oFR dro;Sont-ils cinq extraterrestres coincés dans une maison à louer ?
+Samson et Néon;1998;n oFR duo gro ext voi dro gros;Est-ce un ouvrier agricole et un extraterrestre bleu dans un camping-car ?
+Les Lapins crétins;2006;n ani lap gro jv oFR blanc dro np;Crient-ils « Bwaaah ! » ?
+Petit Ours brun;1975;h ani our enf li oFR bleu;Est-ce un petit ours en salopette bleue ?
+T'choupi;1992;h ani enf li oFR pet;A-t-il un doudou nommé Doudou et un copain Pilou ?
+*Trotro;2000;h ani enf li oFR en;Est-ce un petit âne rigolo aux couettes ?
+Caillou;1989;h hum en enf li CA cv jaune bleu;Est-ce un petit garçon sans cheveux ?
+Franklin la tortue;1986;h ani din enf li CA vert;Est-ce une tortue qui sait compter et lacer ses chaussures ?
+Babar;1931;h ani ele roy enf li oFR vert cp;Est-ce un roi éléphant en costume vert ?
+Yakari;1969;h hum en bd SUI cow che;Est-ce un petit Sioux qui parle aux animaux ?
+Nounours;1962;h obj our enf se oFR vo;Dit-il « Bonne nuit les petits » ?
+*Winnie l'Ourson;1926;h ani our li jaune rouge gros dro oUK for;A-t-il le ventre plein de miel et un T-shirt rouge ?
+*Tigrou;1928;h ani chat li orange dro oUK for;Bondit-il sur sa queue ?
+Porcinet;1926;h ani coch li rose pet oUK for;Est-ce un petit cochon peureux ami d'un ours ?
+*Bourriquet;1926;h ani li gris bleu oUK for;Est-ce un âne déprimé dont la queue tombe ?
+Jean-Christophe;1926;h hum en li oUK for;Est-ce le petit garçon ami d'un ours en peluche ?
+Paddington;1958;h ani our li cp oUK bleu fi;Adore-t-il la marmelade et porte-t-il un manteau bleu ?
+Jack Skellington;1993;h fan noir blanc noe her;S'est-il trompé de fête, en roi d'Halloween ?
+Sally (Jack Skellington);1993;f rx amo mon;Est-elle cousue de partout, à Halloween-ville ?
+Coraline;2002;f hum en li bleu jaune peur;A-t-elle trouvé une autre maman avec des boutons à la place des yeux ?
+Emily, la mariée;2005;f fan bleu amo mor;Est-ce une mariée squelette toute bleue ?
+Emmet (La Grande Aventure Lego);2014;h obj toy jaune orange dro cp;Pour lui, tout est-il « super génial » en briques ?
+Rayman;1995;h jv oFR violet np mon;N'a-t-il ni bras ni jambes, mais des mains et des pieds ?
+Arthur (et les Minimoys);2002;h hum en bl pet li oFR;Rapetisse-t-il pour chercher un trésor au fond du jardin ?
+Fantômette;1961;f hum en mq noir jaune cap li oFR;Est-ce une écolière justicière à cape et pompon ?
+Albator;1977;h hum pir esf mg oJP cap noir;Est-ce un corsaire de l'espace au visage balafré ?
