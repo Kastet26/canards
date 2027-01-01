@@ -609,7 +609,7 @@ Un théâtre d'ombres géant à projeter au sol, sans téléphone et sans arbitr
 Deux lignes de six carrés projetées au sol, et rien d'autre (`carres/`) : https://kastet26.github.io/canards/carres/
 
 - Demande de Geoffrey du 1er janvier 2027 : « juste la projection », sans musique, sans baskets, sans texte. Les danseurs mettent leur musique et sautent en rythme de carré en carré, à plusieurs.
-- Réglages (gardés dans `carres_reg2`) : lignes en travers de l'image ou dans sa longueur, carrés tracés, pleins ou en couleurs, forme de l'image. Échap : la fiche.
+- Réglages (gardés dans `carres_reg3`) : lignes en travers de l'image ou dans sa longueur, cases rectangulaires ou carrées, tracées, pleines ou en couleurs, forme de l'image. Échap : la fiche.
 
 ## Jeux d'aventure
 
