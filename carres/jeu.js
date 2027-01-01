@@ -12,13 +12,13 @@ const URLP=new URLSearchParams(location.search);for(const k of['sens','trait','f
 const COUL=['#ff4a3d','#ff9a2e','#ffd23c','#3ddc7a','#3d8bff','#a070ff'];
 const cv=$('scene'),cx=cv.getContext('2d');let enJeu=false,L=null;
 /* image carrée au sol sur un écran large : on compose pour un carré, étiré ensuite en largeur, et les carrés restent carrés au sol */
-function calcule(){const H=innerHeight,W=CFG.forme==='c'&&innerWidth>H?H:innerWidth,ex=innerWidth/W,nx=CFG.sens==='h'?6:2,ny=CFG.sens==='h'?2:6,m=Math.min(W,H)*.02;
+function calcule(){const H=innerHeight,W=CFG.forme==='c'&&innerWidth>H?H:innerWidth,ex=innerWidth/W,nx=CFG.sens==='h'?6:2,ny=CFG.sens==='h'?2:6,m=Math.min(W,H)*.03;
   /* les deux lignes se touchent (demande de Geoffrey du 1er janvier 2027) */
   const ecart=0,c=Math.min((W-2*m)/(nx+(nx===2?ecart:0)),(H-2*m)/(ny+(ny===2?ecart:0)));return{W,H,ex,nx,ny,c,ecart}}
 function dessine(){const d=Math.min(2,devicePixelRatio||1);L=calcule();cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cx.setTransform(d*L.ex,0,0,d,0,0);
   cx.fillStyle='#000';cx.fillRect(0,0,L.W,L.H);const{c,nx,ny,ecart}=L,lw=nx*c+(nx===2?ecart*c:0),lh=ny*c+(ny===2?ecart*c:0),x0=(L.W-lw)/2,y0=(L.H-lh)/2,e=c*.035;
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=x0+i*c+(nx===2&&i?ecart*c:0),y=y0+j*c+(ny===2&&j?ecart*c:0),k=nx===6?i:j;
-    if(CFG.trait==='t'){cx.strokeStyle='#fff';cx.lineWidth=e*2;cx.strokeRect(x+e*2,y+e*2,c-4*e,c-4*e)}else{cx.fillStyle=CFG.trait==='c'?COUL[k]:'#fff';cx.fillRect(x+e*1.5,y+e*1.5,c-3*e,c-3*e)}}}
+    if(CFG.trait==='t'){cx.strokeStyle='#fff';cx.lineWidth=e*2;cx.strokeRect(x,y,c,c)}else{cx.fillStyle=CFG.trait==='c'?COUL[k]:'#fff';cx.fillRect(x,y,c,c);cx.strokeStyle='#000';cx.lineWidth=e*.8;cx.strokeRect(x,y,c,c)}}}
 let tc=0;function calme(){document.body.classList.remove('calme');clearTimeout(tc);tc=setTimeout(()=>{if(enJeu)document.body.classList.add('calme')},3000)}
 function lance(plein){if(enJeu)return;if(plein!==false)try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   enJeu=true;document.body.classList.remove('fiche');document.body.classList.add('jeu');calme()}
