@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<link rel="icon" href="data:,">
+<title>Le défi Geopix : ma punaise</title>
+<link rel="stylesheet" href="habillage.css">
+<link rel="stylesheet" href="manette.css">
+</head>
+<body>
+<div id="tete"><img src="geopix.webp" alt=""><span id="t_n">Le défi Geopix</span><span id="t_r"></span><b id="t_s"></b><i class="pion" id="t_c"></i></div>
+
+<!-- l'entrée : prénom, couleur -->
+<section class="ecran centre on" id="accueil">
+  <img class="logo" src="geopix.webp" alt="" width="180" height="170">
+  <h1>Le défi <span class="geo">Geo</span><span class="pix">pix</span></h1>
+  <p class="petit">Une question sur le grand écran, une carte ici&nbsp;: pose ta punaise au plus près de la réponse.</p>
+  <input id="nom" type="text" maxlength="12" autocomplete="off" placeholder="Ton prénom" aria-label="Ton prénom">
+  <div class="couleurs" id="couleurs"></div>
+  <button class="gros" id="go">J’entre dans le jeu</button>
+  <p class="petit" id="pascode"></p>
+</section>
+
+<!-- le salon : on s'entraîne à poser une punaise, on se dit prêt, on règle la partie -->
+<section class="ecran avec deux" id="att">
+  <div class="zc"><div class="cadre" id="a_carte"><canvas aria-label="Carte d’entraînement"></canvas></div></div>
+  <div class="zt">
+    <h1 id="a_ti">Connexion…</h1>
+    <p id="a_tx">On cherche l’écran.</p>
+    <p class="petit" id="a_r" hidden>Entraîne-toi&nbsp;: touche la carte, puis glisse le doigt pour viser. Ta punaise apparaît sur le grand écran.</p>
+    <button class="gros" id="pret" hidden>Je suis prêt</button>
+    <div class="regl" id="regl" hidden><button data-r="c"></button><button data-r="d"></button><button data-r="p"></button></div>
+  </div>
+</section>
+
+<!-- une annonce : tout se passe sur le grand écran -->
+<section class="ecran centre avec" id="clap">
+  <p class="enorme" id="c_gr"></p><h1 id="c_ti"></h1><p id="c_tx"></p>
+  <button class="gros sec" data-suite hidden>Suite</button>
+</section>
+
+<!-- la question : la carte, la punaise, le joker, la validation -->
+<section class="ecran avec deux" id="jeu">
+  <div class="zq">
+    <div class="ligne"><span id="j_i"></span><span class="x2" id="j_x2" hidden>Points doublés</span><span class="chrono" id="j_ch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg><b id="j_s"></b></span></div>
+    <div class="qu"><img id="j_ic" alt="" hidden><h2 id="j_q"></h2></div>
+    <div class="barre" id="j_b"><i></i></div>
+  </div>
+  <div class="zc"><div class="cadre" id="j_carte"><canvas aria-label="La carte : touche-la pour poser ta punaise"></canvas></div></div>
+  <div class="zb">
+    <p class="petit" id="j_t"></p>
+    <div class="paire"><button class="joker" id="joker"><b>×2</b><span>Joker</span></button><button class="gros" id="valide" disabled>Valider ma punaise</button></div>
+  </div>
+</section>
+
+<!-- la réponse : où était ma punaise, mes points, le savais-tu -->
+<section class="ecran avec deux" id="rep">
+  <div class="zq">
+    <div class="ligne"><span id="r_q"></span><span class="x2" id="r_x2" hidden>Points doublés</span></div>
+    <h2 id="r_rp"></h2>
+    <div class="bilan" id="r_bi"><b id="r_km"></b><span id="r_pts"></span></div>
+    <p id="r_co"></p>
+  </div>
+  <div class="zc"><div class="cadre" id="r_carte"><canvas aria-label="Ta punaise et la réponse"></canvas></div></div>
+  <div class="zb">
+    <div class="savais" id="r_sv"><b>Le savais-tu&nbsp;?</b><p id="r_info"></p></div>
+    <button class="gros sec" data-suite hidden>Suite</button>
+  </div>
+</section>
+
+<!-- la fin -->
+<section class="ecran centre avec" id="fin">
+  <h1 id="f_ti"></h1><p class="enorme" id="f_gr"></p>
+  <div class="titre" id="f_tb"><img id="f_ic" alt="" hidden><span id="f_tx"></span></div>
+  <ul class="prix" id="f_px" hidden></ul>
+  <div id="gage" hidden></div>
+  <button class="gros" id="encore">Nouvelle partie</button>
+</section>
+
+<div id="msg" role="status"></div><div id="etat"></div>
+<script>window.JEU_SUJET="jeuxausol-punaise-v1/"</script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../relais.js"></script>
+<script src="textes.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

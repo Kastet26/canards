@@ -1,0 +1,146 @@
+/* Le défi Geopix : l'allure du téléphone et de la tablette d'un joueur. Couleurs, police et arrondis viennent de habillage.css.
+   Toutes les tailles sont en « rem », et le rem grandit avec l'appareil : 16 px sur un téléphone, 26 px sur une tablette.
+   Appareil debout : la question, la carte, les boutons, de haut en bas. Appareil couché (tablette, téléphone tourné) : la carte à gauche
+   sur toute la hauteur, le reste à droite. */
+html{font-size:clamp(16px,calc(2.2vmin + 8px),26px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--nuit);color:var(--encre);font:500 1.05rem/1.35 var(--police);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1{font:800 2.1rem/1.08 var(--titre);text-wrap:balance}
+h2{font:800 1.4rem/1.15 var(--titre);text-wrap:balance}
+p{max-width:30em;text-wrap:pretty}
+.petit{font-size:.95rem;color:var(--doux)}
+.geo{color:#4aa3ff}.pix{color:var(--accent)}
+
+/* ---------- les écrans ---------- */
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;gap:.7rem;overflow-y:auto;
+  padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+.ecran.on{display:flex}
+.avec{padding-top:calc(max(.45rem,env(safe-area-inset-top)) + 3.5rem)}
+.centre{align-items:center;justify-content:safe center;text-align:center;gap:.9rem}
+.centre p{margin-inline:auto}
+
+/* l'en-tête du style commun : le logo, le nom du jeu, mes points, ma pastille ; dessous, un filet à la couleur du jeu */
+#tete{position:fixed;z-index:3;left:0;right:0;top:0;display:none;align-items:center;gap:.55rem;height:calc(max(.45rem,env(safe-area-inset-top)) + 2.75rem);
+  padding:max(.45rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .4rem max(1rem,env(safe-area-inset-left));background:var(--nuit);border-bottom:.16rem solid var(--jeu)}
+#tete.on{display:flex}
+#tete img{flex:none;height:1.75rem;width:auto}
+#t_n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 .95rem/1 var(--titre)}
+#t_r{font-size:.85rem;color:var(--doux)}
+#t_s{font:800 1.2rem/1 var(--titre);color:var(--or);font-variant-numeric:tabular-nums}
+/* la pastille du joueur : un rond de sa couleur, son initiale en bleu nuit, un bord blanc, une ombre dure dessous */
+.pion{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--c,var(--accent));color:var(--nuit);font:800 1rem/1 var(--titre);font-style:normal;border:.14rem solid #fff;box-shadow:0 .16rem 0 rgba(0,0,0,.5)}
+.pion.sombre{color:#fff}
+
+/* ---------- boutons, champs ---------- */
+button{font-family:var(--titre);touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:.18rem solid var(--encre);outline-offset:.18rem}
+/* le bouton qui fait avancer : orange, toujours en bas de l'écran */
+.gros{font:800 1.3rem/1.05 var(--titre);min-height:3.75rem;padding:.6rem 1.5rem;min-width:13rem;border:0;border-radius:calc(1.1rem*var(--arrondi));
+  background:var(--accent);color:var(--sur-accent);box-shadow:0 .3rem 0 var(--accent-fonce)}
+.gros:active{transform:translateY(.22rem);box-shadow:0 .08rem 0 var(--accent-fonce)}
+.gros[disabled]{opacity:.45}
+.gros.fait{background:var(--vert);color:var(--sur-vert);box-shadow:0 .3rem 0 var(--vert-fonce);opacity:1}
+/* un autre choix : bord bleu ciel */
+.gros.sec{background:var(--champ);color:var(--encre);box-shadow:none;border:.13rem solid var(--accent2)}
+.gros.sec.fait{background:var(--accent2);color:var(--sur-accent2);border-color:var(--accent2)}
+input[type=text]{font:600 1.35rem var(--titre);width:min(84vw,21rem);height:3.25rem;padding:0 1rem;border-radius:calc(.85rem*var(--arrondi));border:.1rem solid var(--champ-bord);
+  text-align:center;color:var(--encre);background:var(--champ)}
+input[type=text]:focus{outline:.16rem solid var(--accent2);outline-offset:.06rem}
+.couleurs{display:grid;grid-template-columns:repeat(6,2.7rem);gap:.6rem;justify-content:center}
+.couleurs button{width:2.7rem;height:2.7rem;border-radius:50%;border:.16rem solid rgba(255,255,255,.2);padding:0}
+.couleurs button.choisi{border-color:#fff;box-shadow:0 0 0 .18rem var(--nuit),0 0 0 .36rem var(--accent)}
+.logo{width:8.5rem;height:auto}
+#accueil h1{font:800 2.6rem/1.05 var(--ecriture)}
+
+/* ---------- les écrans à carte : trois zones ---------- */
+.zq,.zb,.zt{flex:none;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.zc{flex:1;min-height:11.5rem;position:relative;min-width:0}
+.cadre{position:absolute;inset:0;display:grid;place-items:center}
+.cadre canvas{display:block;touch-action:none;border-radius:calc(1.2rem*var(--arrondi));box-shadow:0 0 0 1px var(--trait),0 .5rem 1.4rem rgba(0,0,0,.5);background:var(--panneau)}
+.zb{align-items:center}
+.zt{align-items:center;text-align:center;gap:.7rem}
+#att .zc{order:2}#att .zt{display:contents}
+#att h1{order:0;text-align:center;font-size:1.9rem}#a_tx{order:1;text-align:center;margin-inline:auto}#a_r{order:3;text-align:center;margin-inline:auto}#pret{order:4;align-self:center}#regl{order:5;align-self:center}
+.regl{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;width:100%;max-width:25rem}
+.regl button{font:600 1rem/1.15 var(--titre);color:var(--encre);background:var(--champ);border:.1rem solid var(--champ-bord);border-radius:calc(.85rem*var(--arrondi));padding:.45rem .25rem;min-height:3.5rem}
+.regl small{display:block;font-size:.82rem;font-weight:500;color:var(--doux)}
+
+/* la question */
+.ligne{display:flex;align-items:center;gap:.6rem;font-size:.95rem;color:var(--doux);min-height:1.5rem}
+#j_i,#r_q{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrono{margin-left:auto;flex:none;display:flex;align-items:center;gap:.3rem;color:var(--encre)}
+.chrono svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chrono b{font:800 1.35rem/1 var(--titre);font-variant-numeric:tabular-nums}
+.chrono.fin{color:var(--rouge)}
+.x2{flex:none;background:var(--rouge);color:#fff;border-radius:99px;padding:.12rem .7rem;font:800 .9rem/1.3 var(--titre)}
+.qu{display:flex;align-items:center;gap:.7rem}
+.qu img{flex:none;width:3rem;height:3rem;object-fit:contain}
+.qu img.drapeau{width:auto;max-width:5rem;height:2.9rem;border-radius:.2rem;outline:.1rem solid rgba(255,255,255,.85)}
+.qu h2{flex:1;min-width:0}
+.barre{flex:none;width:100%;height:.55rem;border-radius:.3rem;background:rgba(255,255,255,.13);overflow:hidden}
+.barre i{display:block;height:100%;background:var(--accent2);transform-origin:0 0}
+.barre.fin i{background:var(--rouge)}
+/* deux lignes réservées : la carte ne doit jamais bouger sous le doigt quand le texte change */
+#j_t{text-align:center;min-height:2.7em;display:grid;align-content:center}
+#a_tx{min-height:2.7em}
+.paire{display:flex;gap:.7rem;width:100%;max-width:27rem;align-items:stretch}
+.paire .gros{flex:1;min-width:0;padding-inline:.5rem}
+.joker{flex:none;width:5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.2rem 0;border-radius:calc(1.1rem*var(--arrondi));
+  background:var(--champ);color:var(--or);border:.13rem solid var(--or)}
+.joker b{font:800 1.45rem/1 var(--titre)}.joker span{font:600 .78rem/1 var(--titre)}
+.joker.on{background:var(--or);color:#3a2a00}
+.joker[disabled]:not(.on){opacity:.4;border-color:var(--trait);color:var(--doux)}
+
+/* la réponse */
+#r_rp{color:var(--or);font-size:1.55rem}
+.bilan{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.bilan b{font:800 2rem/1 var(--titre)}
+.bilan span{font:800 1.5rem/1 var(--titre);color:var(--or)}
+.bilan.mille b{color:var(--or)}
+#r_co{color:#dbe7f6}
+/* sur un petit téléphone, le bouton « Suite » reste visible en bas pendant qu'on lit */
+#rep .zb [data-suite]{position:sticky;bottom:0;box-shadow:0 0 0 .5rem var(--nuit)}
+.savais{width:100%;background:var(--panneau);border:1px solid var(--trait);border-radius:calc(1.2rem*var(--arrondi));padding:1rem .95rem .8rem;position:relative;margin-top:.5rem}
+.savais b{position:absolute;left:.8rem;top:-.75rem;background:var(--accent2);color:var(--sur-accent2);font:800 .9rem/1 var(--titre);border-radius:99px;padding:.3rem .7rem}
+.savais p{max-width:none;font-size:1.05rem}
+
+/* une annonce, la fin */
+.enorme{font:800 3.2rem/1 var(--titre);color:var(--or)}
+#c_gr{font-size:1.5rem;color:var(--accent2);text-transform:uppercase;letter-spacing:.06em}
+.titre{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.25rem}
+.titre img{width:3.2rem;height:3.2rem}
+.prix{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.prix li{background:rgba(255,210,74,.14);border:1px solid var(--or);color:var(--or);border-radius:99px;padding:.35rem .9rem .2rem;font-weight:700;font-size:1rem}
+#gage{background:var(--panneau);border:.13rem solid var(--jeu);border-radius:calc(1.2rem*var(--arrondi));padding:.8rem 1rem;max-width:26rem;text-align:left}
+#gage b{display:block;font-family:var(--titre);color:var(--jeu);font-weight:800;margin-bottom:.2rem}
+
+/* messages */
+#msg{position:fixed;z-index:5;left:50%;bottom:max(5.5rem,env(safe-area-inset-bottom));transform:translate(-50%,1rem);opacity:0;pointer-events:none;transition:.2s;
+  background:#fff;color:var(--nuit);font-weight:700;border-radius:99px;padding:.55rem 1.1rem .4rem;max-width:90vw;text-align:center}
+#msg.on{opacity:1;transform:translate(-50%,0)}
+#etat{position:fixed;z-index:4;left:0;right:0;bottom:0;text-align:center;font-size:.85rem;color:var(--doux);padding:.2rem;pointer-events:none}
+#etat:not(:empty){background:var(--nuit)}
+
+/* ---------- appareil couché : la carte à gauche, sur toute la hauteur ---------- */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  .ecran.deux.on{display:grid;grid-template-columns:min(calc(100vh - 5.2rem),58vw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:1.2rem;row-gap:.6rem;overflow:hidden}
+  @supports (height:1dvh){.ecran.deux.on{grid-template-columns:min(calc(100dvh - 5.2rem),58vw) minmax(0,1fr)}}
+  .deux .zc{grid-column:1;grid-row:1/3;min-height:0}
+  .ecran.deux.on{padding-top:calc(max(.45rem,env(safe-area-inset-top)) + 3.4rem)}
+  .deux .zq{grid-column:2;grid-row:1}
+  .deux .zb{grid-column:2;grid-row:2;align-self:end;align-items:stretch;overflow-y:auto;max-height:100%}
+  #att .zt{display:flex;grid-column:2;grid-row:1/3;align-self:center}
+  #att .zc{order:0}
+  .paire{max-width:none}
+  .deux .zb .gros{align-self:center}
+  .paire .gros{align-self:auto}
+  #msg{left:auto;right:1.2rem;transform:translate(0,1rem)}#msg.on{transform:none}
+}
+/* téléphone couché : peu de hauteur, on serre */
+@media (orientation:landscape) and (max-height:480px){
+  h2{font-size:1.2rem}.gros{min-height:3rem;padding:.4rem 1rem;font-size:1.15rem}#att h1{font-size:1.5rem}.savais p{font-size:.95rem}.bilan b{font-size:1.6rem}#a_r{display:none}
+}

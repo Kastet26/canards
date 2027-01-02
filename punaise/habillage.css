@@ -1,0 +1,33 @@
+/* Le défi Geopix : l'habillage, commun à l'écran (index.html) et aux téléphones (m.html).
+   C'est le style commun GeoBoum (maquette du 2 janvier 2027) : bleu nuit, bouton orange qui fait avancer, bleu ciel pour les choix et les infos,
+   Bricolage Grotesque pour les titres, les boutons et les chiffres, Inter pour les textes, et une couleur propre à chaque jeu.
+   Tout ce qui fait « le style » tient dans ce fichier ; ecran.css et manette.css ne font que placer les choses. Si le style commun change,
+   c'est ici qu'on le change. Ce qui appartient au jeu lui-même (les panneaux et les punaises posés sur la carte) est dessiné par ecran.js et manette.js. */
+@font-face{font-family:"Bricolage Grotesque";font-weight:600 800;font-display:swap;src:url(polices/bricolage-grotesque.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(polices/inter.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../lib/carte-geante/polices/overpass.woff2) format("woff2")}
+:root{
+  /* fonds */
+  --nuit:#071426;                      /* le fond de tous les écrans */
+  --panneau:#0e2240;                   /* cartes et bandeaux */
+  --carton:rgba(11,28,54,.93);         /* un panneau posé sur la carte en relief */
+  --trait:#1e3a63;                     /* filets */
+  --champ:#0a1b33; --champ-bord:#2a4a7a;
+  /* textes */
+  --encre:#f3f6fb; --doux:#b4c3da;
+  /* orange Boum : le bouton qui fait avancer */
+  --accent:#ff8a1f; --sur-accent:#1f1000; --accent-fonce:#b85a06;
+  /* bleu Geo : les choix et les infos */
+  --accent2:#5cc8ff; --sur-accent2:#04213a;
+  --vert:#7bd84a; --vert-fonce:#4c9426; --sur-vert:#0d2a00;   /* réussi, validé */
+  --rouge:#ff5a5f;                                           /* stop, raté */
+  --or:#ffd24a; --sur-or:#3a2a00;                            /* l'or du « dans le mille », du joker et des points */
+  /* la couleur de ce jeu-ci : pastilles des règles, marche du gagnant, filet sous l'en-tête du téléphone */
+  --jeu:#b08cff; --sur-jeu:#1b0b3d;
+  /* écritures */
+  --police:Inter,system-ui,"Segoe UI",sans-serif;                         /* les textes à lire */
+  --titre:"Bricolage Grotesque",Inter,system-ui,sans-serif;               /* titres, boutons, chiffres, prénoms */
+  --ecriture:Overpass,"Bricolage Grotesque",system-ui,sans-serif;         /* le titre du jeu, dans son écriture à lui */
+  /* formes */
+  --arrondi:1;                         /* 0 : angles droits, 1 : arrondis du style commun */
+}

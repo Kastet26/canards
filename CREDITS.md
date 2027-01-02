@@ -44,7 +44,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `ascenseur/`, `bombe/`, `bouton/`, `bruitages/`, `distributeur/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `preferes/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/` |
 | Barlow Semi Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) | SIL OFL 1.1 | `balle/`, `bazar/`, `bouton/`, `bruitages/`, `crime/`, `distributeur/`, `fantome/`, `journal/`, `mensonge/`, `missions/`, `ouinon/`, `repondeur/`, `rythmes/`, `scanner/`, `traducteur/`, `tueur/`, `urgences/`, `vaisseau/` |
 | Bebas Neue | Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue) | SIL OFL 1.1 | `braquage/`, `mensonge/`, `ouinon/`, `rythmes/`, `tueur/` |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` et `boissons/` (fichier de `jukebox/`), `bestiole/`, `jukebox/` |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | SIL OFL 1.1 | `baguette/` et `boissons/` (fichier de `jukebox/`), `bestiole/`, `jukebox/`, `punaise/` |
 | Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) | SIL OFL 1.1 | `lac/`, `photos/` |
 | Caveat Brush | Copyright 2015 Google Inc. All Rights Reserved. | SIL OFL 1.1 | `bac/`, `boissons/` (fichier de `bac/`) |
 | Cinzel | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | SIL OFL 1.1 | `devin/`, `fantome/` (repris par `espace/`), `pensees/`, `tableau/`, `tombeau/`, `traducteur/`, `voyante/` |
@@ -53,6 +53,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Fredericka the Great | Copyright (c) 2011 by Font Diner, Inc DBA Tart Workshop with Reseved Font Name "Fredericka the Great" | SIL OFL 1.1 | `bac/` |
 | Great Vibes | Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes) | SIL OFL 1.1 | `magicien/` |
 | Grenze Gotisch | Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch) | SIL OFL 1.1 | `baguette/` (fichier de `chateaux/`), `chateaux/` |
+| Inter | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) | SIL OFL 1.1 | `punaise/` |
 | Josefin Sans | Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". | SIL OFL 1.1 | `manoir/`, `oscars/` |
 | Kalam | Copyright (c) 2014 Indian Type Foundry | SIL OFL 1.1 | `bruitages/`, `repondeur/`, `rythmes/` |
 | Kanit | Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit) | SIL OFL 1.1 | `plateau/` |
@@ -65,7 +66,7 @@ Ce sont des sous-ensembles au format WOFF2, repris de Google Fonts ou des paquet
 | Nunito | Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) | SIL OFL 1.1 | `aventure/`, `soiree/` |
 | Oswald | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | SIL OFL 1.1 | `lac/`, `sondage/` |
 | Outfit | Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) | SIL OFL 1.1 | `cachee/` (repris par `espace/`) |
-| Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` |
+| Overpass | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `lib/carte-geante/` (lue aussi par `punaise/`) |
 | Overpass Mono | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 | `jukebox/` |
 | Oxanium | Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium) | SIL OFL 1.1 | `vaisseau/` |
 | Pacifico | Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico) | SIL OFL 1.1 | `lac/` (repris par `espace/`) |
@@ -85,7 +86,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 
 | Élément | Où | Auteurs | Licence |
 |---|---|---|---|
-| Fluent Emoji | `preferes/ico/`, `lib/carte-geante/ico/`, `france/ico/`, `europe/ico/` | Copyright (c) Microsoft Corporation (https://github.com/microsoft/fluentui-emoji) | MIT, notice dans chaque dossier |
+| Fluent Emoji | `preferes/ico/`, `lib/carte-geante/ico/`, `france/ico/`, `europe/ico/` (montrés aussi par `punaise/`) | Copyright (c) Microsoft Corporation (https://github.com/microsoft/fluentui-emoji) | MIT, notice dans chaque dossier |
 | Pictogrammes de game-icons.net | `chateaux/icones.js`, `urgences/icones.js`, `oscars/icones.js` | Lorc, Delapouite et les autres contributeurs (https://game-icons.net) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Drapeaux des pays d'Europe | `europe/drapeaux/` | Dépôt `hampusborgos/country-flags`, d'après Wikimedia Commons | Domaine public |
 | Tracé du logo Spotify | `jukebox/` | Simple Icons (https://simpleicons.org) | CC0 1.0 pour le tracé ; le logo reste une marque de Spotify AB |
@@ -127,6 +128,8 @@ Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`)
 - **Nébuleuse de L'ascenseur** (`ascenseur/img/etages/espace.webp`) : image faite pour le projet à partir des données publiques de la caméra NIRCam du télescope spatial James Webb. Crédit : NASA, ESA, CSA, STScI. Programme 2731 (falaises cosmiques de la Carène). Données du domaine public (https://archive.stsci.edu/data_use.html, https://www.stsci.edu/copyright), recolorées et recadrées. Ni la NASA ni le STScI ne parrainent ce projet.
 
 Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du monde » du `README.md`.
+
+Le défi Geopix (`punaise/`) montre ces mêmes cartes de France et d'Europe sur l'écran, et en donne une copie réduite aux téléphones (`punaise/cartes/`, fabriquée par `punaise/outils/cartes_tel.py`) : les mêmes mentions s'y appliquent. Le logo Geopix (`punaise/geopix.webp`) est celui du blog de l'auteur.
 
 ## Voix et sons
 
