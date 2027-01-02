@@ -1,6 +1,6 @@
 # Crédits : ce qui vient d'autres auteurs
 
-Geogame est protégé par la mention « Tous droits réservés » de [LICENSE.md](LICENSE.md). **Cette mention ne couvre pas ce qui est listé ici** : ces éléments appartiennent à leurs auteurs et gardent leur propre licence, que chacun peut continuer d'utiliser à ses conditions.
+GeoBoum perso est protégé par la mention « Tous droits réservés » de [LICENSE.md](LICENSE.md). **Cette mention ne couvre pas ce qui est listé ici** : ces éléments appartiennent à leurs auteurs et gardent leur propre licence, que chacun peut continuer d'utiliser à ses conditions.
 
 Les textes complets des trois licences les plus courantes sont dans le dossier `licences/` : [MIT](licences/MIT.txt), [Apache 2.0](licences/Apache-2.0.txt) et [SIL Open Font License 1.1](licences/OFL-1.1.txt). Beaucoup de jeux ont aussi leur propre fichier `LICENCES.txt`, plus détaillé, à côté de ce qu'il décrit.
 
@@ -92,9 +92,9 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 
 ## Photos
 
-- **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
+- **Photos à deviner de L'image cachée** (`cachee/photos/`, 259 photos) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images (https://storage.googleapis.com/openimages/web/index.html). Elles ont été recadrées au format 3:2 et réduites à 960 × 640 points. Le nom de l'auteur s'affiche à l'écran quand sa photo est dévoilée ; la liste complète (titre d'origine, auteur, adresse de la photo) est dans [cachee/photos/AUTEURS.md](cachee/photos/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0** : chacun peut les reprendre à ces conditions. Les auteurs ne sont pas associés à GeoBoum perso et ne le cautionnent pas. L'aperçu du jeu dans l'accueil (`apercus/cachee.jpg`) montre l'une d'elles, en partie cachée : « 5.18 (13) » par osseous (https://www.flickr.com/photos/osseous/2524068439). Détails : `cachee/LICENCES.txt`.
 
-- **Photos des étages de L'ascenseur** (`ascenseur/img/etages/`, 15 photos, aussi visibles dans `apercus/ascenseur.jpg`) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images. Elles ont été recadrées, réduites, retouchées, et la page les déforme en direct pour les faire bouger. Les noms des auteurs s'affichent dans les coulisses de l'ascenseur ; la liste complète (titre d'origine, auteur, adresse, retouches) est dans [ascenseur/img/AUTEURS.md](ascenseur/img/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0.** Les auteurs ne sont pas associés à Geogame et ne le cautionnent pas. L'étage de l'espace (`espace.webp`) vient des ciels de La hotte qui n'existe plus, plus bas.
+- **Photos des étages de L'ascenseur** (`ascenseur/img/etages/`, 15 photos, aussi visibles dans `apercus/ascenseur.jpg`) : photos publiées sur Flickr par leurs auteurs sous licence [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), retrouvées grâce au jeu de données Open Images. Elles ont été recadrées, réduites, retouchées, et la page les déforme en direct pour les faire bouger. Les noms des auteurs s'affichent dans les coulisses de l'ascenseur ; la liste complète (titre d'origine, auteur, adresse, retouches) est dans [ascenseur/img/AUTEURS.md](ascenseur/img/AUTEURS.md). **Ces photos restent sous licence CC BY 2.0.** Les auteurs ne sont pas associés à GeoBoum perso et ne le cautionnent pas. L'étage de l'espace (`espace.webp`) vient des ciels de La hotte qui n'existe plus, plus bas.
 - **Le portrait du tableau vivant** (`tableau/img/`) : *Portrait d'un jeune homme*, Agnolo Bronzino, vers 1530, huile sur bois. The Metropolitan Museum of Art, New York, collection H. O. Havemeyer, legs de Mme H. O. Havemeyer, 1929 (numéro d'inventaire 29.100.16, https://www.metmuseum.org/art/collection/search/435802). Œuvre du domaine public ; la photographie est mise à disposition par le musée sans restriction (Open Access, CC0 1.0). L'image a été retouchée pour le jeu : yeux redessinés en calques, accessoires ajoutés.
 
 - **Le visage du devin** (`devin/img/visage.webp`, aussi visible dans ses icônes et dans `apercus/devin.jpg`) : calculé pour le projet d'après le visage de base et les expressions de MakeHuman (The MakeHuman team, http://www.makehumancommunity.org), publiés sous CC0 1.0 (domaine public).
@@ -103,7 +103,7 @@ Quelques images calculées pour La disparue du lac portent aussi des textes pein
 
 ## Cartes et données
 
-Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`) et de L'Europe géante (`europe/`) sont calculées pour le projet à partir de données ouvertes. Les images obtenues font partie de Geogame, mais les données d'origine doivent rester créditées :
+Les cartes de Tour du monde (`musique/carte/`), de La France géante (`france/`) et de L'Europe géante (`europe/`) sont calculées pour le projet à partir de données ouvertes. Les images obtenues font partie de GeoBoum perso, mais les données d'origine doivent rester créditées :
 
 - **Relief et fonds marins** : Terrain Tiles (Mapzen, jeu de données ouvert hébergé par Amazon). Mentions demandées par ce jeu de données :
   - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736;
@@ -145,11 +145,11 @@ Détails : `france/LISEZMOI.md`, `europe/LISEZMOI.md` et la partie « Tour du mo
 - **Philips Hue** : le programme des lumières parle au pont Hue de la maison par son interface locale, avec une clé créée en appuyant sur le bouton du pont. Philips et Philips Hue sont des marques de Koninklijke Philips N.V., l'éclairage Hue est conçu par Signify.
 - **Tuya et Smart Life** : le programme parle aux ampoules et rubans sur le réseau de la maison. Leurs clés se lisent une fois avec le compte de la personne sur la plateforme de Tuya. Tuya et Smart Life sont des marques de Tuya Inc.
 
-Geogame n'est affilié à aucune de ces sociétés et n'est approuvé par aucune d'elles.
+GeoBoum perso n'est affilié à aucune de ces sociétés et n'est approuvé par aucune d'elles.
 
 ## Fabriqué pour le projet
 
-Tout le reste a été créé pour Geogame et relève de [LICENSE.md](LICENSE.md). Les décors, objets, portraits et photos de verres sont des images de synthèse calculées pour le projet, avec Blender ou par programme. Deux exceptions connues : l'image de la Terre citée plus haut, et l'aperçu du mur de photos (`apercus/photos.jpg`), qui montre des images d'essai libres de droits tirées des exemples de scikit-image (NASA et NASA/ESA : domaine public ; les autres : CC0), détaillées dans `photos/LICENCES.txt`. Les outils de fabrication sont dans le dossier `outils/` des jeux.
+Tout le reste a été créé pour GeoBoum perso et relève de [LICENSE.md](LICENSE.md). Les décors, objets, portraits et photos de verres sont des images de synthèse calculées pour le projet, avec Blender ou par programme. Deux exceptions connues : l'image de la Terre citée plus haut, et l'aperçu du mur de photos (`apercus/photos.jpg`), qui montre des images d'essai libres de droits tirées des exemples de scikit-image (NASA et NASA/ESA : domaine public ; les autres : CC0), détaillées dans `photos/LICENCES.txt`. Les outils de fabrication sont dans le dossier `outils/` des jeux.
 
 ## Pour les prochains jeux
 

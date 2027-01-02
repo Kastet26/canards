@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d1418">
 <meta name="robots" content="noindex">
-<title>Démarrer Geogame sur cet appareil</title>
-<meta name="description" content="Le démarrage guidé de Geogame : chaque appareil dit une fois quel écran il est, puis ils se retrouvent tout seuls.">
+<title>Démarrer GeoBoum perso sur cet appareil</title>
+<meta name="description" content="Le démarrage guidé de GeoBoum perso : chaque appareil dit une fois quel écran il est, puis ils se retrouvent tout seuls.">
 <link rel="icon" href="../icones/geogame-192.png">
 <style>
 @font-face{font-family:"Bricolage";font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(../jukebox/polices/bricolage.woff2) format("woff2")}
@@ -93,7 +93,7 @@ ol.pas li::before{content:counter(n);display:grid;place-items:center;width:30px;
 <body>
 <!-- 1. La question : quel écran est-ce ? -->
 <section class="vue" id="question" hidden>
-  <span class="sur">Geogame · démarrage</span>
+  <span class="sur">GeoBoum perso · démarrage</span>
   <h1 id="qTitre">Quel écran est-ce ?</h1>
   <p id="qMot">Réponds une seule fois : cet appareil s’en souviendra à chaque démarrage.</p>
   <div class="g" id="roles"></div>
@@ -116,7 +116,7 @@ ol.pas li::before{content:counter(n);display:grid;place-items:center;width:30px;
     <div class="mots">
       <div class="role" id="scanRole"></div>
       <h1>Scanne-moi avec ton téléphone</h1>
-      <ol class="pas"><li>Prends ton téléphone, celui qui sert de télécommande.</li><li>Vise ce code avec son appareil photo, ou avec « Ajouter un écran » dans Geogame.</li><li>C’est tout : cet écran démarre.</li></ol>
+      <ol class="pas"><li>Prends ton téléphone, celui qui sert de télécommande.</li><li>Vise ce code avec son appareil photo, ou avec « Ajouter un écran » dans GeoBoum perso.</li><li>C’est tout : cet écran démarre.</li></ol>
       <div class="etat" id="scanEtat"><i></i><span>On ouvre la liaison…</span></div>
     </div>
   </div>
@@ -136,12 +136,12 @@ ol.pas li::before{content:counter(n);display:grid;place-items:center;width:30px;
 
 <!-- 5. Le téléphone : ma maison -->
 <section class="vue" id="maison" hidden>
-  <header><span class="sur">Geogame · la télécommande</span><h1>Ma maison</h1><div class="etat" id="mEtat"><i></i><span></span></div></header>
-  <div id="vide" hidden><p><b>Aucun écran relié pour l’instant.</b></p><ol class="pas"><li>Sur un écran (PC, télé, tablette), ouvre Geogame à la même adresse que cette page.</li><li>Dis-lui quel écran il est : il affiche un QR code.</li><li>Touche « Ajouter un écran » ici, et vise le code.</li></ol></div>
+  <header><span class="sur">GeoBoum perso · la télécommande</span><h1>Ma maison</h1><div class="etat" id="mEtat"><i></i><span></span></div></header>
+  <div id="vide" hidden><p><b>Aucun écran relié pour l’instant.</b></p><ol class="pas"><li>Sur un écran (PC, télé, tablette), ouvre GeoBoum perso à la même adresse que cette page.</li><li>Dis-lui quel écran il est : il affiche un QR code.</li><li>Touche « Ajouter un écran » ici, et vise le code.</li></ol></div>
   <div id="liste"></div>
   <button type="button" class="b vif" id="bTele" hidden>Ouvrir la télécommande</button>
   <button type="button" class="b" id="bAjoute">Ajouter un écran</button>
-  <p class="note" id="mNote">Pour ajouter un écran : ouvre Geogame dessus, dis-lui quel écran il est, puis vise ici le QR code qu’il affiche. Une seule fois par écran.</p>
+  <p class="note" id="mNote">Pour ajouter un écran : ouvre GeoBoum perso dessus, dis-lui quel écran il est, puis vise ici le QR code qu’il affiche. Une seule fois par écran.</p>
   <div class="bas"><button type="button" class="lien" data-va="question">Ce téléphone n’est pas la télécommande</button><a class="lien" href="../menu.html?catalogue">Catalogue des jeux</a></div>
 </section>
 

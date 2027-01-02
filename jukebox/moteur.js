@@ -89,7 +89,7 @@ let occupe=false,encore=false,souci='';
 const dateFr=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const ecritPl=(m,ch,corps)=>SPOT.api(m,'/playlists/'+S.id+ch,corps);
 async function snap(r){const j=r&&r.ok?await r.json().catch(()=>null):null;if(j?.snapshot_id)S.snap=j.snapshot_id;return !!(r&&r.ok)}
-async function cree(){const r=await SPOT.api('POST','/me/playlists',{name:S.nom||'Juke-box du '+dateFr(),public:!!REG.garde,description:'Les chansons choisies par les invités, dans l’ordre du juke-box Geogame.'});
+async function cree(){const r=await SPOT.api('POST','/me/playlists',{name:S.nom||'Juke-box du '+dateFr(),public:!!REG.garde,description:'Les chansons choisies par les invités, dans l’ordre du juke-box GeoBoum perso.'});
   if(!r||!r.ok){souci=r&&r.status===403?'refus':r&&r.status===429?'':'reseau';return false}const j=await r.json();S.id=j.id;S.nom=j.name||S.nom;S.url=j.external_urls?.spotify||'https://open.spotify.com/playlist/'+j.id;S.snap=j.snapshot_id||'';S.dist=[];garde();dit('playlist');return true}
 /* rapproche la playlist de la liste, par petites retouches (jamais de remplacement complet : la lecture en cours n'est pas dérangée) */
 async function synchro(){if(!actif)return;if(occupe){encore=true;return}if(!SPOT.peut('playlist-modify-private')||Date.now()<SPOT.frein){if(SPOT.on&&Date.now()<SPOT.frein)setTimeout(synchro,SPOT.frein-Date.now()+500);return}

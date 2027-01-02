@@ -1,7 +1,7 @@
 @echo off
 rem Geogame, les lumieres : double-clic pour lancer.
 rem La premiere fois, ce fichier installe Python si besoin, puis les bibliotheques du programme.
-title Geogame, les lumieres
+title GeoBoum perso, les lumieres
 cd /d "%~dp0"
 setlocal
 

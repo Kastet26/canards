@@ -3,7 +3,7 @@ GEOGAME, LES LUMIÈRES
 
 Ce petit programme tourne sur le PC fixe. Il fait suivre aux lampes Philips Hue (par le pont
 Hue) et aux ampoules et rubans Tuya / Smart Life l'ambiance des jeux et de la musique de
-Geogame. Il n'a pas de fenêtre à lui : tout se règle sur la page « Lumières » du site.
+GeoBoum perso. Il n'a pas de fenêtre à lui : tout se règle sur la page « Lumières » du site.
 
 1. LANCER
    - Double-clic sur lancer.bat. La première fois, il installe Python et quelques
@@ -25,7 +25,7 @@ Geogame. Il n'a pas de fenêtre à lui : tout se règle sur la page « Lumières
      qu'un appareil à la fois.
 
 4. PENDANT LA SOIRÉE
-   - Rien à faire : dès qu'un écran de Geogame joue (le juke-box, un jeu), les lampes
+   - Rien à faire : dès qu'un écran de GeoBoum perso joue (le juke-box, un jeu), les lampes
      suivent. Quand plus rien ne joue, elles reprennent leur état d'avant.
    - Pour tout arrêter : le bouton « Rendre les lumières » de la page, ou ferme la fenêtre
      noire.
@@ -40,7 +40,7 @@ CONFORT
 OÙ SONT GARDÉS LES RÉGLAGES
    - Dans ton dossier personnel de Windows : %APPDATA%\GeogameLumieres\reglages.json
      (la clé du pont, les clés des ampoules, tes choix). Rien n'est envoyé sur Internet,
-     à part les messages chiffrés échangés avec les écrans de Geogame.
+     à part les messages chiffrés échangés avec les écrans de GeoBoum perso.
    - Pour repartir de zéro : supprime ce fichier.
 
 METTRE À JOUR

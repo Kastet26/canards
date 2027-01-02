@@ -28,7 +28,7 @@ setInterval(tic,1000);tic();
 
 /* ---------- le nom des jeux, lu à l'accueil ---------- */
 let titres=null;
-function titre(j){if(!j)return'';if(j==='menu')return'l’accueil de Geogame';if(j==='lumieres')return'cette page';if(j==='soiree')return'toi, pour la soirée';
+function titre(j){if(!j)return'';if(j==='menu')return'l’accueil de GeoBoum perso';if(j==='lumieres')return'cette page';if(j==='soiree')return'toi, pour la soirée';
   if(!titres){titres={};fetch(LUM.RACINE+'menu.html').then(r=>r.ok?r.text():'').then(t=>{for(const a of new DOMParser().parseFromString(t,'text/html').querySelectorAll('a.jeu')){
     const h=a.getAttribute('href')||'',k=h==='./'?'canards':h.replace(/\/$/,'').replace('/?jeu=','?');titres[k]=(a.querySelector('h2')?.textContent||'').trim()}peint()}).catch(()=>{})}
   return titres[j]||titres[j.split('?')[0]]||''}
@@ -39,7 +39,7 @@ function scene(){const C=E.confort,M=E.m,act=E.lampes.filter(l=>l.actif);$('acti
   else if(!act.length){t='Aucune lampe choisie';m='Relie ton pont Hue ou tes ampoules Tuya, puis choisis les lampes de la fête.'}
   else if(M.tenu&&M.amb){const q=titre(M.j);t='Ambiance « '+M.amb+' »';m=(q?'Demandée par '+q+'. ':'')+(M.bpm?'En rythme : '+M.bpm+' battements par minute.':'')}
   else if(M.tenu){t='Entre deux jeux';m='Les lampes gardent leur couleur quelques secondes, puis reprennent leur état d’avant.'}
-  else{t='Les lampes sont au repos';m='Elles s’animeront dès qu’un écran de Geogame jouera : le juke-box, un jeu, ou un essai plus bas.'}
+  else{t='Les lampes sont au repos';m='Elles s’animeront dès qu’un écran de GeoBoum perso jouera : le juke-box, un jeu, ou un essai plus bas.'}
   $('sceneTitre').textContent=t;$('sceneMot').textContent=m;
   const O=$('orbes'),k=act.map(l=>l.id+l.nom).join('|');if(O.dataset.k!==k){O.dataset.k=k;O.replaceChildren(...act.map(l=>{const o=el('div','orbe');o.dataset.id=l.id;o.append(el('i'),el('span','',l.nom));return o}))}
   for(const o of O.children){const c=M.tenu&&M.lampes[o.dataset.id];o.classList.toggle('repos',!c);if(c){o.style.setProperty('--c',c[0]);o.style.setProperty('--l',c[1])}}
@@ -116,7 +116,7 @@ for(const k of['actif','calme','musique','noir','vif'])$(k).onchange=async e=>{c
 const VIF=$('vifMot').textContent,versions=new Map();
 function version(){const vieux=parseFloat(E.v)<VERSION_PROGRAMME,t=Date.now();versions.set(E.v,t);for(const[v,d]of versions)if(t-d>15e3)versions.delete(v);const deux=versions.size>1;
   $('maj').hidden=!vieux&&!deux;$('majTitre').textContent=deux?'Deux versions du programme tournent en même temps':'Le programme du PC fixe est à mettre à jour';
-  $('majMot').textContent=deux?'Elles se contredisent, et les réglages sautent. Ferme toutes les fenêtres noires « Geogame, les lumières », puis relance seulement la nouvelle. Si tu ne l’as pas encore :':'Il tourne encore dans une ancienne version ('+E.v+') : '+('vif'in E.confort?'la nouvelle retrouve et pilote mieux les lampes Smart Life.':'le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.');
+  $('majMot').textContent=deux?'Elles se contredisent, et les réglages sautent. Ferme toutes les fenêtres noires dont le titre finit par « les lumieres », puis relance seulement la nouvelle. Si tu ne l’as pas encore :':'Il tourne encore dans une ancienne version ('+E.v+') : '+('vif'in E.confort?'la nouvelle retrouve et pilote mieux les lampes Smart Life.':'le mode vif et les ambiances qui tiennent page fermée ne marchent pas avec elle.');
   const sait='vif'in E.confort;$('vif').disabled=!sait;$('vifMot').textContent=sait?VIF:'Demande la nouvelle version du programme : marche à suivre en haut de cette page.'}
 $('intensite').oninput=e=>{touche=Date.now();$('intVal').textContent=e.target.value+' %';clearTimeout(confort.t);confort.t=setTimeout(()=>demande('confort',{intensite:e.target.value/100}),250)};
 

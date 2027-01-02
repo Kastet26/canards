@@ -151,8 +151,8 @@ async function maisonVue(){montre('maison');const H=maison(),ecrans=new Map();le
         const avis=[];if(!e.plein)avis.push(e.r==='mur'?'Touche-la une fois : elle prendra tout l’écran.':e.r==='tout'?'Pas en plein écran : bouton « Plein écran », en haut de l’écran.':'Pas en plein écran : touche F11 de son clavier.');
         if(!e.son)avis.push((e.r==='salon'||e.r==='tout'?'Sa sonnette reste muette':'Le son de ses jeux peut rester coupé')+' tant qu’on n’a pas cliqué une fois dessus.');
         return ligne(e.r,ROLES[e.r],'allumé',true,avis.join(' '))}),
-      ...dorment.sort((a,b)=>ORDRE.indexOf(a.r)-ORDRE.indexOf(b.r)).map(c=>ligne(c.r,ROLES[c.r],'éteint : ouvre Geogame dessus',false)));
-    if(!V.length&&!dorment.length)$('liste').append(el('p','note','Aucun écran allumé pour l’instant. Ouvre Geogame sur un écran : il apparaîtra ici.'));
+      ...dorment.sort((a,b)=>ORDRE.indexOf(a.r)-ORDRE.indexOf(b.r)).map(c=>ligne(c.r,ROLES[c.r],'éteint : ouvre GeoBoum perso dessus',false)));
+    if(!V.length&&!dorment.length)$('liste').append(el('p','note','Aucun écran allumé pour l’instant. Ouvre GeoBoum perso sur un écran : il apparaîtra ici.'));
     etat('Soirée '+H.code+(R&&R.lie?V.length?' · '+V.length+(V.length>1?' écrans allumés':' écran allumé'):' · aucun écran allumé':' · on cherche le relais…'),!!(R&&R.lie&&V.length))}
   const t=setInterval(peint,1000);fins.push(()=>{vivant=false;clearInterval(t);if(R)R.ferme()});peint();
   R=await REGIE.canal({code:H.code,k:H.k,g:H.g,surLien:()=>peint(),surEtat(o){if(typeof o.r!=='string'||typeof o.id!=='string')return;const a=ecrans.get(o.id);if(a&&!(o.q>a.q))return;if(!a&&ecrans.size>=16)return;ecrans.set(o.id,{id:o.id,r:o.r,q:o.q,plein:o.plein?1:0,son:o.son?1:0,vu:Date.now()});peint()}}).catch(()=>null);
@@ -173,8 +173,8 @@ async function vise(){const v=$('cam').querySelector('video'),mot=t=>{$('camMot'
       if(r&&r.data){const q=lecture(r.data);if(q.f){ferme();return q.f()}if(Date.now()>tMot){tMot=Date.now()+2500;mot(q.mot);setTimeout(()=>{if(vivant&&Date.now()>=tMot)mot('Vise le QR code affiché sur l’écran.')},2600)}}}
     setTimeout(lis,140)})()}
 /* ce que dit un QR code : {f : quoi faire} ou {mot : pourquoi on n'en fait rien} */
-function lecture(t){let u;try{u=new URL(t)}catch(e){return{mot:'Ce n’est pas un QR code de Geogame.'}}const ici=new URL('./',location.href),h=u.hash.slice(1);
-  if(u.origin!==ici.origin||!u.pathname.startsWith(new URL('../',ici).pathname))return{mot:'Ce n’est pas un QR code de Geogame.'};
+function lecture(t){let u;try{u=new URL(t)}catch(e){return{mot:'Ce n’est pas un QR code de GeoBoum perso.'}}const ici=new URL('./',location.href),h=u.hash.slice(1);
+  if(u.origin!==ici.origin||!u.pathname.startsWith(new URL('../',ici).pathname))return{mot:'Ce n’est pas un QR code de GeoBoum perso.'};
   if(u.pathname===ici.pathname&&/^[a-z0-9]{10}$/.test(u.searchParams.get('relie')||'')&&/^[A-Za-z0-9]{20}$/.test(h))return{f:()=>relie(u.searchParams.get('relie'),h)};
   /* le QR code « Télécommande » de l'ancienne méthode : …/ensemble/m.html?p=CODE#-relais-clé-clé de l'hôte */
   const a=h.split('-'),s={code:(u.searchParams.get('p')||'').toUpperCase(),k:a[2]||'',g:a[3]||''};
@@ -197,7 +197,7 @@ async function relie(id,cle){if(!poste().r)garde({r:'tel',h:''});panneau('attend
   if(!H&&moi.r!=='tel'){panneau('non','Prends plutôt ton téléphone','Cet appareil n’est pas encore relié à ta maison. Vise ce QR code avec le téléphone qui sert de télécommande.',[['Compris',route,'vif']]);return}
   if(!H&&!X.lie){/* ni l'un ni l'autre n'a de maison : on s'assure que c'est bien le premier écran, pour ne pas en créer une seconde sans le dire */
     const oui=await new Promise(f=>panneau('','C’est ton premier écran ?','Ce téléphone n’a encore relié aucun écran. La maison commence avec « '+nom+' ».',[['Oui, c’est le premier',()=>f(true),'vif'],['Non, j’en ai déjà relié',()=>f(false)]]));
-    if(!vivant)return;if(!oui){panneau('non','Alors vise d’abord un écran déjà relié','Sur n’importe quel écran déjà relié, ouvre Geogame puis « Relier un téléphone », et vise son QR code : ce téléphone retrouvera ta maison. Ensuite, reviens à « '+nom+' ».',[['Viser un écran déjà relié',()=>{route();vise()},'vif'],['Annuler',route]]);return}
+    if(!vivant)return;if(!oui){panneau('non','Alors vise d’abord un écran déjà relié','Sur n’importe quel écran déjà relié, ouvre GeoBoum perso puis « Relier un téléphone », et vise son QR code : ce téléphone retrouvera ta maison. Ensuite, reviens à « '+nom+' ».',[['Viser un écran déjà relié',()=>{route();vise()},'vif'],['Annuler',route]]);return}
     neuve=true;panneau('attend','On relie cet écran…','')}
   if(!H)poseMaison(s);
   const viens=async()=>{if(vivant&&!ok)P.dit({x:await C.ecrit({t:'viens',s:{code:s.code,k:s.k,g:s.g},q:Date.now()})})},t=setInterval(viens,900);viens();
@@ -220,7 +220,7 @@ async function relieAncien(s){if(!poste().r)garde({r:'tel',h:''});panneau('atten
 /* ---------- le démarrage ---------- */
 window.__demarrer={get vue(){return $('cam').hidden?vue:'cam'},get lien(){return lienQr},poste,maison,lecture,GENRE};
 const idScan=PARAM.get('relie')||'',cleScan=location.hash.slice(1);
-if(!crypto.subtle||!window.mqtt){question();$('qMot').textContent='Ce navigateur est trop ancien pour relier les écrans. Ouvre Geogame avec Chrome.'}
+if(!crypto.subtle||!window.mqtt){question();$('qMot').textContent='Ce navigateur est trop ancien pour relier les écrans. Ouvre GeoBoum perso avec Chrome.'}
 else if(/^[a-z0-9]{10}$/.test(idScan)&&/^[A-Za-z0-9]{20}$/.test(cleScan)){history.replaceState(null,'',location.pathname+(RL?'?'+RL:''));relie(idScan,cleScan)}
 else if(PARAM.has('change'))question();else route();
 })();

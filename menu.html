@@ -11,14 +11,14 @@
   if(window!==top||dedans||Q.has('catalogue')||location.hash||navigator.onLine===false||sessionStorage.getItem('geogame_catalogue')){sessionStorage.setItem('geogame_catalogue','1');return}
   const r=Q.get('relais');location.replace('demarrer/'+(r?'?relais='+encodeURIComponent(r):''))}catch(e){}})();
 </script>
-<title>Geogame · tous les jeux au sol, au mur ou sur la télé</title>
-<meta name="description" content="Geogame : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
+<title>GeoBoum perso · tous les jeux au sol, au mur ou sur la télé</title>
+<meta name="description" content="GeoBoum perso : tous les jeux à projeter au sol, au mur ou à afficher sur une télé, avec les téléphones (QR code), avec Spotify ou sans rien. S'installe sur PC, téléphone et tablette.">
 <meta name="theme-color" content="#14110e">
 <meta name="author" content="Geoffrey Garnier">
 <meta name="copyright" content="© 2026 Geoffrey Garnier. Tous droits réservés.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Geogame">
+<meta name="apple-mobile-web-app-title" content="GeoBoum perso">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/geogame-192.png">
@@ -304,7 +304,7 @@
 <main>
   <header class="tete">
     <img src="icones/geogame-192.png" alt="">
-    <h1>Geogame</h1>
+    <h1>GeoBoum perso</h1>
     <label class="champ"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="cherche" placeholder="Chercher un jeu : karaoké, bombe, danse…" aria-label="Chercher un jeu"></label>
     <button type="button" class="outil" id="ouvreMes"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="10" rx="1.5"/><path d="M6 18h6"/></svg>Mes écrans<b id="nbTel"></b></button>
     <button type="button" class="outil" id="ouvreRegl"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Réglages</button>
@@ -388,7 +388,7 @@
       <img src="apercus/boissons.jpg" alt="Une ardoise de café où l'on lit à la craie tout ce qu'il y a à boire, à côté des photos des cocktails qu'on peut faire avec, et deux tickets de commande en papier" loading="lazy">
       <div class="corps">
         <h2>Les boissons</h2>
-        <p>Tout ce qu'il y a à boire ce soir, écrit sur une ardoise. Tu touches ce que tu as, ou tu le tapes : la liste se complète et se corrige en un geste. Avec elle, Geogame propose les cocktails possibles, photo et recette, avec ou sans alcool. Et on sait qui veut quoi : les invités choisissent sur leur téléphone avec « J'ai soif ! », ou tu notes un prénom, et tu touches « Servi ». La même liste s'affiche sur tous tes écrans et sur ta télécommande.</p>
+        <p>Tout ce qu'il y a à boire ce soir, écrit sur une ardoise. Tu touches ce que tu as, ou tu le tapes : la liste se complète et se corrige en un geste. Avec elle, GeoBoum perso propose les cocktails possibles, photo et recette, avec ou sans alcool. Et on sait qui veut quoi : les invités choisissent sur leur téléphone avec « J'ai soif ! », ou tu notes un prénom, et tu touches « Servi ». La même liste s'affiche sur tous tes écrans et sur ta télécommande.</p>
         <div class="infos"><span>Tout le groupe</span><span>Toute la soirée</span><span>Téléphones facultatifs</span></div>
         <span class="lancer">Ouvrir la liste</span>
       </div>
@@ -1468,7 +1468,7 @@
   </div>
   <!-- soiree:fin -->
   <p id="vide" hidden>Aucun jeu ne correspond à ce mot. Essaie un mot plus court.</p>
-  <footer>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » dans les Réglages. Elle se met à jour toute seule quand de nouveaux jeux arrivent.<span class="droits">© 2026 Geoffrey Garnier · Tous droits réservés · <a href="mentions.html">Mentions et crédits</a></span></footer>
+  <footer>GeoBoum perso s'installe comme une application sur un PC, un téléphone ou une tablette : bouton « Installer l'application » dans les Réglages. Elle se met à jour toute seule quand de nouveaux jeux arrivent.<span class="droits">© 2026 Geoffrey Garnier · Tous droits réservés · <a href="mentions.html">Mentions et crédits</a></span></footer>
 </main>
 <dialog id="fiche" aria-labelledby="ficheT">
   <div class="dans"><img src="" alt="">
@@ -1477,9 +1477,9 @@
 </dialog>
 <dialog id="dMes" aria-labelledby="mesT">
   <h2 id="mesT">Mes écrans</h2>
-  <p>Tout ce qui relie Geogame à tes écrans, aux téléphones des invités et à tes lampes.</p>
+  <p>Tout ce qui relie GeoBoum perso à tes écrans, aux téléphones des invités et à tes lampes.</p>
   <div class="choix">
-    <div><p><b>Les écrans de la soirée.</b> Un rôle par écran (salon, télé, vidéoprojecteur, tablette), et ton téléphone les pilote tous. Ouvre Geogame sur chaque écran : il te demande lequel c'est, puis s'en souvient.</p><a class="bouton" href="demarrer/">Démarrer cet écran</a></div>
+    <div><p><b>Les écrans de la soirée.</b> Un rôle par écran (salon, télé, vidéoprojecteur, tablette), et ton téléphone les pilote tous. Ouvre GeoBoum perso sur chaque écran : il te demande lequel c'est, puis s'en souvient.</p><a class="bouton" href="demarrer/">Démarrer cet écran</a></div>
     <div><p><b>Le QR code des invités.</b> Ils le scannent une seule fois, puis leur téléphone suit chaque jeu que tu lances.</p><button type="button" class="bouton autre" id="ouvreQr">Afficher le QR code</button></div>
     <div><p><b>Les lumières.</b> Tes lampes Hue et Tuya suivent la musique et les jeux.</p><a class="bouton autre" href="lumieres/">Régler les lumières</a></div>
   </div>
@@ -1514,27 +1514,27 @@
   <div class="ferme"><button type="button" class="bouton autre" id="installer">Installer l'application</button><form method="dialog"><button class="bouton">Fermer</button></form></div>
 </dialog>
 <dialog id="aide">
-  <h2>Installer Geogame</h2>
-  <p>Geogame s'installe comme une application sur un PC, un téléphone ou une tablette. Elle se met ensuite à jour toute seule.</p>
+  <h2>Installer GeoBoum perso</h2>
+  <p>GeoBoum perso s'installe comme une application sur un PC, un téléphone ou une tablette. Elle se met ensuite à jour toute seule.</p>
   <details id="aPC"><summary>Sur un PC, avec Chrome ou Edge</summary>
   <ol>
     <li>Regarde à droite de la barre d'adresse : clique sur l'icône d'installation (un écran avec une flèche).</li>
-    <li>Si elle n'y est pas, ouvre le menu du navigateur (les trois points en haut à droite) et choisis la ligne qui propose d'installer Geogame ou d'installer cette page comme application.</li>
-    <li>Valide avec « Installer ». Geogame apparaît alors sur le bureau et dans le menu Démarrer, dans sa propre fenêtre.</li>
+    <li>Si elle n'y est pas, ouvre le menu du navigateur (les trois points en haut à droite) et choisis la ligne qui propose d'installer GeoBoum perso ou d'installer cette page comme application.</li>
+    <li>Valide avec « Installer ». GeoBoum perso apparaît alors sur le bureau et dans le menu Démarrer, dans sa propre fenêtre.</li>
   </ol></details>
   <details id="aAnd"><summary>Sur un téléphone ou une tablette Android, avec Chrome</summary>
   <ol>
     <li>Touche les trois points, en haut à droite de Chrome.</li>
     <li>Choisis « Ajouter à l'écran d'accueil » (ou « Installer l'application », selon la version).</li>
-    <li>Valide avec « Installer ». L'icône Geogame apparaît avec tes autres applications.</li>
+    <li>Valide avec « Installer ». L'icône GeoBoum perso apparaît avec tes autres applications.</li>
   </ol></details>
   <details id="aIOS"><summary>Sur un iPhone ou un iPad, avec Safari</summary>
   <ol>
     <li>Ouvre cette page dans Safari, puis touche le bouton Partager (un carré avec une flèche vers le haut). Sur les versions récentes, il se trouve derrière le bouton « … ».</li>
     <li>Choisis « Sur l'écran d'accueil ».</li>
-    <li>Valide avec « Ajouter ». L'icône Geogame apparaît sur l'écran d'accueil.</li>
+    <li>Valide avec « Ajouter ». L'icône GeoBoum perso apparaît sur l'écran d'accueil.</li>
   </ol></details>
-  <p id="deja" hidden><b>Geogame est déjà installé sur ce PC</b> : cherche « Geogame » dans le menu Démarrer.</p>
+  <p id="deja" hidden><b>GeoBoum perso est déjà installé sur ce PC</b> : cherche « GeoBoum perso » dans le menu Démarrer.</p>
   <p>Pour jouer sur une télé depuis un téléphone ou une tablette : envoie son écran sur la télé (Chromecast, AirPlay ou câble HDMI), ouvre un jeu de l'onglet « Sur la télé », puis tourne l'appareil à l'horizontale.</p>
   <form method="dialog"><button class="bouton">Compris</button></form>
 </dialog>

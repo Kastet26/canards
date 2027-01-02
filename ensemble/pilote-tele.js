@@ -76,7 +76,7 @@ function nb(d){R.n=Math.max(2,Math.min(40,R.n+d));$('pN').textContent=R.n}
 function remplit(){$('pDeb').value=R.deb;$('pFin').value=R.fin;$('pN').textContent=R.n;for(const b of $('pAmb').children)b.setAttribute('aria-pressed',String(+b.dataset.a===R.amb));$('pAmbMot').textContent=PP.AMB[R.amb].mot;
   $('pRepas').checked=!!R.repas.on;$('pRDe').value=R.repas.de;$('pRA').value=R.repas.a;$('pRepasH').hidden=!R.repas.on;$('pMinuit').checked=!!R.minuit;$('pOsc').checked=!!R.osc.on;$('pOH').value=R.osc.h||'';$('pOscH').hidden=!R.osc.on;
   $('pSol').value=R.sol;$('pVote').checked=!!R.vote;$('pSpo').checked=!!R.spo;$('pHote').value=R.hote||'';
-  $('pSpoMot').textContent=spoVu===1?'Spotify est relié sur l’écran des jeux.':spoVu===0?'Spotify n’est pas relié sur l’écran des jeux : sans lui, ces jeux ne démarrent pas. Relie-le sur le portable, dans Geogame (« Ma musique »).':'L’écran des jeux n’est pas allumé : impossible de savoir si Spotify y est relié.'}
+  $('pSpoMot').textContent=spoVu===1?'Spotify est relié sur l’écran des jeux.':spoVu===0?'Spotify n’est pas relié sur l’écran des jeux : sans lui, ces jeux ne démarrent pas. Relie-le sur le portable, dans GeoBoum perso (« Ma musique »).':'L’écran des jeux n’est pas allumé : impossible de savoir si Spotify y est relié.'}
 function releve(){R=PP.regle({...R,deb:$('pDeb').value,fin:$('pFin').value,repas:{on:$('pRepas').checked?1:0,de:$('pRDe').value||R.repas.de,a:$('pRA').value||R.repas.a},minuit:$('pMinuit').checked?1:0,osc:{on:$('pOsc').checked?1:0,h:$('pOH').value||''},
     sol:$('pSol').value,vote:$('pVote').checked?1:0,spo:$('pSpo').checked?1:0,hote:$('pHote').value});M.R=R;range()}
 $('pRepas').onchange=()=>{$('pRepasH').hidden=!$('pRepas').checked};$('pOsc').onchange=()=>{$('pOscH').hidden=!$('pOsc').checked};
@@ -151,7 +151,7 @@ function peint(){const x=chef(),T0=Date.now(),racine=$('pil');$('sPil').hidden=f
       const l=el('div','ligne');if(autre)l.append(bouton('Le reprendre sur '+ROLE[autre.e.r],()=>reprise(autre),'vif'));l.append(bouton('Abandonner ce programme',()=>{delete M.cours;delete M.vu;range();sig='';peint()}));k.append(l)}
     else if(M.P&&T0<M.P.fin){const n=M.P.S.filter(s=>s.k==='jeu').length,g=el('p','gros','Ton programme est prêt');g.append(el('small','','De '+hm(M.P.deb)+' à '+hm(M.P.fin)+' · '+n+(n>1?' jeux':' jeu')));
       const l=el('div','ligne');l.append(bouton('Le relire et le lancer',()=>ouvreProgramme(),'vif'),bouton('Réglages',()=>ouvreReglages()));k.append(g,l)}
-    else{k.append(el('p','','Tu donnes l’heure, le nombre d’invités et l’ambiance : Geogame enchaîne tout seul les jeux, les pauses et la cérémonie.'),bouton('Préparer la soirée',()=>ouvreReglages(),'vif'))}
+    else{k.append(el('p','','Tu donnes l’heure, le nombre d’invités et l’ambiance : GeoBoum perso enchaîne tout seul les jeux, les pauses et la cérémonie.'),bouton('Préparer la soirée',()=>ouvreReglages(),'vif'))}
     racine.replaceChildren(k);return}
   const pil=x.e.pil,S=pil.S.map(deS),cours=pil.c?S.find(s=>s.id===pil.c):null,ann=S.find(s=>s.e==='annonce'),suiv=S.find(s=>(s.k==='jeu'||s.k==='minuit'||s.k==='oscars')&&s.e==='prevu'),pass=S.find(s=>s.e==='encours'&&(s.k==='repas'||s.k==='arrivee'||s.k==='bascule'));
   /* l'heure qu'il est sur l'écran du chef : son horloge peut ne pas être réglée comme celle du téléphone */

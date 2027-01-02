@@ -1,6 +1,8 @@
-# Geogame : tous les jeux au sol
+# GeoBoum perso : tous les jeux au sol
 
-Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application : **Geogame**.
+Jeux de groupe pour vidéoprojecteur au sol, réunis dans une seule application : **GeoBoum perso**.
+
+L'application s'appelait **Geogame** jusqu'au 2 janvier 2027. Seul le nom affiché a changé : le code garde l'ancien nom (objet `GEOGAME`, clés `geogame_…` gardées dans les navigateurs, `icones/geogame-*.png`, `lumieres/geogame-lumieres.zip`, dossier `GeogameLumieres` du PC), pour que les appareils déjà réglés continuent de marcher. Ne pas renommer ces identifiants.
 
 - Accueil de l'application : https://kastet26.github.io/canards/menu.html
 
@@ -12,12 +14,12 @@ Ce qui vient d'autres auteurs (bibliothèques, polices, pictogrammes, données d
 
 Pour tout nouveau jeu : ce qui est repris ailleurs doit avoir une licence qui permet de le publier, une ligne dans `CREDITS.md` et sa notice à côté de lui dans le dépôt.
 
-## Geogame, l'application
+## GeoBoum perso, l'application
 
 `menu.html` est l'accueil : tous les jeux, triés par ce qu'ils demandent (téléphones par QR code, Spotify, rien du tout, décors), avec une recherche. Le bouton « Installer l'application » l'installe sur le PC du projecteur avec Chrome ou Edge (icône sur le bureau, fenêtre à part). Elle reste à jour toute seule.
 
 - `manifest.webmanifest`, `icones/`, `sw.js` : ce qui rend le site installable et lui donne une copie de secours des pages déjà ouvertes.
-- `lib/app.js` : chargé par `lib/image-sol.js` sur chaque page de jeu, il ajoute le bouton « ← Geogame » de retour à l'accueil.
+- `lib/app.js` : chargé par `lib/image-sol.js` sur chaque page de jeu, il ajoute le bouton « ← GeoBoum perso » de retour à l'accueil.
 - PC, téléphone et tablette : l'aide du bouton « Installer l'application » donne la marche à suivre pour Chrome ou Edge sur PC, Chrome sur Android et Safari sur iPhone ou iPad, et s'ouvre sur l'appareil reconnu. Pendant un jeu, `lib/app.js` empêche l'écran de se mettre en veille et, sur un téléphone tenu debout, demande de le tourner à l'horizontale.
 - Une carte ajoutée à `menu.html` est classée toute seule : « Téléphones » si elle est sous un titre qui parle de téléphones, « Spotify » si ses étiquettes (`.infos`) contiennent le mot Spotify (« Spotify possible » = facultatif), « Décors » sous le titre Décors, sinon « Sans rien ».
 - Les jeux du moteur « Jeux au sol » s'ouvrent par `musique/?jeu=<clé>` (leurs images sont dans `musique/carte`, `photo`, `jeu`, `toit`). Leurs cartes sont entre `<!-- sol:debut -->` et `<!-- sol:fin -->`.
@@ -80,14 +82,14 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Ombres chinoises (sans téléphone) : https://kastet26.github.io/canards/ombres/
 - La France géante (avec des ballotins) : https://kastet26.github.io/canards/france/
 - L'Europe géante (avec des ballotins) : https://kastet26.github.io/canards/europe/
-- Décor « Aquarium sous plancher de verre » (retiré de l'accueil Geogame le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
+- Décor « Aquarium sous plancher de verre » (retiré de l'accueil GeoBoum perso le 22/12, la page existe toujours) : https://kastet26.github.io/canards/aquarium/
 
 ## Un seul QR code pour la soirée
 
 Les invités scannent une fois, puis leur téléphone suit l'écran : quand le PC ouvre un jeu à téléphones, chaque téléphone ouvre la manette de ce jeu, prénom et couleur déjà remplis, et il ne reste qu'à toucher le bouton d'entrée. Entre deux jeux, ou pendant un jeu sans téléphone, il attend au salon.
 
-- Le QR code est à l'accueil Geogame et, en grand, sur https://kastet26.github.io/canards/salon/ (un étang la nuit où chaque invité dépose une lanterne à son prénom). Celui de chaque jeu porte le même code de soirée : il marche aussi bien, pour les retardataires.
-- `lib/salon.js` fait tout. Sur les écrans, il est chargé par `lib/app.js` ; sur les téléphones, par `relais.js`. L'écran annonce toutes les 2 secondes le jeu ouvert et son code de salle ; les téléphones écoutent. Si deux fenêtres Geogame sont ouvertes sur le PC, un jeu l'emporte sur l'accueil.
+- Le QR code est à l'accueil GeoBoum perso et, en grand, sur https://kastet26.github.io/canards/salon/ (un étang la nuit où chaque invité dépose une lanterne à son prénom). Celui de chaque jeu porte le même code de soirée : il marche aussi bien, pour les retardataires.
+- `lib/salon.js` fait tout. Sur les écrans, il est chargé par `lib/app.js` ; sur les téléphones, par `relais.js`. L'écran annonce toutes les 2 secondes le jeu ouvert et son code de salle ; les téléphones écoutent. Si deux fenêtres GeoBoum perso sont ouvertes sur le PC, un jeu l'emporte sur l'accueil.
 - Le code de la soirée est gardé dans le navigateur du PC (`geogame_soiree`) et ne change que si l'on touche « Nouveau code » dans le salon. Chaque jeu garde en plus son propre code de salle ; le bouton « Nouveau code » d'un jeu ne perd personne.
 - Un nouveau jeu à téléphones est suivi sans rien ajouter, à condition de garder le schéma des autres : `index.html` et `m.html` dans son dossier, toutes les liaisons par `brancheRelais()`, premier sujet écouté par l'écran `SUJET+code+'/j/+'`, lien du QR code avec `paramsManette()`, joueur en `cn_id`, `cn_nom`, `cn_coul`.
 - Fichiers du salon (`salon/`) : `index.html` et `ecran.js` (l'écran), `m.html` et `manette.js` (le téléphone), `lanterne.js` (le dessin commun).
@@ -100,7 +102,7 @@ Le juke-box, le mur de photos, les missions secrètes, le bar, les Oscars et la 
 - **Le téléphone reste dans son appli.** Chaque écran d'appli s'annonce sur `jeuxausol-soiree-v1/<soirée>/a/<dossier>`. Un téléphone qui est dans une appli y reste quand un écran en montre une autre ; seul un vrai jeu l'emmène, et il revient ensuite à l'appli où il était.
 - **Une clé secrète par soirée.** Les relais MQTT sont publics : quiconque s'y branche lit ce qui passe. Une clé de 12 caractères, gardée avec le code de la soirée, ne voyage que dans les QR codes, à la fin du lien (`#CODE-relais-CLÉ`, une partie de l'adresse qui n'est envoyée à aucun serveur). `APPLIS.coffre('nom')` chiffre et déchiffre avec elle (AES-GCM). Le QR code de la soirée la porte aussi, tant qu'une appli a servi dans les 14 dernières heures ; ceux des jeux ne la portent pas.
 - **Plusieurs écrans, une soirée.** Un lien vers un autre écran porte `#…&p=<soirée>&k=<clé>` (`APPLIS.lien()`) : l'appareil qui l'ouvre rejoint la même soirée.
-- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les répartit sur les écrans de la maison) n'a pas le bouton « ← Geogame » et laisse la page autour annoncer l'écran. Avec `?qr=0`, elle ne montre pas son QR code (`APPLIS.sansQR`).
+- **Dans un cadre.** Une appli montrée dans un `<iframe>` (la page `ensemble/`, qui les répartit sur les écrans de la maison) n'a pas le bouton « ← GeoBoum perso » et laisse la page autour annoncer l'écran. Avec `?qr=0`, elle ne montre pas son QR code (`APPLIS.sansQR`).
 - **L'accueil du téléphone.** Un invité qui scanne le QR code de la soirée reste sur la page de la soirée (`salon/m.html`) : une tuile par appli ouverte, et le bouton « J'ai soif ! ». Seul un jeu l'emmène.
 - **L'hôte.** Une seconde clé (`APPLIS.regie`) ne quitte pas ses écrans et sa télécommande ; `APPLIS.hote` est vrai sur son téléphone, `APPLIS.preuve('texte')` signe un ordre que les écrans vérifient (retirer une photo).
 
@@ -247,10 +249,10 @@ Adresse : https://kastet26.github.io/canards/ascenseur/
 
 ## Les surprises de la tablette du mur
 
-Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou Geogame sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le devin dans sa boule à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.
+Le rôle « Tablette du mur » des écrans de la soirée (`ensemble/?r=mur`, ou GeoBoum perso sur la tablette, « Tablette », « Les surprises de la soirée ») fait défiler les surprises, une à la fois : le devin dans sa boule à l'arrivée (19 h), la bestiole pendant le repas (20 h 30), le distributeur et le bouton interdit pendant la fête (22 h 30), l'ascenseur en fin de nuit (2 h). De temps en temps, une autre fait une apparition de trois minutes. Un rideau de velours se ferme, annonce la suivante, et se rouvre quand elle est prête.
 
 - Elle ne change jamais sous les doigts de quelqu'un : deux minutes sans que personne la touche, et la page qui dit que rien n'est en cours (`window.SURPRISE.occupe()`). Rien ne bouge non plus pendant une alerte, minuit ou un jeu lancé dessus.
-- Le scanner corporel ne passe plus tout seul depuis le 31 décembre : on l'ouvre depuis la télécommande ou depuis Geogame.
+- Le scanner corporel ne passe plus tout seul depuis le 31 décembre : on l'ouvre depuis la télécommande ou depuis GeoBoum perso.
 - La télécommande a une rubrique « La tablette du mur » : surprise suivante, garder celle-ci, en montrer une tout de suite, passer à un autre moment de la soirée, régler les heures.
 - La bestiole y est la même que sur la télé : la tablette la recopie, et les caresses partent à l'écran qui la tient. Si cet écran s'éteint, la tablette la reprend.
 - La barre du haut ne descend que la première minute, puis en touchant trois fois de suite tout en haut de l'écran.
@@ -801,7 +803,7 @@ Fichiers (`bac/`) : `categories.js` (catégories et gages : le fichier des texte
 
 ## Le juke-box des invités
 
-Playlist faite par les invités (`jukebox/`). C'est une application à part entière, à laisser affichée toute la soirée sur une tablette accrochée au mur, et qui garde sa carte dans Geogame. L'écran est un mur de disques : la pochette en cours, le vinyle à la couleur de l'invité qui l'a choisie, les prochaines chansons et le QR code. Chaque invité scanne le code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'appareil aux commandes, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
+Playlist faite par les invités (`jukebox/`). C'est une application à part entière, à laisser affichée toute la soirée sur une tablette accrochée au mur, et qui garde sa carte dans GeoBoum perso. L'écran est un mur de disques : la pochette en cours, le vinyle à la couleur de l'invité qui l'a choisie, les prochaines chansons et le QR code. Chaque invité scanne le code, cherche une chanson et l'ajoute, sans compte Spotify. C'est l'appareil aux commandes, connecté une fois avec Spotify Premium, qui cherche, crée la playlist « Juke-box du 23 décembre 2026 » sur le compte de l'hôte, la remplit et la fait jouer.
 
 - **La recherche** se conduit comme celle de Spotify, sur le téléphone et sur l'écran : tout apparaît pendant la frappe (meilleur résultat, titres, artistes, albums), un artiste ou un album s'ouvre, la flèche ou la touche retour ramène d'où l'on vient. « + » ajoute, la coche retire, le cœur soutient la chanson d'un autre. Sur l'écran, le prénom n'est demandé qu'au moment d'ajouter. Spotify ne donne plus les « titres populaires » d'un artiste aux petites applications : sa page montre les titres que la recherche met en premier.
 - Chacun son tour : la 2e chanson d'un invité passe après la 1re des autres. Trois chansons en attente par invité au plus (réglable).
@@ -819,7 +821,7 @@ Playlist faite par les invités (`jukebox/`). C'est une application à part enti
 
 **Pendant les jeux.** Un jeu qui pilote Spotify le signale par `lib/prise.js` ; le juke-box se fige, puis reprend sa chanson où elle en était quand le jeu rend la musique ou se ferme. Pendant un blind test, les titres sont cachés. La liste est gardée 14 heures.
 
-**Installer sur Android.** Ouvrir l'adresse dans Chrome, menu, « Ajouter à l'écran d'accueil ». Si Geogame est déjà installé sur la tablette, Chrome ne propose pas l'installation mais « Créer un raccourci » ; pour avoir l'application, installer le juke-box avant Geogame.
+**Installer sur Android.** Ouvrir l'adresse dans Chrome, menu, « Ajouter à l'écran d'accueil ». Si GeoBoum perso est déjà installé sur la tablette, Chrome ne propose pas l'installation mais « Créer un raccourci » ; pour avoir l'application, installer le juke-box avant GeoBoum perso.
 
 Fichiers (`jukebox/`) : `moteur.js` (liste, ordre, playlist, lecture ; réglages en tête : `REG`, `COEUR`, `DEPART`, `DUREEMAX`), `mur.js` et `mur.css` (l'affichage seul, tous formats), `ecran.js` (relais, rôles des écrans, commandes, réglages), `son.js` (le son dans la page), `m.html` et `manette.js` (le téléphone), `recherche.js` et `recherche.css` (la recherche, commune au téléphone et à l'écran), `idees.js` (recherches proposées), `manifest.webmanifest` et `icones/` (l'application), `polices/`, `outils/` (fabrication des images et bancs de test : voir `outils/LISEZMOI.md`). Crédits : `jukebox/LICENCES.txt`.
 
@@ -848,7 +850,7 @@ Une application à laisser affichée toute la soirée (`missions/`), sur la tabl
 - **Réussie** : l'agent dit qui s'est fait avoir, il gagne ses étoiles, se repose deux minutes puis reçoit la suivante. **Démasqué** (quelqu'un a deviné sa mission et l'a dit tout haut) : celui qui l'a démasqué gagne une étoile. **Une autre mission** : une fois toutes les cinq minutes.
 - **Tout le monde gagne ensemble** : les étoiles de tous font monter l'agence en grade, de « Agence de quartier » à « Agence galactique ».
 - **Opération générale** : de temps en temps, tous les téléphones reçoivent le même ordre, le mur fait le compte à rebours puis affiche « MAINTENANT ! », et tous les agents font la même chose en même temps.
-- **La maison réagit** : à chaque réussite, les lampes reliées à Geogame le saluent par une houle douce et l'annonce descend en haut des autres écrans de la soirée, sur un petit tableau à volets (en double au sol, pour se lire des deux côtés). Ni l'un ni l'autre pendant un jeu, une alerte, minuit ou les Oscars ; ce qui est arrivé pendant un jeu est résumé après. Une opération générale automatique attend elle aussi la fin du jeu.
+- **La maison réagit** : à chaque réussite, les lampes reliées à GeoBoum perso le saluent par une houle douce et l'annonce descend en haut des autres écrans de la soirée, sur un petit tableau à volets (en double au sol, pour se lire des deux côtés). Ni l'un ni l'autre pendant un jeu, une alerte, minuit ou les Oscars ; ce qui est arrivé pendant un jeu est résumé après. Une opération générale automatique attend elle aussi la fin du jeu.
 - **Missions pas lues** : si des agents n'ont pas ouvert leur chemise, le mur invite tout le monde à regarder son téléphone.
 - **Dévoilement final** : quand la moitié des agents présents le demande depuis son téléphone (ou depuis les réglages du mur), le tableau révèle qui se cachait derrière chaque nom de code, puis le meilleur agent, le pigeon de la soirée et le meilleur détective.
 
@@ -986,11 +988,11 @@ Pour ajouter une appli : son dossier dans `DOSSIERS` et dans un rôle (`ensemble
 
 `demarrer/` s'ouvre sur chaque appareil de la maison, dans n'importe quel ordre. La première fois, l'appareil demande « Quel écran est-ce ? » et s'en souvient (`geogame_poste` dans localStorage). Un écran pas encore relié montre un QR code ; le téléphone de l'hôte le scanne une fois, avec son appareil photo ou avec « Ajouter un écran », et l'écran rejoint la même soirée que les autres. Ensuite chaque écran reprend son rôle tout seul (`ensemble/?r=…`) et le téléphone ouvre « Ma maison », puis la télécommande.
 
-- **C'est l'ouverture de Geogame** : `menu.html`, ouvert par son icône, un favori ou son adresse, envoie ici (script en tête de page). Venu d'une autre page du site, ou avec `?catalogue`, il montre les jeux.
+- **C'est l'ouverture de GeoBoum perso** : `menu.html`, ouvert par son icône, un favori ou son adresse, envoie ici (script en tête de page). Venu d'une autre page du site, ou avec `?catalogue`, il montre les jeux.
 - La page range seulement ce que `ensemble/` et sa télécommande lisent déjà : l'ancienne méthode marche toujours. Un rôle changé dans `ensemble/` ou depuis la télécommande est retenu pour le démarrage suivant.
 - Un écran qui avait sa propre soirée change de code en rejoignant la maison : la feuille des invités imprimée depuis cet écran est à refaire (le téléphone le dit).
 - Le détail de la liaison est en tête de `demarrer/demarrer.js`. `?change` repose la question.
-- Bancs : `node demarrer/outils/ouverture.mjs` (l'ouverture de Geogame) et `node demarrer/outils/banc.mjs` (site sur 8800, relais local sur 8899 ; `CAP=dossier` pour les captures, `PARTIE=viseur` pour l'appareil photo seul).
+- Bancs : `node demarrer/outils/ouverture.mjs` (l'ouverture de GeoBoum perso) et `node demarrer/outils/banc.mjs` (site sur 8800, relais local sur 8899 ; `CAP=dossier` pour les captures, `PARTIE=viseur` pour l'appareil photo seul).
 
 ## Les alertes surprises
 
@@ -1062,7 +1064,7 @@ Rien à déclarer quand on ajoute un fichier, une appli ou un jeu. Ne sont pas s
 
 ## Le pilote automatique de la soirée
 
-L'hôte donne l'heure de début et de fin, le nombre d'invités et l'ambiance : Geogame compose un programme, puis enchaîne tout seul les jeux, les pauses et la cérémonie. Tout se fait depuis la télécommande (`ensemble/m.html`, rubrique « Pilote automatique ») ; rien n'est ajouté à l'accueil.
+L'hôte donne l'heure de début et de fin, le nombre d'invités et l'ambiance : GeoBoum perso compose un programme, puis enchaîne tout seul les jeux, les pauses et la cérémonie. Tout se fait depuis la télécommande (`ensemble/m.html`, rubrique « Pilote automatique ») ; rien n'est ajouté à l'accueil.
 
 **Régler.** Début, fin, invités, ambiance (posée, festive, déchaînée : elle règle la longueur des pauses, la part de jeux au sol et l'énergie des jeux), trois rendez-vous fixes à cocher (un repas sans jeu, le compte à rebours de minuit, la cérémonie des Oscars), la place des jeux au sol, le vote des invités, les jeux Spotify. Le programme composé se relit et se retouche : « Changer » un jeu, le « Retirer », « Mélanger » pour en tirer un autre. Une soirée déjà commencée repart de l'heure qu'il est.
 
@@ -1269,7 +1271,7 @@ Une chasse, pour chaque fantôme :
 
 Cinq fantômes de plus en plus coriaces (le dernier souffle les bougies et ne se montre qu'aux éclairs). À la fin : trois trophées (le flair, l'aspirateur, la clé des runes) et un gage pour le plus maladroit, ou pour tout le monde si minuit sonne avant le cinquième bocal.
 
-**Plusieurs écrans.** Le premier écran ouvert mène la partie ; les téléphones ne parlent qu'à lui. Les autres le trouvent seuls quand ils sont dans la même soirée Geogame (même navigateur, ou écrans réunis par « Les écrans de la soirée ») : avec `ensemble/`, l'écran qui mène ouvre lui-même le jeu sur les autres écrans, et les rend à leurs applis à la fin. Sinon, bouton « Relier » : on tape le code de 4 lettres affiché sous le QR code de l'autre écran, ou on scanne son QR code avec un téléphone déjà entré (il propose de réunir les deux). `?seul` empêche un écran d'en suivre un autre, `#suit=CODE` l'y oblige. Si l'écran qui mène s'en va, un autre reprend la main.
+**Plusieurs écrans.** Le premier écran ouvert mène la partie ; les téléphones ne parlent qu'à lui. Les autres le trouvent seuls quand ils sont dans la même soirée GeoBoum perso (même navigateur, ou écrans réunis par « Les écrans de la soirée ») : avec `ensemble/`, l'écran qui mène ouvre lui-même le jeu sur les autres écrans, et les rend à leurs applis à la fin. Sinon, bouton « Relier » : on tape le code de 4 lettres affiché sous le QR code de l'autre écran, ou on scanne son QR code avec un téléphone déjà entré (il propose de réunir les deux). `?seul` empêche un écran d'en suivre un autre, `#suit=CODE` l'y oblige. Si l'écran qui mène s'en va, un autre reprend la main.
 
 Un écran qui suit ne calcule pas la partie : il reçoit l'état (trajet du fantôme en points de passage datés, signes, faisceaux, textes) avec l'heure de l'écran qui mène, et dessine la même chose au même instant. Sujets MQTT : `jeuxausol-fantome-v1/maison/<soirée>` (annonce de l'écran qui mène), `…/<code>/etat` (l'état, pour les écrans), `…/<code>/ecran/<id>` (présence des écrans), `…/<code>/j/<id>` (gestes des téléphones) et `…/<code>/r/<id>` (ce que chaque téléphone affiche).
 
@@ -1293,7 +1295,7 @@ L'objet qui traverse les écrans (`balle/`). Une balle se promène dans toute la
 
 **Le plan des écrans.** Chaque écran dit sa taille (téléphone, tablette, écran, grand écran, télé, sol) : la balle garde ainsi à peu près la même taille réelle partout. Bouton « Placer les écrans » : on fait glisser chaque écran là où il est dans la pièce ; deux écrans côte à côte s'échangent la balle par le bord qui les sépare, un bord sans voisin fait rebondir. Chaque écran porte une couleur, reprise sur la lueur du bord par où la balle peut sortir et sur les portes des téléphones. Sans réglage, les écrans sont rangés côte à côte dans l'ordre où on les a ouverts.
 
-**Plusieurs écrans.** Comme pour le fantôme de la maison : le premier écran ouvert mène, les autres le trouvent seuls dans la même soirée Geogame (avec `ensemble/`, il ouvre le jeu sur les autres écrans), sinon bouton « Relier à un autre écran » et code de 4 lettres. `?seul` empêche un écran de suivre.
+**Plusieurs écrans.** Comme pour le fantôme de la maison : le premier écran ouvert mène, les autres le trouvent seuls dans la même soirée GeoBoum perso (avec `ensemble/`, il ouvre le jeu sur les autres écrans), sinon bouton « Relier à un autre écran » et code de 4 lettres. `?seul` empêche un écran de suivre.
 
 **Comment la balle passe.** L'appareil qui tient la balle la calcule seul (rien ne voyage tant qu'elle reste chez lui). Quand elle sort, il le dit à l'écran qui mène, qui choisit l'arrivée et donne à l'appareil suivant le point, la vitesse et l'heure d'entrée. Le temps de vol (0,3 à 0,8 s) laisse au message le temps d'arriver ; chaque appareil règle son horloge sur celle de l'écran qui mène. Les messages sont numérotés et répétés jusqu'à l'accusé de réception ; une balle sans nouvelles reparaît sur l'écran qui mène. Sujets MQTT : `jeuxausol-balle-v1/maison/<soirée>`, `…/<code>/ecran/<id>` et `…/<code>/vers/<id>` (écrans), `…/<code>/j/<id>` et `…/<code>/r/<id>` (téléphones).
 

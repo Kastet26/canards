@@ -246,7 +246,7 @@ async function demarre(){$('#roles').hidden=true;$('#vide').hidden=false;$('#vid
   /* on écoute 3,4 secondes qui tient déjà quoi (chaque appli s'annonce toutes les 3 secondes), 7 au plus si aucun relais ne répond */
   const t0=Date.now();await new Promise(f=>{const t=setInterval(()=>{const T=Date.now();if(!R||(lie&&T-lie>3400)||T-t0>7000){clearInterval(t);f()}},100)});
   la=(await oui).map((o,i)=>o?DOSSIERS[i]:'').filter(Boolean);
-  if(!la.length&&role!=='sol'&&role!=='mur'){$('#videP').innerHTML='Aucune appli de soirée n’est encore en ligne. <a href="../menu.html">Retour à Geogame</a>';return}
+  if(!la.length&&role!=='sol'&&role!=='mur'){$('#videP').innerHTML='Aucune appli de soirée n’est encore en ligne. <a href="../menu.html">Retour à GeoBoum perso</a>';return}
   zones=P.zones.filter(d=>la.includes(d)&&(d!=='jukebox/'||role!=='salon'||regl.jb||spotifyIci())).map(d=>cree(d,$('#zones')));pleins=P.pleins.filter(d=>la.includes(d)).map(d=>cree(d,$('#pleins')));
   base=role==='tout'?Math.max(0,pleins.findIndex(a=>a.d===lis('ens_vue',''))):role==='tele'&&pleins.length?0:-1;devant=base;pret=true;$('#vide').hidden=true;place();rafraichit();touche(0);
   $('#bSon').hidden=!!(AC&&AC.state==='running')||role==='sol';

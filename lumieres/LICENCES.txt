@@ -1,8 +1,8 @@
-Geogame, les lumières : ce qui vient d'autres auteurs
+GeoBoum perso, les lumières : ce qui vient d'autres auteurs
 ======================================================
 
 1. Dans ce dossier
-   Tout ce qui se trouve dans lumieres/ a été écrit pour Geogame (voir LICENSE.md à la racine).
+   Tout ce qui se trouve dans lumieres/ a été écrit pour GeoBoum perso (voir LICENSE.md à la racine).
    La page réutilise trois éléments du site, crédités dans CREDITS.md et lib/LICENCES.txt :
    - MQTT.js (lib/mqtt.min.js), licence MIT ;
    - qrcode-generator (lib/qrcode.js), licence MIT ;
@@ -31,4 +31,4 @@ Geogame, les lumières : ce qui vient d'autres auteurs
 
 4. Marques
    Philips et Philips Hue sont des marques de Koninklijke Philips N.V. Tuya et Smart Life sont
-   des marques de Tuya Inc. Geogame n'est affilié à aucune de ces sociétés.
+   des marques de Tuya Inc. GeoBoum perso n'est affilié à aucune de ces sociétés.

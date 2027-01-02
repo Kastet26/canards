@@ -1,6 +1,6 @@
 {
-  "name": "Geogame",
-  "short_name": "Geogame",
+  "name": "GeoBoum perso",
+  "short_name": "GeoBoum perso",
   "description": "Tous les jeux à projeter au sol, au mur ou à afficher sur une télé : avec les téléphones (QR code), avec Spotify ou sans rien.",
   "lang": "fr",
   "start_url": "./menu.html",
