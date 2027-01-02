@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<link rel="icon" href="data:,">
+<title>Capteur de pieds</title>
+<link rel="stylesheet" href="style.css">
+<script src="pieds.js"></script>
+</head>
+<body>
+<header>
+  <h1>Capteur de pieds</h1>
+  <p id="etat" class="etat">Recherche du capteur…</p>
+</header>
+
+<main>
+  <section id="colVue" aria-label="Ce que voit la webcam">
+    <div class="cadre"><img id="vue" alt="Image de la webcam"><p id="vueVide">Pas encore d'image</p></div>
+    <div class="onglets" role="group" aria-label="Vue">
+      <button type="button" data-vue="camera" class="oui">Webcam</button>
+      <button type="button" data-vue="analyse">Analyse</button>
+    </div>
+    <p id="aideVue" class="doux">Le cadre jaune montre où le capteur situe l'image projetée. Un rond vert marque chaque pied trouvé.</p>
+  </section>
+
+  <section id="colPas">
+    <div class="pas" id="pas1">
+      <h2><span>1</span> La webcam</h2>
+      <p class="doux">Elle est fixée en hauteur, le plus près possible de l'objectif du projecteur, et voit toute l'image projetée avec un peu de marge.</p>
+      <div class="rang">
+        <label for="cam">Webcam utilisée</label>
+        <select id="cam"><option value="0">n° 1</option><option value="1">n° 2</option><option value="2">n° 3</option><option value="3">n° 4</option></select>
+      </div>
+      <p id="camEtat" class="doux"></p>
+    </div>
+
+    <div class="pas" id="pas2">
+      <h2><span>2</span> Le calage</h2>
+      <p class="doux">Le capteur projette des repères, du noir, du blanc et des couleurs pendant 15 secondes. Personne ne doit marcher sur l'image. Laisse la lumière de la pièce comme pendant les jeux.</p>
+      <button id="caler" class="vif" type="button">Caler le capteur</button>
+      <div id="calRes" class="res" hidden></div>
+      <button id="calMain" type="button" hidden>Caler à la main (4 clics)</button>
+    </div>
+
+    <div class="pas" id="pas3">
+      <h2><span>3</span> L'essai au sol</h2>
+      <p class="doux">Un halo doit suivre chaque pied, même quand le fond bouge. Échap pour revenir ici.</p>
+      <button id="essai" class="vif" type="button">Essayer au sol</button>
+    </div>
+
+    <details class="pas" id="pas4">
+      <summary><h2>Réglages fins</h2></summary>
+      <div class="rang"><label for="sens">Sensibilité</label><input id="sens" type="range" min="1" max="10" step="1" value="5"><output id="sensV">5</output></div>
+      <p class="doux">Plus haut : voit mieux les pieds, mais risque de faux pieds. Plus bas : l'inverse.</p>
+      <div class="rang"><label for="taille">Taille mini</label><input id="taille" type="range" min="1" max="10" step="1" value="5"><output id="tailleV">5</output></div>
+      <p class="doux">Plus haut : ignore les petits objets posés au sol.</p>
+      <div class="rang">
+        <label for="pieds">Sens des pieds</label>
+        <select id="pieds">
+          <option value="bas">Webcam en biais, à côté du projecteur (pieds en bas de son image)</option>
+          <option value="pres">Webcam presque au-dessus de l'image</option>
+          <option value="loin">Webcam très loin de l'image</option>
+          <option value="vertical">Webcam au plafond, à la verticale</option>
+          <option value="haut">Webcam à l'envers (pieds en haut de son image)</option>
+          <option value="gauche">Webcam couchée (pieds à gauche)</option>
+          <option value="droite">Webcam couchée (pieds à droite)</option>
+        </select>
+      </div>
+      <p class="doux">Si le rond vert se pose sur la tête au lieu des pieds, change ce choix.</p>
+      <div class="rang">
+        <label for="methode">Méthode</label>
+        <select id="methode"><option value="auto">Image prévue (conseillé)</option><option value="mouvement">Mouvement seul</option></select>
+      </div>
+      <div class="rang"><label for="expo">Exposition</label><input id="expo" type="range" min="-11" max="-2" step="1" value="-5"><output id="expoV">auto</output></div>
+      <div class="boutons">
+        <button id="pilote" type="button">Réglages du fabricant</button>
+        <button id="expoAuto" type="button">Exposition automatique</button>
+        <button id="enr" type="button">Enregistrer 15 secondes</button>
+      </div>
+      <p id="enrEtat" class="doux">L'enregistrement garde ce que voit la webcam et ce qu'affiche l'écran, dans le dossier donnees/enregistrements. Il sert à régler le capteur à distance.</p>
+    </details>
+  </section>
+</main>
+
+<div id="plein" hidden>
+  <canvas id="toile"></canvas>
+  <div id="bandeau" hidden><b id="bTitre"></b><span id="bTexte"></span></div>
+  <div id="outils" hidden>
+    <button id="fond" type="button">Fond : eau</button>
+    <button id="quitter" type="button">Quitter</button>
+  </div>
+  <img id="photo" alt="" hidden>
+</div>
+<script src="reglage.js"></script>
+</body>
+</html>
