@@ -1,0 +1,163 @@
+/* Le défi Geopix : l'allure de l'écran. Toutes les tailles sont en « u » (un centième du petit côté de l'écran, posé par ecran.js) :
+   la même page tient sur une télé, un mur ou une tablette. */
+/* Les couleurs, la police et les arrondis viennent de habillage.css. */
+:root{--rayon:calc(var(--u)*1.8*var(--arrondi));--u:1vmin}
+
+html,body{margin:0;height:100%;background:#061626;overflow:hidden;font:500 17px/1.4 var(--police);color:var(--encre)}
+body.calme{cursor:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#cartes canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;opacity:0}
+#cartes canvas.vu{opacity:1;z-index:2;transition:opacity .9s}
+#cartes canvas.part{opacity:1;z-index:1}
+#dessus{position:fixed;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3}
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none}
+#charge{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--nuit);color:var(--accent);font:800 34px var(--titre)}
+#col{position:absolute;display:flex;flex-direction:column;gap:calc(var(--u)*1.3)}
+
+.carton{display:none;background:var(--carton);border:1px solid var(--trait);border-top:calc(var(--u)*.45) solid var(--jeu);border-radius:var(--rayon);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3.4) rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.carton.vu{display:block}
+@keyframes entre{from{opacity:0;transform:translateY(calc(var(--u)*1.2))}to{opacity:1;transform:none}}
+.pion{flex:none;width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:var(--c);display:grid;place-items:center;font:800 calc(var(--u)*2)/1 var(--titre);font-style:normal;color:var(--nuit);border:calc(var(--u)*.3) solid #fff;box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.45)}
+.pion.sombre{color:#fff}
+.pion.petit{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);font-size:calc(var(--u)*1.6)}
+
+/* ---------- le carton de la question et de la réponse ---------- */
+#haut{--k:1;flex:none;padding:calc(var(--u)*1.5) calc(var(--u)*2) calc(var(--u)*1.7);animation:entre .35s ease-out}
+#haut .tete{display:flex;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*3.4)}
+#haut .cat{background:var(--accent2);color:var(--sur-accent2);font:800 calc(var(--u)*1.9)/1 var(--titre);text-transform:uppercase;letter-spacing:.05em;border-radius:99px;padding:calc(var(--u)*.62) calc(var(--u)*1.4) calc(var(--u)*.4)}
+#haut .cat:empty{display:none}
+#haut .cat{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#haut .num{flex:none;white-space:nowrap}
+body.mince #haut .cat{font-size:calc(var(--u)*1.5)}body.mince #haut .num{font-size:calc(var(--u)*1.7)}
+#haut .num{color:var(--doux);font:600 calc(var(--u)*2)/1 var(--police)}
+#haut .chrono{position:relative;margin-left:auto;width:calc(var(--u)*8.4);height:calc(var(--u)*8.4);margin-top:calc(var(--u)*-.4);margin-bottom:calc(var(--u)*-2.2)}
+#haut .chrono svg{width:100%;height:100%;display:block}
+#haut .chrono .fond{fill:rgba(0,0,0,.45);stroke:rgba(255,255,255,.2);stroke-width:3.6}
+#haut .chrono .arc{fill:none;stroke:var(--accent2);stroke-width:3.6;stroke-linecap:round;stroke-dasharray:100}
+#haut .chrono b{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--u)*3.5)/1 var(--titre)}
+#haut .chrono.fin .arc{stroke:var(--rouge)}#haut .chrono.fin b{color:var(--rouge)}
+#haut .corps{display:flex;align-items:center;gap:calc(var(--u)*1.7);margin-top:calc(var(--u)*1.2)}
+#haut .ico{flex:none;width:calc(var(--u)*8.6*var(--k));height:calc(var(--u)*8.6*var(--k));object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.6) rgba(0,0,0,.45))}
+#haut .ico.drapeau{width:auto;max-width:calc(var(--u)*15*var(--k));height:calc(var(--u)*8*var(--k));border-radius:calc(var(--u)*.5);outline:calc(var(--u)*.22) solid rgba(255,255,255,.85)}
+#haut .mots{min-width:0;flex:1}
+#haut h2{margin:0;font:800 calc(var(--u)*4.2*var(--k))/1.12 var(--titre);text-wrap:balance}
+#haut .mots p{margin:calc(var(--u)*.7) 0 0;font:500 calc(var(--u)*2.7*var(--k))/1.3 var(--police);color:#e5eefb;text-wrap:pretty}
+#haut.question h2{padding-right:calc(var(--u)*.5)}
+#haut.reponse h2{color:var(--or);font-size:calc(var(--u)*4.8*var(--k))}
+#haut .aide{margin-top:calc(var(--u)*1.1);color:var(--doux);font:600 calc(var(--u)*2.2*var(--k))/1.25 var(--police)}
+#haut .savais{margin-top:calc(var(--u)*1.3);padding-top:calc(var(--u)*1.3);border-top:1px solid var(--trait);animation:entre .4s ease-out}
+#haut .savais .st{display:inline-block;background:var(--accent2);color:var(--sur-accent2);font:800 calc(var(--u)*2.1*var(--k))/1 var(--titre);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.6) calc(var(--u)*1.2) calc(var(--u)*.4);transform:rotate(-2deg)}
+#haut .savais .sc{display:flex;gap:calc(var(--u)*1.6);align-items:flex-start;margin-top:calc(var(--u)*.9)}
+#haut .savais p{flex:1;margin:0;font:500 calc(var(--u)*3*var(--k))/1.3 var(--police);text-wrap:pretty}
+#haut .savais figure{flex:none;margin:0;width:calc(var(--u)*19*var(--k))}
+#haut .savais img{display:block;width:100%;border-radius:calc(var(--u)*1);border:calc(var(--u)*.3) solid #fff}
+#haut .savais figcaption{font:600 calc(var(--u)*1.5)/1.4 var(--police);color:var(--doux);text-align:center}
+
+/* ---------- la colonne des joueurs ---------- */
+#cote{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*.7);overflow:hidden}
+body[data-ph=attente] #cote,body[data-ph=fin] #cote,body[data-ph=classement] #cote,body[data-ph=charge] #cote{display:none}
+.ligne{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:calc(var(--u)*1.2);min-height:calc(var(--u)*4.7);background:var(--carton);border:1px solid var(--trait);border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.5) calc(var(--u)*1.5) calc(var(--u)*.5) calc(var(--u)*.7);font-size:calc(var(--u)*2.5);line-height:1.1}
+#cote.res .ligne{grid-template-columns:calc(var(--u)*2.8) auto minmax(0,1fr) auto auto}
+.ligne em{font-style:normal;font-weight:800;color:var(--doux);text-align:center}
+.ligne .nom{font:600 1em var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne .nom small{display:block;font:600 calc(var(--u)*1.7)/1.15 var(--police);color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne .etat{color:var(--vert);font:700 calc(var(--u)*2)/1 var(--police)}
+.ligne.valide{border-color:var(--vert)}
+.ligne .km{color:#cfe2f8;font-weight:600;white-space:nowrap}
+.ligne b{font:800 1em var(--titre);min-width:calc(var(--u)*5.2);text-align:right;font-variant-numeric:tabular-nums}
+#cote.res .ligne b{color:var(--or)}
+.ligne.mille{border-color:var(--or);background:linear-gradient(90deg,rgba(255,210,74,.26),var(--carton) 70%)}
+.ligne.premier em{background:var(--or);color:#3a2a00;border-radius:50%;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);display:grid;place-items:center}
+.ligne.neuf{animation:entre .35s ease-out}
+.ligne.sans{opacity:.6}
+#cote.serre .ligne{min-height:calc(var(--u)*3.5);font-size:calc(var(--u)*2.1);padding-top:calc(var(--u)*.2);padding-bottom:calc(var(--u)*.2);border-radius:calc(var(--u)*1.1)}
+#cote.serre .pion{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);font-size:calc(var(--u)*1.6)}
+#cote.serre .nom small{display:inline;margin-left:.6em;font-size:calc(var(--u)*1.5)}
+
+/* ---------- le salon : titre, QR code, règles, joueurs ---------- */
+#salon{display:none;flex:1;min-height:0;flex-direction:column;gap:calc(var(--u)*1.7);padding:calc(var(--u)*2.2) calc(var(--u)*2.4);background:var(--carton);border:1px solid var(--trait);border-top:calc(var(--u)*.45) solid var(--jeu);border-radius:var(--rayon);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3.4) rgba(0,0,0,.5)}
+body[data-ph=attente] #salon{display:flex}
+#salon header{display:flex;gap:calc(var(--u)*1.8);align-items:center}
+#salon header img{flex:none;width:calc(var(--u)*13.5);height:auto}
+#salon h1{margin:0;font:800 calc(var(--u)*5.6)/1 var(--ecriture);padding-top:.1em}
+#salon h1 span{white-space:nowrap}
+#salon .geo{color:#4aa3ff}#salon .pix{color:var(--accent)}
+#salon header p{margin:calc(var(--u)*.8) 0 0;font:500 calc(var(--u)*2.5)/1.25 var(--police);color:#dbe7f6;text-wrap:balance}
+#salon .qr{display:flex;gap:calc(var(--u)*2);align-items:center;background:#fff;color:#071426;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2)}
+#salon .qr canvas{flex:none;width:calc(var(--u)*22);height:calc(var(--u)*22);image-rendering:pixelated}
+#salon .qr b{display:block;font:800 calc(var(--u)*3.8)/1.05 var(--titre)}
+#salon .qr span{display:block;margin-top:calc(var(--u)*.7);font:500 calc(var(--u)*2.2)/1.25 var(--police);color:#33465e}
+#salon .qr em{display:block;margin-top:calc(var(--u)*.9);font:700 calc(var(--u)*1.9)/1 var(--police);color:#6a7c93;font-style:normal;letter-spacing:.06em}
+#salon .regles{margin:0;padding-left:calc(var(--u)*3);display:grid;gap:calc(var(--u)*.6);font:500 calc(var(--u)*2.25)/1.3 var(--police);color:#e5eefb}
+#salon .regles li::marker{font:800 1em var(--titre);color:var(--jeu)}
+#s_joueurs{flex:1;min-height:calc(var(--u)*4.6);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8);align-content:flex-start;overflow:hidden}
+.joueur{font-family:var(--titre);display:flex;align-items:center;gap:calc(var(--u)*.8);height:calc(var(--u)*4.6);background:rgba(255,255,255,.08);border:1px solid var(--trait);border-radius:99px;padding:0 calc(var(--u)*1.5) 0 calc(var(--u)*.45);font:700 calc(var(--u)*2.4)/1 var(--police)}
+.joueur span{}
+.joueur.pret{border-color:var(--vert);background:rgba(61,220,132,.16)}
+.joueur.pret::after{content:"prêt";color:var(--vert);font-size:calc(var(--u)*1.8)}
+#s_etat{margin:0;min-height:calc(var(--u)*3.2);font:700 calc(var(--u)*2.5)/1.25 var(--police);color:var(--or)}
+body.mince #salon header img{width:calc(var(--u)*10)}
+body.mince #salon h1{font-size:calc(var(--u)*4.4)}
+body.mince #salon .qr canvas{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+body.mince #salon .qr b{font-size:calc(var(--u)*3)}
+body.mince #salon .regles{font-size:calc(var(--u)*2)}
+body.mince #salon .regles li:nth-child(3){display:none}
+
+/* ---------- classement de fin de manche, podium ---------- */
+#tableau{flex:1;min-height:0;flex-direction:column;gap:calc(var(--u)*1);padding:calc(var(--u)*2) calc(var(--u)*2.2);overflow:hidden;animation:entre .4s ease-out}
+#tableau.vu{display:flex}
+#tableau h3{margin:0 0 calc(var(--u)*.5);font:800 calc(var(--u)*3.7)/1.1 var(--titre);color:var(--or);text-wrap:balance}
+.rang{flex:none;display:grid;grid-template-columns:calc(var(--u)*2.6) auto minmax(0,auto) minmax(calc(var(--u)*4),1fr) auto calc(var(--u)*6);gap:calc(var(--u)*1.1);align-items:center;font-size:calc(var(--u)*2.6);line-height:1.1}
+.rang em{font-style:normal;font-weight:800;color:var(--doux);text-align:center}
+.rang.un em{color:var(--or)}
+.rang .nom{font:600 1em var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rang .barre{height:calc(var(--u)*1.4);background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.rang .barre i{display:block;height:100%;border-radius:99px}
+.rang b{font:800 1em var(--titre);text-align:right;font-variant-numeric:tabular-nums}
+.rang small{color:var(--vert);font:700 calc(var(--u)*2)/1 var(--police);text-align:right}
+.podium{flex:none;list-style:none;margin:calc(var(--u)*.6) 0 0;padding:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:calc(var(--u)*1);align-items:end}
+.podium li{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.5);min-width:0;border-radius:calc(var(--u)*1.4) calc(var(--u)*1.4) 0 0;padding:calc(var(--u)*1.2) calc(var(--u)*.6) calc(var(--u)*.6);color:#221a08}
+.podium .p1{grid-column:2;grid-row:1;min-height:calc(var(--u)*23);background:var(--jeu);color:var(--sur-jeu)}
+.podium .p2{grid-column:1;grid-row:1;min-height:calc(var(--u)*18.5);background:var(--panneau);color:var(--encre);border:1px solid var(--trait);border-bottom:0}
+.podium .p3{grid-column:3;grid-row:1;min-height:calc(var(--u)*15.5);background:var(--panneau);color:var(--encre);border:1px solid var(--trait);border-bottom:0}
+.podium .pion{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);font-size:calc(var(--u)*2.9)}
+.podium b{max-width:100%;font:800 calc(var(--u)*2.9)/1.05 var(--titre);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium span{font:700 calc(var(--u)*2)/1 var(--police)}
+.podium em{margin-top:auto;font:800 calc(var(--u)*5)/1 var(--titre);font-style:normal;opacity:.5}
+.reste{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.5) calc(var(--u)*2);font-size:calc(var(--u)*2.2)}
+.reste div{display:grid;grid-template-columns:calc(var(--u)*2.2) auto minmax(0,1fr) auto;gap:calc(var(--u)*.8);align-items:center}
+.reste em{font-style:normal;font-weight:800;color:var(--doux)}.reste .nom{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.reste b{font-weight:800}
+.prix{flex:none;list-style:none;margin:calc(var(--u)*.3) 0 0;padding:0;display:grid;gap:calc(var(--u)*.55)}
+.prix li{font:500 calc(var(--u)*2.25)/1.25 var(--police)}
+.prix b{color:var(--accent2);font-weight:800;margin-right:.5em}
+.prix b::after{content:" :"}
+.gage{flex:none;margin:calc(var(--u)*.3) 0 0;background:#fff6df;color:#2a1a08;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.1) calc(var(--u)*1.4) calc(var(--u)*.9);font:500 calc(var(--u)*2.35)/1.3 var(--police)}
+.gage b{display:block;color:#b3400a;font:800 calc(var(--u)*2.5)/1.15 var(--titre);margin-bottom:calc(var(--u)*.3)}
+.suite{margin-top:auto;color:var(--doux);font:600 calc(var(--u)*1.9)/1.25 var(--police)}
+
+/* ---------- le tampon : « Stop ! », « Léa, le plus près ! » ---------- */
+#tampon{position:absolute;transform:translate(-50%,-50%) rotate(-5deg) scale(.5);opacity:0;white-space:nowrap;font:800 calc(var(--u)*10)/1 var(--titre);color:#fff;background:var(--rouge);padding:calc(var(--u)*1.8) calc(var(--u)*3.6) calc(var(--u)*1);border-radius:calc(var(--u)*1.8);border:calc(var(--u)*.6) solid #fff;box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3) rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+#tampon.vu{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}
+#tampon.or{top:var(--hy)!important;font-size:calc(var(--u)*4.6);background:var(--or);color:#3a2a00;border-width:calc(var(--u)*.4);padding:calc(var(--u)*1.2) calc(var(--u)*2.4) calc(var(--u)*.7);transform:translate(-50%,-50%) rotate(-2deg) scale(.5)}
+#tampon.or.vu{transform:translate(-50%,-50%) rotate(-2deg) scale(1)}
+
+/* ---------- écran étroit (tablette debout, image carrée) : bandeau en haut, joueurs en une ligne en bas ---------- */
+body.etroit #haut{min-height:inherit}
+body.etroit #haut .savais figure{width:calc(var(--u)*15*var(--k))}
+body.etroit #cote{position:fixed;left:calc(var(--u)*1.6);right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.2);max-height:calc(var(--u)*8);flex-direction:row;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.7)}
+body.etroit .ligne{display:flex;min-height:calc(var(--u)*3.6);font-size:calc(var(--u)*2);padding:calc(var(--u)*.2) calc(var(--u)*1.1) calc(var(--u)*.2) calc(var(--u)*.5);gap:calc(var(--u)*.7)}
+body.etroit .ligne .pion{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);font-size:calc(var(--u)*1.6)}
+body.etroit .ligne .nom small,body.etroit .ligne .etat{display:none}
+body.etroit .ligne b{min-width:0}
+body.etroit #salon,body.etroit #tableau{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,calc(var(--u)*96));max-height:96vh;flex:none}
+body.etroit #tableau{animation:none}
+
+/* ---------- les boutons du bas (souris) ---------- */
+#barre{position:fixed;z-index:8;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:96vw;transition:opacity .4s}
+#barre button{font:600 16px var(--police);padding:9px 15px 7px;border-radius:9px;border:1px solid #42587a;background:rgba(7,20,38,.95);color:#fff;cursor:pointer;white-space:nowrap}
+#barre button:hover{background:#13294a}
+#barre button.vif{background:var(--accent);border-color:var(--accent);color:#1d0e00;font-weight:800}
+#barre button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.calme #barre{opacity:0;pointer-events:none}
+body:not([data-ph=attente]):not([data-ph=fin]) #barre button:not(.vif):not([data-image-sol]){display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}

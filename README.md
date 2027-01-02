@@ -65,6 +65,7 @@ Les invités jouent avec leur téléphone, sans compte ni application : ils scan
 - Le grand plateau télé : https://kastet26.github.io/canards/plateau/
 - Le sondage en or massif : https://kastet26.github.io/canards/sondage/
 - L'image cachée : https://kastet26.github.io/canards/cachee/
+- Le défi Geopix : https://kastet26.github.io/canards/punaise/
 - Le détecteur de mensonges : https://kastet26.github.io/canards/mensonge/
 - Ni oui ni non : https://kastet26.github.io/canards/ouinon/
 - Le karaoké des bruitages : https://kastet26.github.io/canards/bruitages/
@@ -1189,6 +1190,23 @@ Fichiers (`cachee/`) : `photos.js` (la liste : fichier, réponse, rayon, niveau 
 Bancs (`cachee/outils/`, voir `LISEZMOI.md`) : `verif.mjs` (les données : chaque photo a son fichier, sa famille et cinq fausses réponses sans piège), `regles.mjs` (79 contrôles des règles, horloge tenue à la main), `tel.mjs` (une partie entière avec de vraies pages téléphone jouées par des robots), `cap.mjs` (captures de chaque moment, au mur ou au sol).
 
 Jamais essayé avec de vrais téléphones ni sur une vraie télé ; les sons n'ont pas été écoutés à l'oreille ; la difficulté des photos et le rythme restent à juger avec de vrais joueurs.
+
+
+## Le défi Geopix
+
+Jeu à téléphones (`punaise/`), de 1 à 12 joueurs, 8 à 15 minutes, chacun pour soi, personne à l'ordinateur. Un clin d'œil à Geopix, le blog de géographie : on joue et on apprend quelque chose à chaque question. Pensé pour une télé ou un mur ; une tablette posée au milieu de la table sert aussi d'écran pour 2 à 4 joueurs.
+
+L'écran montre une grande carte en relief et une question (« Où est le Mont-Saint-Michel ? », « Où passe la Loire ? », « Où sont les Alpes ? »). Chacun pose sa punaise sur la carte de son téléphone ou de sa tablette : on touche, on glisse le doigt pour viser, une loupe montre la pointe. « Stop ! » : la nuit tombe sur l'écran, un projecteur cherche, la réponse s'allume, puis les punaises tombent sur la carte, de la plus lointaine à la plus proche, et la caméra plonge sur les meilleures. Ensuite vient « Le savais-tu ? », avec une anecdote et une vue du ciel.
+
+- **Les points** : 100 dans le mille (à moins de 15 km d'un lieu en France, 50 km en Europe), puis de moins en moins quand on s'éloigne ; pour un fleuve on compte la distance à son cours, pour une région il suffit d'être dedans. Le plus près gagne 20 points de plus. Barèmes dans `punaise/regles.js`.
+- **Le joker** : une fois par partie, chacun peut doubler ses points sur la question de son choix, avant le « Stop ! ».
+- **Trois manches** : France, Europe, puis une finale sur les deux cartes (ou une seule carte, au choix). **Surprises** : une question carte à l'envers, une question de nuit où il ne reste que les lumières des villes, et la dernière question qui compte double.
+- Les 392 questions et leurs anecdotes sont celles de La France géante et de L'Europe géante (`france/questions.js`, `europe/questions.js`), tirées selon le public choisi (Famille, Enfants avec un barème plus large, Experts avec un barème plus serré). Celles déjà vues ne reviennent qu'une fois la réserve épuisée.
+- Aucun arbitre : départ dès que tout le monde a touché « Je suis prêt », suite dès que tout le monde a touché « Suite », classement après chaque manche, podium, récompenses (Dans le mille, La punaise d'or, Le grand égaré, Le marin d'eau douce), gage pour le dernier, nouvelle partie depuis un téléphone. Dans le salon, on s'entraîne : la punaise d'essai de chacun apparaît sur la grande carte.
+
+Boutons de l'écran : cartes (France et Europe, France, Europe), partie (Express 9 questions, Normale 12, Grand soir 15), pour qui, temps par question (20, 30, 45 ou 15 secondes), surprises, son. Les trois premiers se règlent aussi depuis un téléphone. Touches : → passe à la suite.
+
+L'allure (couleurs, polices, boutons, pastilles des joueurs) suit le style commun GeoBoum et tient dans un seul fichier, `punaise/habillage.css`. Détails et bancs d'essai : `punaise/LISEZMOI.md`.
 
 ## Le bazar de minuit
 
