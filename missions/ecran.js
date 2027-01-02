@@ -192,7 +192,7 @@ function fiche(){const copie=role==='copie';$('copie').hidden=!copie;$('chef').h
   if(AG){const A=AG.classement(),O=AG.S.op,F=AG.S.fin;$('bilan').textContent=A.length?pl(A.length,'agent')+', '+pl(AG.S.tot,'étoile')+', '+pl(A.reduce((s,a)=>s+a.ok,0),'mission')+' réussie(s). Grade : '+E.nn+'.':'Personne n’a encore scanné le code.';
     for(const g of document.querySelectorAll('.pastilles[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(+b.dataset.v===(AG.REG[g.dataset.k]||0)));
     $('bOp').disabled=A.length<2||!!AG.etapeFin();$('bOp').textContent=O?(O.ph==='annonce'?'Donner le signal':'En cours…'):'Lancer maintenant';$('bFin').disabled=!A.length||!!AG.etapeFin();
-    $('lampesT').textContent=lampesIci()||maisonLa()&&maisonVue.lu?'Les lampes sont reliées.':'Aucune lampe reliée pour l’instant : la page « Lumières » de Geogame les relie.';
+    $('lampesT').textContent=lampesIci()||maisonLa()&&maisonVue.lu?'Les lampes sont reliées.':'Aucune lampe reliée pour l’instant : la page « Lumières » de GeoBoum perso les relie.';
     if(!sur.fin)$('bFin').textContent=F&&F.fait?'Dévoiler à nouveau':'Dévoiler les agents';
     /* l'hôte ne voit pas qui est qui : seulement les noms de code, sauf après le dévoilement */
     $('agents').replaceChildren(...A.map(a=>{const s=el('span','',F&&F.fait?a.n+' · '+a.nom:'Agent '+a.nom);s.append(el('i','','★ '+a.e));return s}))}
@@ -207,7 +207,7 @@ $('quitter').onclick=()=>{ss('mi_suit',null);location.reload()};
 $('fSuit').onsubmit=e=>{e.preventDefault();const c=$('iSuit').value.toUpperCase().trim();if(!CODE.test(c))return dit('Le code fait quatre lettres.');if(c===code&&role==='chef')return dit('C’est le code de cet écran.');ss('mi_suit',c);location.reload()};
 let invite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if($('fiche').open)installation()});addEventListener('appinstalled',()=>{invite=null;dit('Les missions secrètes sont installées : cherche leur icône.');installation()});
 function installation(){$('installe').hidden=CADRE||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches&&!!ss('jb_appli');$('insB').hidden=!invite;
-  $('insT').textContent=invite?'Elles auront leur propre icône et s’ouvriront en plein écran.':QUOI==='ordinateur'?'Dans Chrome ou Edge, clique sur l’icône d’installation, à droite de la barre d’adresse.':'Dans Chrome, touche les trois points en haut à droite, puis « Ajouter à l’écran d’accueil ». Si Chrome propose seulement d’ouvrir Geogame, choisis « Créer un raccourci ».'}
+  $('insT').textContent=invite?'Elles auront leur propre icône et s’ouvriront en plein écran.':QUOI==='ordinateur'?'Dans Chrome ou Edge, clique sur l’icône d’installation, à droite de la barre d’adresse.':'Dans Chrome, touche les trois points en haut à droite, puis « Ajouter à l’écran d’accueil ». Si Chrome propose seulement d’ouvrir GeoBoum perso, choisis « Créer un raccourci ».'}
 $('insB').onclick=async()=>{if(!invite)return;invite.prompt();await invite.userChoice;invite=null;installation()};
 navigator.getBattery?.().then(b=>{let t=-1e9;const f=()=>{if(!b.charging&&b.level<.21&&now()-t>600e3){t=now();dit('Batterie '+Math.round(b.level*100)+' % : branche cet écran.',8)}};f();b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f)}).catch(()=>{});
 

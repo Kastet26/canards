@@ -110,7 +110,7 @@ function ajout(){const f=el('form','champ'),i=el('input'),go=el('button','bt vif
 function menu(){const C=[],l=!window.CHEZ&&window.APPLIS&&APPLIS.cle&&window.REGIE;if(l&&P.get('qr')!=='0'){const q=el('div');q.id='qr';C.push(el('p','','Les invités scannent ce code une fois : « J’ai soif ! » leur montre la liste et les cocktails, et leur commande arrive ici.'),q);REGIE.qr(q,APPLIS.lienSoiree(R?R.relais:0))}
   const r=el('div','rang');if(!INTEGRE&&!ECRAN_SOIREE){if(document.documentElement.requestFullscreen)r.append(bt(document.fullscreenElement?'Quitter le plein écran':'Plein écran',()=>{ferme();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}))}
   if(B.liste().length)r.append(bt('Tout effacer',()=>{const L=B.liste(),Q=B.commandes().map(c=>c.id);ouvre('Tout effacer ?',[el('p','','La liste ('+s(B.aBoire().length,'boisson')+') et les commandes en attente seront vidées sur tous les écrans.'),(()=>{const d=el('div','rang');d.append(bt('Tout effacer',()=>{B.vide();ferme();dit('L’ardoise est effacée.','Annuler',()=>{for(const x of L){B.remet(x.id);if(x.e)B.change(x.id,{e:1})}for(const q of Q)B.attend(q)})},'bt vif'),bt('Garder la liste',ferme));return d})()])}));
-  if(!INTEGRE&&!ECRAN_SOIREE)r.append(bt('Retour à Geogame',()=>{location.href='../menu.html'}));C.push(r);ouvre('Réglages',C)}
+  if(!INTEGRE&&!ECRAN_SOIREE)r.append(bt('Retour à GeoBoum perso',()=>{location.href='../menu.html'}));C.push(r);ouvre('Réglages',C)}
 $('bAjout').onclick=ajout;$('bCom').onclick=note;$('bMenu').onclick=menu;
 
 /* ---------- seule sur son appareil : la liaison avec la soirée ---------- */

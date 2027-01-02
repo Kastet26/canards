@@ -21,7 +21,7 @@ SITE = 'https://kastet26.github.io/canards/'
 
 
 def main():
-    p = argparse.ArgumentParser(description='Geogame, les lumières')
+    p = argparse.ArgumentParser(description='GeoBoum perso, les lumières')
     p.add_argument('--discret', action='store_true', help='ne pas ouvrir la page des lumières')
     p.add_argument('--site', default=SITE, help=argparse.SUPPRESS)
     p.add_argument('--relais', action='append', help=argparse.SUPPRESS)      # pour les essais : ws://127.0.0.1:8899
@@ -29,7 +29,7 @@ def main():
     a = p.parse_args()
     r = Reglages(a.reglages)
     lien = a.site + 'lumieres/' + ('?relais=' + a.relais[0] if a.relais else '') + '#l=' + r['cle']
-    print('Geogame, les lumières (version %s)' % VERSION)
+    print('GeoBoum perso, les lumières (version %s)' % VERSION)
     print('  Réglages gardés dans : %s' % r.chemin)
     print('  Pont Hue : %s' % (r['hue'].get('nom') or 'pas encore relié'))
     print('  Ampoules Tuya : %d' % len(r['tuya']))
